@@ -74,7 +74,7 @@ describe('commandes de craft', () => {
 		expect(await act('cancel', id, me(REQUESTER))).toHaveProperty('error'); // déjà livrée
 
 		const listed = (await listOrders()).find((o) => o.id === id)!;
-		expect(listed).toMatchObject({ requester: `Joueur ${REQUESTER}`, taker: `Joueur ${ARTISAN}`, professionName: 'Alchemie' });
+		expect(listed).toMatchObject({ requester: `Joueur ${REQUESTER}`, taker: `Joueur ${ARTISAN}`, professionName: 'Alchimie' });
 	});
 
 	it('composants à trouver : prix dans le budget pris aussitôt, sinon accepté ou refusé par le demandeur', async () => {

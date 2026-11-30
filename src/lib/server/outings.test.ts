@@ -166,7 +166,7 @@ describe('types de sortie et instances', () => {
 
 	it('libellé : niveaux, taille hors groupe de 5, nouveauté et date d’ouverture', async () => {
 		const { instanceLabel, getInstance } = await import('$lib/activities');
-		expect(instanceLabel(getInstance('hall-of-thanes')!)).toBe('Die Halle der Thane (Stufe 13 bis 18) · neu');
+		expect(instanceLabel(getInstance('hall-of-thanes')!)).toBe('Die Halle der Thanen (Stufe 13 bis 18) · neu');
 		expect(instanceLabel(getInstance('hyjal-summit')!)).toBe('Hyjalgipfel (Stufe 60, 20 Spieler) · neu · ab 9. Dez.');
 		expect(instanceLabel(getInstance('deadmines')!)).toBe('Die Todesminen (Stufe 17 bis 26)');
 	});
@@ -321,7 +321,7 @@ describe('type des sorties pour l’affichage', () => {
 		recordOuting({ eventId: 'ev-t1', kind: 'official', createdBy: null, title: 'Raid', activity: 'raid', instanceId: 'barrow-deeps', startTime: soon });
 		recordOuting({ eventId: 'ev-t2', kind: 'member', createdBy: 'm9', title: 'Sans type', activity: null, instanceId: null, startTime: soon });
 		const [raid, untyped, discord] = withOutingTypes([{ id: 'ev-t1' }, { id: 'ev-t2' }, { id: 'ev-discord' }]);
-		expect(raid.type).toEqual({ activity: 'raid', label: 'Raid · Tiefen der Jahreszeiten' });
+		expect(raid.type).toEqual({ activity: 'raid', label: 'Raid · Tiefengrabhügel' });
 		expect(untyped.type).toEqual({ activity: 'other', label: 'Sonstiges' });
 		expect(discord.type).toBeNull();
 	});

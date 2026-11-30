@@ -57,7 +57,7 @@ describe('prix de l’hôtel des ventes', () => {
 		expect(at).not.toBeNull();
 		const reagents = [
 			{ id: 765, name: 'Silberblatt', count: 1 },
-			{ id: 3371, name: 'Leeres Fläschchen', count: 1 }
+			{ id: 3371, name: 'Leere Phiole', count: 1 }
 		];
 		expect(reagentCost(reagents, 1, prices)).toEqual({ total: 15, missing: [] });
 		expect(reagentCost([...reagents, { id: 999, name: 'Poussière étrange', count: 2 }], 3, prices)).toEqual({ total: 45, missing: ['Poussière étrange'] });

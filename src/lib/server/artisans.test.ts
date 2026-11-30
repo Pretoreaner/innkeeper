@@ -40,7 +40,7 @@ describe('artisans', () => {
 			.set({
 				knownRecipes: [
 					{ profession: 'first-aid', skill: 30, recipes: [{ id: 3275, name: 'Leinenverband' }] },
-					{ profession: 'cooking', skill: 13, recipes: [{ id: 2538, name: 'Gegrilltes Wolfsfleisch' }] }
+					{ profession: 'cooking', skill: 13, recipes: [{ id: 2538, name: 'Verkohltes Wolfsfleisch' }] }
 				]
 			})
 			.where(eq(schema.characters.id, zul.id))

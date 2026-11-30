@@ -55,22 +55,22 @@ const DEMO_RECIPES: Record<string, KnownRecipes[]> = {
 			skill: 168,
 			recipes: [
 				// Composants exportés par l'addon 1.4 ; la Fiole vide n'a pas de prix à l'HV de démo (estimation partielle).
-				{ ...R(2330, 'Schwacher Heiltrank'), reagents: [{ id: 2447, name: 'Friedensblume', count: 1 }, { id: 765, name: 'Silberblatt', count: 1 }, { id: 3371, name: 'Leeres Fläschchen', count: 1 }] },
-				R(2329, 'Elixier der Löwenstärke')
+				{ ...R(2330, 'Schwacher Heiltrank'), reagents: [{ id: 2447, name: 'Friedensblume', count: 1 }, { id: 765, name: 'Silberblatt', count: 1 }, { id: 3371, name: 'Leere Phiole', count: 1 }] },
+				R(2329, 'Elixier der schwachen Stärke')
 			]
 		}
 	],
 	Lysandre: [
-		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Ballen Leinenstoff'), R(2387, 'Leinenumhang')] },
+		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Leinenstoffballen'), R(2387, 'Leinenumhang')] },
 		// Liste longue : montre le cadre qui défile et le filtre.
 		{
 			profession: 'enchanting',
 			skill: 158,
 			recipes: [
-			R(7418, 'Armschiene verzaubern (Schwache Ausdauer)'), R(7420, 'Brust verzaubern (Schwache Ausdauer)'), R(7421, 'Runenverzierte Kupferrute'), R(7426, 'Verz. Brust (Schwache Absorption)'), R(7428, 'Verz. Armschiene (Schwache Abwehr)'), R(7443, 'Brust verzaubern (Schwache Intelligenz)'), R(7454, 'Verz. Umhang (Schwacher Widerstand)'), R(7457, 'Verz. Armschiene (Schwache Ausdauer)'), R(7745, 'Verz. 2H-Waffe (Schwacher Einschlag)'), R(7748, 'Brust verzaubern (Geringe Ausdauer)'),
-			R(7766, 'Verz. Armschiene (Schwache Willenskraft)'), R(7771, 'Verz. Umhang (Schwacher Schutz)'), R(7776, 'Brust verzaubern (Geringe Intelligenz)'), R(7779, 'Verz. Armschiene (Schwache Beweglichkeit)'), R(7782, 'Verz. Armschiene (Schwache Stärke)'), R(7786, 'Verz. Waffe (Schwacher Wildtiertöter)'), R(7788, 'Verz. Waffe (Schwaches Schlagen)'), R(7793, 'Verz. 2H-Waffe (Geringe Intelligenz)'), R(13378, 'Verz. Schild (Schwache Ausdauer)'), R(13380, 'Verz. 2H-Waffe (Geringe Willenskraft)'),
-			R(13419, 'Verz. Umhang (Schwache Beweglichkeit)'), R(13421, 'Verz. Umhang (Geringer Schutz)'), R(13464, 'Verz. Schild (Geringer Schutz)'), R(13485, 'Verz. Schild (Geringe Willenskraft)'), R(13501, 'Verz. Armschiene (Geringe Ausdauer)'), R(13503, 'Verz. Waffe (Geringes Schlagen)'), R(13522, 'Verz. Umhang (Ger. Schattenwiderstand)'), R(13536, 'Verz. Armschiene (Geringe Stärke)'), R(13538, 'Verz. Brust (Geringe Absorption)'), R(13607, 'Brust verzaubern (Intelligenz)'),
-			R(13612, 'Verz. Handschuhe (Bergbau)'), R(13617, 'Verz. Handschuhe (Kräuterkunde)'), R(13620, 'Verz. Handschuhe (Angeln)'), R(13622, 'Verz. Armschiene (Geringe Intelligenz)'), R(13626, 'Verz. Brust (Schwache Werte)'), R(13628, 'Runenverzierte Goldrute')
+			R(7418, 'Armschiene - Minderwertige Ausdauer'), R(7420, 'Brust - Minderwertige Ausdauer'), R(7421, 'Runenverzierte Kupferrute'), R(7426, 'Brust - Schwache Absorption'), R(7428, 'Armschiene - Schwache Abwehr'), R(7443, 'Brust - Schwache Intelligenz'), R(7454, 'Umhang - Schwacher Widerstand'), R(7457, 'Armschiene - Schwache Ausdauer'), R(7745, 'Zweihandwaffe - Schwacher Einschlag'), R(7748, 'Brust - Geringe Ausdauer'),
+			R(7766, 'Armschiene - Schwache Willenskraft'), R(7771, 'Umhang - Schwacher Schutz'), R(7776, 'Brust - Geringe Intelligenz'), R(7779, 'Armschiene - Schwache Beweglichkeit'), R(7782, 'Armschiene - Schwache Stärke'), R(7786, 'Waffe - Schwacher Wildtiertöter'), R(7788, 'Waffe - Schwaches Schlagen'), R(7793, 'Zweihandwaffe - Geringe Intelligenz'), R(13378, 'Schild - Schwache Ausdauer'), R(13380, 'Zweihandwaffe - Geringe Willenskraft'),
+			R(13419, 'Umhang - Schwache Beweglichkeit'), R(13421, 'Umhang - Geringer Schutz'), R(13464, 'Schild - Geringer Schutz'), R(13485, 'Schild - Geringe Willenskraft'), R(13501, 'Armschiene - Geringe Ausdauer'), R(13503, 'Waffe - Geringes Schlagen'), R(13522, 'Umhang - Geringer Schattenwiderstand'), R(13536, 'Armschiene - Geringe Stärke'), R(13538, 'Brust - Geringe Absorption'), R(13607, 'Brust - Intelligenz'),
+			R(13612, 'Handschuhe - Bergbau'), R(13617, 'Handschuhe - Kräuterkunde'), R(13620, 'Handschuhe - Angeln'), R(13622, 'Armschiene - Geringe Intelligenz'), R(13626, 'Brust - Schwache Werte'), R(13628, 'Runenverzierte Goldrute')
 			]
 		}
 	],
@@ -78,7 +78,7 @@ const DEMO_RECIPES: Record<string, KnownRecipes[]> = {
 	Brunhild: [
 		// Exportées par l'addon 0.17 : rangées par sous-section, comme dans la fenêtre du métier.
 		{ profession: 'first-aid', skill: 150, recipes: [{ ...R(3275, 'Leinenverband', 'Verbände'), reagents: [{ id: 2589, name: 'Leinenstoff', count: 1 }] }, { ...R(3276, 'Schwerer Leinenverband', 'Verbände'), reagents: [{ id: 2589, name: 'Leinenstoff', count: 2 }] }, { ...R(3277, 'Wollverband', 'Verbände'), reagents: [{ id: 2592, name: 'Wollstoff', count: 1 }] }, R(7934, 'Gegengift', 'Heilmittel')] },
-		{ profession: 'cooking', skill: 120, recipes: [R(2538, 'Gegrilltes Wolfsfleisch', 'Einfache Gerichte'), R(8604, 'Kräuterbackeier', 'Ausdauersteigerndes Essen'), R(2540, 'Gebratenes Eberfleisch', 'Stärkesteigerndes Essen')] }
+		{ profession: 'cooking', skill: 120, recipes: [R(2538, 'Verkohltes Wolfsfleisch', 'Einfache Gerichte'), R(8604, 'Kräutergebackenes Ei', 'Ausdauersteigerndes Essen'), R(2540, 'Geröstetes Eberfleisch', 'Stärkesteigerndes Essen')] }
 	]
 };
 
@@ -157,7 +157,7 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 			serverType: 'pve',
 			tagline: 'Entspannte PvE-Gilde, Raids mittwochs und sonntags',
 			description:
-				"Wir sind eine deutschsprachige Gilde von Erwachsenen, die aus Spaß am gemeinsamen Spielen zocken: Dungeons am Abend, Gruppenquests und ein Raid-Roster, das sich auf die Eröffnung der Tiefen der Jahreszeiten vorbereitet.\n\nGute Laune und Pünktlichkeit sind uns wichtiger als Leistung.",
+				"Wir sind eine deutschsprachige Gilde von Erwachsenen, die aus Spaß am gemeinsamen Spielen zocken: Dungeons am Abend, Gruppenquests und ein Raid-Roster, das sich auf die Eröffnung von Tiefengrabhügel vorbereitet.\n\nGute Laune und Pünktlichkeit sind uns wichtiger als Leistung.",
 			ambitions: ['pve', 'casual'],
 			schedule: 'Raids: mittwochs und sonntags, 21:00 – 23:30 Uhr\nDungeons und Quests: jeden Abend, nach Bedarf',
 			recruitment: { open: true, classes: ['priest', 'shaman', 'warrior'], roles: ['healer', 'tank'], text: 'Wir suchen vor allem Heiler, um das Raid-Roster zu vervollständigen.' },
@@ -274,12 +274,12 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 			.values({ requesterId: demoUserId(requester), recipeId, recipeName, profession, ...extra })
 			.run();
 	order('Thorgrim', 3277, 'Wollverband', 'first-aid', { quantity: 20, materials: true, commission: 2000, comment: 'Für den Raid am Donnerstag schicke ich dir den Stoff.', createdAt: new Date(now - 5 * 3_600_000) });
-	order('Aldren', 8604, 'Kräuterbackeier', 'cooking', { quantity: 10, materials: false, budget: 5000, status: 'quoted', quotedBy: demoUserId('Brunhild'), price: 8000, createdAt: new Date(now - 8 * 3_600_000) });
+	order('Aldren', 8604, 'Kräutergebackenes Ei', 'cooking', { quantity: 10, materials: false, budget: 5000, status: 'quoted', quotedBy: demoUserId('Brunhild'), price: 8000, createdAt: new Date(now - 8 * 3_600_000) });
 	order('Pipwick', 2330, 'Schwacher Heiltrank', 'alchemy', { quantity: 10, materials: false, price: 12_000, status: 'taken', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - DAY) });
 	order('Lysandre', 2663, 'Kupferarmschienen', 'blacksmithing', { quantity: 1, materials: true, status: 'delivered', takenBy: demoUserId('Aldren'), createdAt: new Date(now - 3 * DAY), closedAt: new Date(now - 2 * DAY), rating: 'up', ratedAt: new Date(now - 2 * DAY) });
 	// Livrées : une notée 👍 plus tôt, une à noter par Aldren (profil d'officier de la démo).
 	order('Pipwick', 3275, 'Leinenverband', 'first-aid', { quantity: 20, materials: true, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 20 * DAY), closedAt: new Date(now - 18 * DAY), rating: 'up', ratedAt: new Date(now - 18 * DAY) });
-	order('Aldren', 2329, 'Elixier der Löwenstärke', 'alchemy', { quantity: 5, materials: true, commission: 2000, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 2 * DAY), closedAt: new Date(now - DAY) });
+	order('Aldren', 2329, 'Elixier der schwachen Stärke', 'alchemy', { quantity: 5, materials: true, commission: 2000, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 2 * DAY), closedAt: new Date(now - DAY) });
 
 	APPLICANTS.forEach(([pseudo, [name, surname, race, cls, spec, role, level], answers, votes], i) => {
 		const userId = demoUserId(pseudo);
@@ -298,7 +298,7 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 		for (const [voter, value] of votes) db().insert(schema.applicationVotes).values({ applicationId: app.id, voterId: demoUserId(voter), voterName: voter, value }).run();
 	});
 
-	const roster = db().insert(schema.rosters).values({ name: 'Roster Tiefen der Jahreszeiten', description: '10er-Gruppe für die Raid-Eröffnung', visibility: 'members' }).returning().get();
+	const roster = db().insert(schema.rosters).values({ name: 'Roster Tiefengrabhügel', description: '10er-Gruppe für die Raid-Eröffnung', visibility: 'members' }).returning().get();
 	const mains = db().select().from(schema.characters).all().filter((c) => c.isMain);
 	for (const c of [...mains].sort((a, b) => b.level - a.level).slice(0, 10)) db().insert(schema.rosterMembers).values({ rosterId: roster.id, characterId: c.id }).run();
 
@@ -366,7 +366,7 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 			['Dorna', 'Ersatzbank'],
 			['Pipwick', 'Versuch']
 		]),
-		event('910000000000000002', 'Raid: Tiefen der Jahreszeiten (Eröffnung)', true, 'Ysolde', at(41, 21), 'Erster Abend im neuen Raid. Aufstellung vorläufig, wir passen sie an die Anwesenden an.', 'raid', 'barrow-deeps', 10, [
+		event('910000000000000002', 'Raid: Tiefengrabhügel (Eröffnung)', true, 'Ysolde', at(41, 21), 'Erster Abend im neuen Raid. Aufstellung vorläufig, wir passen sie an die Anwesenden an.', 'raid', 'barrow-deeps', 10, [
 			['Aldren'],
 			['Halvard'],
 			['Ysolde'],

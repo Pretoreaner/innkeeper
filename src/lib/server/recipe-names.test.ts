@@ -56,7 +56,7 @@ describe('noms français des recettes', () => {
 		createUser('en');
 		sheet('fr', 'Vinshal');
 		const dayce = sheet('en', 'Dayce');
-		applyImport(planImport(exportOf('Vinshal', 'deDE', [{ id: 7457, name: 'Verz. Armschiene (Schwache Ausdauer)' }])));
+		applyImport(planImport(exportOf('Vinshal', 'deDE', [{ id: 7457, name: 'Armschiene - Schwache Ausdauer' }])));
 		applyImport(
 			planImport(
 				exportOf('Dayce', 'enUS', [
@@ -66,7 +66,7 @@ describe('noms français des recettes', () => {
 			)
 		);
 		expect(known(dayce.id)![0].recipes).toEqual([
-			{ id: 7457, name: 'Verz. Armschiene (Schwache Ausdauer)' },
+			{ id: 7457, name: 'Armschiene - Schwache Ausdauer' },
 			{ id: 7421, name: 'Runed Copper Rod' }
 		]);
 		// Un export en anglais n'apprend rien au dictionnaire.

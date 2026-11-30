@@ -472,7 +472,7 @@ git push origin v0.9.2
 
 - Oberfläche nur in einer Sprache: im Original Französisch, in diesem Fork Deutsch.
 - Nur SQLite (Postgres später geplant).
-- Spieldaten: Die französischen Instanznamen des Originals wurden zum Start im Spiel erfasst; die deutschen Namen in diesem Fork sind teils sinngemäß übersetzt und können von den offiziellen abweichen. Raids für 2027 sind noch nicht angekündigt.
+- Spieldaten: Die französischen Instanznamen des Originals wurden zum Start im Spiel erfasst. Die deutschen Namen in diesem Fork (Instanzen, Raids, Völker, Berufe, Händlermaterialien, Demo-Rezepte) sind mit Wowhead (`wowhead.com/forever/de`) und den deutschen Blizzard-Artikeln abgeglichen (Stand 30.11.2026). Raids für 2027 sind noch nicht angekündigt.
 - Der Tab Gildenberufe von Forever listet zwar die Berufe jedes Mitglieds, aber mit Stufe 1 für alle: Er fügt Berufe hinzu, senkt aber nie eine bekannte Stufe. Die echten Stufen kommen von Battle.net oder aus dem Export des Charakters selbst.
 
 ---

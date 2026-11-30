@@ -146,18 +146,18 @@ export const RACES: readonly Race[] = [
 	{ id: 'dwarf', name: 'Zwerg', faction: 'alliance', classes: ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'shaman'] },
 	{ id: 'gnome', name: 'Gnom', faction: 'alliance', classes: ['warrior', 'rogue', 'priest', 'mage', 'warlock'] },
 	{ id: 'night-elf', name: 'Nachtelf', faction: 'alliance', classes: ['warrior', 'hunter', 'rogue', 'priest', 'druid'] },
-	{ id: 'skyborne-alliance', name: 'Eolide des Hohen Ordens', faction: 'alliance', classes: ['warrior', 'hunter', 'rogue', 'druid', 'mage'] },
+	{ id: 'skyborne-alliance', name: 'Himmelsgeborene des Hohen Ordens', faction: 'alliance', classes: ['warrior', 'hunter', 'rogue', 'druid', 'mage'] },
 	{ id: 'orc', name: 'Orc', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'shaman', 'warlock', 'mage'] },
 	{ id: 'tauren', name: 'Tauren', faction: 'horde', classes: ['warrior', 'hunter', 'shaman', 'druid'] },
 	{ id: 'troll', name: 'Troll', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'priest', 'mage', 'shaman', 'warlock'] },
 	{ id: 'undead', name: 'Untoter', faction: 'horde', classes: ['warrior', 'rogue', 'priest', 'mage', 'warlock', 'paladin'] },
-	{ id: 'skyborne-horde', name: 'Eolide der Windformer', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'druid', 'shaman'] }
+	{ id: 'skyborne-horde', name: 'Himmelsgeborene Windformer', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'druid', 'shaman'] }
 ];
 
 // Métiers principaux (2 au maximum par perso) et secondaires (sans limite).
 // skillLine : identifiant de la compétence dans le jeu, indépendant de la langue (export de l'addon).
 export const PROFESSIONS = [
-	{ id: 'alchemy', skillLine: 171, name: 'Alchemie', secondary: false },
+	{ id: 'alchemy', skillLine: 171, name: 'Alchimie', secondary: false },
 	{ id: 'blacksmithing', skillLine: 164, name: 'Schmiedekunst', secondary: false },
 	{ id: 'enchanting', skillLine: 333, name: 'Verzauberkunst', secondary: false },
 	{ id: 'engineering', skillLine: 202, name: 'Ingenieurskunst', secondary: false },
@@ -253,37 +253,37 @@ export interface Instance {
  * créées. Tranches de niveau d'après Blizzard pour les nouveautés.
  */
 export const INSTANCES: readonly Instance[] = [
-	{ id: 'ragefire', name: 'Der Flammenschlund', kind: 'dungeon', size: 5, levels: [13, 18] },
-	{ id: 'hall-of-thanes', name: 'Die Halle der Thane', kind: 'dungeon', size: 5, levels: [13, 18], isNew: true },
-	{ id: 'ruins-of-lordaeron', name: 'Ruinen von Lordaeron', kind: 'dungeon', size: 5, levels: [15, 20], isNew: true },
+	{ id: 'ragefire', name: "Ragefireabgrund", kind: 'dungeon', size: 5, levels: [13, 18] },
+	{ id: 'hall-of-thanes', name: "Die Halle der Thanen", kind: 'dungeon', size: 5, levels: [13, 18], isNew: true },
+	{ id: 'ruins-of-lordaeron', name: "Die Ruinen von Lordaeron", kind: 'dungeon', size: 5, levels: [15, 20], isNew: true },
 	{ id: 'wailing-caverns', name: 'Die Höhlen des Wehklagens', kind: 'dungeon', size: 5, levels: [17, 24] },
 	{ id: 'deadmines', name: 'Die Todesminen', kind: 'dungeon', size: 5, levels: [17, 26] },
-	{ id: 'shadowfang', name: "Burg Schattenfang", kind: 'dungeon', size: 5, levels: [22, 30] },
-	{ id: 'blackfathom', name: 'Die Tiefschwarze Grotte', kind: 'dungeon', size: 5, levels: [24, 32] },
+	{ id: 'shadowfang', name: "Burg Shadowfang", kind: 'dungeon', size: 5, levels: [22, 30] },
+	{ id: 'blackfathom', name: "Blackfathom-Tiefe", kind: 'dungeon', size: 5, levels: [24, 32] },
 	{ id: 'stockade', name: 'Das Verlies', kind: 'dungeon', size: 5, levels: [24, 32] },
-	{ id: 'excavation-site', name: 'Ausgrabungen: Sumpfland', kind: 'dungeon', size: 5, levels: [24, 29], isNew: true },
-	{ id: 'city-of-dalaran', name: 'Die Stadt Dalaran', kind: 'dungeon', size: 5, levels: [28, 33], isNew: true },
+	{ id: 'excavation-site', name: "Ausgrabungsstätte: Sumpfland", kind: 'dungeon', size: 5, levels: [24, 29], isNew: true },
+	{ id: 'city-of-dalaran', name: "Dalaran", kind: 'dungeon', size: 5, levels: [28, 33], isNew: true },
 	{ id: 'gnomeregan', name: 'Gnomeregan', kind: 'dungeon', size: 5, levels: [29, 38] },
-	{ id: 'razorfen-kraul', name: 'Der Kral der Klingenhauer', kind: 'dungeon', size: 5, levels: [29, 38] },
+	{ id: 'razorfen-kraul', name: "Der Kral von Razorfen", kind: 'dungeon', size: 5, levels: [29, 38] },
 	{ id: 'scarlet-monastery', name: 'Das Scharlachrote Kloster', kind: 'dungeon', size: 5, levels: [34, 45] },
 	{ id: 'drowned-city', name: 'Die Versunkene Stadt', kind: 'dungeon', size: 5, levels: [35, 40], isNew: true },
-	{ id: 'razorfen-downs', name: 'Die Hügel der Klingenhauer', kind: 'dungeon', size: 5, levels: [37, 46] },
-	{ id: 'kroldok-stronghold', name: "Bastion Krol'dok", kind: 'dungeon', size: 5, levels: [40, 45], isNew: true },
+	{ id: 'razorfen-downs', name: "Die Hügel von Razorfen", kind: 'dungeon', size: 5, levels: [37, 46] },
+	{ id: 'kroldok-stronghold', name: "Feste Krol'dok", kind: 'dungeon', size: 5, levels: [40, 45], isNew: true },
 	{ id: 'uldaman', name: 'Uldaman', kind: 'dungeon', size: 5, levels: [41, 51] },
 	{ id: 'zulfarrak', name: "Zul'Farrak", kind: 'dungeon', size: 5, levels: [44, 54] },
 	{ id: 'maraudon', name: 'Maraudon', kind: 'dungeon', size: 5, levels: [46, 55] },
 	{ id: 'alcaz-island-prison', name: "Gefängnis von Alcaz", kind: 'dungeon', size: 5, levels: [48, 53], isNew: true },
 	{ id: 'sunken-temple', name: "Der Tempel von Atal'Hakkar", kind: 'dungeon', size: 5, levels: [50, 56] },
-	{ id: 'blackrock-depths', name: 'Die Schwarzfelstiefen', kind: 'dungeon', size: 5, levels: [52, 60] },
-	{ id: 'lower-blackrock', name: 'Untere Schwarzfelsspitze', kind: 'dungeon', size: 5, levels: [55, 60] },
+	{ id: 'blackrock-depths', name: "Blackrocktiefen", kind: 'dungeon', size: 5, levels: [52, 60] },
+	{ id: 'lower-blackrock', name: "Untere Blackrockspitze", kind: 'dungeon', size: 5, levels: [55, 60] },
 	{ id: 'dire-maul', name: 'Düsterbruch', kind: 'dungeon', size: 5, levels: [55, 60] },
-	{ id: 'blackmaw-hold', name: 'Hort der Schwarzschlunde', kind: 'dungeon', size: 5, levels: [55, 60], isNew: true },
+	{ id: 'blackmaw-hold', name: "Die Schwarzschlundfeste", kind: 'dungeon', size: 5, levels: [55, 60], isNew: true },
 	{ id: 'stratholme', name: 'Stratholme', kind: 'dungeon', size: 5, levels: [58, 60] },
 	{ id: 'scholomance', name: 'Scholomance', kind: 'dungeon', size: 5, levels: [58, 60] },
 	{ id: 'shapers-terrace', name: 'Die Terrasse des Formers', kind: 'dungeon', size: 5, levels: [58, 60], isNew: true },
 	// Donjon à 10 dans le Classic d'origine ; pas annoncé comme raid dans Forever.
-	{ id: 'upper-blackrock', name: 'Obere Schwarzfelsspitze', kind: 'dungeon', size: 10, levels: [58, 60] },
-	{ id: 'barrow-deeps', name: 'Tiefen der Jahreszeiten', kind: 'raid', size: 10, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
+	{ id: 'upper-blackrock', name: "Obere Blackrockspitze", kind: 'dungeon', size: 10, levels: [58, 60] },
+	{ id: 'barrow-deeps', name: "Tiefengrabhügel", kind: 'raid', size: 10, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
 	{ id: 'hyjal-summit', name: "Hyjalgipfel", kind: 'raid', size: 20, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
 	{ id: 'onyxia', name: "Onyxias Hort", kind: 'raid', size: 40, levels: [60, 60], opensOn: '2026-12-09' }
 ];
