@@ -1,6 +1,6 @@
 # Innkeeper – deutsche Fassung (Fork)
 
-Dieser Branch `deutsch` ist eine deutsche Übersetzung von [Innkeeper](https://github.com/fmplaw/innkeeper)
+Dieser Fork ist eine deutsche Übersetzung von [Innkeeper](https://github.com/fmplaw/innkeeper)
 (Version 0.17.1, Stand 15.11.2026). Die Weboberfläche, Fehlermeldungen, Discord-Bot-Nachrichten und
 Spieldaten (Klassen, Völker, Berufe, Instanzen) sind auf Deutsch.
 
@@ -20,15 +20,14 @@ InnkeeperSync für Windows und das Ingame-Addon (beide kommen weiter vom Origina
 ## Installation
 
 ```bash
-git clone <URL-deines-Forks> /opt/innkeeper
+git clone https://github.com/Pretoreaner/innkeeper.git /opt/innkeeper
 cd /opt/innkeeper
-git checkout deutsch
 cat > .env <<'EOF'
 ORIGIN=https://innkeeper.deinedomain.de
 ADDRESS_HEADER=X-Forwarded-For
 XFF_DEPTH=1
 BODY_SIZE_LIMIT=6M
-PUBLIC_SOURCE_URL=<URL-deines-Forks>
+PUBLIC_SOURCE_URL=https://github.com/Pretoreaner/innkeeper
 EOF
 docker compose build
 docker compose up -d

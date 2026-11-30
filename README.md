@@ -1,421 +1,439 @@
+> **Hinweis zu diesem Fork:** Dies ist die **deutsche Fassung** von **Innkeeper**. Das Original-Projekt stammt von
+> **[fmplaw](https://github.com/fmplaw)** und wird auf Französisch entwickelt:
+> **[github.com/fmplaw/innkeeper](https://github.com/fmplaw/innkeeper)**. Alle Rechte und der Dank für die Entwicklung
+> gehören dem Original-Autor. Dieser Fork übersetzt Weboberfläche, Server- und Bot-Texte sowie diese README ins Deutsche
+> (Basis: Version 0.17.1). Was im Fork geändert wurde, steht in [README.de.md](README.de.md). Fehler in der Übersetzung
+> bitte hier melden, Fehler in der Software selbst beim [Original-Projekt](https://github.com/fmplaw/innkeeper/issues).
+
 <p align="center">
   <img src="docs/images/innkeeper.svg" alt="" width="112">
 </p>
 
 <h1 align="center">Innkeeper</h1>
 
-<p align="center"><em>Pose ta pierre de foyer : le point de ralliement de ta guilde.</em></p>
+<p align="center"><em>Setz deinen Ruhestein: der Treffpunkt deiner Gilde.</em></p>
 
 <p align="center">
-  <a href="LICENSE">Licence AGPL v3</a> ·
-  <a href="docs/GUIDE.md">Guide d'utilisation</a> ·
-  <a href="CHANGELOG.md">Journal des modifications</a>
+  <a href="LICENSE">Lizenz AGPL v3</a> ·
+  <a href="docs/GUIDE.md">Benutzerhandbuch (Französisch)</a> ·
+  <a href="CHANGELOG.md">Änderungsprotokoll (Französisch)</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/accueil.png" alt="Page d'accueil d'une guilde de démonstration : présentation, recrutement ouvert et répartition des rôles et des classes" width="820">
+  <img src="docs/images/accueil.png" alt="Startseite einer Demo-Gilde: Vorstellung, offene Rekrutierung und Verteilung der Rollen und Klassen" width="820">
 </p>
 
-**Innkeeper** est un portail de guilde auto-hébergeable pour **World of Warcraft: Forever**, construit autour de Discord et de Raid-Helper. Une instance correspond à une guilde (Alliance, Horde ou multi-faction, sur un serveur JcJ, JcE, JdR ou Hardcore). Les joueurs se connectent avec Discord ; leurs droits découlent de leurs rôles sur le serveur de la guilde.
+**Innkeeper** ist ein selbst hostbares Gildenportal für **World of Warcraft: Forever**, aufgebaut rund um Discord und Raid-Helper. Eine Instanz entspricht einer Gilde (Allianz, Horde oder fraktionsübergreifend, auf einem PvP-, PvE-, RP- oder Hardcore-Server). Die Spieler melden sich mit Discord an; ihre Rechte ergeben sich aus ihren Rollen auf dem Discord-Server der Gilde.
 
-- **Fiches de persos** tenues par chaque joueur : main et rerolls, double spécialisation, métiers avec niveau, intérêts PvE/PvP.
-- **Roster** filtrable et triable, répartition par classe et par rôle, **rosters** composés par les officiers (équipe de raid, PvP…).
-- **Sorties** pilotées dans [Raid-Helper](https://raid-helper.dev) : création depuis le site (officielles et proposées par les membres), médaillon par type (quêtes, donjon, raid, PvP, farm), inscription depuis le site, composition, comparaison avec un roster, banc.
-- **Commandes de craft** : un membre commande une recette connue d'un artisan (commission offerte, ou prix proposé par l'artisan et accepté par le demandeur), le bot l'annonce dans un salon Discord et met son message à jour quand elle est prise, livrée ou annulée ; mention sur Discord pour les artisans qui le souhaitent. Avis du demandeur après la livraison (👍 public, 👎 avec explication visible de l'artisan et des officiers) et artisans les plus actifs (commandes livrées sur 30 jours). Composants de chaque recette (addon) et coût estimé à l'hôtel des ventes de la guilde, lu sur l'API Battle.net toutes les heures.
-- **Artisans** : persos par métier avec leurs recettes connues (exportées par l'addon, rangées par sous-section comme dans la fenêtre du métier en jeu), recherche « qui connaît cette recette ? », un clic sur une recette ouvre sa commande (adressée à l'artisan depuis sa page), icône vers Wowhead ; en option, bulles au survol et icône du jeu devant chaque recette. Noms des recettes en français, même exportées d'un jeu en anglais (traduction via Wowhead côté serveur).
-- **Charte et règlement** rédigés dans l'admin, publiés pour tous et à accepter pour postuler.
-- **Addons conseillés** par la guilde : indispensables, requis en raid, recommandés, confort, avec le public visé (classes, rôles) et les liens CurseForge et Wago.
-- **Recrutement** : candidature en ligne, avis des officiers, entrée sur le serveur Discord et rôle d'arrivée posés par le bot, suivi des nouveaux membres.
-- **Import des données du jeu** : par l'**API Battle.net** toutes les 3 heures (registre de guilde avec les noms complets, niveaux, métiers, dernière connexion), et par un addon pour les recettes, à la main ou automatiquement avec l'application InnkeeperSync pour PC.
-- **Statistiques pour les officiers** : composition par classe et par rôle face au recrutement, métiers et meilleurs artisans, niveaux, intérêts, activité, fiches à compléter.
-- **Administration** sans éditer de fichiers : assistant d'installation, profil de guilde, rôles, journal des actions.
-- **Aux couleurs de la guilde** : palette de fond selon la faction (bruns chauds pour la Horde, bleu nuit pour l'Alliance, anthracite pour une guilde multi-faction), couleur d'accent, logo, bannière et icônes de classe au choix (aucune image de Blizzard n'est fournie).
+> Die Screenshots stammen aus dem Original und zeigen die französische Oberfläche.
 
-Le guide d'utilisation (membres et officiers) est dans [docs/GUIDE.md](docs/GUIDE.md).
+- **Charaktereinträge**, die jeder Spieler selbst pflegt: Main und Twinks, Doppelspezialisierung, Berufe mit Stufe, PvE-/PvP-Interessen.
+- **Roster**, filter- und sortierbar, Verteilung nach Klasse und Rolle, von den Offizieren zusammengestellte **Roster** (Raidteam, PvP…).
+- **Termine**, gesteuert über [Raid-Helper](https://raid-helper.dev): Erstellung über die Seite (offizielle und von Mitgliedern vorgeschlagene), Symbol je Typ (Quests, Dungeon, Raid, PvP, Farmen), Anmeldung über die Seite, Aufstellung, Vergleich mit einem Roster, Ersatzbank.
+- **Handwerksaufträge**: Ein Mitglied bestellt ein Rezept, das ein Handwerker kennt (angebotene Provision oder vom Handwerker vorgeschlagener und vom Auftraggeber angenommener Preis). Der Bot kündigt den Auftrag in einem Discord-Kanal an und aktualisiert seine Nachricht, wenn er angenommen, geliefert oder storniert wird; Erwähnung auf Discord für Handwerker, die das möchten. Bewertung durch den Auftraggeber nach der Lieferung (👍 öffentlich, 👎 mit Erklärung, sichtbar für den Handwerker und die Offiziere) und aktivste Handwerker (gelieferte Aufträge der letzten 30 Tage). Materialien jedes Rezepts (Addon) und geschätzte Kosten im Auktionshaus der Gilde, stündlich über die Battle.net-API gelesen.
+- **Handwerker**: Charaktere nach Beruf mit ihren bekannten Rezepten (vom Addon exportiert, nach Unterabschnitten sortiert wie im Berufsfenster im Spiel), Suche „Wer kennt dieses Rezept?“, ein Klick auf ein Rezept öffnet den Auftrag (von seiner Seite aus direkt an den Handwerker), Symbol mit Link zu Wowhead; optional Tooltips beim Überfahren und Spielsymbol vor jedem Rezept. Rezeptnamen in diesem Fork auf Deutsch, auch wenn sie aus einem anderssprachigen Spiel exportiert wurden (Übersetzung über Wowhead auf dem Server).
+- **Gildenregeln und Satzung**, in der Verwaltung verfasst, für alle veröffentlicht und für eine Bewerbung zu akzeptieren.
+- **Von der Gilde empfohlene Addons**: unverzichtbar, für Raids nötig, empfohlen, Komfort, mit Zielgruppe (Klassen, Rollen) und Links zu CurseForge und Wago.
+- **Rekrutierung**: Online-Bewerbung, Meinungen der Offiziere, Beitritt zum Discord-Server und Ankunftsrolle durch den Bot, Begleitung neuer Mitglieder.
+- **Import der Spieldaten**: über die **Battle.net-API** alle 3 Stunden (Gildenverzeichnis mit vollständigen Namen, Stufen, Berufe, letzte Anmeldung) und über ein Addon für die Rezepte, von Hand oder automatisch mit der PC-App InnkeeperSync.
+- **Statistiken für die Offiziere**: Aufstellung nach Klasse und Rolle im Vergleich zur Rekrutierung, Berufe und beste Handwerker, Stufen, Interessen, Aktivität, unvollständige Einträge.
+- **Verwaltung** ohne Dateien zu bearbeiten: Installationsassistent, Gildenprofil, Rollen, Protokoll der Aktionen.
+- **In den Farben der Gilde**: Hintergrundpalette je nach Fraktion (warme Brauntöne für die Horde, Nachtblau für die Allianz, Anthrazit für eine fraktionsübergreifende Gilde), Akzentfarbe, Logo, Banner und Klassensymbole nach Wahl (es werden keine Bilder von Blizzard mitgeliefert).
 
-### Aperçu
+Das Benutzerhandbuch (Mitglieder und Offiziere) liegt in [docs/GUIDE.md](docs/GUIDE.md) (nur auf Französisch).
 
-Captures prises sur une guilde de démonstration fictive.
+### Vorschau
+
+Screenshots einer fiktiven Demo-Gilde (Originalversion, französische Oberfläche).
 
 | | |
 |---|---|
-| ![Roster de la guilde avec filtres et répartition par rôle et par classe](docs/images/roster.png) | ![Liste des sorties officielles et des sorties proposées par les membres](docs/images/sorties.png) |
-| **Roster** : filtres, répartition, badge « en jeu » venu de l'addon. | **Sorties** : officielles et proposées par les membres, tirées de Raid-Helper. |
-| ![Composition d'un raid de 10 : inscrits par rôle, classes présentes, banc, retards et absences](docs/images/sortie.png) | ![Candidature avec les réponses du candidat, les avis des officiers et la décision](docs/images/candidature.png) |
-| **Une sortie** : composition par rôle et par classe, banc, inscription depuis le site. | **Une candidature** : réponses, avis des officiers, décision. |
+| ![Gilden-Roster mit Filtern und Verteilung nach Rolle und Klasse](docs/images/roster.png) | ![Liste der offiziellen und der von Mitgliedern vorgeschlagenen Termine](docs/images/sorties.png) |
+| **Roster**: Filter, Verteilung, Abzeichen „im Spiel“ aus dem Addon. | **Termine**: offizielle und von Mitgliedern vorgeschlagene, aus Raid-Helper. |
+| ![Aufstellung eines 10er-Raids: Angemeldete nach Rolle, vorhandene Klassen, Ersatzbank, Verspätungen und Abwesenheiten](docs/images/sortie.png) | ![Bewerbung mit den Antworten des Bewerbers, den Meinungen der Offiziere und der Entscheidung](docs/images/candidature.png) |
+| **Ein Termin**: Aufstellung nach Rolle und Klasse, Ersatzbank, Anmeldung über die Seite. | **Eine Bewerbung**: Antworten, Meinungen der Offiziere, Entscheidung. |
 
 <p align="center">
-  <img src="docs/images/statistiques.png" alt="Statistiques des officiers : rôles des mains, niveaux, intérêts, tableau des classes par rôle, métiers et meilleurs artisans" width="820"><br>
-  <em>Statistiques des officiers : les manques sautent aux yeux (classes sans main, métiers sans artisan, rôles recherchés).</em>
+  <img src="docs/images/statistiques.png" alt="Statistiken der Offiziere: Rollen der Mains, Stufen, Interessen, Tabelle der Klassen nach Rolle, Berufe und beste Handwerker" width="820"><br>
+  <em>Statistiken der Offiziere: Lücken fallen sofort auf (Klassen ohne Main, Berufe ohne Handwerker, gesuchte Rollen).</em>
 </p>
 
 <p align="center">
-  <img src="docs/images/mobile.png" alt="Page d'une sortie sur téléphone, avec le formulaire d'inscription" width="260"><br>
-  <em>Sur téléphone</em>
+  <img src="docs/images/mobile.png" alt="Seite eines Termins auf dem Handy, mit dem Anmeldeformular" width="260"><br>
+  <em>Auf dem Handy</em>
 </p>
 
 ---
 
-## Sommaire
+## Inhalt
 
-1. [Architecture](#architecture)
-2. [Choix techniques](#choix-techniques)
+1. [Architektur](#architektur)
+2. [Technische Entscheidungen](#technische-entscheidungen)
 3. [Installation](#installation)
-4. [Configuration Discord](#configuration-discord)
-5. [Raid-Helper et sorties](#raid-helper-et-sorties)
+4. [Discord-Konfiguration](#discord-konfiguration)
+5. [Raid-Helper und Termine](#raid-helper-und-termine)
 6. [Battle.net](#battlenet)
 7. [Addon InnkeeperSync](#addon-innkeepersync)
-8. [Sécurité et données personnelles](#sécurité-et-données-personnelles)
-9. [Exploitation](#exploitation)
-10. [Mode démo](#mode-démo)
-11. [Développement](#développement)
-12. [Limites connues](#limites-connues)
-13. [Licence](#licence)
+8. [Sicherheit und personenbezogene Daten](#sicherheit-und-personenbezogene-daten)
+9. [Betrieb](#betrieb)
+10. [Demo-Modus](#demo-modus)
+11. [Entwicklung](#entwicklung)
+12. [Bekannte Einschränkungen](#bekannte-einschränkungen)
+13. [Lizenz](#lizenz)
 
 ---
 
-## Architecture
+## Architektur
 
 ```
-                      Navigateur des joueurs
+                      Browser der Spieler
                                │ HTTPS
                      ┌─────────▼──────────┐
-                     │  Reverse proxy     │  (Traefik, Caddy, nginx…)
+                     │  Reverse Proxy     │  (Traefik, Caddy, nginx…)
                      └─────────┬──────────┘
                                │ HTTP :3000
 ┌──────────────────────────────▼───────────────────────────────┐
-│ Conteneur « site » (Node 22, SvelteKit + adapter-node)       │
+│ Container „site“ (Node 22, SvelteKit + adapter-node)         │
 │                                                              │
-│  Pages et formulaires ── Auth.js (OAuth Discord, session JWT)│
-│  Modules serveur ─────── Drizzle ORM ── SQLite (/data)       │
+│  Seiten und Formulare ── Auth.js (Discord-OAuth, JWT-Sitzung)│
+│  Servermodule ────────── Drizzle ORM ── SQLite (/data)       │
 │     │            │                │                          │
 └─────┼────────────┼────────────────┼──────────────────────────┘
       │            │                │
       ▼            ▼                ▼
- API Discord   API Raid-Helper   Fichier de l'addon (déposé
- (OAuth + bot   (lecture publique  par un officier, lu sans
-  en REST)       + clé du serveur)  être exécuté)
+ Discord-API   Raid-Helper-API    Datei des Addons (von einem
+ (OAuth + Bot   (öffentliches      Offizier hochgeladen, gelesen,
+  per REST)      Lesen + Server-    ohne ausgeführt zu werden)
+                 schlüssel)
 ```
 
-### Pile
+### Stack
 
-| Élément | Choix |
+| Element | Wahl |
 |---|---|
-| Application | SvelteKit 2 (Svelte 5, runes), TypeScript, `adapter-node` |
-| Base de données | SQLite (`better-sqlite3`) via Drizzle ORM, migrations versionnées dans `drizzle/` |
-| Authentification | Auth.js (`@auth/sveltekit`), fournisseur Discord, session JWT |
-| Validation | zod |
+| Anwendung | SvelteKit 2 (Svelte 5, Runes), TypeScript, `adapter-node` |
+| Datenbank | SQLite (`better-sqlite3`) über Drizzle ORM, versionierte Migrationen in `drizzle/` |
+| Authentifizierung | Auth.js (`@auth/sveltekit`), Anbieter Discord, JWT-Sitzung |
+| Validierung | zod |
 | Tests | Vitest |
-| Livraison | Image Docker unique (amd64 et arm64), publiée par la CI GitHub sur GHCR |
+| Auslieferung | Ein einziges Docker-Image (amd64 und arm64), im Original von der GitHub-CI auf GHCR veröffentlicht |
 
-### Organisation du code
+### Code-Aufbau
 
 ```
 src/
-├── hooks.server.ts         assistant d'installation, Auth.js, session (joueur, candidat, admin local)
-├── auth.ts                 configuration Auth.js, lue en base (Discord configurable sans redémarrage)
+├── hooks.server.ts         Installationsassistent, Auth.js, Sitzung (Spieler, Bewerber, lokaler Admin)
+├── auth.ts                 Auth.js-Konfiguration, aus der Datenbank gelesen (Discord ohne Neustart konfigurierbar)
 ├── lib/
-│   ├── game/forever.ts     données de jeu Forever (races, classes, spés, métiers, instances, Raid-Helper)
-│   ├── activities.ts       types de sortie (donjon, raid, quêtes…) et réglages par défaut
-│   ├── components/         composants partagés
-│   └── server/             logique serveur
-│       ├── db/schema.ts    schéma de la base
-│       ├── settings.ts     réglages de l'instance (table settings)
-│       ├── bot.ts          appels REST du bot Discord
-│       ├── raidhelper.ts   API Raid-Helper
-│       ├── outings.ts      sorties : modèles, règles, dates, liste
-│       ├── signups.ts      inscriptions depuis le site
-│       ├── recruitment.ts  candidatures, arrivée des recrues
-│       ├── game-import.ts  import de l'export de l'addon
-│       ├── stats.ts        chiffres publics de l'accueil, statistiques des officiers
+│   ├── game/forever.ts     Forever-Spieldaten (Völker, Klassen, Spezialisierungen, Berufe, Instanzen, Raid-Helper)
+│   ├── activities.ts       Termintypen (Dungeon, Raid, Quests…) und Standardeinstellungen
+│   ├── components/         gemeinsame Komponenten
+│   └── server/             Serverlogik
+│       ├── db/schema.ts    Datenbankschema
+│       ├── settings.ts     Einstellungen der Instanz (Tabelle settings)
+│       ├── bot.ts          REST-Aufrufe des Discord-Bots
+│       ├── raidhelper.ts   Raid-Helper-API
+│       ├── outings.ts      Termine: Vorlagen, Regeln, Daten, Liste
+│       ├── signups.ts      Anmeldungen über die Seite
+│       ├── recruitment.ts  Bewerbungen, Ankunft der Neulinge
+│       ├── game-import.ts  Import des Addon-Exports
+│       ├── stats.ts        öffentliche Zahlen der Startseite, Statistiken der Offiziere
 │       └── …
-└── routes/                 pages (fr) : /persos, /roster, /sorties, /admin/…
-addon/InnkeeperSync/        addon d'export pour le jeu (Lua)
-drizzle/                    migrations SQL
-scripts/backup.mjs          sauvegarde à chaud de la base
+└── routes/                 Seiten (URL-Pfade französisch): /persos, /roster, /sorties, /admin/…
+addon/InnkeeperSync/        Export-Addon für das Spiel (Lua)
+drizzle/                    SQL-Migrationen
+scripts/backup.mjs          Live-Sicherung der Datenbank
 ```
 
-### Deux niveaux de données
+### Zwei Datenebenen
 
-- **Données de jeu Forever** (`src/lib/game/forever.ts`) : races et factions, types de serveur, combinaisons race × classe, spés et rôles, métiers, donjons et raids, correspondance avec le modèle Raid-Helper `wowforever`. **Communes à toutes les instances**, versionnées dans le dépôt, mises à jour par le projet quand Blizzard change le jeu.
-- **Configuration de la guilde** (table `settings`) : connexion Discord, rôles et permissions, profil, recrutement, Raid-Helper. **Propre à chaque instance**, modifiée depuis l'interface d'administration.
+- **Forever-Spieldaten** (`src/lib/game/forever.ts`): Völker und Fraktionen, Servertypen, Kombinationen Volk × Klasse, Spezialisierungen und Rollen, Berufe, Dungeons und Raids, Zuordnung zur Raid-Helper-Vorlage `wowforever`. **Gemeinsam für alle Instanzen**, im Repository versioniert, vom Projekt aktualisiert, wenn Blizzard das Spiel ändert.
+- **Konfiguration der Gilde** (Tabelle `settings`): Discord-Verbindung, Rollen und Berechtigungen, Profil, Rekrutierung, Raid-Helper. **Eigen für jede Instanz**, über die Verwaltungsoberfläche geändert.
 
 ---
 
-## Choix techniques
+## Technische Entscheidungen
 
-| Décision | Raison |
+| Entscheidung | Grund |
 |---|---|
-| **Une instance par guilde**, pas de multi-guilde | Simplicité, données isolées, chaque guilde maîtrise son hébergement. |
-| **SQLite** | Un seul fichier à sauvegarder, aucune base à administrer ; largement suffisant pour une guilde. |
-| **SvelteKit 2** (et non 3) | `@auth/sveltekit` 1.x ne supporte pas encore SvelteKit 3. |
-| **Configuration en base**, `.env` réduit à `ORIGIN` | Une guilde s'installe sans éditer de fichiers ; Discord se reconfigure sans redémarrer. |
-| **Connexion uniquement par Discord** (+ un compte admin local de secours) | Les guildes vivent déjà sur Discord ; les droits suivent les rôles du serveur. |
-| **Bot en REST uniquement**, sans connexion permanente | Rien à maintenir en ligne ; le bot apparaît hors ligne, c'est normal. Le site l'appelle seulement quand il en a besoin. |
-| **Raid-Helper reste la source des inscriptions** | Les joueurs l'utilisent déjà ; le site le pilote (création, inscription, modification) au lieu de le réimplémenter. |
-| **Relecture après chaque écriture Raid-Helper** | Ses réponses ne sont pas fiables (200 avec un statut inattendu, 400 alors que la modification est faite) : le site vérifie l'état réel. |
-| **Addon d'export plutôt que l'API Blizzard** | On ne sait pas si Forever sera exposé dans l'API publique, ni comment sans royaumes ; l'API Classic ne donne pas les métiers. |
-| **Aucune donnée Blizzard livrée** (images d'instances) | Questions de droits : chaque guilde dépose ses propres images. |
-| **Tests à chaque construction d'image** | Une image ne sort pas si un test échoue. |
+| **Eine Instanz pro Gilde**, kein Multi-Gilden-Betrieb | Einfachheit, getrennte Daten, jede Gilde hat ihr Hosting selbst in der Hand. |
+| **SQLite** | Nur eine Datei zu sichern, keine Datenbank zu verwalten; für eine Gilde mehr als ausreichend. |
+| **SvelteKit 2** (nicht 3) | `@auth/sveltekit` 1.x unterstützt SvelteKit 3 noch nicht. |
+| **Konfiguration in der Datenbank**, `.env` auf `ORIGIN` reduziert | Eine Gilde lässt sich ohne Dateibearbeitung installieren; Discord lässt sich ohne Neustart umkonfigurieren. |
+| **Anmeldung nur über Discord** (+ ein lokales Notfall-Admin-Konto) | Gilden leben ohnehin auf Discord; die Rechte folgen den Rollen des Servers. |
+| **Bot nur per REST**, ohne dauerhafte Verbindung | Nichts muss online gehalten werden; der Bot erscheint offline, das ist normal. Die Seite ruft ihn nur auf, wenn sie ihn braucht. |
+| **Raid-Helper bleibt die Quelle der Anmeldungen** | Die Spieler nutzen es bereits; die Seite steuert es (Erstellung, Anmeldung, Änderung), statt es nachzubauen. |
+| **Erneutes Lesen nach jedem Schreiben in Raid-Helper** | Seine Antworten sind nicht verlässlich (200 mit unerwartetem Status, 400, obwohl die Änderung erfolgt ist): Die Seite prüft den tatsächlichen Zustand. |
+| **Export-Addon statt der Blizzard-API** | Unklar, ob und wie Forever ohne Realms in der öffentlichen API erscheint; die Classic-API liefert keine Berufe. |
+| **Keine Blizzard-Daten mitgeliefert** (Instanzbilder) | Rechtliche Gründe: Jede Gilde lädt ihre eigenen Bilder hoch. |
+| **Tests bei jedem Image-Build** | Ein Image entsteht nicht, wenn ein Test fehlschlägt. |
 
 ---
 
 ## Installation
 
-### Prérequis
+### Voraussetzungen
 
-- Docker (et Docker Compose).
-- Un nom de domaine et un reverse proxy en HTTPS devant le conteneur.
-- Un serveur Discord dont tu es administrateur (ou l'aide de son administrateur).
+- Docker (und Docker Compose).
+- Ein Domainname und ein HTTPS-Reverse-Proxy vor dem Container.
+- Ein Discord-Server, auf dem du Administrator bist (oder die Hilfe seines Administrators).
 
-### Démarrage
+### Start
 
-1. Dans un dossier vide, récupère le `docker-compose.yml` et crée un fichier `.env` avec l'adresse publique du site, sans slash final :
+> **Dieser Fork:** Es gibt kein fertiges Image der deutschen Fassung. `docker-compose.yml` baut das Image direkt aus dem Quellcode.
+
+1. Repository klonen und eine `.env` mit der öffentlichen Adresse der Seite anlegen, ohne Schrägstrich am Ende:
    ```sh
-   curl -O https://raw.githubusercontent.com/fmplaw/innkeeper/main/docker-compose.yml
-   echo "ORIGIN=https://guilde.mondomaine.fr" > .env
+   git clone https://github.com/Pretoreaner/innkeeper.git
+   cd innkeeper
+   echo "ORIGIN=https://gilde.meinedomain.de" > .env
    ```
-   Le fichier utilise l'image publiée de la dernière version (`ghcr.io/fmplaw/innkeeper:X.Y.Z`, amd64 et arm64) : rien à construire. Pour partir des sources, clone le dépôt et remplace la ligne `image:` par `build: .`.
-2. Lance le conteneur :
+   Im Original lädt man nur die `docker-compose.yml` herunter und nutzt das veröffentlichte Image `ghcr.io/fmplaw/innkeeper:X.Y.Z` (französische Oberfläche).
+2. Image bauen und den Container starten:
    ```sh
+   docker compose build
    docker compose up -d
    ```
-3. Récupère le **code d'installation** dans les logs :
+3. Den **Installationscode** aus den Logs holen:
    ```sh
    docker compose logs site
    ```
-4. Ouvre `<ORIGIN>/installation` et suis l'assistant :
-   - **compte admin local** : il configure l'instance et reste disponible en secours si Discord ne répond plus. D'autres admins peuvent être ajoutés ensuite (Admin → Compte admin) : comptes locaux (mot de passe provisoire à changer à la première connexion) ou **admins Discord**, des joueurs déjà connectés qui ont alors les droits d'admin avec leur connexion Discord, le compte local restant l'accès de secours ;
-   - **application Discord** : voir [Configuration Discord](#configuration-discord) ;
-   - **profil de guilde** : nom, faction, type de serveur, logo, bannière, couleur, présentation, ambitions, horaires, recrutement.
+4. `<ORIGIN>/installation` öffnen und dem Assistenten folgen:
+   - **lokales Admin-Konto**: Es richtet die Instanz ein und bleibt als Notfallzugang verfügbar, falls Discord nicht mehr antwortet. Weitere Admins lassen sich später hinzufügen (Admin → Admin-Konto): lokale Konten (vorläufiges Passwort, das bei der ersten Anmeldung geändert werden muss) oder **Discord-Admins**, also bereits angemeldete Spieler, die dann mit ihrer Discord-Anmeldung Admin-Rechte haben; das lokale Konto bleibt der Notfallzugang;
+   - **Discord-Anwendung**: siehe [Discord-Konfiguration](#discord-konfiguration);
+   - **Gildenprofil**: Name, Fraktion, Servertyp, Logo, Banner, Farbe, Vorstellung, Ziele, Spielzeiten, Rekrutierung.
 
-Tout reste modifiable ensuite dans **Admin**. La base est dans le volume `data` ; les migrations s'appliquent au démarrage.
+Alles bleibt danach unter **Admin** änderbar. Die Datenbank liegt im Volume `data`; die Migrationen werden beim Start angewendet.
 
-### Derrière un reverse proxy
+### Hinter einem Reverse Proxy
 
-- `ORIGIN` doit être l'adresse publique en `https://`, exactement celle tapée dans le navigateur. Le site envoie alors l'en-tête HSTS : le navigateur n'acceptera plus que HTTPS pour ce domaine pendant un an.
-- `docker-compose.yml` ne publie le port 3000 que sur `127.0.0.1` : le proxy doit tourner sur la même machine. Proxy sur une autre machine : remplace par `"3000:3000"` et réserve ce port au proxy (Docker passe outre le pare-feu de l'hôte, sinon le site est joignable en HTTP clair).
-- `ADDRESS_HEADER=X-Forwarded-For` et `XFF_DEPTH=1` permettent à la limite de tentatives de connexion admin de voir la vraie adresse des visiteurs. Sans eux, tous les visiteurs ont l'adresse du proxy : dix mauvais mots de passe, d'où qu'ils viennent, bloquent la connexion admin pendant un quart d'heure. `XFF_DEPTH` compte les proxys qui ajoutent une adresse (1 pour un seul proxy) : trop grand, un visiteur peut falsifier la sienne.
-- Traefik sur le même hôte Docker : `docker-compose.traefik.yml` le configure par labels (voir `.env.example`).
-- L'envoi d'images (bannière, images de sorties) demande des requêtes jusqu'à 6 Mo : l'image fixe `BODY_SIZE_LIMIT=6M`, vérifie que ton proxy l'accepte.
-- **Box sans « hairpin NAT »** (fréquent en auto-hébergement) : depuis ton réseau local, le domaine public peut ne pas répondre. Ajoute une réécriture DNS locale (AdGuard, Pi-hole…) vers l'adresse du proxy, et un `extra_hosts` pour les conteneurs qui doivent joindre le site (supervision…).
+- `ORIGIN` muss die öffentliche `https://`-Adresse sein, genau die, die im Browser eingegeben wird. Die Seite sendet dann den HSTS-Header: Der Browser akzeptiert für diese Domain ein Jahr lang nur noch HTTPS.
+- `docker-compose.yml` veröffentlicht Port 3000 nur auf `127.0.0.1`: Der Proxy muss auf demselben Rechner laufen. Proxy auf einem anderen Rechner: durch `"3000:3000"` ersetzen und den Port dem Proxy vorbehalten (Docker umgeht die Firewall des Hosts, sonst ist die Seite unverschlüsselt per HTTP erreichbar).
+- `ADDRESS_HEADER=X-Forwarded-For` und `XFF_DEPTH=1` sorgen dafür, dass die Begrenzung der Admin-Anmeldeversuche die echte Adresse der Besucher sieht. Ohne sie haben alle Besucher die Adresse des Proxys: Zehn falsche Passwörter, egal woher, sperren die Admin-Anmeldung für eine Viertelstunde. `XFF_DEPTH` zählt die Proxys, die eine Adresse hinzufügen (1 für einen einzigen Proxy); ist der Wert zu groß, kann ein Besucher seine Adresse fälschen.
+- Traefik auf demselben Docker-Host: `docker-compose.traefik.yml` konfiguriert ihn über Labels (siehe `.env.example`).
+- Das Hochladen von Bildern (Banner, Terminbilder) braucht Anfragen bis 6 MB: Das Image setzt `BODY_SIZE_LIMIT=6M`, prüfe, ob dein Proxy das zulässt.
+- **Router ohne „Hairpin-NAT“** (beim Selbsthosten häufig): Aus deinem lokalen Netz antwortet die öffentliche Domain eventuell nicht. Lege eine lokale DNS-Umschreibung (AdGuard, Pi-hole…) auf die Adresse des Proxys an und ein `extra_hosts` für Container, die die Seite erreichen müssen (Monitoring…).
 
-### Adresse IP dynamique
+### Dynamische IP-Adresse
 
-Si ta connexion n'a pas d'IP fixe, utilise un DNS dynamique (DynHost chez OVH, etc.) mis à jour par un client comme ddclient. Évite un CNAME vers le nom fourni par ton opérateur s'il contient ton nom : il est visible par tous.
+Hat dein Anschluss keine feste IP, nutze dynamisches DNS (z. B. DynHost bei OVH), aktualisiert von einem Client wie ddclient. Vermeide einen CNAME auf den Namen deines Providers, wenn er deinen Namen enthält: Er ist für alle sichtbar.
 
-### Premier lancement d'un domaine neuf
+### Erster Start einer neuen Domain
 
-Un domaine tout juste créé dont la page principale mène à une connexion Discord ressemble, pour les filtres automatiques, aux arnaques au vol de compte Discord. Google Safe Browsing peut alors afficher « Site dangereux ». Si c'est le cas : vérifie le domaine dans [Google Search Console](https://search.google.com/search-console), puis demande un examen (Sécurité → Problèmes de sécurité) en expliquant le site. La page `/confidentialite` sert d'appui. Attends la levée de l'avertissement avant d'annoncer l'adresse.
+Eine frisch registrierte Domain, deren Startseite zu einer Discord-Anmeldung führt, sieht für automatische Filter aus wie ein Betrug zum Diebstahl von Discord-Konten. Google Safe Browsing kann dann „Gefährliche Website“ anzeigen. In dem Fall: Domain in der [Google Search Console](https://search.google.com/search-console) bestätigen und eine Überprüfung beantragen (Sicherheit → Sicherheitsprobleme), mit einer Erklärung der Seite. Die Seite `/confidentialite` dient als Beleg. Warte, bis die Warnung aufgehoben ist, bevor du die Adresse bekannt gibst.
 
 ---
 
-## Configuration Discord
+## Discord-Konfiguration
 
-### 1. Application OAuth
+### 1. OAuth-Anwendung
 
-Sur le [portail développeur Discord](https://discord.com/developers/applications), crée une application.
+Erstelle im [Discord-Entwicklerportal](https://discord.com/developers/applications) eine Anwendung.
 
-- **Nom** : celui du site, par exemple « Portail de <guilde> » (32 caractères au plus). Les joueurs le lisent sur l'écran d'autorisation (« … veut accéder à ton compte ») ; le seul nom de la guilde laisse croire qu'on autorise la guilde, et le rôle géré du bot prendrait ce nom sur le serveur.
-- **Icône** : le logo de la guilde, affiché sur l'écran d'autorisation. **Description** : une phrase et l'adresse du site, visibles sur le profil du bot.
+- **Name**: der Name der Seite, zum Beispiel „Portal von <Gilde>“ (höchstens 32 Zeichen). Die Spieler lesen ihn auf dem Autorisierungsbildschirm („… möchte auf dein Konto zugreifen“); nur der Gildenname lässt glauben, man autorisiere die Gilde, und die verwaltete Rolle des Bots bekäme diesen Namen auf dem Server.
+- **Icon**: das Gildenlogo, angezeigt auf dem Autorisierungsbildschirm. **Description**: ein Satz und die Adresse der Seite, sichtbar im Profil des Bots.
 
-- **OAuth2 → Redirects** : déclare exactement ces deux adresses (l'assistant les affiche) :
+- **OAuth2 → Redirects**: genau diese zwei Adressen eintragen (der Assistent zeigt sie an):
   ```
-  <ORIGIN>/auth/callback/discord      connexion des joueurs
-  <ORIGIN>/candidature/rejoindre      entrée des recrues sur le serveur
+  <ORIGIN>/auth/callback/discord      Anmeldung der Spieler
+  <ORIGIN>/candidature/rejoindre      Beitritt der Neulinge zum Server
   ```
-- Copie l'**identifiant du client** et la **clé secrète** dans l'assistant (ou Admin → Connexion Discord).
-- Scopes demandés aux joueurs : `identify` et `guilds.members.read` (identifiant, pseudo, avatar, rôles sur le serveur de la guilde). Une recrue acceptée accorde en plus `guilds.join` une seule fois, pour que le bot la fasse entrer sur le serveur.
+- **Client-ID** und **Client-Secret** in den Assistenten kopieren (oder Admin → Discord-Verbindung).
+- Von den Spielern angeforderte Scopes: `identify` und `guilds.members.read` (ID, Benutzername, Avatar, Rollen auf dem Gildenserver). Ein angenommener Neuling erteilt zusätzlich einmalig `guilds.join`, damit der Bot ihn auf den Server holen kann.
 
 ### 2. Bot
 
-Le bot est nécessaire au recrutement et aux sorties. Il ne garde aucune connexion ouverte.
+Der Bot ist für Rekrutierung und Termine nötig. Er hält keine Verbindung offen.
 
-1. Onglet **Bot** du portail : **Reset Token**, puis colle le jeton dans Admin → Connexion Discord. Donne au bot un **nom d'utilisateur** distinct de la guilde : c'est lui qu'on voit dans la liste des membres.
-2. Clique sur **« Inviter le bot sur le serveur »** dans la même page. Le lien demande ces permissions, et rien d'autre :
+1. Tab **Bot** im Portal: **Reset Token**, dann das Token unter Admin → Discord-Verbindung einfügen. Gib dem Bot einen **Benutzernamen**, der sich von der Gilde unterscheidet: Diesen sieht man in der Mitgliederliste.
+2. Auf derselben Seite auf **„Bot auf den Server einladen“** klicken. Der Link fordert diese Berechtigungen an, sonst nichts:
 
-   | Permission | Usage |
+   | Berechtigung | Zweck |
    |---|---|
-   | Créer une invitation | invitation de secours pour une recrue |
-   | Voir les salons | annonces, repérage des sorties |
-   | Envoyer des messages, Intégrer des liens | annonces des candidatures aux officiers |
-   | Lire l'historique des messages | repérer les sorties Raid-Helper (identifiants des messages uniquement) |
-   | Gérer les rôles | donner le rôle d'arrivée aux recrues |
+   | Einladung erstellen | Ersatzeinladung für einen Neuling |
+   | Kanäle ansehen | Ankündigungen, Erkennen von Terminen |
+   | Nachrichten senden, Links einbetten | Bewerbungsmeldungen an die Offiziere |
+   | Nachrichtenverlauf lesen | Raid-Helper-Termine erkennen (nur Nachrichten-IDs) |
+   | Rollen verwalten | Neulingen die Ankunftsrolle geben |
 
-3. Dans **Paramètres du serveur → Rôles**, place le rôle du bot **au-dessus du rôle d'arrivée** des recrues : un bot ne peut attribuer que des rôles placés sous le sien. Ce rôle géré prend le nom de l'application à l'invitation : renomme-le comme le bot pour ne pas le confondre avec un rang.
-4. Dans un **salon privé** (salon des officiers, salons de sorties…), ajoute explicitement le rôle du bot aux permissions du salon : un refus posé sur `@everyone` s'applique aussi aux bots qui ne sont pas autorisés nommément.
+3. Unter **Servereinstellungen → Rollen** die Bot-Rolle **über die Ankunftsrolle** der Neulinge setzen: Ein Bot kann nur Rollen vergeben, die unter seiner eigenen stehen. Diese verwaltete Rolle trägt beim Einladen den Namen der Anwendung: Benenne sie wie den Bot, damit man sie nicht mit einem Rang verwechselt.
+4. In einem **privaten Kanal** (Offizierskanal, Terminkanäle…) die Bot-Rolle ausdrücklich zu den Berechtigungen des Kanals hinzufügen: Ein Verbot auf `@everyone` gilt auch für Bots, die nicht namentlich erlaubt sind.
 
-Ce que fait le bot :
+Was der Bot macht:
 
-- synchroniser les vrais noms des rôles (Admin → Rôles Discord) ;
-- annoncer les candidatures dans le salon des officiers ;
-- faire entrer une recrue acceptée sur le serveur, rôle d'arrivée compris, puis lui envoyer la décision en message privé ;
-- lister les membres du serveur sans compte sur le site (Admin → Joueurs) ;
-- au départ d'un membre, si la guilde l'a choisi (Admin → Recrutement), lui retirer ses rôles de membre et lui donner un autre rôle. Il ne peut retirer que des rôles placés sous le sien : pour un membre ancien, place donc le rôle du bot au-dessus de tous les rôles de membre ;
-- repérer les sorties Raid-Helper dans les salons quand aucune clé API n'est configurée.
+- die echten Rollennamen synchronisieren (Admin → Discord-Rollen);
+- Bewerbungen im Offizierskanal ankündigen;
+- einen angenommenen Neuling auf den Server holen, inklusive Ankunftsrolle, und ihm dann die Entscheidung per Privatnachricht schicken;
+- die Servermitglieder ohne Konto auf der Seite auflisten (Admin → Spieler);
+- beim Austritt eines Mitglieds, wenn die Gilde das gewählt hat (Admin → Rekrutierung), seine Mitgliederrollen entfernen und ihm eine andere Rolle geben. Er kann nur Rollen entfernen, die unter seiner eigenen stehen: Setze die Bot-Rolle daher über alle Mitgliederrollen;
+- Raid-Helper-Termine in den Kanälen erkennen, wenn kein API-Schlüssel eingerichtet ist.
 
-### 3. Rôles et accès
+### 3. Rollen und Zugriff
 
-Admin → **Rôles Discord** (réservé aux **admins de l'instance** : ces réglages décident qui est officier et qui entre sur le site) :
+Admin → **Discord-Rollen** (nur für **Instanz-Admins**: Diese Einstellungen entscheiden, wer Offizier ist und wer auf die Seite kommt):
 
-- chaque rôle reçoit une permission : **Officier**, **Membre** ou **Aucune** (invités extérieurs, par exemple) ;
-- **mode d'accès** : tout membre du serveur, ou seulement les rôles désignés (conseillé dès que le serveur accueille des personnes extérieures à la guilde).
+- jede Rolle erhält eine Berechtigung: **Offizier**, **Mitglied** oder **Keine** (zum Beispiel externe Gäste);
+- **Zugriffsmodus**: jedes Mitglied des Servers oder nur die festgelegten Rollen (empfohlen, sobald der Server auch Personen außerhalb der Gilde aufnimmt).
 
-Un compte Discord connecté qui n'a pas accès devient **candidat** : il ne voit que l'accueil et sa candidature.
+Ein angemeldetes Discord-Konto ohne Zugriff wird zum **Bewerber**: Es sieht nur die Startseite und seine Bewerbung.
 
-### 4. Recrutement
+### 4. Rekrutierung
 
-Admin → **Recrutement** : rôle d'arrivée, salon des annonces aux officiers et rôle à mentionner, salon des invitations de secours, délai avant de repostuler après un refus, délai de revue des nouveaux membres, questions posées aux candidats.
+Admin → **Rekrutierung**: Ankunftsrolle, Kanal für Meldungen an die Offiziere und zu erwähnende Rolle, Kanal für Ersatzeinladungen, Wartezeit bis zur erneuten Bewerbung nach einer Ablehnung, Prüfzeitraum für neue Mitglieder, Fragen an die Bewerber.
 
 ---
 
-## Raid-Helper et sorties
+## Raid-Helper und Termine
 
-### Lecture seule (sans configuration)
+### Nur lesen (ohne Konfiguration)
 
-Les événements Raid-Helper du serveur sont lisibles sans clé : composition par rôle et par classe, comparaison avec un roster, banc. Le bot repère les sorties dans les salons qu'il voit.
+Die Raid-Helper-Events des Servers sind ohne Schlüssel lesbar: Aufstellung nach Rolle und Klasse, Vergleich mit einem Roster, Ersatzbank. Der Bot erkennt Termine in den Kanälen, die er sieht.
 
-### Clé API (création, inscription, modification)
+### API-Schlüssel (Erstellen, Anmelden, Ändern)
 
-1. Un administrateur du serveur tape `/apikey` dans Discord : Raid-Helper répond en privé. Ne colle jamais cette clé dans un salon.
-2. Admin → **Sorties** (connecté en admin de l'instance) : colle la clé, elle est vérifiée avant d'être enregistrée.
-3. Choisis le **salon des sorties officielles** et le **salon des sorties des membres**.
+1. Ein Administrator des Servers tippt in Discord `/apikey`: Raid-Helper antwortet privat. Füge diesen Schlüssel nie in einen Kanal ein.
+2. Admin → **Termine** (als Instanz-Admin angemeldet): Schlüssel einfügen, er wird vor dem Speichern geprüft.
+3. **Kanal für offizielle Termine** und **Kanal für Mitglieder-Termine** wählen.
 
-### Salons de sorties conseillés
+### Empfohlene Terminkanäle
 
-Des salons **en lecture seule** où seul Raid-Helper écrit restent lisibles (les inscriptions passent par les boutons) et aident le site à retrouver les sorties. Le plus simple : régler une **catégorie** puis synchroniser ses salons.
+**Schreibgeschützte** Kanäle, in denen nur Raid-Helper schreibt, bleiben übersichtlich (die Anmeldungen laufen über die Buttons) und helfen der Seite, die Termine zu finden. Am einfachsten: eine **Kategorie** einrichten und ihre Kanäle synchronisieren.
 
-| Ligne | Permissions |
+| Zeile | Berechtigungen |
 |---|---|
-| `@everyone` | Voir le salon ✅, Lire l'historique ✅, Ajouter des réactions ✅, Utiliser des émojis externes ✅ ; Envoyer des messages ❌, fils ❌, Utiliser les commandes de l'application ❌ |
-| Raid-Helper | Voir ✅, Envoyer des messages ✅, Intégrer des liens ✅, Joindre des fichiers ✅, Ajouter des réactions ✅, **Utiliser des émojis externes ✅**, Gérer les messages ✅, Lire l'historique ✅, fils ✅, Mentionner @everyone ✅ ; **aucun ❌** |
-| Bot du site | Voir le salon ✅, Lire l'historique ✅ |
+| `@everyone` | Kanal ansehen ✅, Verlauf lesen ✅, Reaktionen hinzufügen ✅, Externe Emojis verwenden ✅; Nachrichten senden ❌, Threads ❌, Anwendungsbefehle verwenden ❌ |
+| Raid-Helper | Ansehen ✅, Nachrichten senden ✅, Links einbetten ✅, Dateien anhängen ✅, Reaktionen hinzufügen ✅, **Externe Emojis verwenden ✅**, Nachrichten verwalten ✅, Verlauf lesen ✅, Threads ✅, @everyone erwähnen ✅; **kein ❌** |
+| Bot der Seite | Kanal ansehen ✅, Verlauf lesen ✅ |
 
-> Un refus posé sur `@everyone` s'applique aussi aux bots, sauf autorisation explicite sur leur ligne. Sans « Utiliser des émojis externes », Raid-Helper refuse de créer une sortie.
+> Ein Verbot auf `@everyone` gilt auch für Bots, außer sie sind in ihrer eigenen Zeile ausdrücklich erlaubt. Ohne „Externe Emojis verwenden“ weigert sich Raid-Helper, einen Termin zu erstellen.
 
-### Événements Discord
+### Discord-Events
 
-Pour que les sorties **officielles** apparaissent aussi dans la liste des événements du serveur (avec rappels), donne la permission **Gérer les événements** au rôle Raid-Helper, puis coche la case correspondante dans Admin → Sorties. Les sorties des membres n'en créent jamais.
+Damit die **offiziellen** Termine auch in der Eventliste des Servers erscheinen (mit Erinnerungen), gib der Raid-Helper-Rolle die Berechtigung **Events verwalten** und setze dann den entsprechenden Haken unter Admin → Termine. Mitglieder-Termine erzeugen nie ein Event.
 
-### Règles des sorties
+### Regeln für Termine
 
-- **Officielles** : créées par les officiers, salon officiel, modèles réutilisables, chef de raid au choix, événement Discord si activé.
-- **Membres** : proposées par tout membre (pas de raid), salon dédié, le créateur en est l'organisateur et peut la modifier ou la supprimer ; trois sorties à venir au plus par joueur.
-- Places, durée et image sont fixées selon le type de sortie et l'instance ; le titre est toujours envoyé sans police décorative (celle de Raid-Helper supprime les accents).
-- Images d'instances : Admin → Sorties → Images des sorties (aucune image de Blizzard n'est fournie).
-- Icônes de classe : Admin → Guilde → Icônes de classe, affichées à côté de chaque perso (sans icône, un blason à la couleur de la classe).
+- **Offiziell**: von den Offizieren erstellt, offizieller Kanal, wiederverwendbare Vorlagen, Raidleiter frei wählbar, Discord-Event, falls aktiviert.
+- **Mitglieder**: von jedem Mitglied vorgeschlagen (kein Raid), eigener Kanal, der Ersteller ist der Organisator und kann ihn ändern oder löschen; höchstens drei anstehende Termine pro Spieler.
+- Plätze, Dauer und Bild ergeben sich aus Termintyp und Instanz; der Titel wird immer ohne Zierschrift gesendet (die von Raid-Helper entfernt Akzente/Umlaute).
+- Instanzbilder: Admin → Termine → Terminbilder (es werden keine Bilder von Blizzard mitgeliefert).
+- Klassensymbole: Admin → Gilde → Klassensymbole, neben jedem Charakter angezeigt (ohne Symbol ein Wappen in der Farbe der Klasse).
 
 ---
 
 ## Battle.net
 
-L'API officielle de Blizzard couvre WoW Forever : l'espace de noms `profile-forever-<région>` et des persos sans royaume (`/profile/wow/character/prenom-nom`). Le site s'en sert pour lire, toutes les 3 heures, le registre de la guilde et la fiche de chaque membre.
+Die offizielle API von Blizzard deckt WoW Forever ab: der Namespace `profile-forever-<region>` und Charaktere ohne Realm (`/profile/wow/character/vorname-nachname`). Die Seite liest damit alle 3 Stunden das Gildenverzeichnis und das Profil jedes Mitglieds.
 
-- **Configuration** : Admin → Import du jeu → Battle.net. Un officier crée un client sur [develop.battle.net](https://develop.battle.net/access/clients) (nom unique au monde, « I do not have a service URL » coché), puis saisit le Client ID, la clé secrète, le nom de la guilde tel qu'il apparaît dans l'adresse de l'Armurerie (`le-pacte-des-anciens`) et la région. Le site fait un premier essai aussitôt. La clé secrète reste sur le serveur : la page indique seulement qu'elle est enregistrée.
-- **Données lues** : le registre (`/data/wow/guild/<guilde>/roster`), avec prénom, nom de famille, niveau, classe et numéro de rang. Puis, pour chaque membre, sa fiche (dernière connexion) et ses métiers avec leurs points (`/professions`). Ce sont 2 appels par membre, 6 à la fois : environ 2 secondes pour 60 membres.
-- **Application** : même plan que l'import de l'addon (`planImport`). Les métiers donnés par Battle.net sont complets, donc un métier absent quitte la fiche. Les données de chaque perso sont datées de sa dernière déconnexion (l'Armurerie ne bouge qu'à ce moment) : un export de l'addon fait depuis reste prioritaire. Un perso absent de l'Armurerie (pas reconnecté depuis son ouverture) garde ses données, sans date de connexion inventée.
-- **Persos hors de la guilde** (`refreshOutsideGuild`) : après le registre, les fiches vérifiées (`armory_status = 'found'`, joueur non parti) qui n'y figurent pas sont relues une à une (`/profile/wow/character/<slug>` et ses métiers, 60 par passage, les plus anciennes d'abord) : niveau, métiers (si Battle.net en donne), `last_online_at` et `game_exported_at` = dernière déconnexion. Même priorité à un export de l'addon plus récent ; pas de `game_synced_at`, donc pas de badge « en jeu ». Le résultat de la synchronisation les compte à part (« Hors de la guilde : N fiches mises à jour »). Une fiche qui n'est plus dans l'Armurerie (renommée, supprimée) ou qui y a une autre classe repasse en `missing` / `mismatch`, ce qui retire le lien vers l'Armurerie.
-- **Rangs** : Battle.net ne donne que leur numéro. Le site retient leurs noms d'après le registre envoyé par l'addon (`rankIndex`) ; en attendant, il affiche « Rang 1 », « Rang 2 »…
-- **Vérification des persos** : le formulaire de perso (Mes persos, candidature) cherche le perso dans l'Armurerie (`/api/armurerie`, réservé aux personnes connectées, 30 recherches par minute, réponses gardées 10 minutes) et propose de remplir race, classe, niveau et métiers. Chaque fiche garde son statut (`armory_status` : trouvé, autre classe, introuvable), vérifié à l'enregistrement puis à chaque synchronisation : les persos du registre de la guilde sont vérifiés d'office, les autres sont revus 40 au plus par passage. Le joueur peut déclarer un perso pas encore créé en jeu. Une candidature affiche le perso tel que l'Armurerie le connaît. Rien n'est bloquant : l'Armurerie ignore les persos pas reconnectés depuis son ouverture.
-- **Liens vers l'Armurerie** : `$lib/armory.ts` construit l'adresse de la page d'un perso (`worldofwarcraft.blizzard.com/fr-fr/forever/<région>/armory/character/prenom-nom`), affichée en icône à côté du nom seulement pour un perso trouvé (`armory_status` `found` ou `mismatch`).
-- **Recettes** : l'API les donne, mais en anglais et avec des numéros de recette qui ne sont pas ceux des sorts (Wowhead). Elles restent l'affaire de l'addon.
-- **Synchronisation** : au démarrage (après 1 minute) puis toutes les 3 heures, et sur demande (« Synchroniser maintenant »). Le résultat du dernier passage est affiché ; le journal d'audit note les passages qui modifient des fiches.
-- **Départs** (`departures.ts`) : après chaque synchronisation, un joueur déjà vu dans la guilde dont aucun perso n'est dans le registre est soupçonné (`users.absent_since`). Au moins 5 h plus tard, si l'Armurerie montre un de ses persos dans une autre guilde ou sans guilde, le départ est confirmé (`left_at`, `left_by = 'Battle.net'`, `left_for_guild`). Jamais automatique pour un officier ni un admin de l'instance. Un registre vide ne compte pas. Un ancien membre n'a plus de permission (`permissionFor`) et ses persos sont exclus du roster, des artisans, des rosters et des statistiques. S'il revient dans le registre, un départ détecté par Battle.net est annulé ; un départ noté par un officier, non. Rétrogradation Discord facultative (`recruitment.demoteFormer`, `formerRoleId`) : le bot retire les rôles de permission Membre et le rôle d'arrivée, puis donne le rôle choisi.
-- **Mode démo** : Battle.net est simulé à partir des persos de la démo. Corwen a quitté la guilde, et Maelis n'est plus dans le registre.
+- **Konfiguration**: Admin → Spielimport → Battle.net. Ein Offizier erstellt einen Client auf [develop.battle.net](https://develop.battle.net/access/clients) (weltweit eindeutiger Name, „I do not have a service URL“ angehakt) und gibt dann Client-ID, Client-Secret, den Gildennamen wie in der Arsenal-Adresse (`der-pakt-der-alten`) und die Region ein. Die Seite macht sofort einen ersten Test. Das Client-Secret bleibt auf dem Server: Die Seite zeigt nur an, dass es gespeichert ist.
+- **Gelesene Daten**: das Verzeichnis (`/data/wow/guild/<gilde>/roster`) mit Vorname, Nachname, Stufe, Klasse und Rangnummer. Dann für jedes Mitglied sein Profil (letzte Anmeldung) und seine Berufe mit Punkten (`/professions`). Das sind 2 Aufrufe pro Mitglied, 6 gleichzeitig: etwa 2 Sekunden für 60 Mitglieder.
+- **Anwendung**: gleicher Ablauf wie beim Addon-Import (`planImport`). Die Berufe von Battle.net sind vollständig, ein fehlender Beruf verschwindet also aus dem Eintrag. Die Daten jedes Charakters sind auf seine letzte Abmeldung datiert (das Arsenal ändert sich nur dann): Ein seitdem erstellter Addon-Export hat Vorrang. Ein Charakter, der im Arsenal fehlt (seit dessen Eröffnung nicht mehr eingeloggt), behält seine Daten, ohne erfundenes Anmeldedatum.
+- **Charaktere außerhalb der Gilde** (`refreshOutsideGuild`): Nach dem Verzeichnis werden geprüfte Einträge (`armory_status = 'found'`, Spieler nicht ausgetreten), die dort fehlen, einzeln neu gelesen (`/profile/wow/character/<slug>` und seine Berufe, 60 pro Durchlauf, die ältesten zuerst): Stufe, Berufe (falls Battle.net welche liefert), `last_online_at` und `game_exported_at` = letzte Abmeldung. Ein neuerer Addon-Export hat ebenfalls Vorrang; kein `game_synced_at`, also kein Abzeichen „im Spiel“. Das Ergebnis der Synchronisierung zählt sie gesondert („Außerhalb der Gilde: N Einträge aktualisiert“). Ein Eintrag, der nicht mehr im Arsenal ist (umbenannt, gelöscht) oder dort eine andere Klasse hat, geht zurück auf `missing` / `mismatch`, wodurch der Arsenal-Link entfällt.
+- **Ränge**: Battle.net liefert nur ihre Nummer. Die Seite merkt sich die Namen aus dem vom Addon gesendeten Verzeichnis (`rankIndex`); bis dahin zeigt sie „Rang 1“, „Rang 2“…
+- **Prüfung der Charaktere**: Das Charakterformular (Meine Charaktere, Bewerbung) sucht den Charakter im Arsenal (`/api/armurerie`, nur für angemeldete Personen, 30 Suchen pro Minute, Antworten 10 Minuten zwischengespeichert) und bietet an, Volk, Klasse, Stufe und Berufe auszufüllen. Jeder Eintrag behält seinen Status (`armory_status`: gefunden, andere Klasse, nicht gefunden), geprüft beim Speichern und bei jeder Synchronisierung: Charaktere aus dem Gildenverzeichnis werden immer geprüft, die anderen höchstens 40 pro Durchlauf. Der Spieler kann einen Charakter angeben, der im Spiel noch nicht erstellt ist. Eine Bewerbung zeigt den Charakter so, wie das Arsenal ihn kennt. Nichts davon blockiert: Das Arsenal kennt keine Charaktere, die seit seiner Eröffnung nicht eingeloggt waren.
+- **Links zum Arsenal**: `$lib/armory.ts` baut die Adresse der Seite eines Charakters (in diesem Fork `worldofwarcraft.blizzard.com/de-de/forever/<region>/armory/character/vorname-nachname`), als Symbol neben dem Namen angezeigt, nur für einen gefundenen Charakter (`armory_status` `found` oder `mismatch`).
+- **Rezepte**: Die API liefert sie, aber auf Englisch und mit Rezeptnummern, die nicht denen der Zauber (Wowhead) entsprechen. Sie bleiben Sache des Addons.
+- **Synchronisierung**: beim Start (nach 1 Minute), dann alle 3 Stunden und auf Anforderung („Jetzt synchronisieren“). Das Ergebnis des letzten Durchlaufs wird angezeigt; das Protokoll vermerkt Durchläufe, die Einträge ändern.
+- **Austritte** (`departures.ts`): Nach jeder Synchronisierung gilt ein bereits in der Gilde gesehener Spieler, von dem kein Charakter mehr im Verzeichnis ist, als verdächtig (`users.absent_since`). Mindestens 5 Stunden später wird der Austritt bestätigt, wenn das Arsenal einen seiner Charaktere in einer anderen Gilde oder ohne Gilde zeigt (`left_at`, `left_by = 'Battle.net'`, `left_for_guild`). Nie automatisch für einen Offizier oder einen Instanz-Admin. Ein leeres Verzeichnis zählt nicht. Ein ehemaliges Mitglied hat keine Berechtigung mehr (`permissionFor`), und seine Charaktere sind aus Roster, Handwerkern, Rostern und Statistiken ausgeschlossen. Taucht er wieder im Verzeichnis auf, wird ein von Battle.net erkannter Austritt aufgehoben; ein von einem Offizier vermerkter nicht. Optionale Discord-Herabstufung (`recruitment.demoteFormer`, `formerRoleId`): Der Bot entfernt die Rollen mit Berechtigung Mitglied und die Ankunftsrolle und gibt dann die gewählte Rolle.
+- **Demo-Modus**: Battle.net wird anhand der Demo-Charaktere simuliert. Corwen hat die Gilde verlassen, und Maelis ist nicht mehr im Verzeichnis.
 
 ---
 
 ## Addon InnkeeperSync
 
-Le client de WoW Forever est un client de type Retail (interface `16001`) avec un contenu Classic : l'addon utilise l'API moderne.
+Der Client von WoW Forever ist ein Retail-artiger Client (Interface `16001`) mit Classic-Inhalten: Das Addon nutzt die moderne API.
 
-- **Téléchargement** : sur CurseForge et Wago Addons (« Innkeeper Sync », installation et mises à jour par leurs applications), ou `<ORIGIN>/addon/InnkeeperSync.zip`, à décompresser dans `Interface/AddOns`.
-- **Fichiers TOC** : `InnkeeperSync.toc` et `InnkeeperSync_Camelot.toc` (type de jeu de Forever), identiques (test `src/lib/addon.test.ts`), interface `16001`.
-- **En jeu** : `/innkeeper` (ou `/ik`), puis `/reload` (ou déconnexion) pour que le jeu écrive le fichier. Ouvrir la fenêtre d'un métier exporte ses recettes.
-- **Fichier à déposer** : `WTF/Account/<COMPTE>/SavedVariables/InnkeeperSync.lua`, dans Admin → Import du jeu.
+- **Download**: auf CurseForge und Wago Addons („Innkeeper Sync“, Installation und Updates über deren Apps) oder `<ORIGIN>/addon/InnkeeperSync.zip`, zum Entpacken in `Interface/AddOns`.
+- **TOC-Dateien**: `InnkeeperSync.toc` und `InnkeeperSync_Camelot.toc` (Spieltyp von Forever), identisch (Test `src/lib/addon.test.ts`), Interface `16001`.
+- **Im Spiel**: `/innkeeper` (oder `/ik`), dann `/reload` (oder Ausloggen), damit das Spiel die Datei schreibt. Das Öffnen eines Berufsfensters exportiert dessen Rezepte.
+- **Hochzuladende Datei**: `WTF/Account/<KONTO>/SavedVariables/InnkeeperSync.lua`, unter Admin → Spielimport.
 
-| Donnée | Source dans le jeu |
+| Daten | Quelle im Spiel |
 |---|---|
-| Registre de guilde : niveau, classe, rang, dernière connexion | `GetGuildRosterInfo`, `GetGuildRosterLastOnline` |
-| Métiers de toute la guilde, avec niveau | onglet Métiers de guilde (`GetGuildTradeSkillInfo`) |
-| Métiers du perso connecté | `GetProfessions`, `GetProfessionInfo` |
-| Recettes connues | `C_TradeSkillUI` |
+| Gildenverzeichnis: Stufe, Klasse, Rang, letzte Anmeldung | `GetGuildRosterInfo`, `GetGuildRosterLastOnline` |
+| Berufe der ganzen Gilde, mit Stufe | Tab Gildenberufe (`GetGuildTradeSkillInfo`) |
+| Berufe des eingeloggten Charakters | `GetProfessions`, `GetProfessionInfo` |
+| Bekannte Rezepte | `C_TradeSkillUI` |
 
-L'addon n'envoie rien sur Internet (c'est l'application ci-dessous qui s'en charge, si le joueur l'installe). Le site lit le fichier **sans l'exécuter** (analyseur dédié au format des SavedVariables), relie les persos par leur nom complet, prénom et nom de famille (Forever n'a pas de royaumes : le registre de guilde donne « Prénom Nom », le perso qui exporte est retrouvé dans le registre ; une fiche sans nom de famille se relie par le prénom) et les métiers par leur identifiant de compétence, indépendant de la langue. Un aperçu liste les changements, les membres sans fiche et les fiches introuvables en jeu avant toute application.
+Das Addon sendet nichts ins Internet (das übernimmt die App weiter unten, wenn der Spieler sie installiert). Die Seite liest die Datei **ohne sie auszuführen** (eigener Parser für das SavedVariables-Format), verknüpft die Charaktere über ihren vollständigen Namen, Vor- und Nachname (Forever hat keine Realms: Das Gildenverzeichnis liefert „Vorname Nachname“, der exportierende Charakter wird im Verzeichnis gefunden; ein Eintrag ohne Nachname wird über den Vornamen verknüpft) und die Berufe über ihre Fertigkeits-ID, unabhängig von der Sprache. Eine Vorschau listet die Änderungen, die Mitglieder ohne Eintrag und die im Spiel nicht gefundenen Einträge auf, bevor etwas angewendet wird.
 
-### Publication de l'addon (CurseForge, Wago, WoWInterface)
+### Veröffentlichung des Addons (CurseForge, Wago, WoWInterface)
 
-L'addon a ses propres versions (`## Version` du TOC, journal `addon/InnkeeperSync/CHANGELOG.md`) et ses propres tags : `InnkeeperSync-v1.2.0`, ou `InnkeeperSync-v1.2.0-beta1` pour une bêta. Un tag déclenche `.github/workflows/addon.yml`, qui vérifie que le tag correspond au TOC, copie l'addon dans un dépôt git temporaire (le BigWigs Packager veut l'addon à la racine) et le publie avec le Packager, qui reconnaît Forever (« Camelot », version de jeu 1.60.x).
+Das Addon hat eigene Versionen (`## Version` im TOC, Änderungsprotokoll `addon/InnkeeperSync/CHANGELOG.md`) und eigene Tags: `InnkeeperSync-v1.2.0` oder `InnkeeperSync-v1.2.0-beta1` für eine Beta. Ein Tag startet `.github/workflows/addon.yml`, das prüft, ob der Tag zum TOC passt, das Addon in ein temporäres Git-Repository kopiert (der BigWigs Packager will das Addon im Stammverzeichnis) und es mit dem Packager veröffentlicht, der Forever erkennt („Camelot“, Spielversion 1.60.x).
 
-- **Variables du dépôt** (identifiants des projets ; une plateforme sans identifiant est ignorée) : `CURSEFORGE_PROJECT_ID`, `WAGO_PROJECT_ID`, `WOWI_PROJECT_ID`.
-- **Secrets** : `CF_API_TOKEN`, `WAGO_API_TOKEN`, `WOWI_API_TOKEN`.
-- **Pas de jeton GitHub** donné au Packager : une release GitHub de l'addon deviendrait la plus récente du dépôt et casserait le lien de téléchargement de l'application et ses mises à jour (`releases/latest`).
+- **Repository-Variablen** (Projekt-IDs; eine Plattform ohne ID wird übersprungen): `CURSEFORGE_PROJECT_ID`, `WAGO_PROJECT_ID`, `WOWI_PROJECT_ID`.
+- **Secrets**: `CF_API_TOKEN`, `WAGO_API_TOKEN`, `WOWI_API_TOKEN`.
+- **Kein GitHub-Token** für den Packager: Ein GitHub-Release des Addons würde zum neuesten Release des Repositorys und den Download-Link der App sowie ihre Updates (`releases/latest`) kaputt machen.
 
-### Application InnkeeperSync (synchronisation automatique)
+> **Dieser Fork:** Das Addon und die App InnkeeperSync werden nicht übersetzt und kommen weiterhin vom Original-Projekt.
 
-Un addon WoW n'a aucun accès au réseau, et le jeu n'écrit son fichier qu'à la déconnexion ou au `/reload`. L'application `companion/` fait le lien : elle surveille `WTF/Account/*/SavedVariables/InnkeeperSync.lua` (à la racine du jeu ou dans un sous-dossier de version) et envoie le fichier au site dès qu'il change. Elle vit près de l'horloge, démarre avec Windows et se met à jour toute seule.
+### App InnkeeperSync (automatische Synchronisierung)
 
-- **Technique** : [Tauri 2](https://tauri.app) (installateur d'environ 5 Mo, s'appuie sur WebView2, présent dans Windows 10 et 11). Toute la logique est en TypeScript : `companion/src/core` (recherche des fichiers, détection des écritures, envois, sans dépendance au système, testé avec le reste du projet) et `companion/src/app` (fenêtre et branchement sur les modules Tauri). `companion/src-tauri` n'est qu'une coquille Rust qui active ces modules (fichiers en lecture seule, HTTP, notifications, démarrage avec la session, liens `innkeeper://`, instance unique, mises à jour).
-- **Connexion** : sur le site, Mes persos → Synchronisation automatique → « Connecter InnkeeperSync » crée une clé et ouvre `innkeeper://connect?site=…&token=…` ; l'application vérifie la clé et **demande confirmation** en affichant le site, pour qu'une autre page ne puisse pas la détourner. Coller une clé reste possible.
-- **Clés** : 5 au plus par joueur, révocables ; seule leur empreinte SHA-256 est gardée.
-- **Adresse** : `GET /api/sync` (vérifie la clé), `POST /api/sync` (fichier brut, 5 Mo au plus), en-tête `Authorization: Bearer iks_…`.
-- **Droits** : clé d'officier = tout l'export, registre de guilde compris (référence « vu en jeu ») ; clé de membre = seulement ses persos. Les droits suivent les rôles Discord actuels du joueur.
-- **Garde-fous** : un fichier identique au précédent n'est pas réimporté, deux envois d'un même compte à moins de 10 s sont refusés (l'application réessaie), un import qui modifie des persos est noté dans le journal (`game.sync`).
-- **Publication** : l'application a son propre numéro, dans `companion/package.json` (et `companion/package-lock.json`). À chaque tag `vX.Y.Z`, `.github/workflows/companion.yml` la reconstruit seulement si ce numéro a changé : installateur Windows et AppImage Linux construits avec `tauri-action`, attachés à la release, avec `latest.json` (mises à jour) et une copie `InnkeeperSync-Setup.exe` (lien fixe du site). Sinon, la release reprend tels quels les fichiers de la précédente : pas de mise à jour inutile chez les membres, et le même exécutable, déjà connu de Windows Defender. Une modification de `companion/` sans nouveau numéro fait échouer la publication. Les mises à jour sont signées : le secret `TAURI_SIGNING_PRIVATE_KEY` du dépôt contient la clé privée, la clé publique est dans `companion/src-tauri/tauri.conf.json`. Un fork doit générer sa propre paire (`npx tauri signer generate`) et changer `endpoints`. Pas encore de version Mac (signature Apple nécessaire).
-- **Développement** : `cd companion && npm install && npx tauri dev`.
+Ein WoW-Addon hat keinen Netzwerkzugriff, und das Spiel schreibt seine Datei nur beim Ausloggen oder bei `/reload`. Die App in `companion/` schließt die Lücke: Sie überwacht `WTF/Account/*/SavedVariables/InnkeeperSync.lua` (im Stammordner des Spiels oder in einem Versions-Unterordner) und sendet die Datei an die Seite, sobald sie sich ändert. Sie sitzt neben der Uhr, startet mit Windows und aktualisiert sich selbst.
 
-`addon/test/simulate.lua` exécute l'addon hors du jeu avec une fausse API WoW ; il produit le fichier utilisé par les tests de l'import.
+- **Technik**: [Tauri 2](https://tauri.app) (Installer mit etwa 5 MB, nutzt WebView2, vorhanden in Windows 10 und 11). Die ganze Logik ist in TypeScript: `companion/src/core` (Dateisuche, Erkennung von Schreibvorgängen, Übertragungen, ohne Systemabhängigkeit, mit dem Rest des Projekts getestet) und `companion/src/app` (Fenster und Anbindung an die Tauri-Module). `companion/src-tauri` ist nur eine Rust-Hülle, die diese Module aktiviert (Dateien nur lesen, HTTP, Benachrichtigungen, Start mit der Sitzung, `innkeeper://`-Links, Einzelinstanz, Updates).
+- **Verbindung**: Auf der Seite erstellt Meine Charaktere → Automatische Synchronisierung → „InnkeeperSync verbinden“ einen Schlüssel und öffnet `innkeeper://connect?site=…&token=…`; die App prüft den Schlüssel und **bittet um Bestätigung**, wobei sie die Seite anzeigt, damit keine andere Seite sie umlenken kann. Einen Schlüssel einzufügen ist weiterhin möglich.
+- **Schlüssel**: höchstens 5 pro Spieler, widerrufbar; gespeichert wird nur ihr SHA-256-Fingerabdruck.
+- **Adresse**: `GET /api/sync` (prüft den Schlüssel), `POST /api/sync` (Rohdatei, höchstens 5 MB), Header `Authorization: Bearer iks_…`.
+- **Rechte**: Offiziersschlüssel = der ganze Export, inklusive Gildenverzeichnis (Referenz „im Spiel gesehen“); Mitgliedsschlüssel = nur die eigenen Charaktere. Die Rechte folgen den aktuellen Discord-Rollen des Spielers.
+- **Schutzmechanismen**: Eine Datei, die mit der vorherigen identisch ist, wird nicht erneut importiert; zwei Übertragungen desselben Kontos innerhalb von 10 s werden abgelehnt (die App versucht es erneut); ein Import, der Charaktere ändert, wird im Protokoll vermerkt (`game.sync`).
+- **Veröffentlichung**: Die App hat eine eigene Versionsnummer in `companion/package.json` (und `companion/package-lock.json`). Bei jedem Tag `vX.Y.Z` baut `.github/workflows/companion.yml` sie nur neu, wenn sich diese Nummer geändert hat: Windows-Installer und Linux-AppImage, gebaut mit `tauri-action`, an das Release angehängt, mit `latest.json` (Updates) und einer Kopie `InnkeeperSync-Setup.exe` (fester Link der Seite). Andernfalls übernimmt das Release die Dateien des vorherigen unverändert: keine unnötigen Updates bei den Mitgliedern und dieselbe ausführbare Datei, die Windows Defender schon kennt. Eine Änderung in `companion/` ohne neue Nummer lässt die Veröffentlichung scheitern. Die Updates sind signiert: Das Repository-Secret `TAURI_SIGNING_PRIVATE_KEY` enthält den privaten Schlüssel, der öffentliche steht in `companion/src-tauri/tauri.conf.json`. Ein Fork muss ein eigenes Schlüsselpaar erzeugen (`npx tauri signer generate`) und `endpoints` ändern. Noch keine Mac-Version (Apple-Signatur nötig).
+- **Entwicklung**: `cd companion && npm install && npx tauri dev`.
 
----
-
-## Sécurité et données personnelles
-
-- **Aucun mot de passe Discord** ne transite par le site (OAuth officiel).
-- **Admin local** : mot de passe haché (scrypt), cookie de session signé, 10 tentatives de connexion par adresse.
-- **Secrets** (clé Discord, jeton du bot, clé Raid-Helper, secret des sessions) stockés en base, jamais renvoyés au navigateur ; la clé Raid-Helper n'est modifiable que par un admin de l'instance.
-- **Journal des actions** des officiers (Admin → Journal, réservé aux admins de l'instance), conservé un an.
-- **Visibilité** : notes des fiches et suivi des nouveaux membres réservés aux officiers ; candidats limités à leur propre candidature.
-- **Cookies** : seulement ceux de session ; aucun pistage ni publicité. Détail public sur `/confidentialite`.
+`addon/test/simulate.lua` führt das Addon außerhalb des Spiels mit einer Fake-WoW-API aus; es erzeugt die Datei, die von den Import-Tests verwendet wird.
 
 ---
 
-## Exploitation
+## Sicherheit und personenbezogene Daten
 
-- **Santé** : `GET /healthz` répond `ok` ; l'image a un healthcheck Docker.
-- **Sauvegardes** : copie à chaud de la base, 14 copies gardées (`BACKUP_KEEP`) :
+- **Kein Discord-Passwort** läuft über die Seite (offizielles OAuth).
+- **Lokaler Admin**: Passwort gehasht (scrypt), signiertes Sitzungscookie, 10 Anmeldeversuche pro Adresse.
+- **Geheimnisse** (Discord-Secret, Bot-Token, Raid-Helper-Schlüssel, Sitzungsgeheimnis) in der Datenbank gespeichert, nie an den Browser zurückgegeben; der Raid-Helper-Schlüssel kann nur von einem Instanz-Admin geändert werden.
+- **Protokoll der Aktionen** der Offiziere (Admin → Protokoll, nur für Instanz-Admins), ein Jahr aufbewahrt.
+- **Sichtbarkeit**: Notizen in Einträgen und Begleitung neuer Mitglieder nur für Offiziere; Bewerber sehen nur ihre eigene Bewerbung.
+- **Cookies**: nur Sitzungscookies; kein Tracking und keine Werbung. Öffentliche Details unter `/confidentialite`.
+
+---
+
+## Betrieb
+
+- **Zustand**: `GET /healthz` antwortet `ok`; das Image hat einen Docker-Healthcheck.
+- **Backups**: Live-Kopie der Datenbank, 14 Kopien werden behalten (`BACKUP_KEEP`):
   ```sh
   docker compose exec site node scripts/backup.mjs
   ```
-  Monte `/backups` sur un autre disque et planifie la commande (cron, timer systemd).
-- **Mises à jour** : lis le [CHANGELOG](CHANGELOG.md), remplace le numéro de version sur la ligne `image:` de ton `docker-compose.yml` (ou récupère le fichier à jour), puis `docker compose pull && docker compose up -d` ; les migrations s'appliquent seules. Depuis les sources : `docker compose build --pull` (pour récupérer aussi les correctifs de sécurité de l'image de base Node). Les sessions sont conservées, sauf changement de domaine.
-- **Supervision conseillée** : `/healthz`, et, avec une IP dynamique, un contrôle que le DNS pointe toujours sur l'IP publique.
+  Binde `/backups` auf eine andere Platte ein und plane den Befehl (cron, systemd-Timer).
+- **Updates**: Lies das [CHANGELOG](CHANGELOG.md). Im Original ersetzt man die Versionsnummer in der Zeile `image:` der `docker-compose.yml` (oder holt die aktuelle Datei) und führt `docker compose pull && docker compose up -d` aus; die Migrationen laufen von selbst. Aus dem Quellcode – und damit in diesem Fork – mit `git pull` und `docker compose build --pull` (holt auch die Sicherheitsupdates des Node-Basis-Images), dann `docker compose up -d`. Die Sitzungen bleiben erhalten, außer bei einem Domainwechsel.
+- **Empfohlenes Monitoring**: `/healthz` und, bei dynamischer IP, eine Prüfung, ob der DNS-Eintrag noch auf die öffentliche IP zeigt.
 
 ---
 
-## Mode démo
+## Demo-Modus
 
-Pour essayer Innkeeper, prévisualiser une branche ou prendre des captures, sans Discord ni Raid-Helper :
+Um Innkeeper auszuprobieren, einen Branch vorzuschauen oder Screenshots zu machen, ohne Discord und Raid-Helper:
 
 ```sh
 docker run --rm -p 3000:3000 -e INNKEEPER_DEMO=1 -e ORIGIN=http://localhost:3000 ghcr.io/fmplaw/innkeeper:latest
 ```
 
-Puis ouvre <http://localhost:3000/connexion> et choisis un profil : admin de l'instance, officier, membre, nouvelle recrue ou candidat. Un bandeau rappelle sur chaque page qu'il s'agit d'une démo, avec un lien pour changer de profil.
+Das ist das Original-Image (französisch). Für die deutsche Demo das Image dieses Forks verwenden (`docker compose build`, dann `innkeeper-de:0.17.1-de` statt `ghcr.io/fmplaw/innkeeper:latest`).
 
-- **Données** : la guilde fictive « Les Gardiens de l'Aube » (Alliance), 14 joueurs et leurs persos, 2 candidatures, un roster, la charte, des addons conseillés et 4 sorties. Sans volume, tout repart de zéro au redémarrage.
-- **Discord et Raid-Helper simulés** : le site leur parle comme d'habitude, mais une simulation répond à leur place à partir de la base de démo (rôles, membres, salons, sorties, inscriptions). Aucun autre appel ne sort.
-- **Garde-fou** : le mode démo ne démarre que sur une base vide (il la remplit et la marque) ou déjà de démo. Sur une vraie base, il refuse de démarrer : il permettrait à n'importe qui d'entrer sous l'identité d'un joueur.
-- **Limites** : pas de vraie connexion Discord ; l'entrée d'une recrue acceptée sur le serveur (lien Discord) n'aboutit pas.
+Dann <http://localhost:3000/connexion> öffnen und ein Profil wählen: Instanz-Admin, Offizier, Mitglied, Neuling oder Bewerber. Ein Banner erinnert auf jeder Seite daran, dass es eine Demo ist, mit einem Link zum Profilwechsel.
 
-En développement : `INNKEEPER_DEMO=1 DATABASE_PATH=./data/demo.db npm run dev`.
+- **Daten**: die fiktive Gilde „Die Hüter der Morgenröte“ (Allianz; im Original „Les Gardiens de l'Aube“), 14 Spieler und ihre Charaktere, 2 Bewerbungen, ein Roster, die Gildenregeln, empfohlene Addons und 4 Termine. Ohne Volume beginnt nach einem Neustart alles von vorn.
+- **Discord und Raid-Helper simuliert**: Die Seite spricht wie gewohnt mit ihnen, aber eine Simulation antwortet an ihrer Stelle anhand der Demo-Datenbank (Rollen, Mitglieder, Kanäle, Termine, Anmeldungen). Kein anderer Aufruf geht nach außen.
+- **Schutz**: Der Demo-Modus startet nur auf einer leeren Datenbank (er befüllt und markiert sie) oder einer bereits als Demo markierten. Auf einer echten Datenbank verweigert er den Start: Sonst könnte jeder unter der Identität eines Spielers hinein.
+- **Einschränkungen**: keine echte Discord-Anmeldung; der Serverbeitritt eines angenommenen Neulings (Discord-Link) funktioniert nicht.
+
+In der Entwicklung: `INNKEEPER_DEMO=1 DATABASE_PATH=./data/demo.db npm run dev`.
 
 ---
 
-## Développement
+## Entwicklung
 
-Node 22.12 ou plus récent.
+Node 22.12 oder neuer.
 
-**Une branche par changement** : `feat/…` (fonctionnalité), `fix/…` (correctif), `docs/…`, puis une pull request vers `main`. `main` ne reçoit que des PR fusionnées, tests au vert ; c'est elle qu'on déploie.
+**Ein Branch pro Änderung**: `feat/…` (Funktion), `fix/…` (Fehlerbehebung), `docs/…`, dann ein Pull Request nach `main`. `main` bekommt nur zusammengeführte PRs mit grünen Tests; dieser Stand wird ausgerollt.
 
 ```sh
 npm install
@@ -423,20 +441,20 @@ echo "ORIGIN=http://localhost:5173" > .env
 npm run dev
 ```
 
-| Commande | Rôle |
+| Befehl | Aufgabe |
 |---|---|
-| `npm run check` | vérification TypeScript et Svelte |
-| `npm test` | tests Vitest ; chaque fichier de test a sa base SQLite temporaire avec les vraies migrations |
-| `npm run build` | construction de production |
-| `npm run db:generate` | migration après une modification de `src/lib/server/db/schema.ts` |
+| `npm run check` | TypeScript- und Svelte-Prüfung |
+| `npm test` | Vitest-Tests; jede Testdatei hat ihre eigene temporäre SQLite-Datenbank mit den echten Migrationen |
+| `npm run build` | Produktions-Build |
+| `npm run db:generate` | Migration nach einer Änderung an `src/lib/server/db/schema.ts` |
 
-**Deux branches avec une migration chacune** prennent le même numéro (`0020_a`, `0020_b`). À la fusion de la seconde, ne garde pas les deux : supprime sa migration (fichier `.sql`, instantané `meta/0020_snapshot.json`, entrée du journal), reprends l'instantané et le journal de `main`, puis relance `npm run db:generate`. Un test (`migrations.test.ts`) refuse deux numéros identiques, et la CI (`.github/workflows/migrations.yml`) vérifie que `db:generate` ne produit plus rien.
+**Zwei Branches mit je einer Migration** bekommen dieselbe Nummer (`0020_a`, `0020_b`). Beim Zusammenführen des zweiten nicht beide behalten: Lösche seine Migration (`.sql`-Datei, Snapshot `meta/0020_snapshot.json`, Journaleintrag), übernimm Snapshot und Journal von `main` und starte `npm run db:generate` erneut. Ein Test (`migrations.test.ts`) lehnt doppelte Nummern ab, und die CI (`.github/workflows/migrations.yml`) prüft, dass `db:generate` nichts mehr erzeugt.
 
-**Nouvelle page ou action de formulaire** : déclare son niveau d'accès dans `PAGES` de `src/test/acces.test.ts` (visiteur, joueur, officier, admin…). Le test appelle chaque page et chaque action avec six profils et échoue tant qu'une page n'est pas déclarée ou qu'un profil passe une garde qui devrait l'arrêter.
+**Neue Seite oder Formularaktion**: Trage ihre Zugriffsebene in `PAGES` in `src/test/acces.test.ts` ein (Besucher, Spieler, Offizier, Admin…). Der Test ruft jede Seite und jede Aktion mit sechs Profilen auf und schlägt fehl, solange eine Seite nicht eingetragen ist oder ein Profil eine Schranke passiert, die es aufhalten sollte.
 
-Le contrôle des types (`npm run check`) et les tests tournent aussi à chaque `docker build` et dans la CI GitHub (`.github/workflows/docker.yml`), qui publie l'image multi-architecture (amd64, arm64) sur `ghcr.io/fmplaw/innkeeper` : `latest` suit `main`, chaque version a sa propre étiquette (`0.9.1`…).
+Typprüfung (`npm run check`) und Tests laufen auch bei jedem `docker build` und in der GitHub-CI (`.github/workflows/docker.yml`), die im Original das Multi-Architektur-Image (amd64, arm64) auf `ghcr.io/fmplaw/innkeeper` veröffentlicht: `latest` folgt `main`, jede Version hat ihr eigenes Tag (`0.9.1`…).
 
-**Publier une version** : `node scripts/version.mjs X.Y.Z` change le numéro dans `package.json`, `package-lock.json`, les fichiers compose (image proposée aux guildes) et renomme la section « Non publié » de [CHANGELOG.md](CHANGELOG.md). Un test vérifie que tout concorde. Il ne touche pas au numéro d'InnkeeperSync (`companion/package.json`) : change-le à la main quand l'application elle-même a changé. Committe, puis pose le tag et pousse-le **séparément** de la branche (poussés ensemble, GitHub ne lance que le build de la branche) :
+**Eine Version veröffentlichen**: `node scripts/version.mjs X.Y.Z` ändert die Nummer in `package.json`, `package-lock.json`, den Compose-Dateien (den Gilden angebotenes Image) und benennt den Abschnitt „Non publié“ in [CHANGELOG.md](CHANGELOG.md) um. Ein Test prüft, dass alles zusammenpasst. Die Nummer von InnkeeperSync (`companion/package.json`) bleibt unberührt: Ändere sie von Hand, wenn sich die App selbst geändert hat. Committen, dann das Tag setzen und **getrennt** vom Branch pushen (zusammen gepusht startet GitHub nur den Build des Branches):
 
 ```sh
 node scripts/version.mjs 0.9.2
@@ -446,21 +464,23 @@ git push origin main
 git push origin v0.9.2
 ```
 
-**Mettre à jour les données de jeu** : `src/lib/game/forever.ts` (combinaisons race × classe, spés, métiers et leurs identifiants de compétence, instances avec taille, niveaux et date d'ouverture, correspondance Raid-Helper).
+**Spieldaten aktualisieren**: `src/lib/game/forever.ts` (Kombinationen Volk × Klasse, Spezialisierungen, Berufe und ihre Fertigkeits-IDs, Instanzen mit Größe, Stufen und Eröffnungsdatum, Raid-Helper-Zuordnung).
 
 ---
 
-## Limites connues
+## Bekannte Einschränkungen
 
-- Interface uniquement en français.
-- SQLite uniquement (Postgres prévu plus tard).
-- Données de jeu : noms français officiels des instances relevés en jeu au lancement ; raids de 2027 pas encore annoncés.
-- L'onglet Métiers de guilde de Forever liste bien les métiers de chacun, mais avec le niveau 1 pour tout le monde : il ajoute des métiers sans jamais faire baisser un niveau connu. Les vrais niveaux viennent de Battle.net ou de l'export du perso lui-même.
+- Oberfläche nur in einer Sprache: im Original Französisch, in diesem Fork Deutsch.
+- Nur SQLite (Postgres später geplant).
+- Spieldaten: Die französischen Instanznamen des Originals wurden zum Start im Spiel erfasst; die deutschen Namen in diesem Fork sind teils sinngemäß übersetzt und können von den offiziellen abweichen. Raids für 2027 sind noch nicht angekündigt.
+- Der Tab Gildenberufe von Forever listet zwar die Berufe jedes Mitglieds, aber mit Stufe 1 für alle: Er fügt Berufe hinzu, senkt aber nie eine bekannte Stufe. Die echten Stufen kommen von Battle.net oder aus dem Export des Charakters selbst.
 
 ---
 
-## Licence
+## Lizenz
 
-Innkeeper est un logiciel libre sous licence [GNU AGPL v3](LICENSE). Tu peux l'utiliser, le modifier et le redistribuer. Si tu héberges une version modifiée pour d'autres joueurs, tu dois leur donner accès à son code source, modifications comprises. Le lien « Propulsé par Innkeeper » du pied de page y pourvoit : fais pointer `SOURCE_URL` (`src/lib/project.ts`) vers ton propre dépôt.
+Innkeeper ist freie Software unter der Lizenz [GNU AGPL v3](LICENSE). Du darfst sie nutzen, ändern und weitergeben. Wenn du eine geänderte Fassung für andere Spieler hostest, musst du ihnen Zugang zu ihrem Quellcode geben, einschließlich deiner Änderungen. Dafür sorgt der Link „Betrieben mit Innkeeper“ in der Fußzeile: Im Original zeigt man dazu `SOURCE_URL` (`src/lib/project.ts`) auf das eigene Repository; in diesem Fork genügt die Variable `PUBLIC_SOURCE_URL` in der `.env`.
 
-World of Warcraft est une marque de Blizzard Entertainment. Innkeeper est un projet de joueurs, sans lien avec Blizzard, Discord ou Raid-Helper.
+Original-Projekt und Urheber: [fmplaw/innkeeper](https://github.com/fmplaw/innkeeper). Deutsche Übersetzung: [Pretoreaner/innkeeper](https://github.com/Pretoreaner/innkeeper).
+
+World of Warcraft ist eine Marke von Blizzard Entertainment. Innkeeper ist ein Projekt von Spielern, ohne Verbindung zu Blizzard, Discord oder Raid-Helper.
