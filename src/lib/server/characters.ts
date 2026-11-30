@@ -33,28 +33,28 @@ function characterSchema() {
 
 	return z
 		.object({
-			name: z.string().trim().min(2, 'Nom trop court').max(24),
+			name: z.string().trim().min(2, 'Name zu kurz').max(24),
 			// Obligatoire dans WoW Forever : tout perso a un nom de famille.
-			surname: z.string().trim().min(2, 'Nom de famille requis (obligatoire dans Forever)').max(24),
-			race: z.string().refine((v) => ids(races).includes(v), 'Race requise (dans la faction de la guilde)'),
-			class: z.string().refine((v) => ids(CLASSES).includes(v), 'Classe inconnue'),
+			surname: z.string().trim().min(2, 'Nachname erforderlich (in Forever Pflicht)').max(24),
+			race: z.string().refine((v) => ids(races).includes(v), 'Volk erforderlich (aus der Fraktion der Gilde)'),
+			class: z.string().refine((v) => ids(CLASSES).includes(v), 'Unbekannte Klasse'),
 			spec: optionalText(32),
-			role: z.enum(ROLES, 'Rôle invalide'),
+			role: z.enum(ROLES, 'Ungültige Rolle'),
 			// Double spécialisation (WoW Forever) : spé secondaire facultative.
 			spec2: optionalText(32),
-			role2: z.preprocess((v) => v || null, z.enum(ROLES, 'Rôle invalide').nullable()),
+			role2: z.preprocess((v) => v || null, z.enum(ROLES, 'Ungültige Rolle').nullable()),
 			isMain: z.boolean(),
 			level: z.coerce.number().int().min(1).max(MAX_LEVEL),
 			professions: z
 				.array(
 					z.object({
-						id: z.string().refine((p) => ids(PROFESSIONS).includes(p), 'Métier inconnu'),
-						level: z.number().int().min(1).max(MAX_PROFESSION_LEVEL, `Niveau de métier maximum : ${MAX_PROFESSION_LEVEL}`).nullable()
+						id: z.string().refine((p) => ids(PROFESSIONS).includes(p), 'Unbekannter Beruf'),
+						level: z.number().int().min(1).max(MAX_PROFESSION_LEVEL, `Maximale Berufsstufe: ${MAX_PROFESSION_LEVEL}`).nullable()
 					})
 				)
 				.refine(
 					(list) => list.filter((p) => !PROFESSIONS.find((k) => k.id === p.id)?.secondary).length <= MAX_PRIMARY_PROFESSIONS,
-					`${MAX_PRIMARY_PROFESSIONS} métiers principaux au maximum`
+					`Höchstens ${MAX_PRIMARY_PROFESSIONS} Hauptberufe`
 				),
 			recipes: optionalText(500),
 			pve: z.preprocess((v) => v || null, z.enum(INTEREST_LEVELS).nullable()),
@@ -66,16 +66,16 @@ function characterSchema() {
 		.superRefine((c, ctx) => {
 			const race = RACES.find((r) => r.id === c.race);
 			if (race && !race.classes.includes(c.class))
-				ctx.addIssue({ code: 'custom', path: ['class'], message: `Classe non jouable en ${race.name}` });
+				ctx.addIssue({ code: 'custom', path: ['class'], message: `Klasse für ${race.name} nicht spielbar` });
 
 			const specs = CLASSES.find((k) => k.id === c.class)?.specs ?? [];
 			const checkSpec = (specId: string | null, role: string | null, specPath: string, rolePath: string) => {
 				if (!specId) return;
 				const spec = specs.find((s) => s.id === specId);
-				if (!spec) ctx.addIssue({ code: 'custom', path: [specPath], message: 'Spécialisation inconnue pour cette classe' });
-				else if (!role) ctx.addIssue({ code: 'custom', path: [rolePath], message: 'Rôle requis' });
+				if (!spec) ctx.addIssue({ code: 'custom', path: [specPath], message: 'Unbekannte Spezialisierung für diese Klasse' });
+				else if (!role) ctx.addIssue({ code: 'custom', path: [rolePath], message: 'Rolle erforderlich' });
 				else if (!spec.roles.includes(role as (typeof ROLES)[number]))
-					ctx.addIssue({ code: 'custom', path: [rolePath], message: `Rôle incompatible avec ${spec.name}` });
+					ctx.addIssue({ code: 'custom', path: [rolePath], message: `Rolle passt nicht zu ${spec.name}` });
 			};
 			checkSpec(c.spec, c.role, 'spec', 'role');
 			checkSpec(c.spec2, c.role2, 'spec2', 'role2');
@@ -84,7 +84,7 @@ function characterSchema() {
 				ctx.addIssue({
 					code: 'custom',
 					path: ['spec2'],
-					message: `La double spécialisation se débloque au niveau ${DUAL_SPEC_LEVEL}`
+					message: `Die Doppelspezialisierung wird ab Stufe ${DUAL_SPEC_LEVEL} freigeschaltet`
 				});
 		});
 }
@@ -96,8 +96,8 @@ export type CharacterInput = z.output<ReturnType<typeof characterSchema>>;
  * quelle que soit la saisie (« tHRALL » → « Thrall », « éLISE » → « Élise »).
  */
 export function nameCase(value: string) {
-	const v = value.trim().toLocaleLowerCase('fr');
-	return v.charAt(0).toLocaleUpperCase('fr') + v.slice(1);
+	const v = value.trim().toLocaleLowerCase('de');
+	return v.charAt(0).toLocaleUpperCase('de') + v.slice(1);
 }
 
 export function parseCharacterForm(form: FormData) {
@@ -219,7 +219,7 @@ export function deleteCharacter(character: Character): string | null {
 			.from(characters)
 			.where(and(eq(characters.userId, character.userId), ne(characters.id, character.id)))
 			.get();
-		if (reroll) return `${character.name} est le main : désigne d’abord un autre main parmi les rerolls.`;
+		if (reroll) return `${character.name} ist der Main: Bestimme zuerst einen anderen Main unter den Twinks.`;
 	}
 	db().delete(characters).where(eq(characters.id, character.id)).run();
 	return null;
@@ -228,7 +228,7 @@ export function deleteCharacter(character: Character): string | null {
 /** Description d'un perso pour le journal d'audit : « Thrall (joueur : Untel) ». */
 export function characterTarget(c: Character) {
 	const owner = db().select({ name: schema.users.displayName }).from(schema.users).where(eq(schema.users.discordId, c.userId)).get();
-	return { label: `${c.name} (joueur : ${owner?.name ?? c.userId})`, url: `/persos/${c.id}` };
+	return { label: `${c.name} (Spieler: ${owner?.name ?? c.userId})`, url: `/persos/${c.id}` };
 }
 
 // Champs comparés dans le journal quand un officier modifie la fiche d'un autre joueur.

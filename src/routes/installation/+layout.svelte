@@ -4,9 +4,9 @@
 	let { children } = $props();
 
 	const STEPS = [
-		{ path: '/installation', label: 'Compte admin' },
+		{ path: '/installation', label: 'Admin-Konto' },
 		{ path: '/installation/discord', label: 'Discord' },
-		{ path: '/installation/guilde', label: 'Guilde' }
+		{ path: '/installation/guilde', label: 'Gilde' }
 	];
 	const current = $derived(STEPS.findIndex((s) => s.path === page.url.pathname));
 </script>

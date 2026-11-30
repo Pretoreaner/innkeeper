@@ -18,8 +18,8 @@ import type { Actions, PageServerLoad } from './$types';
 function loadEditable(locals: App.Locals, rawId: string) {
 	requireViewer(locals);
 	const character = getCharacter(Number(rawId));
-	if (!character) error(404, 'Perso introuvable');
-	if (!canEdit(locals, character)) error(403, 'Ce perso ne t’appartient pas');
+	if (!character) error(404, 'Charakter nicht gefunden');
+	if (!canEdit(locals, character)) error(403, 'Dieser Charakter gehört dir nicht');
 	return { character };
 }
 

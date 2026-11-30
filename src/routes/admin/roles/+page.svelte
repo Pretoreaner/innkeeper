@@ -4,50 +4,50 @@
 
 	let { data, form } = $props();
 
-	const PERMISSION_LABELS = { officer: 'Officier', member: 'Membre', none: 'Aucune' } as const;
+	const PERMISSION_LABELS = { officer: 'Offizier', member: 'Mitglied', none: 'Keine' } as const;
 </script>
 
-<h1>Rôles Discord</h1>
+<h1>Discord-Rollen</h1>
 
-{#if form?.saved}<p class="notice ok">Réglages enregistrés.</p>{/if}
-{#if form?.synced !== undefined}<p class="notice ok">{form.synced} rôles synchronisés depuis le bot.</p>{/if}
+{#if form?.saved}<p class="notice ok">Einstellungen gespeichert.</p>{/if}
+{#if form?.synced !== undefined}<p class="notice ok">{form.synced} Rollen vom Bot synchronisiert.</p>{/if}
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 
 {#if !data.discordReady}
-	<p class="notice warn">Discord n'est pas encore configuré : aucun rôle ne peut être découvert pour l'instant.</p>
+	<p class="notice warn">Discord ist noch nicht eingerichtet: Zurzeit können keine Rollen erkannt werden.</p>
 {/if}
 
 <form method="POST" action="?/save" use:enhance={keepValues} class="card form">
 	<fieldset>
-		<legend>Qui peut accéder au site ?</legend>
+		<legend>Wer darf auf die Seite zugreifen?</legend>
 		<label class="choice">
 			<input type="radio" name="access" value="all-members" checked={data.access.mode === 'all-members'} />
-			Tout membre du serveur Discord (les rôles ci-dessous ne servent qu'à désigner les officiers)
+			Jedes Mitglied des Discord-Servers (die Rollen unten dienen nur dazu, die Offiziere festzulegen)
 		</label>
 		<label class="choice">
 			<input type="radio" name="access" value="mapped-roles" checked={data.access.mode === 'mapped-roles'} />
-			Seulement les membres ayant un rôle « Membre » ou « Officier »
+			Nur Mitglieder mit einer Rolle „Mitglied“ oder „Offizier“
 		</label>
 	</fieldset>
 
 	<div class="head">
 		<p class="muted">
-			Les rôles apparaissent ici quand un membre qui les porte se connecte au site.
-			{#if data.hasBot}Le bot peut aussi récupérer tous les rôles du serveur avec leur vrai nom.{:else}Sans bot,
-				donne-leur un nom pour t'y retrouver (Discord ne transmet que leur identifiant).{/if}
+			Die Rollen erscheinen hier, wenn sich ein Mitglied mit dieser Rolle auf der Seite anmeldet.
+			{#if data.hasBot}Der Bot kann auch alle Rollen des Servers mit ihrem echten Namen abrufen.{:else}Ohne Bot
+				gib ihnen einen Namen zur Orientierung (Discord übermittelt nur ihre ID).{/if}
 		</p>
 		{#if data.hasBot}
-			<button class="secondary" formaction="?/sync" formnovalidate>Synchroniser depuis le bot</button>
+			<button class="secondary" formaction="?/sync" formnovalidate>Über den Bot synchronisieren</button>
 		{/if}
 	</div>
 
 	{#if data.roles.length === 0}
-		<p class="muted">Aucun rôle connu pour l'instant : connecte-toi avec Discord pour découvrir les tiens.</p>
+		<p class="muted">Noch keine Rollen bekannt: Melde dich mit Discord an, um deine zu erkennen.</p>
 	{:else}
 		<div class="table-wrap">
 			<table>
 				<thead>
-					<tr><th>Rôle</th><th>Nom affiché</th><th>Joueurs du site</th><th>Permission</th></tr>
+					<tr><th>Rolle</th><th>Angezeigter Name</th><th>Spieler der Seite</th><th>Berechtigung</th></tr>
 				</thead>
 				<tbody>
 					{#each data.roles as r (r.id)}
@@ -57,7 +57,7 @@
 								<span class="muted mono">{r.id}</span>
 								<input type="hidden" name="roleId" value={r.id} />
 							</td>
-							<td><input name="label-{r.id}" value={r.label ?? ''} placeholder={r.name ?? 'Nom du rôle'} maxlength="60" /></td>
+							<td><input name="label-{r.id}" value={r.label ?? ''} placeholder={r.name ?? 'Rollenname'} maxlength="60" /></td>
 							<td>{r.members}</td>
 							<td>
 								<select name="permission-{r.id}" value={r.permission}>
@@ -71,7 +71,7 @@
 		</div>
 	{/if}
 
-	<div class="row"><button>Enregistrer</button></div>
+	<div class="row"><button>Speichern</button></div>
 </form>
 
 <style>

@@ -3,25 +3,25 @@
 	import { keepValues } from '$lib/forms';
 
 	let { data, form } = $props();
-	const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+	const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 	type Template = (typeof data.templates)[number];
 	const levels = (l: readonly [number, number]) => (l[0] === l[1] ? `${l[0]}` : `${l[0]}-${l[1]}`);
 	const imageGroups = $derived([
-		{ title: 'Types de sortie', items: data.activities.map((a) => ({ key: `activity:${a.id}`, name: a.name, hint: 'image par défaut' })) },
-		{ title: 'Donjons', items: data.instances.filter((i) => i.kind === 'dungeon').map((i) => ({ key: `instance:${i.id}`, name: i.name, hint: `niv. ${levels(i.levels)}` })) },
-		{ title: 'Raids', items: data.instances.filter((i) => i.kind === 'raid').map((i) => ({ key: `instance:${i.id}`, name: i.name, hint: `${i.size} joueurs` })) }
+		{ title: 'Termintypen', items: data.activities.map((a) => ({ key: `activity:${a.id}`, name: a.name, hint: 'Standardbild' })) },
+		{ title: 'Dungeons', items: data.instances.filter((i) => i.kind === 'dungeon').map((i) => ({ key: `instance:${i.id}`, name: i.name, hint: `niv. ${levels(i.levels)}` })) },
+		{ title: 'Raids', items: data.instances.filter((i) => i.kind === 'raid').map((i) => ({ key: `instance:${i.id}`, name: i.name, hint: `${i.size} Spieler` })) }
 	]);
 </script>
 
-<h1>Sorties</h1>
+<h1>Termine</h1>
 <p class="muted intro">
-	Le site crée les sorties dans <strong>Raid-Helper</strong> : l'événement est posté sur Discord et les joueurs s'y
-	inscrivent comme d'habitude. Les modèles préremplissent le formulaire de <a href="/sorties/nouvelle">nouvelle sortie</a>.
+	Die Seite erstellt die Termine in <strong>Raid-Helper</strong>: Das Event wird auf Discord gepostet, und die Spieler melden sich
+	wie gewohnt an. Die Vorlagen füllen das Formular vor unter <a href="/sorties/nouvelle">Neuer Termin</a>.
 </p>
 
-{#if form?.saved}<p class="notice ok">Réglages enregistrés.</p>{/if}
-{#if form?.created}<p class="notice ok">Modèle créé.</p>{/if}
-{#if form?.deleted}<p class="notice ok">Modèle supprimé.</p>{/if}
+{#if form?.saved}<p class="notice ok">Einstellungen gespeichert.</p>{/if}
+{#if form?.created}<p class="notice ok">Vorlage erstellt.</p>{/if}
+{#if form?.deleted}<p class="notice ok">Vorlage gelöscht.</p>{/if}
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 {#if data.channelsError}<p class="notice warn">{data.channelsError}</p>{/if}
 
@@ -29,66 +29,66 @@
 	<select {id} {name} value={value ?? ''}>
 		<option value="">{empty}</option>
 		{#each data.channels as ch (ch.id)}<option value={ch.id}># {ch.name}</option>{/each}
-		{#if value && !data.channels.some((ch) => ch.id === value)}<option {value}>Salon {value}</option>{/if}
+		{#if value && !data.channels.some((ch) => ch.id === value)}<option {value}>Kanal {value}</option>{/if}
 	</select>
 {/snippet}
 
 <form method="POST" action="?/connection" use:enhance={keepValues} class="card form">
-	<h2>Connexion Raid-Helper</h2>
+	<h2>Raid-Helper-Verbindung</h2>
 	<div class="grid">
 		<div>
-			<label for="apiKey">Clé API du serveur {data.hasKey ? '' : '*'}</label>
+			<label for="apiKey">API-Schlüssel des Servers {data.hasKey ? '' : '*'}</label>
 			{#if data.instanceAdmin}
-				<input id="apiKey" name="apiKey" type="password" autocomplete="off" placeholder={data.hasKey ? 'Inchangée (laisser vide)' : ''} />
+				<input id="apiKey" name="apiKey" type="password" autocomplete="off" placeholder={data.hasKey ? 'Unverändert (leer lassen)' : ''} />
 				<p class="hint muted">
-					Un administrateur du serveur Discord tape <code>/apikey</code> : Raid-Helper lui répond en privé. La clé est
-					vérifiée avant d'être enregistrée.
+					Ein Administrator des Discord-Servers tippt <code>/apikey</code>: Raid-Helper antwortet ihm privat. Der Schlüssel wird
+					vor dem Speichern geprüft.
 				</p>
-				{#if data.hasKey}<label class="choice"><input type="checkbox" name="removeKey" /> Retirer la clé</label>{/if}
+				{#if data.hasKey}<label class="choice"><input type="checkbox" name="removeKey" /> Schlüssel entfernen</label>{/if}
 			{:else}
-				<p class="muted">{data.hasKey ? 'Configurée.' : 'Pas encore configurée.'} Seul l'admin d'instance peut la changer.</p>
+				<p class="muted">{data.hasKey ? 'Eingerichtet.' : 'Noch nicht eingerichtet.'} Nur der Instanz-Admin kann ihn ändern.</p>
 			{/if}
 		</div>
 		<div>
-			<label for="defaultChannelId">Salon des sorties officielles</label>
-			{@render channelSelect('defaultChannelId', 'defaultChannelId', data.defaultChannelId, '— Choisir —')}
-			<p class="hint muted">Utilisé quand le modèle ne précise pas de salon.</p>
+			<label for="defaultChannelId">Kanal für offizielle Termine</label>
+			{@render channelSelect('defaultChannelId', 'defaultChannelId', data.defaultChannelId, '— Auswählen —')}
+			<p class="hint muted">Wird verwendet, wenn die Vorlage keinen Kanal angibt.</p>
 		</div>
 		<div>
-			<label for="memberChannelId">Salon des sorties des membres</label>
-			{@render channelSelect('memberChannelId', 'memberChannelId', data.memberChannelId, '— Aucun : pas de sorties membres —')}
+			<label for="memberChannelId">Kanal für Mitglieder-Termine</label>
+			{@render channelSelect('memberChannelId', 'memberChannelId', data.memberChannelId, '— Keiner: keine Mitglieder-Termine —')}
 			<p class="hint muted">
-				Tout membre peut y proposer un donjon, des quêtes, du farm ou du PvP (pas de raid), 3 sorties à venir au plus par
-				joueur. Conseillé : un salon où seul Raid-Helper peut écrire.
+				Jedes Mitglied kann dort einen Dungeon, Quests, Farmen oder PvP vorschlagen (keinen Raid), höchstens 3 anstehende Termine pro
+				Spieler. Empfohlen: ein Kanal, in dem nur Raid-Helper schreiben darf.
 			</p>
 		</div>
 	</div>
 	<label class="choice">
 		<input type="checkbox" name="discordEvents" checked={data.discordEvents} />
-		Créer aussi un événement Discord pour les sorties officielles (jamais pour les sorties des membres)
+		Für offizielle Termine zusätzlich ein Discord-Event erstellen (nie für Mitglieder-Termine)
 	</label>
 	<p class="hint muted">
-		La sortie apparaît alors dans la liste des événements du serveur, avec ses rappels. Il faut donner la permission
-		« Gérer les événements » au rôle Raid-Helper sur Discord, sinon Raid-Helper envoie un message d'erreur au créateur.
+		Der Termin erscheint dann in der Eventliste des Servers, mit Erinnerungen. Die Rolle Raid-Helper braucht auf Discord die Berechtigung
+		„Events verwalten“, sonst schickt Raid-Helper dem Ersteller eine Fehlermeldung.
 	</p>
-	<div class="row"><button>Enregistrer</button></div>
+	<div class="row"><button>Speichern</button></div>
 </form>
 
 {#snippet templateFields(t: Template | null)}
 	{@const key = t ? t.id : 'new'}
 	<div class="grid">
 		<div>
-			<label for="name-{key}">Nom du modèle</label>
-			<input id="name-{key}" name="name" required minlength="2" maxlength="60" value={t?.name ?? ''} placeholder="Raid du mercredi" />
+			<label for="name-{key}">Name der Vorlage</label>
+			<input id="name-{key}" name="name" required minlength="2" maxlength="60" value={t?.name ?? ''} placeholder="Raid am Mittwoch" />
 		</div>
 		<div>
-			<label for="kind-{key}">Sortie</label>
+			<label for="kind-{key}">Termin</label>
 			<select id="kind-{key}" name="kind" value={t?.instanceId ? `${t.activity}:${t.instanceId}` : (t?.activity ?? '')}>
-				<option value="">— Libre —</option>
+				<option value="">— Frei —</option>
 				{#each data.activities as a (a.id)}
 					{#if a.instances}
 						<optgroup label={a.name}>
-							<option value={a.id}>{a.name} (instance au choix)</option>
+							<option value={a.id}>{a.name} (Instanz nach Wahl)</option>
 							{#each data.instances.filter((i) => i.kind === a.instances) as i (i.id)}<option value="{a.id}:{i.id}">{i.name}</option>{/each}
 						</optgroup>
 					{:else}
@@ -98,76 +98,76 @@
 			</select>
 		</div>
 		<div>
-			<label for="title-{key}">Titre de l'événement</label>
-			<input id="title-{key}" name="title" required minlength="2" maxlength="100" value={t?.title ?? ''} placeholder="Cœur du Magma" />
+			<label for="title-{key}">Titel des Events</label>
+			<input id="title-{key}" name="title" required minlength="2" maxlength="100" value={t?.title ?? ''} placeholder="Geschmolzener Kern" />
 		</div>
 		<div>
-			<label for="channelId-{key}">Salon</label>
-			{@render channelSelect(`channelId-${key}`, 'channelId', t?.channelId ?? null, '— Salon par défaut —')}
+			<label for="channelId-{key}">Kanal</label>
+			{@render channelSelect(`channelId-${key}`, 'channelId', t?.channelId ?? null, '— Standardkanal —')}
 		</div>
 		<div class="when">
 			<div>
-				<label for="weekday-{key}">Jour habituel</label>
+				<label for="weekday-{key}">Üblicher Tag</label>
 				<select id="weekday-{key}" name="weekday" value={t?.weekday ?? ''}>
 					<option value="">—</option>
 					{#each WEEKDAYS as day, i (day)}<option value={i + 1}>{day}</option>{/each}
 				</select>
 			</div>
 			<div>
-				<label for="time-{key}">Heure</label>
+				<label for="time-{key}">Uhrzeit</label>
 				<input id="time-{key}" name="time" type="time" value={t?.time ?? ''} />
 			</div>
 		</div>
 		<div>
-			<label for="rosterId-{key}">Roster à comparer</label>
+			<label for="rosterId-{key}">Zu vergleichender Roster</label>
 			<select id="rosterId-{key}" name="rosterId" value={t?.rosterId ?? ''}>
-				<option value="">— Aucun —</option>
+				<option value="">— Keine —</option>
 				{#each data.rosters as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
 			</select>
 		</div>
 		<div class="wide">
 			<label for="description-{key}">Description</label>
-			<textarea id="description-{key}" name="description" rows="3" maxlength="1500" placeholder="Consommables, résistance feu…">{t?.description ?? ''}</textarea>
+			<textarea id="description-{key}" name="description" rows="3" maxlength="1500" placeholder="Verbrauchsgüter, Feuerresistenz…">{t?.description ?? ''}</textarea>
 		</div>
 	</div>
 {/snippet}
 
-<h2 class="section">Modèles de sortie</h2>
+<h2 class="section">Terminvorlagen</h2>
 <div class="list">
 	{#each data.templates as t (t.id)}
 		<form method="POST" action="?/update" use:enhance={keepValues} class="card form">
 			<input type="hidden" name="id" value={t.id} />
 			{@render templateFields(t)}
 			<div class="row actions">
-				<a href="/sorties/nouvelle?modele={t.id}">Créer une sortie avec ce modèle</a>
+				<a href="/sorties/nouvelle?modele={t.id}">Termin mit dieser Vorlage erstellen</a>
 				<span class="spacer"></span>
-				<button class="secondary">Enregistrer</button>
+				<button class="secondary">Speichern</button>
 				<button
 					class="danger"
 					formaction="?/delete"
 					formnovalidate
 					onclick={(e) => {
-						if (!window.confirm(`Supprimer le modèle « ${t.name} » ?`)) e.preventDefault();
-					}}>Supprimer</button
+						if (!window.confirm(`Vorlage „${t.name}“ löschen?`)) e.preventDefault();
+					}}>Löschen</button
 				>
 			</div>
 		</form>
 	{:else}
-		<p class="muted">Aucun modèle pour l'instant.</p>
+		<p class="muted">Noch keine Vorlagen.</p>
 	{/each}
 </div>
 
 <form method="POST" action="?/create" use:enhance class="card form">
-	<h2>Nouveau modèle</h2>
+	<h2>Neue Vorlage</h2>
 	{@render templateFields(null)}
-	<div class="row"><button>Créer le modèle</button></div>
+	<div class="row"><button>Vorlage erstellen</button></div>
 </form>
 
-<h2 class="section">Images des sorties</h2>
+<h2 class="section">Terminbilder</h2>
 <p class="muted intro">
-	Affichées en grand dans l'événement Raid-Helper sur Discord et dans la liste des sorties du site. L'image d'une
-	instance passe avant celle de son type. PNG, JPEG ou WebP, 2 Mo maximum, format large conseillé (16:9, par exemple
-	1280 × 720). Utilise des images que tu as le droit de diffuser : captures du jeu, illustrations faites par la guilde…
+	Groß angezeigt im Raid-Helper-Event auf Discord und in der Terminliste der Seite. Das Bild einer
+	Instanz hat Vorrang vor dem ihres Typs. PNG, JPEG oder WebP, maximal 2 MB, breites Format empfohlen (16:9, zum Beispiel
+	1280 × 720). Verwende nur Bilder, die du veröffentlichen darfst: Screenshots aus dem Spiel, von der Gilde erstellte Illustrationen…
 </p>
 {#each imageGroups as group (group.title)}
 	<h3>{group.title}</h3>
@@ -178,13 +178,13 @@
 				{#if data.images[item.key]}
 					<img src={data.images[item.key]} alt="" />
 				{:else}
-					<div class="placeholder muted">Pas d'image</div>
+					<div class="placeholder muted">Kein Bild</div>
 				{/if}
 				<strong>{item.name}</strong>
 				<span class="muted small">{item.hint}</span>
 				{#if form?.imageKey === item.key && form?.imageError}<p class="error small">{form.imageError}</p>{/if}
-				<input type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="Image pour {item.name}" onchange={(e) => e.currentTarget.form?.requestSubmit()} />
-				{#if data.images[item.key]}<button class="secondary small" name="remove" value="1" formnovalidate>Retirer</button>{/if}
+				<input type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="Bild für {item.name}" onchange={(e) => e.currentTarget.form?.requestSubmit()} />
+				{#if data.images[item.key]}<button class="secondary small" name="remove" value="1" formnovalidate>Entfernen</button>{/if}
 			</form>
 		{/each}
 	</div>

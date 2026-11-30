@@ -16,7 +16,7 @@
 </script>
 
 <figure class="donut">
-	<svg viewBox="0 0 42 42" role="img" aria-label="{label} : {parts.map((p) => `${p.label} ${p.value}`).join(', ')}">
+	<svg viewBox="0 0 42 42" role="img" aria-label="{label}: {parts.map((p) => `${p.label} ${p.value}`).join(', ')}">
 		<circle cx="21" cy="21" r={R} fill="none" stroke="var(--surface-2)" stroke-width="6" />
 		{#each arcs as a (a.label)}
 			{#if a.pct}

@@ -31,9 +31,9 @@ export const GET: RequestHandler = async ({ request }) => {
 export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const who = await authenticate(request.headers.get('authorization'));
-		if (Number(request.headers.get('content-length') ?? 0) > MAX_SYNC_BYTES) throw new SyncError('Fichier trop lourd (5 Mo maximum).', 413);
+		if (Number(request.headers.get('content-length') ?? 0) > MAX_SYNC_BYTES) throw new SyncError('Datei zu groß (maximal 5 MB).', 413);
 		const source = await request.text();
-		if (source.length > MAX_SYNC_BYTES) throw new SyncError('Fichier trop lourd (5 Mo maximum).', 413);
+		if (source.length > MAX_SYNC_BYTES) throw new SyncError('Datei zu groß (maximal 5 MB).', 413);
 		return json(syncExport(who, source));
 	} catch (e) {
 		return failure(e);

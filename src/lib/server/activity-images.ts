@@ -18,12 +18,12 @@ export const isImageKey = (key: string) => {
 
 /** Enregistre l'image d'une clé ; renvoie un message d'erreur ou null. */
 export async function saveActivityImage(key: string, file: File) {
-	if (!isImageKey(key)) return 'Instance ou activité inconnue.';
-	if (!IMAGE_TYPES[file.type]) return 'Format accepté : PNG, JPEG ou WebP';
-	if (file.size > MAX_BYTES) return 'Image trop lourde (2 Mo maximum)';
+	if (!isImageKey(key)) return 'Unbekannte Instanz oder Aktivität.';
+	if (!IMAGE_TYPES[file.type]) return 'Erlaubtes Format: PNG, JPEG oder WebP';
+	if (file.size > MAX_BYTES) return 'Bild zu groß (maximal 2 MB)';
 	const data = Buffer.from(await file.arrayBuffer());
 	const ext = imageExtension(file.type, data);
-	if (!ext) return 'Format accepté : PNG, JPEG ou WebP (le fichier n’est pas une image de ce type)';
+	if (!ext) return 'Erlaubtes Format: PNG, JPEG oder WebP (die Datei ist kein Bild dieses Typs)';
 	const images = getActivityImages();
 	const dir = uploadsDir();
 	mkdirSync(dir, { recursive: true });

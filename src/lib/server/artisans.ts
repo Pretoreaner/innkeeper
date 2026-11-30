@@ -57,6 +57,6 @@ export function artisansByProfession() {
 	// Métiers dans l'ordre du jeu ; artisans du plus haut niveau au plus bas.
 	return PROFESSIONS.filter((p) => byProfession.has(p.id)).map((p) => ({
 		id: p.id,
-		artisans: byProfession.get(p.id)!.sort((a, b) => (b.skill ?? 0) - (a.skill ?? 0) || b.recipes.length - a.recipes.length || a.name.localeCompare(b.name, 'fr'))
+		artisans: byProfession.get(p.id)!.sort((a, b) => (b.skill ?? 0) - (a.skill ?? 0) || b.recipes.length - a.recipes.length || a.name.localeCompare(b.name, 'de'))
 	}));
 }

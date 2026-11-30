@@ -13,19 +13,19 @@
 		compact?: boolean;
 	} = $props();
 
-	const owners = $derived([...new Set((homonyms ?? []).map((h) => (h.userId === viewerId ? 'un autre de tes persos' : `la fiche de ${h.player}`)))]);
+	const owners = $derived([...new Set((homonyms ?? []).map((h) => (h.userId === viewerId ? 'ein anderer deiner Charaktere' : `der Eintrag von ${h.player}`)))]);
 	const fullName = $derived(homonyms?.length ? [homonyms[0].name, homonyms[0].surname].filter(Boolean).join(' ') : '');
 </script>
 
 {#if homonyms?.length}
 	{#if compact}
-		<span class="homonym" title="Même nom que {owners.join(', ')} : l'import du jeu ne met à jour aucune de ces fiches">⚠ nom en double</span>
+		<span class="homonym" title="Gleicher Name wie {owners.join(', ')}: Der Spielimport aktualisiert keinen dieser Einträge">⚠ doppelter Name</span>
 	{:else}
 		<p class="homonym-note">
-			⚠ <strong>{fullName}</strong> porte le même nom que {owners.join(', ')}. Dans Forever, le nom complet (prénom et nom
-			de famille) est unique : l'import du jeu ne sait pas quelle fiche mettre à jour, et n'en met à jour aucune. Vérifie que
-			le prénom et le nom de famille de ta fiche sont exactement ceux du jeu ; si quelqu'un a créé une fiche à ton nom,
-			préviens un officier.
+			⚠ <strong>{fullName}</strong> trägt denselben Namen wie {owners.join(', ')}. In Forever ist der vollständige Name (Vor- und
+			Nachname) eindeutig: Der Spielimport weiß nicht, welchen Eintrag er aktualisieren soll, und aktualisiert keinen. Prüfe, ob
+			Vor- und Nachname deines Eintrags genau denen im Spiel entsprechen; falls jemand einen Eintrag auf deinen Namen angelegt hat,
+			sag einem Offizier Bescheid.
 		</p>
 	{/if}
 {/if}

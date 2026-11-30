@@ -15,8 +15,8 @@ const { outingTemplates, outings, users } = schema;
 
 export const WEEKDAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
 
-const optionalId = z.preprocess((v) => (typeof v === 'string' ? v.trim() || null : (v ?? null)), z.string().regex(/^\d{17,20}$/, 'Salon invalide').nullable());
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure invalide (HH:mm)');
+const optionalId = z.preprocess((v) => (typeof v === 'string' ? v.trim() || null : (v ?? null)), z.string().regex(/^\d{17,20}$/, 'Ungültiger Kanal').nullable());
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Ungültige Uhrzeit (HH:mm)');
 const text = (max: number) =>
 	z
 		.string()
@@ -24,24 +24,24 @@ const text = (max: number) =>
 		.max(max)
 		.transform((v) => v || null);
 
-const activity = z.preprocess((v) => (typeof v === 'string' ? v || null : (v ?? null)), z.string().refine((v) => Boolean(getActivity(v)), 'Type de sortie inconnu').nullable());
-const instanceId = z.preprocess((v) => (typeof v === 'string' ? v || null : (v ?? null)), z.string().refine((v) => Boolean(getInstance(v)), 'Instance inconnue').nullable());
+const activity = z.preprocess((v) => (typeof v === 'string' ? v || null : (v ?? null)), z.string().refine((v) => Boolean(getActivity(v)), 'Unbekannter Termintyp').nullable());
+const instanceId = z.preprocess((v) => (typeof v === 'string' ? v || null : (v ?? null)), z.string().refine((v) => Boolean(getInstance(v)), 'Unbekannte Instanz').nullable());
 
 /** L'instance doit correspondre au type (un donjon pour « Donjon », un raid pour « Raid »). */
 const instanceMatches = (o: { activity: string | null; instanceId: string | null }) =>
 	!o.instanceId || getActivity(o.activity)?.instances === getInstance(o.instanceId)?.kind;
 
 export const templateSchema = z.object({
-	name: z.string().trim().min(2, 'Nom trop court').max(60),
+	name: z.string().trim().min(2, 'Name zu kurz').max(60),
 	activity,
 	instanceId,
-	title: z.string().trim().min(2, 'Titre trop court').max(100),
+	title: z.string().trim().min(2, 'Titel zu kurz').max(100),
 	description: text(1500),
 	channelId: optionalId,
 	weekday: z.preprocess((v) => (v === '' || v == null ? null : Number(v)), z.number().int().min(1).max(7).nullable()),
 	time: z.preprocess((v) => (v === '' || v == null ? null : v), time.nullable()),
 	rosterId: z.preprocess((v) => (v === '' || v == null ? null : Number(v)), z.number().int().positive().nullable())
-}).refine(instanceMatches, 'Cette instance ne correspond pas au type de sortie');
+}).refine(instanceMatches, 'Diese Instanz passt nicht zum Termintyp');
 export type TemplateInput = z.output<typeof templateSchema>;
 
 export const listTemplates = () => db().select().from(outingTemplates).orderBy(asc(outingTemplates.name)).all();
@@ -53,13 +53,13 @@ export const deleteTemplate = (id: number) => db().delete(outingTemplates).where
 export const outingSchema = z.object({
 	activity,
 	instanceId,
-	title: z.string().trim().min(2, 'Titre trop court').max(100),
+	title: z.string().trim().min(2, 'Titel zu kurz').max(100),
 	description: z.string().trim().max(1500).default(''),
-	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
+	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ungültiges Datum'),
 	time,
-	channelId: z.string().regex(/^\d{17,20}$/, 'Choisis un salon'),
-	leaderId: z.string().regex(/^\d{17,20}$/, 'Choisis un chef de raid')
-}).refine(instanceMatches, 'Cette instance ne correspond pas au type de sortie');
+	channelId: z.string().regex(/^\d{17,20}$/, 'Wähle einen Kanal'),
+	leaderId: z.string().regex(/^\d{17,20}$/, 'Wähle einen Raidleiter')
+}).refine(instanceMatches, 'Diese Instanz passt nicht zum Termintyp');
 
 /**
  * Réglages Raid-Helper d'une sortie selon son type et son instance : nombre de places
@@ -125,11 +125,11 @@ export function unixToZoned(unix: number, timeZone: string) {
 
 /** Modification d'une sortie existante : ni type ni salon (Raid-Helper ne change pas les places a posteriori ici). */
 export const outingEditSchema = z.object({
-	title: z.string().trim().min(2, 'Titre trop court').max(100),
+	title: z.string().trim().min(2, 'Titel zu kurz').max(100),
 	description: z.string().trim().max(1500).default(''),
-	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
+	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ungültiges Datum'),
 	time,
-	leaderId: z.string().regex(/^\d{17,20}$/, 'Choisis un chef de raid')
+	leaderId: z.string().regex(/^\d{17,20}$/, 'Wähle einen Raidleiter')
 });
 
 /** Date du jour (AAAA-MM-JJ) dans le fuseau donné. */
@@ -217,7 +217,7 @@ export async function upcomingOutings(): Promise<{ events: UpcomingEvent[] | nul
 		if (botReady()) return { events: await discoverWithBot(guildId), error: null, source: 'bot' };
 		return { events: null, error: null, source: null };
 	} catch (e) {
-		const error = e instanceof RaidHelperError || e instanceof BotError ? e.message : 'Raid-Helper ou Discord ne répond pas, réessaie dans un instant.';
+		const error = e instanceof RaidHelperError || e instanceof BotError ? e.message : 'Raid-Helper oder Discord antwortet nicht, versuche es gleich noch einmal.';
 		return { events: null, error, source: apiKey ? 'api' : 'bot' };
 	}
 }
@@ -262,7 +262,7 @@ export function outingTypes(eventIds: string[]): Record<string, OutingType> {
 	return Object.fromEntries(
 		rows.map((r) => {
 			const activity = getActivity(r.activity);
-			const label = [activity?.name ?? 'Autre', getInstance(r.instanceId)?.name].filter(Boolean).join(' · ');
+			const label = [activity?.name ?? 'Sonstiges', getInstance(r.instanceId)?.name].filter(Boolean).join(' · ');
 			return [r.eventId, { activity: activity?.id ?? 'other', label }];
 		})
 	);

@@ -39,7 +39,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		try {
 			missing = await membersWithoutAccount();
 		} catch (e) {
-			missingError = e instanceof BotError ? e.message : 'Discord ne répond pas, la liste des membres sans compte est indisponible.';
+			missingError = e instanceof BotError ? e.message : 'Discord antwortet nicht, die Liste der Mitglieder ohne Konto ist nicht verfügbar.';
 		}
 	}
 

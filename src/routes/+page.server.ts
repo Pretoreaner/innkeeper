@@ -11,7 +11,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const nextOuting = next && withOutingTypes([next])[0];
 	return {
 		nextOuting,
-		timezone: guild?.timezone ?? 'Europe/Paris',
+		timezone: guild?.timezone ?? 'Europe/Berlin',
 		profile: guild && {
 			description: guild.description,
 			ambitions: guild.ambitions,

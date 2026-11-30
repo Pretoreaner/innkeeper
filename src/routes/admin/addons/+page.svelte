@@ -11,9 +11,9 @@
 
 <h1>Addons</h1>
 <p class="muted intro">
-	Les addons que la guilde conseille, publiés sur la page <a href="/addons">Addons</a> (visible de tous). Peu
-	d'indispensables, une phrase sur ce que fait chacun et pourquoi : un nouveau membre doit voir l'essentiel d'un coup
-	d'œil.
+	Die Addons, die die Gilde empfiehlt, veröffentlicht auf der Seite <a href="/addons">Addons</a> (für alle sichtbar). Wenige
+	unverzichtbare, ein Satz dazu, was jedes macht und warum: Ein neues Mitglied soll das Wichtigste auf einen
+	Blick sehen.
 </p>
 
 {#if form?.saved}<p class="notice ok">{form.saved}</p>{/if}
@@ -21,8 +21,8 @@
 
 {#if !data.hasInnkeeperSync}
 	<form method="POST" action="?/innkeeperSync" use:enhance class="card suggest row">
-		<span><strong>Innkeeper Sync</strong>, l'addon du site, n'est pas encore dans la liste.</span>
-		<button class="secondary">L'ajouter en indispensable</button>
+		<span><strong>Innkeeper Sync</strong>, das Addon der Seite, ist noch nicht in der Liste.</span>
+		<button class="secondary">Als unverzichtbar hinzufügen</button>
 	</form>
 {/if}
 
@@ -37,22 +37,22 @@
 					<span class="spacer"></span>
 					<form method="POST" action="?/move" use:enhance class="moves">
 						<input type="hidden" name="id" value={a.id} />
-						<button class="secondary icon" name="direction" value="up" disabled={i === 0} title="Monter" aria-label="Monter {a.name}">▲</button>
-						<button class="secondary icon" name="direction" value="down" disabled={i === g.addons.length - 1} title="Descendre" aria-label="Descendre {a.name}">▼</button>
+						<button class="secondary icon" name="direction" value="up" disabled={i === 0} title="Nach oben" aria-label="{a.name} nach oben">▲</button>
+						<button class="secondary icon" name="direction" value="down" disabled={i === g.addons.length - 1} title="Nach unten" aria-label="{a.name} nach unten">▼</button>
 					</form>
-					<span class="edit muted small">Modifier</span>
+					<span class="edit muted small">Bearbeiten</span>
 				</summary>
 				<form method="POST" action="?/update" use:enhance class="edit-form">
 					<input type="hidden" name="id" value={a.id} />
 					<AddonFields id="addon-{a.id}" values={a} config={cfg} />
 					<div class="row">
-						<button>Enregistrer</button>
+						<button>Speichern</button>
 						<button
 							class="danger"
 							formaction="?/delete"
 							onclick={(e) => {
-								if (!window.confirm(`Retirer « ${a.name} » de la liste ?`)) e.preventDefault();
-							}}>Retirer</button
+								if (!window.confirm(`„${a.name}“ aus der Liste entfernen?`)) e.preventDefault();
+							}}>Entfernen</button
 						>
 					</div>
 				</form>
@@ -60,14 +60,14 @@
 		{/each}
 	</section>
 {:else}
-	<p class="muted">Aucun addon pour l'instant : la page Addons n'apparaît pas dans le menu tant que la liste est vide.</p>
+	<p class="muted">Noch keine Addons: Die Seite „Addons“ erscheint nicht im Menü, solange die Liste leer ist.</p>
 {/each}
 
 <details class="card new" open={form?.form === 'new' || !data.addons.length}>
-	<summary><strong>Ajouter un addon</strong></summary>
+	<summary><strong>Addon hinzufügen</strong></summary>
 	<form method="POST" action="?/create" use:enhance class="edit-form">
 		<AddonFields id="new" config={cfg} />
-		<div class="row"><button>Ajouter</button></div>
+		<div class="row"><button>Hinzufügen</button></div>
 	</form>
 </details>
 

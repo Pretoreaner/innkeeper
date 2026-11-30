@@ -47,7 +47,7 @@ export const mustChangePasswordFirst = (admin: { mustChangePassword: boolean } |
 	Boolean(admin?.mustChangePassword) && !PASSWORD_CHANGE_OPEN.some((p) => path === p || path.startsWith(`${p}/`));
 
 export const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,32}$/;
-export const USERNAME_HINT = '3 à 32 caractères : lettres, chiffres, point, tiret, tiret bas.';
+export const USERNAME_HINT = '3 bis 32 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich.';
 
 export function listLocalAdmins() {
 	return db()
@@ -64,7 +64,7 @@ export function listLocalAdmins() {
 export function addLocalAdmin(username: string, createdBy: string) {
 	if (!USERNAME_PATTERN.test(username)) return { error: USERNAME_HINT } as const;
 	const taken = db().select({ id: schema.localAdmins.id }).from(schema.localAdmins).where(eq(schema.localAdmins.username, username)).get();
-	if (taken) return { error: 'Cet identifiant est déjà pris.' } as const;
+	if (taken) return { error: 'Dieser Benutzername ist bereits vergeben.' } as const;
 	const password = randomBytes(15).toString('base64url');
 	const admin = db()
 		.insert(schema.localAdmins)
@@ -76,11 +76,11 @@ export function addLocalAdmin(username: string, createdBy: string) {
 
 /** Retire un admin ; jamais soi-même ni le dernier (l'instance resterait sans accès de secours). */
 export function removeLocalAdmin(id: number, by: { id: number }) {
-	if (id === by.id) return { error: 'Tu ne peux pas retirer ton propre compte.' } as const;
+	if (id === by.id) return { error: 'Du kannst dein eigenes Konto nicht entfernen.' } as const;
 	const admins = listLocalAdmins();
 	const target = admins.find((a) => a.id === id);
-	if (!target) return { error: 'Compte introuvable.' } as const;
-	if (admins.length <= 1) return { error: 'Il faut garder au moins un admin.' } as const;
+	if (!target) return { error: 'Konto nicht gefunden.' } as const;
+	if (admins.length <= 1) return { error: 'Es muss mindestens ein Admin bleiben.' } as const;
 	// Ses sessions tombent avec lui : sessionAdmin ne trouve plus le compte.
 	db().delete(schema.localAdmins).where(eq(schema.localAdmins.id, id)).run();
 	return { removed: target } as const;
@@ -126,7 +126,7 @@ const attempts = new Map<string, { count: number; reset: number }>();
 export function login(username: string, password: string, address: string) {
 	const now = Date.now();
 	const entry = attempts.get(address);
-	if (entry && entry.reset > now && entry.count >= 10) return { error: 'Trop de tentatives, réessaie dans quelques minutes.' } as const;
+	if (entry && entry.reset > now && entry.count >= 10) return { error: 'Zu viele Versuche, versuche es in ein paar Minuten erneut.' } as const;
 
 	const admin = db().select().from(schema.localAdmins).where(eq(schema.localAdmins.username, username)).get();
 	if (admin && verifyPassword(password, admin.passwordHash)) {
@@ -136,7 +136,7 @@ export function login(username: string, password: string, address: string) {
 	attempts.set(address, entry && entry.reset > now ? { ...entry, count: entry.count + 1 } : { count: 1, reset: now + 15 * 60_000 });
 	// Les adresses dont le quart d'heure est écoulé ne servent plus : on les oublie.
 	if (attempts.size > 1000) for (const [a, e] of attempts) if (e.reset <= now) attempts.delete(a);
-	return { error: 'Identifiants incorrects.' } as const;
+	return { error: 'Falsche Zugangsdaten.' } as const;
 }
 
 // Code d'installation à usage unique, affiché dans les logs tant qu'aucun admin

@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		try {
 			channels = (await textChannels()).map((c) => ({ id: c.id, name: c.name }));
 		} catch (e) {
-			channelsError = e instanceof BotError ? e.message : 'Discord ne répond pas.';
+			channelsError = e instanceof BotError ? e.message : 'Discord antwortet nicht.';
 		}
 	}
 	return {
@@ -49,20 +49,20 @@ export const actions: Actions = {
 		const before = getRecruitment();
 		setRecruitment(parsed.data);
 		const changes = diff(before, parsed.data, Object.keys(parsed.data));
-		if (Object.keys(changes).length) audit(locals, 'recruitment.update', { label: 'Recrutement', url: '/admin/recrutement' }, { champs: Object.keys(changes) });
+		if (Object.keys(changes).length) audit(locals, 'recruitment.update', { label: 'Rekrutierung', url: '/admin/recrutement' }, { champs: Object.keys(changes) });
 		return { saved: true };
 	},
 	test: async ({ locals }) => {
 		requireOfficer(locals);
 		const { notifyChannelId } = getRecruitment();
-		if (!notifyChannelId) return fail(400, { error: 'Choisis d’abord le salon des annonces, puis enregistre.' });
+		if (!notifyChannelId) return fail(400, { error: 'Wähle zuerst den Ankündigungskanal und speichere dann.' });
 		try {
 			await postMessage(notifyChannelId, {
-				embeds: [{ title: 'Test des annonces de candidature', description: 'Le bot peut poster ici. Les nouvelles candidatures apparaîtront dans ce salon.' }]
+				embeds: [{ title: 'Test der Bewerbungsmeldungen', description: 'Der Bot kann hier posten. Neue Bewerbungen erscheinen in diesem Kanal.' }]
 			});
 			return { tested: true };
 		} catch (e) {
-			return fail(400, { error: e instanceof BotError ? e.message : 'Discord ne répond pas.' });
+			return fail(400, { error: e instanceof BotError ? e.message : 'Discord antwortet nicht.' });
 		}
 	}
 };

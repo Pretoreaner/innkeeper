@@ -5,61 +5,61 @@
 	const bot = $derived(data.bot);
 </script>
 
-<h1>Connexion Discord</h1>
+<h1>Discord-Verbindung</h1>
 {#if form?.saved}
 	<p class="notice ok">
-		Identifiants vérifiés et enregistrés.
-		{#if form.synced !== null && form.synced !== undefined}{form.synced} rôles récupérés depuis le bot.{/if}
+		Zugangsdaten geprüft und gespeichert.
+		{#if form.synced !== null && form.synced !== undefined}{form.synced} Rollen vom Bot übernommen.{/if}
 	</p>
 {/if}
 {#if !data.values.clientId && !form}
-	<p class="notice warn">Discord n'est pas encore configuré : les joueurs ne peuvent pas se connecter.</p>
+	<p class="notice warn">Discord ist noch nicht eingerichtet: Die Spieler können sich nicht anmelden.</p>
 {/if}
 
 {#if bot}
 	<section class="card bot">
 		<div class="head">
-			<h2>Bot de la guilde</h2>
+			<h2>Gilden-Bot</h2>
 			{#if bot.guildName}
-				<span class="status on">Présent sur « {bot.guildName} »</span>
+				<span class="status on">Vorhanden auf „{bot.guildName}“</span>
 			{:else if bot.configured}
-				<span class="status off">Jeton enregistré, mais le bot n'est pas sur le serveur</span>
+				<span class="status off">Token gespeichert, aber der Bot ist nicht auf dem Server</span>
 			{:else}
-				<span class="status off">Non configuré</span>
+				<span class="status off">Nicht eingerichtet</span>
 			{/if}
 		</div>
 		<p class="muted">
-			Le bot récupère les vrais noms des rôles, fait entrer les recrues acceptées, annonce les candidatures aux
-			officiers et repère les sorties Raid-Helper dans les salons (il ne lit que l'identifiant des messages, jamais leur
-			contenu). Il ne modère rien.
+			Der Bot übernimmt die echten Rollennamen, holt angenommene Bewerber auf den Server, meldet den
+			Offizieren Bewerbungen und erkennt Raid-Helper-Termine in den Kanälen (er liest nur die ID der Nachrichten, nie ihren
+			Inhalt). Er moderiert nichts.
 		</p>
 		<ol>
 			<li>
-				Dans le <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">portail développeur</a>,
-				ouvre l'application du site, onglet <strong>Bot</strong> : <strong>Reset Token</strong>, copie le jeton et colle-le
-				plus bas dans « Token du bot », puis enregistre. Dans le même onglet, donne-lui un <strong>nom d'utilisateur</strong>
-				bien à lui (« Aubergiste », un nom qui fait sourire la guilde…) : c'est celui qu'on voit dans la liste des membres.
+				Öffne im <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Entwicklerportal</a>
+				die Anwendung der Seite, Tab <strong>Bot</strong>: <strong>Reset Token</strong>, kopiere das Token und füge es
+				unten bei „Bot-Token“ ein, dann speichern. Gib ihm im selben Tab einen eigenen <strong>Benutzernamen</strong>
+				(„Wirt“, ein Name, der die Gilde schmunzeln lässt…): Diesen sieht man in der Mitgliederliste.
 			</li>
 			<li>
-				<a class="button secondary" href={bot.inviteUrl} target="_blank" rel="noopener">Inviter le bot sur le serveur</a>
-				<span class="muted small">Il faut la permission « Gérer le serveur » sur Discord.</span>
+				<a class="button secondary" href={bot.inviteUrl} target="_blank" rel="noopener">Bot auf den Server einladen</a>
+				<span class="muted small">Du brauchst auf Discord die Berechtigung „Server verwalten“.</span>
 			</li>
 			<li>
-				Sur Discord, dans Paramètres du serveur → Rôles, place le rôle du bot <strong>juste au-dessus du rôle des nouvelles
-				recrues</strong> : il ne pourra attribuer que les rôles situés en dessous du sien. Ce rôle prend le nom de
-				l'application au moment de l'invitation : renomme-le comme le bot pour ne pas le confondre avec un rang de la guilde.
+				Setze auf Discord unter Servereinstellungen → Rollen die Bot-Rolle <strong>direkt über die Rolle der neuen
+				Bewerber</strong>: Er kann nur Rollen vergeben, die unter seiner eigenen stehen. Diese Rolle trägt beim Einladen den Namen
+				der Anwendung: Benenne sie wie den Bot, damit man sie nicht mit einem Gildenrang verwechselt.
 			</li>
 			<li>
-				<strong>Salons privés</strong> (salon des officiers, salons de sorties…) : ajoute le rôle du bot aux permissions du
-				salon (voir le salon, lire l'historique, et écrire là où il fait des annonces). Attention, un refus posé sur
-				<code>@everyone</code> s'applique aussi aux bots s'ils ne sont pas autorisés explicitement.
+				<strong>Private Kanäle</strong> (Offizierskanal, Terminkanäle…): Füge die Bot-Rolle zu den Berechtigungen des
+				Kanals hinzu (Kanal ansehen, Verlauf lesen und dort schreiben, wo er Ankündigungen macht). Achtung: Ein Verbot auf
+				<code>@everyone</code> gilt auch für Bots, wenn sie nicht ausdrücklich erlaubt sind.
 			</li>
-			<li>Recharge cette page : le statut doit indiquer que le bot est présent, et les rôles apparaissent dans « Rôles Discord ».</li>
+			<li>Lade diese Seite neu: Der Status muss anzeigen, dass der Bot vorhanden ist, und die Rollen erscheinen unter „Discord-Rollen“.</li>
 		</ol>
 	</section>
 {/if}
 
-<DiscordForm values={form?.values ?? data.values} errors={form?.errors} redirectUrl={data.redirectUrl} guildName={data.guildName} submitLabel="Vérifier et enregistrer" />
+<DiscordForm values={form?.values ?? data.values} errors={form?.errors} redirectUrl={data.redirectUrl} guildName={data.guildName} submitLabel="Prüfen und speichern" />
 
 <style>
 	.ok,

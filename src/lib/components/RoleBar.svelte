@@ -11,7 +11,7 @@
 	<div class="segments" role="img" aria-label={ROLES.map((r) => `${ROLE_LABELS[r]} ${counts[r] ?? 0}`).join(', ')}>
 		{#each ROLES as r (r)}
 			{#if counts[r]}
-				<span style:flex={counts[r]} style:background="var(--r-{r})" title="{ROLE_LABELS[r]} : {counts[r]} sur {total}"></span>
+				<span style:flex={counts[r]} style:background="var(--r-{r})" title="{ROLE_LABELS[r]}: {counts[r]} von {total}"></span>
 			{/if}
 		{/each}
 	</div>

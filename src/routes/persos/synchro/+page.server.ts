@@ -15,7 +15,7 @@ export const actions: Actions = {
 		const label = String((await request.formData()).get('label') ?? '');
 		try {
 			const token = createSyncToken(user.id, label);
-			audit(locals, 'sync-token.create', { label: label.trim() || 'Mon PC', url: '/persos/synchro' });
+			audit(locals, 'sync-token.create', { label: label.trim() || 'Mein PC', url: '/persos/synchro' });
 			return { token };
 		} catch (e) {
 			if (e instanceof SyncError) return fail(400, { error: e.message });
@@ -26,7 +26,7 @@ export const actions: Actions = {
 	// innkeeper://, qui demande confirmation avant de l'utiliser.
 	connect: async ({ locals, url }) => {
 		const user = requireUser(locals);
-		const label = `InnkeeperSync du ${new Date().toLocaleDateString('fr-FR')}`;
+		const label = `InnkeeperSync vom ${new Date().toLocaleDateString('de-DE')}`;
 		try {
 			const token = createSyncToken(user.id, label);
 			audit(locals, 'sync-token.create', { label, url: '/persos/synchro' });

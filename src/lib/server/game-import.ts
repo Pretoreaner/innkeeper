@@ -79,21 +79,21 @@ export function readExport(source: string): GameExport {
 	try {
 		globals = parseSavedVariables(source);
 	} catch (e) {
-		throw new ImportError(`Fichier illisible : ${e instanceof Error ? e.message : e}`);
+		throw new ImportError(`Datei nicht lesbar: ${e instanceof Error ? e.message : e}`);
 	}
 	// GuildSiteSyncDB : ancien nom de l'addon (avant Innkeeper), encore accepté.
 	const db = globals.InnkeeperSyncDB ?? globals.GuildSiteSyncDB;
-	if (!db) throw new ImportError('Ce fichier ne vient pas de l’addon InnkeeperSync (InnkeeperSync.lua attendu).');
+	if (!db) throw new ImportError('Diese Datei stammt nicht vom Addon InnkeeperSync (InnkeeperSync.lua erwartet).');
 	const raw = toPlain(db);
 	// Une table vide (`{}`) se lit comme une liste vide : rien n'a été exporté.
-	if (Array.isArray(raw)) throw new ImportError('L’export est vide : connecte-toi en jeu, tape /innkeeper puis /reload avant de déposer le fichier.');
+	if (Array.isArray(raw)) throw new ImportError('Der Export ist leer: Logge dich im Spiel ein, tippe /innkeeper und dann /reload, bevor du die Datei hochlädst.');
 	const parsed = exportSchema.safeParse(raw);
-	if (!parsed.success) throw new ImportError(`Export inattendu : ${parsed.error.issues[0].path.join('.')} ${parsed.error.issues[0].message}`);
+	if (!parsed.success) throw new ImportError(`Unerwarteter Export: ${parsed.error.issues[0].path.join('.')} ${parsed.error.issues[0].message}`);
 	return parsed.data;
 }
 
 /** Nom de perso comparable : sans royaume, en minuscules, forme Unicode stable. */
-export const nameKey = (n: string) => n.replace(/-.*$/, '').normalize('NFC').toLocaleLowerCase('fr');
+export const nameKey = (n: string) => n.replace(/-.*$/, '').normalize('NFC').toLocaleLowerCase('de');
 
 // Le registre de guilde de Forever donne le nom complet, « Prénom Nom » (seul ce couple est unique) ;
 // le perso qui exporte n'a que son prénom (UnitName). Les deux côtés passent par nameKey, qui coupe

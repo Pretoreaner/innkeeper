@@ -11,7 +11,7 @@
 	const s = $derived(data.stats);
 
 	const roleCounts = $derived(Object.fromEntries(ROLES.map((r) => [r, s.roles.find((x) => x.role === r)?.mains ?? 0])) as Record<Role, number>);
-	const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 	const pct = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 
 	// Classes triées de la plus jouée à la moins jouée : les manques finissent en bas.
@@ -32,42 +32,42 @@
 
 <div class="page-head">
 	<div>
-		<h1>Statistiques</h1>
+		<h1>Statistiken</h1>
 		<p class="sub">
-			Les mains comptent pour la composition, tous les persos pour les métiers. Seuls les joueurs qui ont encore accès au
-			site sont comptés.
+			Die Mains zählen für die Aufstellung, alle Charaktere für die Berufe. Nur Spieler, die noch Zugriff auf die
+			Seite haben, werden gezählt.
 		</p>
 	</div>
 </div>
 
 <section class="figures">
-	<div><strong class="serif num">{s.totals.members}</strong><span>membres</span></div>
-	<div><strong class="serif num">{s.totals.withCharacters}</strong><span>avec au moins un perso</span></div>
-	<div><strong class="serif num">{s.totals.characters}</strong><span>persos, dont {s.totals.mains} mains</span></div>
-	<div><strong class="serif num">{s.totals.maxLevel}</strong><span>mains au niveau {cfg.maxLevel}</span></div>
+	<div><strong class="serif num">{s.totals.members}</strong><span>Mitglieder</span></div>
+	<div><strong class="serif num">{s.totals.withCharacters}</strong><span>mit mindestens einem Charakter</span></div>
+	<div><strong class="serif num">{s.totals.characters}</strong><span>Charaktere, davon {s.totals.mains} Mains</span></div>
+	<div><strong class="serif num">{s.totals.maxLevel}</strong><span>Mains auf Stufe {cfg.maxLevel}</span></div>
 </section>
 
 <!-- Page longue : accès direct aux sections. -->
-<nav class="seg jump" aria-label="Sections">
-	<a href="#composition">Composition</a>
-	<a href="#classes">Classes</a>
-	<a href="#metiers">Métiers</a>
-	<a href="#activite">Activité</a>
+<nav class="seg jump" aria-label="Abschnitte">
+	<a href="#composition">Aufstellung</a>
+	<a href="#classes">Klassen</a>
+	<a href="#metiers">Berufe</a>
+	<a href="#activite">Aktivität</a>
 </nav>
 
 <div class="grid" id="composition">
 	<section class="card">
-		<h2>Rôles des mains</h2>
+		<h2>Rollen der Mains</h2>
 		<RoleBar counts={roleCounts} />
 		<div class="table-wrap">
 			<table class="compact">
 				<thead>
-					<tr><th>Rôle</th><th class="num">Mains</th><th class="num" title="Mains qui peuvent passer à ce rôle avec leur spé secondaire">+ spé secondaire</th><th class="num">Rerolls</th></tr>
+					<tr><th>Rolle</th><th class="num">Mains</th><th class="num" title="Mains, die mit ihrer Zweitspezialisierung in diese Rolle wechseln können">+ Zweitspezialisierung</th><th class="num">Twinks</th></tr>
 				</thead>
 				<tbody>
 					{#each s.roles as r (r.role)}
 						<tr>
-							<td><span class="cls"><span class="mark" style:color="var(--r-{r.role})"><Glyph name={ROLE_ICONS[r.role]} size={15} /></span>{ROLE_LABELS[r.role]}</span>{#if r.wanted}{' '}<span class="badge wanted">recherché</span>{/if}</td>
+							<td><span class="cls"><span class="mark" style:color="var(--r-{r.role})"><Glyph name={ROLE_ICONS[r.role]} size={15} /></span>{ROLE_LABELS[r.role]}</span>{#if r.wanted}{' '}<span class="badge wanted">gesucht</span>{/if}</td>
 							<td class="num">{r.mains}</td>
 							<td class="num">{r.offspec || '·'}</td>
 							<td class="num">{r.rerolls || '·'}</td>
@@ -79,7 +79,7 @@
 	</section>
 
 	<section class="card">
-		<h2>Niveaux des mains</h2>
+		<h2>Stufen der Mains</h2>
 		{#each s.levels as l (l.label)}
 			<div class="bar">
 				<span>{l.label}</span>
@@ -87,34 +87,34 @@
 				<span class="count">{l.mains}</span>
 			</div>
 		{/each}
-		<h2 class="spaced">Intérêts des mains</h2>
+		<h2 class="spaced">Interessen der Mains</h2>
 		{#each s.interests as i (i.axis)}
 			{@const total = i.competitive + i.casual + i.none}
 			<div class="interest">
 				<span>{AXIS_LABELS[i.axis]}</span>
-				<span class="stack" title="Compétitif {i.competitive}, détente {i.casual}, non renseigné {i.none}">
+				<span class="stack" title="Kompetitiv {i.competitive}, entspannt {i.casual}, nicht angegeben {i.none}">
 					<span class="seg competitive" style:width="{pct(i.competitive, total)}%"></span>
 					<span class="seg casual" style:width="{pct(i.casual, total)}%"></span>
 				</span>
-				<span class="muted small">{i.competitive} compétitif · {i.casual} détente</span>
+				<span class="muted small">{i.competitive} kompetitiv · {i.casual} entspannt</span>
 			</div>
 		{/each}
 	</section>
 </div>
 
 <section class="card" id="classes">
-	<h2>Classes</h2>
+	<h2>Klassen</h2>
 	<p class="muted small">
-		Mains par rôle ; un tiret signale un rôle que la classe ne peut pas tenir. Barre pleine : mains, barre claire :
-		rerolls.
+		Mains pro Rolle; ein Strich zeigt eine Rolle, die die Klasse nicht übernehmen kann. Voller Balken: Mains, heller Balken:
+		Twinks.
 	</p>
 	<div class="table-wrap">
 		<table>
 			<thead>
 				<tr>
-					<th>Classe</th>
+					<th>Klasse</th>
 					{#each ROLES as r (r)}<th class="num"><span class="cls"><span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={14} /></span>{ROLE_LABELS[r]}</span></th>{/each}
-					<th class="wide">Mains et rerolls</th>
+					<th class="wide">Mains und Twinks</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -122,7 +122,7 @@
 					<tr class:empty={!c.mains}>
 						<td>
 							<span class="cls"><span class="dot" style:--c={classColor(cfg, c.id)}></span>{className(cfg, c.id)}</span>
-							{#if c.wanted}{' '}<span class="badge wanted">recherché</span>{/if}
+							{#if c.wanted}{' '}<span class="badge wanted">gesucht</span>{/if}
 						</td>
 						{#each ROLES as r (r)}
 							<td class="num">{canPlay(c.id, r) ? c.byRole[r] || '·' : '–'}</td>
@@ -143,7 +143,7 @@
 	</div>
 	{#if classes.some((c) => !c.mains)}
 		<p class="warn small">
-			Aucun main :
+			Kein Main:
 			{classes
 				.filter((c) => !c.mains)
 				.map((c) => className(cfg, c.id))
@@ -153,18 +153,18 @@
 </section>
 
 <section class="card" id="metiers">
-	<h2>Métiers</h2>
-	<p class="muted small">Tous les persos, rerolls compris. Le niveau n'est connu que s'il est renseigné sur la fiche ou importé du jeu.</p>
+	<h2>Berufe</h2>
+	<p class="muted small">Alle Charaktere, Twinks inklusive. Die Stufe ist nur bekannt, wenn sie im Eintrag steht oder aus dem Spiel importiert wurde.</p>
 	<div class="table-wrap">
 		<table>
 			<thead>
-				<tr><th>Métier</th><th class="num">Persos</th><th class="num">Meilleur niveau</th><th>Les plus avancés</th></tr>
+				<tr><th>Beruf</th><th class="num">Charaktere</th><th class="num">Höchste Stufe</th><th>Am weitesten</th></tr>
 			</thead>
 			<tbody>
 				{#each s.professions as p (p.id)}
 					<tr class:secondary-start={p.secondary && !s.professions[s.professions.indexOf(p) - 1]?.secondary}>
-						<td>{professionName(p.id)}{#if p.secondary}{' '}<span class="muted small">secondaire</span>{/if}</td>
-						<td class="num">{#if p.count}{p.count}{:else}<span class="warn">personne</span>{/if}</td>
+						<td>{professionName(p.id)}{#if p.secondary}{' '}<span class="muted small">Nebenberuf</span>{/if}</td>
+						<td class="num">{#if p.count}{p.count}{:else}<span class="warn">niemand</span>{/if}</td>
 						<td class="num">{p.best ?? '·'}</td>
 						<td class="holders">
 							{#each p.top as h, i (h.id)}{#if i}{', '}{/if}<a href="/joueurs/{h.userId}">{h.name}</a>{#if h.level}{' '}<span class="muted">{h.level}</span>{/if}{/each}
@@ -178,26 +178,26 @@
 
 <div class="grid" id="activite">
 	<section class="card">
-		<h2>Activité sur le site</h2>
+		<h2>Aktivität auf der Seite</h2>
 		<Donut
-			label="Dernière connexion"
+			label="Letzte Anmeldung"
 			parts={[
-				{ label: 'Cette semaine', value: s.activity.week, color: 'var(--good)' },
-				{ label: 'Ce mois-ci', value: s.activity.month, color: 'var(--warn)' },
-				{ label: 'Plus de 30 jours ou jamais', value: s.activity.older, color: 'color-mix(in srgb, var(--muted) 55%, var(--bg))' }
+				{ label: 'Diese Woche', value: s.activity.week, color: 'var(--good)' },
+				{ label: 'Diesen Monat', value: s.activity.month, color: 'var(--warn)' },
+				{ label: 'Über 30 Tage oder nie', value: s.activity.older, color: 'color-mix(in srgb, var(--muted) 55%, var(--bg))' }
 			]}
 		/>
 		{#if s.activity.seenInGame !== null}
-			<p class="muted small">{s.activity.seenInGame} mains sur {s.totals.mains} trouvés dans le registre de guilde au dernier import du jeu.</p>
+			<p class="muted small">{s.activity.seenInGame} von {s.totals.mains} Mains beim letzten Spielimport im Gildenverzeichnis gefunden.</p>
 		{/if}
 		{#if s.activity.inactive.length}
 			<details>
-				<summary>Pas venus depuis plus de 30 jours ({s.activity.inactive.length})</summary>
+				<summary>Seit über 30 Tagen nicht da ({s.activity.inactive.length})</summary>
 				<ul class="people">
 					{#each s.activity.inactive as u (u.id)}
 						<li>
 							<a href="/joueurs/{u.id}">{u.displayName}</a>
-							<span class="muted small">{u.lastLogin ? dayFormat.format(u.lastLogin) : 'jamais connecté'}</span>
+							<span class="muted small">{u.lastLogin ? dayFormat.format(u.lastLogin) : 'nie angemeldet'}</span>
 						</li>
 					{/each}
 				</ul>
@@ -206,11 +206,11 @@
 	</section>
 
 	<section class="card">
-		<h2>Fiches à compléter</h2>
+		<h2>Zu vervollständigende Einträge</h2>
 		{#if s.incomplete.length}
 			<div class="row">
-				<button class="secondary" onclick={copyMentions}>{copied ? 'Mentions copiées ✔' : 'Copier les mentions'}</button>
-				<span class="muted small">{s.incomplete.length} {s.incomplete.length > 1 ? 'joueurs' : 'joueur'}, à relancer d'un message sur Discord.</span>
+				<button class="secondary" onclick={copyMentions}>{copied ? 'Erwähnungen kopiert ✔' : 'Erwähnungen kopieren'}</button>
+				<span class="muted small">{s.incomplete.length} {s.incomplete.length > 1 ? 'Spieler' : 'Spieler'}, per Discord-Nachricht zu erinnern.</span>
 			</div>
 			<ul class="people">
 				{#each s.incomplete as p (p.id)}
@@ -221,7 +221,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="muted">Toutes les fiches sont complètes.</p>
+			<p class="muted">Alle Einträge sind vollständig.</p>
 		{/if}
 	</section>
 </div>

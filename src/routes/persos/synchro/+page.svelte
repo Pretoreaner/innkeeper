@@ -3,7 +3,7 @@
 	import { SOURCE_URL } from '$lib/project';
 
 	let { data, form } = $props();
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 	const DOWNLOAD = `${SOURCE_URL}/releases/latest/download/InnkeeperSync-Setup.exe`;
 	let copied = $state(false);
 
@@ -19,96 +19,96 @@
 	}
 </script>
 
-<p><a href="/persos" class="muted">← Mes persos</a></p>
-<h1>Synchronisation automatique</h1>
+<p><a href="/persos" class="muted">← Meine Charaktere</a></p>
+<h1>Automatische Synchronisierung</h1>
 <p class="muted lead">
-	L'application <strong>InnkeeperSync</strong>, installée sur ton PC, envoie au site les données de l'addon chaque fois
-	que le jeu les enregistre (à la déconnexion ou après un <code>/reload</code>). Elle se lance avec Windows et reste
-	discrètement près de l'horloge.
+	Die App <strong>InnkeeperSync</strong>, auf deinem PC installiert, sendet die Daten des Addons an die Seite, jedes Mal
+	wenn das Spiel sie speichert (beim Ausloggen oder nach einem <code>/reload</code>). Sie startet mit Windows und bleibt
+	unauffällig neben der Uhr.
 </p>
 
 <section class="card scope">
 	{#if data.officer}
 		<p>
-			<strong>En tant qu'officier</strong>, ta synchronisation met à jour toute la guilde (niveaux, métiers et dernière
-			connexion de chaque membre) avec le registre de guilde exporté par l'addon.
+			<strong>Als Offizier</strong> aktualisiert deine Synchronisierung die ganze Gilde (Stufen, Berufe und letzte
+			Anmeldung jedes Mitglieds) mit dem vom Addon exportierten Gildenverzeichnis.
 		</p>
 	{:else}
-		<p>Ta synchronisation met à jour <strong>tes</strong> persos : niveau, métiers et recettes.</p>
+		<p>Deine Synchronisierung aktualisiert <strong>deine</strong> Charaktere: Stufe, Berufe und Rezepte.</p>
 	{/if}
 </section>
 
 <section class="card steps">
-	<h2>Mise en route</h2>
+	<h2>Einrichtung</h2>
 	<ol>
 		<li>
-			Installe l'addon <strong>Innkeeper Sync</strong> dans le jeu, si ce n'est pas déjà fait : dans l'application
-			CurseForge ou Wago (version de jeu World of Warcraft: Forever), ou <a href="/addon/InnkeeperSync.zip">en zip</a>.
+			Installiere das Addon <strong>Innkeeper Sync</strong> im Spiel, falls noch nicht geschehen: in der App
+			CurseForge oder Wago (Spielversion World of Warcraft: Forever) oder <a href="/addon/InnkeeperSync.zip">als Zip</a>.
 		</li>
 		<li>
-			<a href={DOWNLOAD}>Télécharge InnkeeperSync pour Windows</a> et lance l'installation. Si Windows affiche un
-			avertissement : « Informations complémentaires », puis « Exécuter quand même ».
-			<span class="muted small">(Linux : <a href="{SOURCE_URL}/releases/latest" rel="noopener">version AppImage</a>.)</span>
+			<a href={DOWNLOAD}>Lade InnkeeperSync für Windows herunter</a> und starte die Installation. Falls Windows eine
+			Warnung anzeigt: „Weitere Informationen“, dann „Trotzdem ausführen“.
+			<span class="muted small">(Linux: <a href="{SOURCE_URL}/releases/latest" rel="noopener">AppImage-Version</a>.)</span>
 		</li>
 		<li>
-			Clique sur le bouton ci-dessous : l'application s'ouvre et te demande de confirmer.
+			Klicke auf den Button unten: Die App öffnet sich und bittet dich um Bestätigung.
 			<form method="POST" action="?/connect" use:enhance class="connect">
-				<button disabled={data.tokens.length >= data.maxTokens}>Connecter InnkeeperSync</button>
+				<button disabled={data.tokens.length >= data.maxTokens}>InnkeeperSync verbinden</button>
 			</form>
 		</li>
-		<li>En jeu, tape <code>/innkeeper</code> de temps en temps (ouvre aussi tes fenêtres de métier pour les recettes). L'application envoie le reste.</li>
+		<li>Tippe im Spiel <code>/innkeeper</code> ab und zu (öffne auch deine Berufsfenster für die Rezepte). Die App sendet den Rest.</li>
 	</ol>
 </section>
 
 {#if form?.token}
 	<section class="card new-token">
 		{#if form.link}
-			<h2>InnkeeperSync devrait s'ouvrir</h2>
-			<p class="muted">Rien ne s'ouvre ? Installe d'abord l'application, ou colle cette clé dans « J'ai une clé à coller » :</p>
+			<h2>InnkeeperSync sollte sich öffnen</h2>
+			<p class="muted">Es öffnet sich nichts? Installiere zuerst die App, oder füge diesen Schlüssel bei „J'ai une clé à coller“ ein:</p>
 		{:else}
-			<h2>Ta nouvelle clé</h2>
-			<p class="muted">Copie-la maintenant dans l'application : elle ne sera plus jamais affichée.</p>
+			<h2>Dein neuer Schlüssel</h2>
+			<p class="muted">Kopiere ihn jetzt in die App: Er wird nie wieder angezeigt.</p>
 		{/if}
 		<div class="row">
 			<code class="token">{form.token}</code>
-			<button type="button" class="secondary" onclick={() => copy(form.token)}>{copied ? 'Copiée ✔' : 'Copier'}</button>
+			<button type="button" class="secondary" onclick={() => copy(form.token)}>{copied ? 'Kopiert ✔' : 'Kopieren'}</button>
 		</div>
 	</section>
 {/if}
 
 <section class="card">
-	<h2>Mes clés</h2>
+	<h2>Meine Schlüssel</h2>
 	{#if data.tokens.length}
 		<ul class="tokens">
 			{#each data.tokens as t (t.id)}
 				<li>
 					<div>
 						<strong>{t.label}</strong>
-						<span class="muted small">{t.hint}… · créée le {dateFormat.format(t.createdAt)}</span>
-						<span class="muted small">{t.lastUsedAt ? `dernier envoi le ${dateFormat.format(t.lastUsedAt)}` : 'jamais utilisée'}</span>
+						<span class="muted small">{t.hint}… · erstellt am {dateFormat.format(t.createdAt)}</span>
+						<span class="muted small">{t.lastUsedAt ? `letzte Übertragung am ${dateFormat.format(t.lastUsedAt)}` : 'nie benutzt'}</span>
 					</div>
 					<form method="POST" action="?/revoke" use:enhance>
 						<input type="hidden" name="id" value={t.id} />
 						<input type="hidden" name="label" value={t.label} />
-						<button class="danger small-btn">Révoquer</button>
+						<button class="danger small-btn">Widerrufen</button>
 					</form>
 				</li>
 			{/each}
 		</ul>
 	{:else}
-		<p class="muted">Aucune clé pour l'instant.</p>
+		<p class="muted">Noch keine Schlüssel.</p>
 	{/if}
 	{#if data.tokens.length < data.maxTokens}
 		<details>
-			<summary>Créer une clé à coller à la main</summary>
+			<summary>Einen Schlüssel zum Einfügen von Hand erstellen</summary>
 			<form method="POST" action="?/create" use:enhance class="row create">
-				<label for="label" class="sr">Nom de la clé</label>
-				<input id="label" name="label" maxlength="40" placeholder="Nom de l'ordinateur (ex. PC du salon)" />
-				<button class="secondary">Créer une clé</button>
+				<label for="label" class="sr">Name des Schlüssels</label>
+				<input id="label" name="label" maxlength="40" placeholder="Name des Computers (z. B. Wohnzimmer-PC)" />
+				<button class="secondary">Schlüssel erstellen</button>
 			</form>
 		</details>
 	{:else}
-		<p class="muted small">{data.maxTokens} clés au plus : révoque celles qui ne servent plus pour en créer une autre.</p>
+		<p class="muted small">Höchstens {data.maxTokens} Schlüssel: Widerrufe die, die nicht mehr gebraucht werden, um einen neuen zu erstellen.</p>
 	{/if}
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
 </section>

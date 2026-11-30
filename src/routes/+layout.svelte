@@ -3,6 +3,9 @@
 	import '@fontsource-variable/fraunces';
 	import '@fontsource-variable/instrument-sans';
 	import { SOURCE_URL } from '$lib/project';
+	import { env as publicEnv } from '$env/dynamic/public';
+	// Deutscher Fork (AGPL): Link auf den Quellcode dieser geänderten Fassung, über PUBLIC_SOURCE_URL in der .env.
+	const sourceHref = $derived(publicEnv.PUBLIC_SOURCE_URL || SOURCE_URL);
 	import '../app.css';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -19,18 +22,18 @@
 	const adminCount = $derived(data.pendingApplications + data.dueReviews + data.unseenDepartures);
 
 	const links = $derived<{ href: string; label: string; icon: GlyphName; badge?: number }[]>([
-		{ href: '/', label: 'Accueil', icon: 'home' },
+		{ href: '/', label: 'Startseite', icon: 'home' },
 		...(data.user || data.admin
 			? ([
-					{ href: '/sorties', label: 'Sorties', icon: 'calendar' },
+					{ href: '/sorties', label: 'Termine', icon: 'calendar' },
 					{ href: '/roster', label: 'Roster', icon: 'users' },
-					{ href: '/artisans', label: 'Artisans', icon: 'hammer' },
-					{ href: '/commandes', label: 'Commandes', icon: 'package', badge: data.craftOrders }
+					{ href: '/artisans', label: 'Handwerker', icon: 'hammer' },
+					{ href: '/commandes', label: 'Aufträge', icon: 'package', badge: data.craftOrders }
 				] as const)
 			: []),
-		...(data.user ? ([{ href: '/persos', label: 'Mes persos', icon: 'user' }] as const) : []),
-		...(data.candidate ? ([{ href: '/candidature', label: 'Ma candidature', icon: 'file' }] as const) : []),
-		...(data.config.hasCharter ? ([{ href: '/charte', label: 'Charte', icon: 'scroll' }] as const) : []),
+		...(data.user ? ([{ href: '/persos', label: 'Meine Charaktere', icon: 'user' }] as const) : []),
+		...(data.candidate ? ([{ href: '/candidature', label: 'Meine Bewerbung', icon: 'file' }] as const) : []),
+		...(data.config.hasCharter ? ([{ href: '/charte', label: 'Gildenregeln', icon: 'scroll' }] as const) : []),
 		...(data.config.hasAddons ? ([{ href: '/addons', label: 'Addons', icon: 'puzzle' }] as const) : []),
 		...(data.user?.permission === 'officer' || data.admin ? [{ href: '/admin', label: 'Admin', icon: 'settings' as const, badge: adminCount }] : [])
 	]);
@@ -86,16 +89,16 @@
 <svelte:window bind:scrollY onclick={closeOnOutside} onkeydown={closeOnEscape} />
 
 {#snippet accountActions()}
-	{#if data.config.demo}<a class="menu-item" href="/connexion"><Glyph name="users" size={17} /> Changer de profil</a>{/if}
+	{#if data.config.demo}<a class="menu-item" href="/connexion"><Glyph name="users" size={17} /> Profil wechseln</a>{/if}
 	{#if me}
 		<form method="POST" action="/deconnexion">
 			<input type="hidden" name="redirectTo" value="/" />
-			<button class="menu-item"><Glyph name="logout" size={17} /> Déconnexion</button>
+			<button class="menu-item"><Glyph name="logout" size={17} /> Abmelden</button>
 		</form>
 	{/if}
 	{#if data.admin}
 		<form method="POST" action="/admin/connexion?/logout">
-			<button class="menu-item"><Glyph name="logout" size={17} /> Quitter l'admin</button>
+			<button class="menu-item"><Glyph name="logout" size={17} /> Admin verlassen</button>
 		</form>
 	{/if}
 {/snippet}
@@ -108,8 +111,8 @@
 <div class="app" data-faction={guild.faction} style:--accent={guild.accentColor} style:--banner={guild.bannerUrl ? `url('${guild.bannerUrl}')` : undefined}>
 	{#if data.config.demo}
 		<p class="demo-strip">
-			Site de démonstration : guilde fictive, Discord et Raid-Helper simulés.
-			<a href="/connexion">Changer de profil</a>
+			Demo-Seite: fiktive Gilde, Discord und Raid-Helper simuliert.
+			<a href="/connexion">Profil wechseln</a>
 		</p>
 	{/if}
 
@@ -118,8 +121,8 @@
 			{#if inSetup}
 				<span class="brand"><Crest src={guild.logoUrl} size={36} /><span class="brand-name">{guild.name}</span></span>
 			{:else}
-				<a class="brand" href="/" aria-label="{guild.name} : accueil"><Crest src={guild.logoUrl} size={36} /><span class="brand-name">{guild.name}</span></a>
-				<nav aria-label="Navigation principale">
+				<a class="brand" href="/" aria-label="{guild.name}: Startseite"><Crest src={guild.logoUrl} size={36} /><span class="brand-name">{guild.name}</span></a>
+				<nav aria-label="Hauptnavigation">
 					{#each links as link (link.href)}
 						<a class="nav-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
 							{link.label}{#if link.badge}<span class="count">{link.badge}</span>{/if}
@@ -138,13 +141,13 @@
 						</button>
 						{#if accountOpen}
 							<div class="menu">
-								{#if data.admin}<p class="menu-note">Admin de l'instance</p>{/if}
+								{#if data.admin}<p class="menu-note">Instanz-Admin</p>{/if}
 								{@render accountActions()}
 							</div>
 						{/if}
 					</div>
 				{:else if page.url.pathname !== '/connexion'}
-					<a class="button secondary small sign-in" href="/connexion">Se connecter</a>
+					<a class="button secondary small sign-in" href="/connexion">Anmelden</a>
 				{/if}
 			{/if}
 		</div>
@@ -159,12 +162,12 @@
 			<div class="foot-in">
 				<strong>{guild.name}</strong>
 				<span class="muted">
-					Guilde {GUILD_FACTION_LABELS[guild.faction]}{#if server}, serveur <abbr title={server.name}>{server.label}</abbr>,{/if} sur World of Warcraft Forever
+					{GUILD_FACTION_LABELS[guild.faction]}-Gilde{#if server}, Server <abbr title={server.name}>{server.label}</abbr>,{/if} auf World of Warcraft Forever
 				</span>
 				<span class="foot-links">
-					{#if data.config.hasCharter}<a href="/charte">Charte</a>{/if}
-					<a href="/confidentialite">Confidentialité</a>
-					<a href={SOURCE_URL} rel="noopener">Propulsé par Innkeeper</a>
+					{#if data.config.hasCharter}<a href="/charte">Gildenregeln</a>{/if}
+					<a href="/confidentialite">Datenschutz</a>
+					<a href={sourceHref} rel="noopener">Betrieben mit Innkeeper</a>
 				</span>
 			</div>
 		</footer>
@@ -172,7 +175,7 @@
 
 	{#if showTabs}
 		{#if sheetOpen}
-			<button class="scrim" aria-label="Fermer le menu" onclick={() => (sheetOpen = false)}></button>
+			<button class="scrim" aria-label="Menü schließen" onclick={() => (sheetOpen = false)}></button>
 			<div class="sheet" id="plus">
 				{#each overflow as link (link.href)}
 					<a class="menu-item" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
@@ -185,7 +188,7 @@
 				{/if}
 			</div>
 		{/if}
-		<nav class="tabbar" aria-label="Navigation mobile">
+		<nav class="tabbar" aria-label="Mobile Navigation">
 			{#each tabs as link (link.href)}
 				<a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
 					<span class="tab-icon"><Glyph name={link.icon} size={21} />{#if link.badge}<span class="count">{link.badge}</span>{/if}</span>
@@ -195,7 +198,7 @@
 			{#if overflow.length || signedIn}
 				<button aria-expanded={sheetOpen} aria-controls="plus" onclick={() => (sheetOpen = !sheetOpen)}>
 					<span class="tab-icon"><Glyph name="menu" size={21} />{#if overflowBadge}<span class="count">{overflowBadge}</span>{/if}</span>
-					Plus
+					Mehr
 				</button>
 			{/if}
 		</nav>

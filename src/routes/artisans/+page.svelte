@@ -14,7 +14,7 @@
 	const professionName = (id: string) => cfg.professions.find((p) => p.id === id)?.name ?? id;
 
 	// Recherche sans accents ni majuscules : « oeufs » trouve « Œufs aux herbes ».
-	const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe').toLocaleLowerCase('fr');
+	const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe').toLocaleLowerCase('de');
 	let query = $state('');
 	const results = $derived.by(() => {
 		const q = fold(query.trim());
@@ -30,17 +30,17 @@
 					entry.artisans.push(a);
 					found.set(r.id, entry);
 				}
-		return [...found.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+		return [...found.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
 	});
 	const withRecipes = $derived(data.professions.some((p) => p.artisans.some((a) => a.recipes.length)));
 </script>
 
-<svelte:head><title>Artisans · {cfg.guild.name}</title></svelte:head>
+<svelte:head><title>Handwerker · {cfg.guild.name}</title></svelte:head>
 
 <div class="page-head">
 	<div>
-		<h1>Artisans</h1>
-		<p class="sub">Qui sait fabriquer quoi dans la guilde.</p>
+		<h1>Handwerker</h1>
+		<p class="sub">Wer in der Gilde was herstellen kann.</p>
 	</div>
 </div>
 
@@ -51,46 +51,46 @@
 		<span class="ident">
 			<a class="name class-ink" style:--c={classColor(cfg, a.class)} {href}>{a.name}</a><ArmoryLink href={armoryHref(cfg, a)} name={a.name} />
 			<span class="muted small"
-				>{a.player}{a.isMain ? '' : ' · reroll'}{#if data.crafts[a.playerId]}{@const c = data.crafts[a.playerId]}<span title="Commandes de craft livrées à d'autres membres"
-						>{` · ${c.delivered} commande${c.delivered > 1 ? 's' : ''} livrée${c.delivered > 1 ? 's' : ''}${c.up ? ` · ${c.up} 👍` : ''}${c.down ? ` · ${c.down} 👎` : ''}`}</span
+				>{a.player}{a.isMain ? '' : ' · Twink'}{#if data.crafts[a.playerId]}{@const c = data.crafts[a.playerId]}<span title="An andere Mitglieder gelieferte Handwerksaufträge"
+						>{` · ${c.delivered} ${c.delivered > 1 ? 'Aufträge' : 'Auftrag'} geliefert${c.up ? ` · ${c.up} 👍` : ''}${c.down ? ` · ${c.down} 👎` : ''}`}</span
 					>{/if}</span
 			>
 		</span>
-		<span class="skill num" title="Niveau du métier">{a.skill ?? '—'}</span>
+		<span class="skill num" title="Berufsstufe">{a.skill ?? '—'}</span>
 		{#if showRecipes && a.recipes.length}
-			<a class="recipes" {href}>{a.recipes.length} recette{a.recipes.length > 1 ? 's' : ''} →</a>
+			<a class="recipes" {href}>{a.recipes.length} {a.recipes.length > 1 ? 'Rezepte' : 'Rezept'} →</a>
 		{/if}
 	</li>
 {/snippet}
 
 {#if data.professions.length === 0}
-	<p class="empty">Aucun métier renseigné pour l'instant : chacun indique les siens dans « Mes persos ».</p>
+	<p class="empty">Noch keine Berufe angegeben: Jeder trägt seine unter „Meine Charaktere“ ein.</p>
 {:else}
 	<div class="search">
 		<Glyph name="search" size={18} />
-		<input id="recette" type="search" bind:value={query} placeholder="Chercher une recette : bandage, potion, rôti…" aria-label="Chercher une recette" />
+		<input id="recette" type="search" bind:value={query} placeholder="Rezept suchen: Verband, Trank, Braten…" aria-label="Rezept suchen" />
 	</div>
 	{#if !withRecipes}
 		<p class="muted small hint">
-			Aucune recette exportée pour l'instant. Chaque artisan exporte les siennes avec l'addon Innkeeper Sync, en ouvrant ses
-			fenêtres de métier en jeu.
+			Noch keine Rezepte exportiert. Jeder Handwerker exportiert seine mit dem Addon Innkeeper Sync, indem er im Spiel seine
+			Berufsfenster öffnet.
 		</p>
 	{/if}
 
 	{#if results}
 		<section class="group">
-			<h2>{results.length} recette{results.length > 1 ? 's' : ''} pour « {query.trim()} »</h2>
+			<h2>{results.length} {results.length > 1 ? 'Rezepte' : 'Rezept'} für „{query.trim()}“</h2>
 			{#each results as r (r.id)}
 				<article class="result">
 					<h3>
 						<RecipeLink recipe={r} orderHref={data.canOrder ? `/commandes/nouvelle?recette=${r.id}` : null} />
 						<span class="muted small">{professionName(r.profession)}</span>
-						{#if data.canOrder}<a class="button secondary small order" href="/commandes/nouvelle?recette={r.id}">Commander</a>{/if}
+						{#if data.canOrder}<a class="button secondary small order" href="/commandes/nouvelle?recette={r.id}">Bestellen</a>{/if}
 					</h3>
 					{#if r.reagents}
 						{@const cost = reagentCost(r.reagents, 1, data.prices)}
 						<p class="muted small reagents">
-							Composants : {reagentList(r.reagents)}{#if cost}{` · ≈ ${formatMoney(cost.total)} à l'hôtel des ventes${cost.missing.length ? ` (sans ${cost.missing.join(', ')})` : ''}`}{/if}
+							Materialien: {reagentList(r.reagents)}{#if cost}{` · ≈ ${formatMoney(cost.total)} im Auktionshaus${cost.missing.length ? ` (ohne ${cost.missing.join(', ')})` : ''}`}{/if}
 						</p>
 					{/if}
 					<ul class="artisans">
@@ -98,11 +98,11 @@
 					</ul>
 				</article>
 			{:else}
-				<p class="empty">Personne ne connaît de recette qui contient « {query.trim()} », ou elle n'a pas encore été exportée.</p>
+				<p class="empty">Niemand kennt ein Rezept, das „{query.trim()}“ enthält, oder es wurde noch nicht exportiert.</p>
 			{/each}
 		</section>
 	{:else}
-		<nav class="chips" aria-label="Métiers">
+		<nav class="chips" aria-label="Berufe">
 			{#each data.professions as p (p.id)}<a class="chip" href="#{p.id}">{professionName(p.id)} <span class="num">{p.artisans.length}</span></a>{/each}
 		</nav>
 		{#each data.professions as p (p.id)}

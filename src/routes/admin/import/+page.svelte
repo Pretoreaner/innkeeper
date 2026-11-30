@@ -7,8 +7,8 @@
 	const cfg = $derived(data.config);
 	const plan = $derived(form && 'plan' in form ? form.plan : null);
 	const changes = $derived(plan?.updates.filter((u) => u.level || u.professions || u.recipes) ?? []);
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
-	const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 	let sending = $state(false);
 	let syncing = $state(false);
 	const bnet = $derived(data.battlenet);
@@ -23,34 +23,34 @@
 	};
 </script>
 
-<h1>Import du jeu</h1>
+<h1>Spielimport</h1>
 <p class="muted intro">
-	Deux sources pour mettre les fiches à jour : <strong>Battle.net</strong> (l'Armurerie de Blizzard) donne tout seul
-	le registre de la guilde, les niveaux, les métiers et la dernière connexion ; l'addon <strong>InnkeeperSync</strong>
-	ajoute les recettes. Le site relie les persos par leur nom complet : le prénom et le nom de famille de la fiche
-	doivent être exactement ceux du jeu.
+	Zwei Quellen, um die Einträge zu aktualisieren: <strong>Battle.net</strong> (das Blizzard-Arsenal) liefert von selbst
+	das Gildenverzeichnis, Stufen, Berufe und die letzte Anmeldung; das Addon <strong>InnkeeperSync</strong>
+	fügt die Rezepte hinzu. Die Seite verknüpft die Charaktere über ihren vollständigen Namen: Vor- und Nachname im Eintrag
+	müssen genau denen im Spiel entsprechen.
 </p>
 
 <section class="card bnet">
 	<h2>Battle.net</h2>
 	{#if bnet.configured}
 		<p>
-			Synchronisation automatique <strong>toutes les 3 heures</strong> avec la guilde
-			<a href="https://worldofwarcraft.blizzard.com/fr-fr/forever/{bnet.region}/armory/guild/{bnet.guildSlug}" target="_blank" rel="noopener">{bnet.guildSlug}</a>
-			({bnet.region.toUpperCase()}). L'Armurerie se met à jour quand un perso se déconnecte du jeu.
+			Automatische Synchronisierung <strong>alle 3 Stunden</strong> mit der Gilde
+			<a href="https://worldofwarcraft.blizzard.com/de-de/forever/{bnet.region}/armory/guild/{bnet.guildSlug}" target="_blank" rel="noopener">{bnet.guildSlug}</a>
+			({bnet.region.toUpperCase()}). Das Arsenal aktualisiert sich, wenn sich ein Charakter aus dem Spiel ausloggt.
 		</p>
 	{:else}
 		<p>
-			Avec un client de l'API Battle.net (gratuit), le site lit l'Armurerie de Forever toutes les 3 heures : registre de
-			la guilde avec les noms complets, niveaux, métiers et dernière connexion. Personne n'a besoin d'installer quoi
-			que ce soit pour ça.
+			Mit einem (kostenlosen) Battle.net-API-Client liest die Seite alle 3 Stunden das Forever-Arsenal: Gildenverzeichnis
+			mit vollständigen Namen, Stufen, Berufe und letzte Anmeldung. Dafür muss niemand etwas
+			installieren.
 		</p>
 	{/if}
 	{#if bnetResult}
 		<p class="notice" class:ok={bnetResult.ok} class:bad={!bnetResult.ok}>{bnetResult.message}</p>
 	{:else if bnet.status}
 		<p class:warn={!bnet.status.ok}>
-			Dernier passage le {dateFormat.format(bnet.status.at)} : {bnet.status.message}
+			Letzter Durchlauf am {dateFormat.format(bnet.status.at)}: {bnet.status.message}
 		</p>
 	{/if}
 	{#if form && 'battlenetError' in form}<p class="notice bad">{form.battlenetError}</p>{/if}
@@ -58,21 +58,21 @@
 	{#if bnet.configured}
 		<div class="row">
 			<form method="POST" action="?/battlenetSync" use:enhance={busy}>
-				<button disabled={syncing}>{syncing ? 'Synchronisation… (quelques secondes)' : 'Synchroniser maintenant'}</button>
+				<button disabled={syncing}>{syncing ? 'Synchronisierung… (ein paar Sekunden)' : 'Jetzt synchronisieren'}</button>
 			</form>
 		</div>
 	{/if}
 
 	<details open={!bnet.configured}>
-		<summary>{bnet.configured ? 'Modifier la connexion' : 'Connecter Battle.net'}</summary>
+		<summary>{bnet.configured ? 'Verbindung ändern' : 'Battle.net verbinden'}</summary>
 		{#if !bnet.configured}
 			<ol class="small">
 				<li>
-					Sur <a href="https://develop.battle.net/access/clients" target="_blank" rel="noopener">develop.battle.net</a>,
-					connecte-toi avec ton compte Battle.net et clique sur <strong>Create Client</strong>.
+					Melde dich auf <a href="https://develop.battle.net/access/clients" target="_blank" rel="noopener">develop.battle.net</a>
+					mit deinem Battle.net-Konto an und klicke auf <strong>Create Client</strong>.
 				</li>
-				<li>Nom : unique au monde (par exemple « Innkeeper - {data.config.guild.name} »). Coche « I do not have a service URL ». Usage : « Guild website ».</li>
-				<li>Copie ci-dessous le <strong>Client ID</strong> et le <strong>Client Secret</strong>.</li>
+				<li>Name: weltweit eindeutig (zum Beispiel „Innkeeper - {data.config.guild.name}“). Hake „I do not have a service URL“ an. Verwendungszweck: „Guild website“.</li>
+				<li>Kopiere unten die <strong>Client ID</strong> und das <strong>Client Secret</strong>.</li>
 			</ol>
 		{/if}
 		<form method="POST" action="?/battlenet" class="bnet-form" use:enhance={busy}>
@@ -84,42 +84,42 @@
 				name="clientSecret"
 				type="password"
 				autocomplete="new-password"
-				placeholder={bnet.hasSecret ? 'Enregistrée : laisse vide pour la garder' : ''}
+				placeholder={bnet.hasSecret ? 'Gespeichert: leer lassen, um es zu behalten' : ''}
 				required={!bnet.hasSecret}
 			/>
-			<label for="bnet-guild">Guilde (comme dans l'adresse de l'Armurerie)</label>
+			<label for="bnet-guild">Gilde (wie in der Arsenal-Adresse)</label>
 			<input id="bnet-guild" name="guildSlug" value={bnet.guildSlug} spellcheck="false" required />
-			<label for="bnet-region">Région</label>
+			<label for="bnet-region">Region</label>
 			<select id="bnet-region" name="region" value={bnet.region}>
-				<option value="eu">Europe</option>
-				<option value="us">Amériques</option>
+				<option value="eu">Europa</option>
+				<option value="us">Amerika</option>
 			</select>
 			<div class="row">
-				<button disabled={syncing}>{syncing ? 'Essai en cours…' : 'Enregistrer et synchroniser'}</button>
+				<button disabled={syncing}>{syncing ? 'Test läuft…' : 'Speichern und synchronisieren'}</button>
 			</div>
 		</form>
 		{#if bnet.configured}
 			<form method="POST" action="?/battlenetOff" use:enhance>
-				<button class="secondary">Retirer la connexion</button>
+				<button class="secondary">Verbindung entfernen</button>
 			</form>
 		{/if}
 	</details>
 	<p class="muted small">
-		Battle.net ne donne ni les recettes ni le nom des rangs : les recettes viennent de l'addon, et le site retient les
-		noms des rangs du dernier registre envoyé par l'addon{ranks.length
-			? ` (${ranks.map(([i, n]) => `${i} : ${n}`).join(', ')})`
-			: ' (aucun pour l’instant : « Rang 1 », « Rang 2 »… en attendant)'}.
+		Battle.net liefert weder Rezepte noch Rangnamen: Die Rezepte kommen vom Addon, und die Seite merkt sich die
+		Rangnamen aus dem zuletzt vom Addon gesendeten Verzeichnis{ranks.length
+			? ` (${ranks.map(([i, n]) => `${i}: ${n}`).join(', ')})`
+			: ' (bisher keine: solange „Rang 1“, „Rang 2“…)'}.
 	</p>
 </section>
 
 {#snippet lists(notFound: Report['notFound'], withoutSheet: Report['withoutSheet'], afterImport: boolean)}
 	{#if notFound.length}
 		<section class="card">
-			<h2>Fiches du site introuvables dans la guilde en jeu <span class="muted">({notFound.length})</span></h2>
+			<h2>Einträge der Seite, die in der Gilde im Spiel nicht gefunden wurden <span class="muted">({notFound.length})</span></h2>
 			<p class="muted small">
-				Prénom ou nom de famille différent de celui du jeu, perso pas encore dans la guilde, ou ancien perso.{afterImport
-					? ' Elles seront marquées « pas trouvé en jeu » après l\'import.'
-					: ' Elles sont marquées « pas trouvé en jeu ».'}
+				Vor- oder Nachname weicht vom Spiel ab, Charakter noch nicht in der Gilde oder ehemaliger Charakter.{afterImport
+					? ' Sie werden nach dem Import als „nicht im Spiel gefunden“ markiert.'
+					: ' Sie sind als „nicht im Spiel gefunden“ markiert.'}
 			</p>
 			<ul class="without">
 				{#each notFound as n (n.characterId)}
@@ -131,11 +131,11 @@
 
 	{#if withoutSheet.length}
 		<section class="card">
-			<h2>Membres de la guilde sans fiche sur le site <span class="muted">({withoutSheet.length})</span></h2>
-			<p class="muted small">Nom en jeu introuvable sur le site : pas de compte, pas de fiche, ou nom différent sur la fiche.</p>
+			<h2>Gildenmitglieder ohne Eintrag auf der Seite <span class="muted">({withoutSheet.length})</span></h2>
+			<p class="muted small">Name aus dem Spiel nicht auf der Seite gefunden: kein Konto, kein Eintrag oder anderer Name im Eintrag.</p>
 			<ul class="without">
 				{#each withoutSheet as m (m.name)}
-					<li><strong>{m.name}</strong> <span class="muted">niv. {m.level}{m.class ? ` · ${m.class}` : ''}{m.rank ? ` · ${m.rank}` : ''}</span></li>
+					<li><strong>{m.name}</strong> <span class="muted">St. {m.level}{m.class ? ` · ${m.class}` : ''}{m.rank ? ` · ${m.rank}` : ''}</span></li>
 				{/each}
 			</ul>
 		</section>
@@ -145,48 +145,48 @@
 {#if data.report && !plan}
 	{@const r = data.report}
 	<section class="card">
-		<h2>Dernière synchronisation</h2>
+		<h2>Letzte Synchronisierung</h2>
 		<p>
-			{dateFormat.format(r.appliedAt)}{r.via === 'battlenet' ? ', par Battle.net' : r.by ? `, par ${r.by}` : ''}
-			{r.via === 'sync' ? "avec l'application InnkeeperSync" : r.via === 'manual' ? 'en déposant le fichier' : ''} · {r.rosterSize} membres en jeu
+			{dateFormat.format(r.appliedAt)}{r.via === 'battlenet' ? ', über Battle.net' : r.by ? `, von ${r.by}` : ''}
+			{r.via === 'sync' ? 'mit der App InnkeeperSync' : r.via === 'manual' ? 'per Datei-Upload' : ''} · {r.rosterSize} Mitglieder im Spiel
 		</p>
 		<p>
-			<strong>{r.linked}</strong> perso{r.linked > 1 ? 's' : ''} reconnu{r.linked > 1 ? 's' : ''} ·
-			<strong>{r.withoutSheet.length}</strong> membre{r.withoutSheet.length > 1 ? 's' : ''} sans fiche ·
-			<strong>{r.notFound.length}</strong> fiche{r.notFound.length > 1 ? 's' : ''} introuvable{r.notFound.length > 1 ? 's' : ''}
+			<strong>{r.linked}</strong> {r.linked > 1 ? 'Charaktere' : 'Charakter'} erkannt ·
+			<strong>{r.withoutSheet.length}</strong> {r.withoutSheet.length > 1 ? 'Mitglieder' : 'Mitglied'} ohne Eintrag ·
+			<strong>{r.notFound.length}</strong> {r.notFound.length > 1 ? 'Einträge' : 'Eintrag'} nicht gefunden
 		</p>
 		{#if r.ambiguous.length}
-			<p class="warn">Impossible de savoir quelle fiche correspond à ces persos (même nom, ou fiche sans nom de famille) : {r.ambiguous.join(', ')}.</p>
+			<p class="warn">Unklar, welcher Eintrag zu diesen Charakteren gehört (gleicher Name oder Eintrag ohne Nachname): {r.ambiguous.join(', ')}.</p>
 		{/if}
-		<p class="muted small">Comparé aux fiches d'aujourd'hui : une fiche corrigée sort de ces listes tout de suite.</p>
+		<p class="muted small">Verglichen mit den heutigen Einträgen: Ein korrigierter Eintrag verschwindet sofort aus diesen Listen.</p>
 	</section>
 	{@render lists(r.notFound, r.withoutSheet, false)}
 {/if}
 
 <section class="card steps">
-	<h2>Comment faire</h2>
+	<h2>So geht's</h2>
 	<p>
-		<strong>Le plus simple :</strong> Battle.net, ci-dessus. Pour les <strong>recettes</strong>, chacun installe l'addon
-		et l'application <strong>InnkeeperSync</strong> (Mes persos → Synchronisation automatique) : elles arrivent alors
-		toutes seules à chaque déconnexion du jeu.
+		<strong>Am einfachsten:</strong> Battle.net, siehe oben. Für die <strong>Rezepte</strong> installiert jeder das Addon
+		und die App <strong>InnkeeperSync</strong> (Meine Charaktere → Automatische Synchronisierung): Dann kommen sie
+		bei jedem Ausloggen von selbst an.
 	</p>
-	<p>Sans l'application, l'addon permet aussi de déposer le fichier à la main :</p>
+	<p>Ohne die App lässt sich die Datei mit dem Addon auch von Hand hochladen:</p>
 	<ol>
 		<li>
-			Installer l'addon <strong>Innkeeper Sync</strong> : dans l'application CurseForge ou Wago (version de jeu
-			World of Warcraft: Forever), ou <a href="/addon/InnkeeperSync.zip" download>en zip</a> à décompresser dans le
-			dossier <code>Interface/AddOns</code> du jeu.
+			Installiere das Addon <strong>Innkeeper Sync</strong>: in der App CurseForge oder Wago (Spielversion
+			World of Warcraft: Forever) oder <a href="/addon/InnkeeperSync.zip" download>als Zip</a> zum Entpacken in den
+			Ordner <code>Interface/AddOns</code> des Spiels.
 		</li>
-		<li>En jeu, avec un perso de la guilde : tape <code>/innkeeper</code> (ou <code>/ik</code>), puis <code>/reload</code> pour que le jeu écrive le fichier.</li>
-		<li>Pour exporter aussi tes recettes : ouvre la fenêtre de chacun de tes métiers avant le <code>/reload</code>.</li>
+		<li>Im Spiel, mit einem Charakter der Gilde: Tippe <code>/innkeeper</code> (oder <code>/ik</code>), dann <code>/reload</code>, damit das Spiel die Datei schreibt.</li>
+		<li>Um auch deine Rezepte zu exportieren: Öffne vor dem <code>/reload</code> das Fenster jedes deiner Berufe.</li>
 		<li>
-			Dépose ci-dessous le fichier <code>WTF/Account/&lt;TON COMPTE&gt;/SavedVariables/InnkeeperSync.lua</code>
-			(dans le dossier du jeu).
+			Lade unten die Datei <code>WTF/Account/&lt;DEIN KONTO&gt;/SavedVariables/InnkeeperSync.lua</code>
+			hoch (im Spielordner).
 		</li>
 	</ol>
 	<p class="muted small">
-		L'addon n'envoie rien sur Internet : il écrit seulement ce fichier. Un officier suffit pour toute la guilde ;
-		refais-le de temps en temps (une fois par semaine par exemple).
+		Das Addon sendet nichts ins Internet: Es schreibt nur diese Datei. Ein Offizier reicht für die ganze Gilde;
+		mach es ab und zu erneut (zum Beispiel einmal pro Woche).
 	</p>
 </section>
 
@@ -195,8 +195,8 @@
 	{@const n = form.applied}
 	{@const synced = form.synced}
 	<p class="notice ok">
-		Import terminé : {n} fiche{n > 1 ? 's' : ''} mise{n > 1 ? 's' : ''} à jour, {synced} perso{synced > 1 ? 's' : ''}
-		synchronisé{synced > 1 ? 's' : ''} (dernière connexion).
+		Import abgeschlossen: {n} {n > 1 ? 'Einträge' : 'Eintrag'} aktualisiert, {synced} {synced > 1 ? 'Charaktere' : 'Charakter'}
+		synchronisiert (letzte Anmeldung).
 	</p>
 {/if}
 
@@ -213,29 +213,29 @@
 		};
 	}}
 >
-	<label for="file">Fichier InnkeeperSync.lua</label>
+	<label for="file">Datei InnkeeperSync.lua</label>
 	<div class="row">
 		<input id="file" name="file" type="file" accept=".lua" required />
-		<button disabled={sending}>{sending ? 'Lecture…' : 'Voir les changements'}</button>
+		<button disabled={sending}>{sending ? 'Wird gelesen…' : 'Änderungen ansehen'}</button>
 	</div>
 </form>
 
 {#if plan && form && 'token' in form}
 	<section class="card preview">
-		<h2>Aperçu</h2>
+		<h2>Vorschau</h2>
 		<p>
-			Export du {dateFormat.format(plan.exportedAt)}{plan.guild ? ` · ${plan.guild}` : ''} · {plan.rosterSize} membres en jeu
+			Export vom {dateFormat.format(plan.exportedAt)}{plan.guild ? ` · ${plan.guild}` : ''} · {plan.rosterSize} Mitglieder im Spiel
 		</p>
 		<p>
-			<strong>{changes.length}</strong> fiche{changes.length > 1 ? 's' : ''} à mettre à jour ·
-			<strong>{plan.updates.length}</strong> perso{plan.updates.length > 1 ? 's' : ''} reconnu{plan.updates.length > 1 ? 's' : ''} ·
-			<strong>{plan.withoutSheet.length}</strong> membre{plan.withoutSheet.length > 1 ? 's' : ''} sans fiche
+			<strong>{changes.length}</strong> {changes.length > 1 ? 'Einträge' : 'Eintrag'} zu aktualisieren ·
+			<strong>{plan.updates.length}</strong> {plan.updates.length > 1 ? 'Charaktere' : 'Charakter'} erkannt ·
+			<strong>{plan.withoutSheet.length}</strong> {plan.withoutSheet.length > 1 ? 'Mitglieder' : 'Mitglied'} ohne Eintrag
 		</p>
 
 		{#if changes.length}
 			<div class="table-wrap">
 				<table>
-					<thead><tr><th>Perso</th><th>Niveau</th><th>Métiers</th><th>Recettes</th></tr></thead>
+					<thead><tr><th>Charakter</th><th>Stufe</th><th>Berufe</th><th>Rezepte</th></tr></thead>
 					<tbody>
 						{#each changes as u (u.characterId)}
 							<tr>
@@ -243,30 +243,30 @@
 								<td>{#if u.level}{u.level.from} → <strong>{u.level.to}</strong>{:else}<span class="muted">—</span>{/if}</td>
 								<td>
 									{#if u.professions}
-										<span class="muted">{professionNames(cfg, u.professions.from) || 'aucun'}</span><br />→ {professionNames(cfg, u.professions.to)}
+										<span class="muted">{professionNames(cfg, u.professions.from) || 'keine'}</span><br />→ {professionNames(cfg, u.professions.to)}
 									{:else}<span class="muted">—</span>{/if}
 								</td>
-								<td>{#if u.recipes}{u.recipes.reduce((n, r) => n + r.recipes.length, 0)} recettes{:else}<span class="muted">—</span>{/if}</td>
+								<td>{#if u.recipes}{u.recipes.reduce((n, r) => n + r.recipes.length, 0)} Rezepte{:else}<span class="muted">—</span>{/if}</td>
 							</tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
 		{:else}
-			<p class="muted">Aucune fiche à modifier : les niveaux et métiers sont déjà à jour.</p>
+			<p class="muted">Keine Einträge zu ändern: Stufen und Berufe sind bereits aktuell.</p>
 		{/if}
 
 		{#if plan.ambiguous.length}
-			<p class="warn">Impossible de savoir quelle fiche correspond à ces persos (même nom, ou fiche sans nom de famille), elles ne sont pas mises à jour : {plan.ambiguous.join(', ')}.</p>
+			<p class="warn">Unklar, welcher Eintrag zu diesen Charakteren gehört (gleicher Name oder Eintrag ohne Nachname), sie werden nicht aktualisiert: {plan.ambiguous.join(', ')}.</p>
 		{/if}
 		{#if plan.outdated.length}
-			<p class="warn">Ces fiches ont déjà des données d'un export plus récent, elles ne sont pas remplacées : {plan.outdated.join(', ')}.</p>
+			<p class="warn">Diese Einträge haben bereits Daten aus einem neueren Export und werden nicht ersetzt: {plan.outdated.join(', ')}.</p>
 		{/if}
 
 		<form method="POST" action="?/apply" use:enhance class="row">
 			<input type="hidden" name="token" value={form.token} />
-			<button>Appliquer l'import</button>
-			<span class="muted small">La dernière connexion en jeu des {plan.updates.length} persos reconnus est aussi enregistrée.</span>
+			<button>Import anwenden</button>
+			<span class="muted small">Die letzte Anmeldung im Spiel der {plan.updates.length} erkannten Charaktere wird ebenfalls gespeichert.</span>
 		</form>
 	</section>
 

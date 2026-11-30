@@ -22,7 +22,7 @@ export const actions: Actions = {
 		const before = getCharter()?.text ?? '';
 		if (parsed.data.text === before) return { saved: true };
 		setCharter(parsed.data);
-		audit(locals, 'charter.update', { label: 'Charte et règlement', url: '/charte' }, { caracteres: parsed.data.text.length });
+		audit(locals, 'charter.update', { label: 'Gildenregeln und Satzung', url: '/charte' }, { caracteres: parsed.data.text.length });
 		return { saved: true };
 	}
 };

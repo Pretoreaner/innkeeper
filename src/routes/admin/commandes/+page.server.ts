@@ -15,9 +15,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		try {
 			channels = (await textChannels()).map((c) => ({ id: c.id, name: c.name }));
 		} catch (e) {
-			channelsError = e instanceof BotError ? e.message : 'Discord ne répond pas.';
+			channelsError = e instanceof BotError ? e.message : 'Discord antwortet nicht.';
 		}
-	} else channelsError = 'Le bot n’est pas configuré (Admin → Connexion Discord) : les commandes resteront sur le site.';
+	} else channelsError = 'Der Bot ist nicht konfiguriert (Admin → Discord-Verbindung): Die Aufträge bleiben auf der Seite.';
 
 	// Hôtels des ventes : seulement avec Battle.net connecté.
 	const battlenet = isConfigured();
@@ -27,7 +27,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		try {
 			houses = await listAuctionHouses();
 		} catch (e) {
-			housesError = e instanceof BattlenetError ? e.message : 'Battle.net ne répond pas : liste des hôtels des ventes indisponible.';
+			housesError = e instanceof BattlenetError ? e.message : 'Battle.net antwortet nicht: Liste der Auktionshäuser nicht verfügbar.';
 		}
 	}
 	const settings = getCrafts();
@@ -54,7 +54,7 @@ export const actions: Actions = {
 		if (!parsed.success) return fail(400, { error: parsed.error.issues[0].message });
 		const current = getCrafts();
 		setCrafts(parsed.data);
-		audit(locals, 'crafts.update', { label: 'Commandes de craft', url: '/admin/commandes' }, diff(current, parsed.data, ['channelId', 'auctionRuleset', 'auctionHouse']));
+		audit(locals, 'crafts.update', { label: 'Handwerksaufträge', url: '/admin/commandes' }, diff(current, parsed.data, ['channelId', 'auctionRuleset', 'auctionHouse']));
 		// Nouvel HV : ses prix tout de suite, sans attendre l'heure suivante.
 		const changed = parsed.data.auctionHouse && (parsed.data.auctionHouse !== current.auctionHouse || parsed.data.auctionRuleset !== current.auctionRuleset);
 		return { saved: true, prices: changed ? await refreshPrices() : null };

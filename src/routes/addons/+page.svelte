@@ -40,14 +40,14 @@
 
 <h1>Addons</h1>
 <p class="muted lead">
-	Ce que la guilde conseille d'installer, du plus important au confort. Le plus simple : l'application CurseForge ou
-	Wago, qui les tient à jour (version de jeu World of Warcraft: Forever).
+	Was die Gilde zu installieren empfiehlt, vom Wichtigsten bis zum Komfort. Am einfachsten: die App CurseForge oder
+	Wago, die sie aktuell hält (Spielversion World of Warcraft: Forever).
 </p>
 
 {#if data.addons.length}
 	<div class="card filters">
-		<input type="search" placeholder="Rechercher un addon…" aria-label="Rechercher un addon" bind:value={search} />
-		<div class="chips" role="group" aria-label="Statut">
+		<input type="search" placeholder="Addon suchen…" aria-label="Addon suchen" bind:value={search} />
+		<div class="chips" role="group" aria-label="Status">
 			{#each presentStatuses as i (i)}
 				<button
 					type="button"
@@ -61,12 +61,12 @@
 				</button>
 			{/each}
 		</div>
-		<select bind:value={usage} aria-label="Usage">
-			<option value="">Tous les usages</option>
+		<select bind:value={usage} aria-label="Einsatzbereich">
+			<option value="">Alle Einsatzbereiche</option>
 			{#each presentUsages as u (u)}<option value={u}>{USAGE_LABELS[u]}</option>{/each}
 		</select>
 		{#if data.main}
-			<label class="mine"><input type="checkbox" bind:checked={mine} /> Pour mon main <span class="muted">({mainLabel})</span></label>
+			<label class="mine"><input type="checkbox" bind:checked={mine} /> Für meinen Main <span class="muted">({mainLabel})</span></label>
 		{/if}
 		{#if filtered}
 			<button
@@ -77,7 +77,7 @@
 					usage = '';
 					mine = false;
 					statuses = [];
-				}}>Tout afficher</button
+				}}>Alle anzeigen</button
 			>
 		{/if}
 	</div>
@@ -87,9 +87,9 @@
 			<thead>
 				<tr>
 					<th>Addon</th>
-					<th>Statut guilde</th>
-					<th>Pourquoi</th>
-					<th>Télécharger</th>
+					<th>Gildenstatus</th>
+					<th>Warum</th>
+					<th>Herunterladen</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -112,20 +112,20 @@
 						<td class="links">
 							{#if a.curseforgeUrl}<a class="button secondary" href={a.curseforgeUrl} target="_blank" rel="noopener">CurseForge</a>{/if}
 							{#if a.wagoUrl}<a class="button secondary" href={a.wagoUrl} target="_blank" rel="noopener">Wago</a>{/if}
-							{#if a.otherUrl}<a class="button secondary" href={a.otherUrl} target={a.otherUrl.startsWith('/') ? undefined : '_blank'} rel="noopener">{a.otherUrl.endsWith('.zip') ? 'Zip' : 'Site'}</a>{/if}
+							{#if a.otherUrl}<a class="button secondary" href={a.otherUrl} target={a.otherUrl.startsWith('/') ? undefined : '_blank'} rel="noopener">{a.otherUrl.endsWith('.zip') ? 'Zip' : 'Website'}</a>{/if}
 						</td>
 					</tr>
 				{:else}
-					<tr><td colspan="4" class="muted empty">Aucun addon ne correspond à ces filtres.</td></tr>
+					<tr><td colspan="4" class="muted empty">Kein Addon passt zu diesen Filtern.</td></tr>
 				{/each}
 			</tbody>
 		</table>
 	</div>
 	<p class="muted small legend">
-		{#each presentStatuses as i, n (i)}{#if n}{' · '}{/if}<strong>{IMPORTANCE_INFO[i].label}</strong> : {IMPORTANCE_INFO[i].hint.toLowerCase()}{/each}
+		{#each presentStatuses as i, n (i)}{#if n}{' · '}{/if}<strong>{IMPORTANCE_INFO[i].label}</strong>: {IMPORTANCE_INFO[i].hint.toLowerCase()}{/each}
 	</p>
 {:else}
-	<p class="card muted">La guilde n’a pas encore publié sa liste d’addons.</p>
+	<p class="card muted">Die Gilde hat ihre Addon-Liste noch nicht veröffentlicht.</p>
 {/if}
 
 <style>

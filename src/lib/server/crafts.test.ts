@@ -36,7 +36,7 @@ const alchemist = createCharacter(ARTISAN, {
 });
 db()
 	.update(schema.characters)
-	.set({ knownRecipes: [{ profession: 'alchemy', skill: 150, recipes: [{ id: POTION, name: 'Potion de soins mineure', category: 'Potions' }] }] })
+	.set({ knownRecipes: [{ profession: 'alchemy', skill: 150, recipes: [{ id: POTION, name: 'Schwacher Heiltrank', category: 'Potions' }] }] })
 	.where(eq(schema.characters.id, alchemist.id))
 	.run();
 
@@ -51,7 +51,7 @@ describe('commandes de craft', () => {
 	it('ne commande que les recettes connues dans la guilde', async () => {
 		expect(recipeChoice(POTION)?.artisans.map((a) => a.playerId)).toEqual([ARTISAN]);
 		expect(await order({ recipeId: 999 })).toHaveProperty('error');
-		expect(await order({ artisanId: OTHER })).toEqual({ error: 'Cet artisan ne connaît pas la recette.' });
+		expect(await order({ artisanId: OTHER })).toEqual({ error: 'Dieser Handwerker kennt das Rezept nicht.' });
 	});
 
 	it('prise, rendue, puis livrée ; chacun seulement ce qui le concerne', async () => {
@@ -74,7 +74,7 @@ describe('commandes de craft', () => {
 		expect(await act('cancel', id, me(REQUESTER))).toHaveProperty('error'); // déjà livrée
 
 		const listed = (await listOrders()).find((o) => o.id === id)!;
-		expect(listed).toMatchObject({ requester: `Joueur ${REQUESTER}`, taker: `Joueur ${ARTISAN}`, professionName: 'Alchimie' });
+		expect(listed).toMatchObject({ requester: `Joueur ${REQUESTER}`, taker: `Joueur ${ARTISAN}`, professionName: 'Alchemie' });
 	});
 
 	it('composants à trouver : prix dans le budget pris aussitôt, sinon accepté ou refusé par le demandeur', async () => {
@@ -126,13 +126,13 @@ describe('commandes de craft', () => {
 		if ('error' in r) throw new Error(r.error);
 		expect(r.announced).toBe(true);
 		expect(calls[0]).toMatchObject({ method: 'POST', url: '/channels/333333333333333333/messages' });
-		expect(calls[0].body.content).toBe(`Nouvelle commande pour <@${ARTISAN}>`);
+		expect(calls[0].body.content).toBe(`Neuer Auftrag für <@${ARTISAN}>`);
 		expect(calls[0].body.allowed_mentions).toEqual({ parse: ['roles'], users: [ARTISAN] });
 
 		await act('take', r.order.id, me(ARTISAN));
 		expect(calls[1]).toMatchObject({ method: 'PATCH', url: '/channels/333333333333333333/messages/444444444444444444' });
 		const embed = (calls[1].body.embeds as { fields: { name: string; value: string }[] }[])[0];
-		expect(embed.fields.find((f) => f.name === 'État')?.value).toBe(`Prise par Joueur ${ARTISAN}`);
+		expect(embed.fields.find((f) => f.name === 'Status')?.value).toBe(`Prise par Joueur ${ARTISAN}`);
 		expect(calls[1].body.allowed_mentions).toEqual({ parse: [] });
 	});
 
@@ -158,7 +158,7 @@ describe('commandes de craft', () => {
 
 		expect(await rateOrder(a, me(REQUESTER), 'up', 'ignoré')).toMatchObject({ order: { rating: 'up', ratingNote: null } });
 		// Un 👎 demande une explication.
-		expect(await rateOrder(b, me(REQUESTER), 'down', '  ')).toEqual({ error: 'Explique en quelques mots ce qui ne s’est pas bien passé.' });
+		expect(await rateOrder(b, me(REQUESTER), 'down', '  ')).toEqual({ error: 'Erkläre in wenigen Worten, was nicht gut gelaufen ist.' });
 		expect(await rateOrder(b, me(REQUESTER), 'down', 'Jamais reçue')).toMatchObject({ order: { rating: 'down', ratingNote: 'Jamais reçue' } });
 		// Trop tard au-delà de RATE_DAYS jours.
 		expect(await rateOrder(b, me(REQUESTER), 'up', null, new Date(Date.now() + (RATE_DAYS + 1) * 86_400_000))).toHaveProperty('error');

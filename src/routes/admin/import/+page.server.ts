@@ -34,7 +34,7 @@ export const load: PageServerLoad = ({ locals }) => {
 const slugify = (name: string) =>
 	name
 		.trim()
-		.toLocaleLowerCase('fr')
+		.toLocaleLowerCase('de')
 		.replace(/['’]/g, '')
 		.replace(/[^\p{L}\p{N}]+/gu, '-')
 		.replace(/^-|-$/g, '');
@@ -54,9 +54,9 @@ export const actions: Actions = {
 		});
 		if (!parsed.success) return fail(400, { battlenetError: parsed.error.issues[0].message });
 		if (!parsed.data.clientId || !parsed.data.clientSecret || !parsed.data.guildSlug)
-			return fail(400, { battlenetError: 'Client ID, clé secrète et nom de la guilde sont nécessaires.' });
+			return fail(400, { battlenetError: 'Client-ID, Client-Secret und Gildenname sind erforderlich.' });
 		setBattlenet(parsed.data);
-		audit(locals, 'battlenet.update', { label: 'Battle.net', url: '/admin/import' }, { guilde: parsed.data.guildSlug, region: parsed.data.region, cle: secret ? 'changée' : undefined });
+		audit(locals, 'battlenet.update', { label: 'Battle.net', url: '/admin/import' }, { guilde: parsed.data.guildSlug, region: parsed.data.region, cle: secret ? 'geändert' : undefined });
 		// Premier essai tout de suite : les erreurs de clé ou de nom de guilde se voient aussitôt.
 		const result = await syncBattlenet(locals);
 		return { battlenetResult: result };
@@ -68,14 +68,14 @@ export const actions: Actions = {
 	battlenetOff: async ({ locals }) => {
 		requireOfficer(locals);
 		setBattlenet({ ...getBattlenet(), clientId: null, clientSecret: null });
-		audit(locals, 'battlenet.update', { label: 'Battle.net', url: '/admin/import' }, { connexion: 'retirée' });
-		return { battlenetResult: { ok: true, message: 'Connexion Battle.net retirée : plus de synchronisation automatique.' } };
+		audit(locals, 'battlenet.update', { label: 'Battle.net', url: '/admin/import' }, { connexion: 'entfernt' });
+		return { battlenetResult: { ok: true, message: 'Battle.net-Verbindung entfernt: keine automatische Synchronisierung mehr.' } };
 	},
 	preview: async ({ locals, request }) => {
 		requireOfficer(locals);
 		const file = (await request.formData()).get('file');
-		if (!(file instanceof File) || file.size === 0) return fail(400, { error: 'Choisis le fichier InnkeeperSync.lua.' });
-		if (file.size > MAX_BYTES) return fail(400, { error: 'Fichier trop lourd (5 Mo maximum).' });
+		if (!(file instanceof File) || file.size === 0) return fail(400, { error: 'Wähle die Datei InnkeeperSync.lua.' });
+		if (file.size > MAX_BYTES) return fail(400, { error: 'Datei zu groß (maximal 5 MB).' });
 		let plan: ImportPlan;
 		try {
 			plan = planImport(readExport(await file.text()));
@@ -92,10 +92,10 @@ export const actions: Actions = {
 		requireOfficer(locals);
 		const token = String((await request.formData()).get('token') ?? '');
 		const entry = pending.get(token);
-		if (!entry) return fail(400, { error: 'Aperçu expiré : dépose le fichier à nouveau.' });
+		if (!entry) return fail(400, { error: 'Vorschau abgelaufen: Lade die Datei erneut hoch.' });
 		pending.delete(token);
 		const changed = applyImport(entry.plan, { by: locals.user?.displayName ?? locals.admin?.username ?? null, via: 'manual' });
-		audit(locals, 'game.import', { label: entry.plan.guild ?? 'Import du jeu', url: '/admin/import' }, {
+		audit(locals, 'game.import', { label: entry.plan.guild ?? 'Spielimport', url: '/admin/import' }, {
 			persos: changed,
 			synchronises: entry.plan.updates.length,
 			sansFiche: entry.plan.withoutSheet.length,

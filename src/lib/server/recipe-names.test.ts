@@ -56,7 +56,7 @@ describe('noms français des recettes', () => {
 		createUser('en');
 		sheet('fr', 'Vinshal');
 		const dayce = sheet('en', 'Dayce');
-		applyImport(planImport(exportOf('Vinshal', 'frFR', [{ id: 7457, name: 'Ench. de bracelets (Endurance mineure)' }])));
+		applyImport(planImport(exportOf('Vinshal', 'deDE', [{ id: 7457, name: 'Verz. Armschiene (Schwache Ausdauer)' }])));
 		applyImport(
 			planImport(
 				exportOf('Dayce', 'enUS', [
@@ -66,7 +66,7 @@ describe('noms français des recettes', () => {
 			)
 		);
 		expect(known(dayce.id)![0].recipes).toEqual([
-			{ id: 7457, name: 'Ench. de bracelets (Endurance mineure)' },
+			{ id: 7457, name: 'Verz. Armschiene (Schwache Ausdauer)' },
 			{ id: 7421, name: 'Runed Copper Rod' }
 		]);
 		// Un export en anglais n'apprend rien au dictionnaire.
@@ -92,9 +92,9 @@ describe('noms français des recettes', () => {
 				])
 			)
 		);
-		const wowhead = fakeWowhead({ 7430: 'Bâtonnet runique en cuivre' });
+		const wowhead = fakeWowhead({ 7430: 'Runenverzierte Kupferrute' });
 		expect(await translateInBackground(wowhead.fetchFn)).toBe(1);
-		expect(known(ayla.id)![0].recipes.map((r) => r.name)).toEqual(['Bâtonnet runique en cuivre', 'Unknown Thing']);
+		expect(known(ayla.id)![0].recipes.map((r) => r.name)).toEqual(['Runenverzierte Kupferrute', 'Unknown Thing']);
 		expect(wowhead.calls).toEqual(expect.arrayContaining([7430, 99999]));
 		const asked = wowhead.calls.length;
 
@@ -109,7 +109,7 @@ describe('noms français des recettes', () => {
 				exportedAt: 1_800_000_100
 			})
 		);
-		expect(known(ayla.id)![0].recipes).toEqual([{ id: 7430, name: 'Bâtonnet runique en cuivre' }]);
+		expect(known(ayla.id)![0].recipes).toEqual([{ id: 7430, name: 'Runenverzierte Kupferrute' }]);
 	});
 
 	it('Wowhead injoignable ou réponse bizarre : null', async () => {
@@ -124,7 +124,7 @@ describe('noms français des recettes', () => {
 	it("ajoute l'icône de Wowhead, sans toucher au nom appris d'un export en français", async () => {
 		createUser('ic');
 		const brena = sheet('ic', 'Brena');
-		applyImport(planImport(exportOf('Brena', 'frFR', [{ id: 3170, name: 'Élixir de sang de troll mineur' }])));
+		applyImport(planImport(exportOf('Brena', 'deDE', [{ id: 3170, name: 'Élixir de sang de troll mineur' }])));
 		const wowhead = fakeWowhead({ 3170: 'Élixir de sang de Troll mineur' }, { 3170: 'INV_Potion_78' });
 		await translateInBackground(wowhead.fetchFn);
 		expect(known(brena.id)![0].recipes).toEqual([{ id: 3170, name: 'Élixir de sang de troll mineur', icon: 'inv_potion_78' }]);
@@ -134,7 +134,7 @@ describe('noms français des recettes', () => {
 		const asked = wowhead.calls.length;
 		await translateInBackground(wowhead.fetchFn);
 		expect(wowhead.calls).toHaveLength(asked);
-		applyImport(planImport({ ...exportOf('Brena', 'frFR', [{ id: 3170, name: 'Élixir de sang de troll mineur' }]), exportedAt: 1_800_000_200 }));
+		applyImport(planImport({ ...exportOf('Brena', 'deDE', [{ id: 3170, name: 'Élixir de sang de troll mineur' }]), exportedAt: 1_800_000_200 }));
 		expect(known(brena.id)![0].recipes[0].icon).toBe('inv_potion_78');
 	});
 

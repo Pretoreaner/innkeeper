@@ -5,7 +5,7 @@ import { db, schema } from './db';
 const { rosters, rosterMembers } = schema;
 
 export const rosterSchema = z.object({
-	name: z.string().trim().min(2, 'Nom trop court').max(60),
+	name: z.string().trim().min(2, 'Name zu kurz').max(60),
 	description: z
 		.string()
 		.trim()

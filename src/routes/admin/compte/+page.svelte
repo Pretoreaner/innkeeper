@@ -2,49 +2,49 @@
 	import { enhance } from '$app/forms';
 
 	let { data, form } = $props();
-	const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const day = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 	const discordAdmins = $derived(data.discordAccounts.filter((a) => a.instanceAdmin));
 	const others = $derived(data.discordAccounts.filter((a) => !a.instanceAdmin));
 </script>
 
-<h1>Compte admin local</h1>
-<p class="muted">Identifiant : <strong>{data.username}</strong></p>
+<h1>Lokales Admin-Konto</h1>
+<p class="muted">Benutzername: <strong>{data.username}</strong></p>
 
 {#if data.mustChangePassword}
 	<p class="notice warn">
-		Bienvenue ! Ton compte a été créé avec un <strong>mot de passe provisoire</strong> : choisis le tien pour accéder au reste
-		de l'admin.
+		Willkommen! Dein Konto wurde mit einem <strong>vorläufigen Passwort</strong> erstellt: Wähle dein eigenes, um auf den Rest
+		der Verwaltung zuzugreifen.
 	</p>
 {/if}
-{#if form?.saved}<p class="notice ok">Mot de passe changé. Les autres sessions admin ont été déconnectées.</p>{/if}
+{#if form?.saved}<p class="notice ok">Passwort geändert. Die anderen Admin-Sitzungen wurden abgemeldet.</p>{/if}
 
 <form method="POST" action="?/password" class="card form">
-	<h2>{data.mustChangePassword ? 'Choisis ton mot de passe' : 'Changer de mot de passe'}</h2>
+	<h2>{data.mustChangePassword ? 'Wähle dein Passwort' : 'Passwort ändern'}</h2>
 	<div>
-		<label for="current">{data.mustChangePassword ? 'Mot de passe provisoire' : 'Mot de passe actuel'}</label>
+		<label for="current">{data.mustChangePassword ? 'Vorläufiges Passwort' : 'Aktuelles Passwort'}</label>
 		<input id="current" name="current" type="password" required autocomplete="current-password" />
 		{#if form?.errors?.current}<p class="error">{form.errors.current}</p>{/if}
 	</div>
 	<div>
-		<label for="password">Nouveau mot de passe (12 caractères min.)</label>
+		<label for="password">Neues Passwort (mind. 12 Zeichen)</label>
 		<input id="password" name="password" type="password" required minlength="12" autocomplete="new-password" />
 		{#if form?.errors?.password}<p class="error">{form.errors.password}</p>{/if}
 	</div>
 	<div>
-		<label for="confirm">Confirmation</label>
+		<label for="confirm">Bestätigung</label>
 		<input id="confirm" name="confirm" type="password" required minlength="12" autocomplete="new-password" />
 		{#if form?.errors?.confirm}<p class="error">{form.errors.confirm}</p>{/if}
 	</div>
-	<div class="row"><button>Changer le mot de passe</button></div>
+	<div class="row"><button>Passwort ändern</button></div>
 </form>
 
 {#if !data.mustChangePassword}
 	<section class="card admins">
-		<h2>Comptes admin locaux</h2>
+		<h2>Lokale Admin-Konten</h2>
 		<p class="muted small">
-			Un admin a tous les droits, sans être officier : candidatures et votes, notes des officiers, journal, connexion
-			Discord et jeton du bot, clé Raid-Helper, rôles Discord. Chacun a son propre compte : le journal dit qui a fait quoi.
-			Les comptes locaux restent l'accès de secours si Discord ne répond plus.
+			Ein Admin hat alle Rechte, ohne Offizier zu sein: Bewerbungen und Abstimmungen, Offiziersnotizen, Protokoll, Discord-Verbindung
+			und Bot-Token, Raid-Helper-Schlüssel, Discord-Rollen. Jeder hat sein eigenes Konto: Das Protokoll zeigt, wer was getan hat.
+			Die lokalen Konten bleiben der Notfallzugang, falls Discord nicht mehr antwortet.
 		</p>
 
 		<ul>
@@ -52,10 +52,10 @@
 				<li>
 					<span>
 						<strong>{a.username}</strong>
-						{#if a.id === data.adminId}<span class="badge">toi</span>{/if}
-						{#if a.mustChangePassword}<span class="badge pending">mot de passe provisoire</span>{/if}
+						{#if a.id === data.adminId}<span class="badge">dir</span>{/if}
+						{#if a.mustChangePassword}<span class="badge pending">vorläufigen Passwort</span>{/if}
 						<span class="muted small">
-							{a.createdBy ? `ajouté par ${a.createdBy}` : 'compte de l’installation'}{a.createdAt ? `, le ${day.format(a.createdAt)}` : ''}
+							{a.createdBy ? `hinzugefügt von ${a.createdBy}` : 'Installationskonto'}{a.createdAt ? `, am ${day.format(a.createdAt)}` : ''}
 						</span>
 					</span>
 					{#if a.id !== data.adminId && data.admins.length > 1}
@@ -63,24 +63,24 @@
 							method="POST"
 							action="?/remove"
 							use:enhance={({ cancel }) => {
-								if (!window.confirm(`Retirer l'admin ${a.username} ? Ses sessions sont fermées tout de suite.`)) cancel();
+								if (!window.confirm(`Admin ${a.username} entfernen? Seine Sitzungen werden sofort beendet.`)) cancel();
 							}}
 						>
 							<input type="hidden" name="id" value={a.id} />
-							<button class="danger small-button">Retirer</button>
+							<button class="danger small-button">Entfernen</button>
 						</form>
 					{/if}
 				</li>
 			{/each}
 		</ul>
 		{#if form?.removeError}<p class="error">{form.removeError}</p>{/if}
-		{#if form?.removed}<p class="ok-text">Admin {form.removed} retiré.</p>{/if}
+		{#if form?.removed}<p class="ok-text">Admin {form.removed} entfernt.</p>{/if}
 
 		{#if form?.added}
 			<div class="card created">
 				<p>
-					Compte <strong>{form.added.username}</strong> créé. Transmets-lui ce mot de passe provisoire par un moyen privé (il
-					ne sera plus affiché) ; il devra le changer à sa première connexion sur <code>/admin/connexion</code> :
+					Konto <strong>{form.added.username}</strong> erstellt. Gib ihm dieses vorläufige Passwort auf privatem Weg weiter (es wird
+					nicht mehr angezeigt); er muss es bei seiner ersten Anmeldung ändern unter <code>/admin/connexion</code>:
 				</p>
 				<p class="secret"><code>{form.added.password}</code></p>
 			</div>
@@ -88,19 +88,19 @@
 
 		<form method="POST" action="?/add" class="row add" use:enhance>
 			<div>
-				<label for="username">Ajouter un admin : identifiant</label>
+				<label for="username">Admin hinzufügen: Benutzername</label>
 				<input id="username" name="username" required pattern={'[a-zA-Z0-9._\\-]{3,32}'} value={form?.username ?? ''} autocomplete="off" />
 				{#if form?.addError}<p class="error">{form.addError}</p>{/if}
 			</div>
-			<button>Créer le compte</button>
+			<button>Konto erstellen</button>
 		</form>
 	</section>
 
 	<section class="card admins">
-		<h2>Admins Discord</h2>
+		<h2>Discord-Admins</h2>
 		<p class="muted small">
-			Un joueur désigné ici a les droits d'admin avec sa connexion Discord habituelle, même s'il n'est pas officier :
-			plus besoin du compte local au quotidien. Seul un compte admin local peut nommer ou retirer un admin Discord.
+			Ein hier festgelegter Spieler hat mit seiner normalen Discord-Anmeldung Admin-Rechte, auch wenn er kein Offizier ist:
+			Das lokale Konto wird im Alltag nicht mehr gebraucht. Nur ein lokales Admin-Konto kann einen Discord-Admin ernennen oder entfernen.
 		</p>
 		{#if discordAdmins.length}
 			<ul>
@@ -110,29 +110,29 @@
 						<form method="POST" action="?/discordAdmin" use:enhance>
 							<input type="hidden" name="id" value={a.id} />
 							<input type="hidden" name="grant" value="0" />
-							<button class="danger small-button">Retirer</button>
+							<button class="danger small-button">Entfernen</button>
 						</form>
 					</li>
 				{/each}
 			</ul>
 		{:else}
-			<p class="muted small">Aucun admin Discord pour l'instant.</p>
+			<p class="muted small">Noch keine Discord-Admins.</p>
 		{/if}
 		{#if form?.discordError}<p class="error">{form.discordError}</p>{/if}
 		{#if form?.discordChanged}
-			<p class="ok-text">{form.discordChanged} {form.granted ? 'est maintenant admin de l’instance.' : 'n’est plus admin de l’instance.'}</p>
+			<p class="ok-text">{form.discordChanged} {form.granted ? 'ist jetzt Instanz-Admin.' : 'ist kein Instanz-Admin mehr.'}</p>
 		{/if}
 		{#if others.length}
 			<form method="POST" action="?/discordAdmin" class="row add" use:enhance>
 				<input type="hidden" name="grant" value="1" />
 				<div>
-					<label for="discord-admin">Nommer admin (comptes déjà connectés au site)</label>
+					<label for="discord-admin">Zum Admin ernennen (Konten, die sich schon angemeldet haben)</label>
 					<select id="discord-admin" name="id" required>
-						<option value="">Choisir un joueur…</option>
+						<option value="">Spieler auswählen…</option>
 						{#each others as a (a.id)}<option value={a.id}>{a.displayName} (@{a.username})</option>{/each}
 					</select>
 				</div>
-				<button>Nommer admin</button>
+				<button>Zum Admin ernennen</button>
 			</form>
 		{/if}
 	</section>

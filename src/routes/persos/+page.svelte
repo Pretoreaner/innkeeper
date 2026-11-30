@@ -9,7 +9,7 @@
 	import KnownRecipes from '$lib/components/KnownRecipes.svelte';
 	import { professionNames, specRole } from '$lib/labels';
 
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 
 	let { data, form } = $props();
 	const cfg = $derived(data.config);
@@ -19,12 +19,12 @@
 
 <div class="page-head">
 	<div>
-		<h1>Mes persos</h1>
-		<p class="sub">Une fiche à jour aide les officiers à composer les sorties.</p>
+		<h1>Meine Charaktere</h1>
+		<p class="sub">Ein aktueller Eintrag hilft den Offizieren, die Termine zusammenzustellen.</p>
 	</div>
 	<div class="row">
-		<a class="button secondary" href="/persos/synchro"><Glyph name="refresh" size={17} /> Synchronisation automatique</a>
-		<a class="button" href="/persos/nouveau"><Glyph name="plus" size={18} /> Ajouter un perso</a>
+		<a class="button secondary" href="/persos/synchro"><Glyph name="refresh" size={17} /> Automatische Synchronisierung</a>
+		<a class="button" href="/persos/nouveau"><Glyph name="plus" size={18} /> Charakter hinzufügen</a>
 	</div>
 </div>
 
@@ -33,49 +33,49 @@
 {#snippet card(c: (typeof data.characters)[number])}
 	<article class="card" class:main={c.isMain}>
 		<CharacterTitle {cfg} character={c} big={c.isMain} armoryHref={armoryHref(cfg, c)}>
-			{#if c.isMain}<span class="badge main">Main</span>{:else}<span class="badge plain">Reroll</span>{/if}
+			{#if c.isMain}<span class="badge main">Main</span>{:else}<span class="badge plain">Twink</span>{/if}
 			<GameBadge character={c} importAt={data.gameImportAt} showPending />
 		</CharacterTitle>
 		<HomonymWarning homonyms={data.homonyms[c.id]} viewerId={data.user?.id} />
 		<dl class="facts">
 			{#if c.spec2 || c.role2}
-				<div><dt>Spé secondaire</dt><dd>{specRole(cfg, c.class, c.spec2, c.role2)}</dd></div>
+				<div><dt>Zweitspezialisierung</dt><dd>{specRole(cfg, c.class, c.spec2, c.role2)}</dd></div>
 			{/if}
 			{#if c.professions.length}
-				<div><dt>Métiers</dt><dd>{professionNames(cfg, c.professions)}</dd></div>
+				<div><dt>Berufe</dt><dd>{professionNames(cfg, c.professions)}</dd></div>
 			{/if}
 			{#if c.pve || c.pvp}
 				<div>
-					<dt>Envies</dt>
+					<dt>Wünsche</dt>
 					<dd>
 						<InterestBadges pve={c.pve} pvp={c.pvp} />
-						{#if c.interestsUpdatedAt}<span class="muted small">à jour du {dateFormat.format(c.interestsUpdatedAt)}</span>{/if}
+						{#if c.interestsUpdatedAt}<span class="muted small">Stand vom {dateFormat.format(c.interestsUpdatedAt)}</span>{/if}
 					</dd>
 				</div>
 			{/if}
 			{#if c.knownRecipes?.length}
-				<div class="wide"><dt>Recettes connues en jeu</dt><dd class="recipes"><KnownRecipes {cfg} known={c.knownRecipes} characterId={c.id} /></dd></div>
+				<div class="wide"><dt>Im Spiel bekannte Rezepte</dt><dd class="recipes"><KnownRecipes {cfg} known={c.knownRecipes} characterId={c.id} /></dd></div>
 			{/if}
-			{#if c.recipes}<div><dt>Recettes notables</dt><dd>{c.recipes}</dd></div>{/if}
-			{#if c.notes}<div><dt>Notes</dt><dd class="notes">{c.notes}</dd></div>{/if}
+			{#if c.recipes}<div><dt>Besondere Rezepte</dt><dd>{c.recipes}</dd></div>{/if}
+			{#if c.notes}<div><dt>Notizen</dt><dd class="notes">{c.notes}</dd></div>{/if}
 		</dl>
 		<div class="actions">
-			<a class="button secondary small" href="/persos/{c.id}"><Glyph name="pencil" size={15} /> Modifier</a>
+			<a class="button secondary small" href="/persos/{c.id}"><Glyph name="pencil" size={15} /> Bearbeiten</a>
 			{#if !c.isMain}
 				<form method="POST" action="?/setMain" use:enhance>
 					<input type="hidden" name="id" value={c.id} />
-					<button class="secondary small">Définir comme main</button>
+					<button class="secondary small">Als Main festlegen</button>
 				</form>
 			{/if}
 			<form
 				method="POST"
 				action="?/delete"
 				use:enhance={({ cancel }) => {
-					if (!window.confirm(`Supprimer ${c.name} ?`)) cancel();
+					if (!window.confirm(`${c.name} löschen?`)) cancel();
 				}}
 			>
 				<input type="hidden" name="id" value={c.id} />
-				<button class="link danger-link">Supprimer</button>
+				<button class="link danger-link">Löschen</button>
 			</form>
 		</div>
 	</article>
@@ -83,20 +83,20 @@
 
 {#if !main}
 	<div class="empty-state">
-		<p class="serif">Tu n'as encore aucun perso.</p>
-		<p class="muted">Commence par ton main : c'est lui qui compte pour la composition des sorties.</p>
-		<a class="button" href="/persos/nouveau"><Glyph name="plus" size={18} /> Ajouter mon main</a>
+		<p class="serif">Du hast noch keine Charaktere.</p>
+		<p class="muted">Fang mit deinem Main an: Er zählt für die Aufstellung der Termine.</p>
+		<a class="button" href="/persos/nouveau"><Glyph name="plus" size={18} /> Meinen Main hinzufügen</a>
 	</div>
 {:else}
 	{@render card(main)}
 
-	<h2 class="section">Rerolls de {main.name} <span class="muted num">{rerolls.length}</span></h2>
+	<h2 class="section">Twinks von {main.name} <span class="muted num">{rerolls.length}</span></h2>
 	{#if rerolls.length}
 		<div class="list">
 			{#each rerolls as c (c.id)}{@render card(c)}{/each}
 		</div>
 	{:else}
-		<p class="muted">Aucun reroll pour l'instant.</p>
+		<p class="muted">Noch keine Twinks.</p>
 	{/if}
 {/if}
 

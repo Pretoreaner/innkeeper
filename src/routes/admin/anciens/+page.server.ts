@@ -21,16 +21,16 @@ export const load: PageServerLoad = ({ locals }) => {
 
 const userIdOf = (form: FormData) => String(form.get('userId') ?? '');
 const commentOf = (form: FormData) => String(form.get('comment') ?? '').trim().slice(0, 500);
-const officerName = (locals: App.Locals) => locals.user?.displayName ?? locals.admin?.username ?? 'un officier';
+const officerName = (locals: App.Locals) => locals.user?.displayName ?? locals.admin?.username ?? 'ein Offizier';
 
 export const actions: Actions = {
 	leave: async ({ locals, request }) => {
 		requireOfficer(locals);
 		const form = await request.formData();
 		const userId = userIdOf(form);
-		if (userId === locals.user?.id) return fail(400, { error: 'Tu ne peux pas noter ton propre départ.' });
+		if (userId === locals.user?.id) return fail(400, { error: 'Du kannst deinen eigenen Austritt nicht vermerken.' });
 		const u = await markLeft(userId, locals, { by: officerName(locals), comment: commentOf(form) });
-		if (!u) return fail(404, { error: 'Joueur introuvable, ou déjà parti.' });
+		if (!u) return fail(404, { error: 'Spieler nicht gefunden oder bereits ausgetreten.' });
 		return { left: u.displayName };
 	},
 	comment: async ({ locals, request }) => {

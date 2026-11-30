@@ -9,7 +9,7 @@
 	let { data } = $props();
 	const cfg = $derived(data.config);
 	const p = $derived(data.player);
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 </script>
 
 <header class="head">
@@ -21,43 +21,43 @@
 		{/if}
 		{#if p.officerInfo}
 			<p class="muted small">
-				Arrivé le {dateFormat.format(p.officerInfo.joinedAt)}{p.officerInfo.joinedKnown ? '' : ' (première connexion)'}
-				· dernière connexion le {dateFormat.format(p.officerInfo.lastLogin)}
+				Beigetreten am {dateFormat.format(p.officerInfo.joinedAt)}{p.officerInfo.joinedKnown ? '' : ' (erste Anmeldung)'}
+				· letzte Anmeldung am {dateFormat.format(p.officerInfo.lastLogin)}
 			</p>
 			{#if p.officerInfo.leftAt}
 				<p class="notice warn small">
-					Ancien membre : parti le {dateFormat.format(p.officerInfo.leftAt)}{p.officerInfo.leftComment ? ` (« ${p.officerInfo.leftComment} »)` : ''}. Voir
-					<a href="/admin/anciens">Anciens membres</a>.
+					Ehemaliges Mitglied: ausgetreten am {dateFormat.format(p.officerInfo.leftAt)}{p.officerInfo.leftComment ? ` („${p.officerInfo.leftComment}“)` : ''}. Siehe
+					<a href="/admin/anciens">Ehemalige Mitglieder</a>.
 				</p>
 			{/if}
 		{/if}
 	</div>
-	{#if data.isMe}<a class="button secondary" href="/persos">Gérer mes persos</a>{/if}
+	{#if data.isMe}<a class="button secondary" href="/persos">Meine Charaktere verwalten</a>{/if}
 </header>
 
 {#if p.characters.length === 0}
-	<p class="empty">Aucun perso renseigné pour l'instant.</p>
+	<p class="empty">Noch keine Charaktere eingetragen.</p>
 {:else}
 	<div class="list">
 		{#each p.characters as c (c.id)}
 			<article class="card" class:main={c.isMain}>
 				<CharacterTitle {cfg} character={c} armoryHref={armoryHref(cfg, c)}>
-					<span class="badge" class:main={c.isMain} class:plain={!c.isMain}>{c.isMain ? 'Main' : 'Reroll'}</span>
+					<span class="badge" class:main={c.isMain} class:plain={!c.isMain}>{c.isMain ? 'Main' : 'Twink'}</span>
 					<GameBadge character={c} importAt={data.gameImportAt} />
 				</CharacterTitle>
-				{#if c.spec2 || c.role2}<p class="muted">Spé secondaire : {specRole(cfg, c.class, c.spec2, c.role2)}</p>{/if}
+				{#if c.spec2 || c.role2}<p class="muted">Zweitspezialisierung: {specRole(cfg, c.class, c.spec2, c.role2)}</p>{/if}
 				{#if c.pve || c.pvp}<p><InterestBadges pve={c.pve} pvp={c.pvp} /></p>{/if}
 				{#if c.professions.length}<p class="muted">{professionNames(cfg, c.professions)}</p>{/if}
-				{#if c.recipes}<p class="muted small">Recettes : {c.recipes}</p>{/if}
+				{#if c.recipes}<p class="muted small">Rezepte: {c.recipes}</p>{/if}
 				<KnownRecipes {cfg} known={c.knownRecipes} characterId={c.id} orderFrom={data.canOrder ? { id: p.id, name: c.name } : null} />
-				{#if c.lastOnlineAt}<p class="muted small">Vu en jeu le {dateFormat.format(c.lastOnlineAt)}</p>{/if}
+				{#if c.lastOnlineAt}<p class="muted small">Im Spiel gesehen am {dateFormat.format(c.lastOnlineAt)}</p>{/if}
 				{#if c.rosters.length}
 					<p class="rosters">
 						{#each c.rosters as r (r.id)}<a class="badge" href="/roster?equipe={r.id}">{r.name}</a>{/each}
 					</p>
 				{/if}
-				{#if c.notes}<p class="muted small notes">Notes : {c.notes}</p>{/if}
-				{#if data.officer && !data.isMe}<a class="small" href="/persos/{c.id}">Modifier</a>{/if}
+				{#if c.notes}<p class="muted small notes">Notizen: {c.notes}</p>{/if}
+				{#if data.officer && !data.isMe}<a class="small" href="/persos/{c.id}">Bearbeiten</a>{/if}
 			</article>
 		{/each}
 	</div>

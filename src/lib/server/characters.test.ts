@@ -67,11 +67,11 @@ describe('validation d’un perso', () => {
 	it('n’ouvre la double spé qu’à partir du niveau 40', () => {
 		expect(parse(shaman({ level: '30', spec2: 'elemental', role2: 'ranged' })).errors?.spec2).toMatch(/40/);
 		expect(parse(shaman({ level: '40', spec2: 'elemental', role2: 'ranged' })).data).toBeDefined();
-		expect(parse(shaman({ spec2: 'elemental' })).errors?.role2).toBe('Rôle requis');
+		expect(parse(shaman({ spec2: 'elemental' })).errors?.role2).toBe('Rolle erforderlich');
 	});
 
 	it('limite à 2 métiers principaux et au niveau 300', () => {
-		expect(parse(shaman({ professions: ['alchemy', 'herbalism', 'mining'] })).errors?.professions).toMatch(/2 métiers/);
+		expect(parse(shaman({ professions: ['alchemy', 'herbalism', 'mining'] })).errors?.professions).toMatch(/2 Hauptberufe/);
 		expect(parse(shaman({ professions: ['alchemy', 'herbalism', 'cooking', 'fishing'] })).data).toBeDefined();
 		expect(parse(shaman({ professions: ['alchemy'], 'level-alchemy': '350' })).errors?.professions).toMatch(/300/);
 	});
@@ -105,7 +105,7 @@ describe('main et rerolls', () => {
 
 	it('refuse de supprimer un main qui a encore des rerolls', () => {
 		const main = getMain('m1')!;
-		expect(deleteCharacter(main)).toMatch(/désigne d’abord un autre main/);
+		expect(deleteCharacter(main)).toMatch(/Bestimme zuerst einen anderen Main/);
 		const reroll = listCharacters('m1').find((c) => !c.isMain)!;
 		expect(deleteCharacter(reroll)).toBeNull();
 		expect(deleteCharacter(main)).toBeNull();

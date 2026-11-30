@@ -121,15 +121,15 @@ export function listRoles() {
 /** Option A : noms réels des rôles via un bot présent sur le serveur. */
 export async function syncRolesFromBot() {
 	const discord = getDiscord();
-	if (!discord?.botToken) throw new Error('Aucun token de bot configuré');
+	if (!discord?.botToken) throw new Error('Kein Bot-Token konfiguriert');
 
 	const res = await fetch(`https://discord.com/api/v10/guilds/${discord.guildId}/roles`, {
 		headers: { Authorization: `Bot ${discord.botToken}` },
 		signal: AbortSignal.timeout(10_000)
 	});
-	if (res.status === 401) throw new Error('Token de bot refusé par Discord');
-	if (res.status === 403 || res.status === 404) throw new Error('Le bot n’est pas présent sur le serveur de la guilde');
-	if (!res.ok) throw new Error(`Discord a répondu ${res.status}`);
+	if (res.status === 401) throw new Error('Bot-Token von Discord abgelehnt');
+	if (res.status === 403 || res.status === 404) throw new Error('Der Bot ist nicht auf dem Gildenserver');
+	if (!res.ok) throw new Error(`Discord antwortete ${res.status}`);
 
 	const roles = (await res.json()) as { id: string; name: string; position: number; managed: boolean }[];
 	let count = 0;
@@ -156,7 +156,7 @@ export function discordAccounts() {
 		.select({ id: schema.users.discordId, displayName: schema.users.displayName, username: schema.users.discordUsername, instanceAdmin: schema.users.instanceAdmin })
 		.from(schema.users)
 		.all()
-		.sort((a, b) => Number(b.instanceAdmin) - Number(a.instanceAdmin) || a.displayName.localeCompare(b.displayName, 'fr'));
+		.sort((a, b) => Number(b.instanceAdmin) - Number(a.instanceAdmin) || a.displayName.localeCompare(b.displayName, 'de'));
 }
 
 /** Désigne ou retire un admin Discord de l'instance ; renvoie le compte, ou null s'il est inconnu. */

@@ -25,7 +25,7 @@ describe('mode démo', () => {
 	});
 
 	it('remplit une base vide avec la guilde fictive, et la marque comme base de démo', () => {
-		expect(getGuild()?.name).toBe('Les Gardiens de l’Aube');
+		expect(getGuild()?.name).toBe('Die Hüter der Morgenröte');
 		expect(getDemoMarker()).not.toBeNull();
 		expect(listCharacters(demoUserId('Aldren')).map((c) => c.name)).toEqual(['Aldren', 'Mirabel']);
 		expect(db().select().from(schema.applications).all()).toHaveLength(2);
@@ -43,7 +43,7 @@ describe('mode démo', () => {
 
 	it('simule Raid-Helper : sorties lues, créées et corrigées', async () => {
 		const upcoming = await listUpcoming('900000000000000001', 'demo-raidhelper-key');
-		expect(upcoming.map((e) => e.title)).toContain('Soirée donjon : Les Mortemines');
+		expect(upcoming.map((e) => e.title)).toContain('Dungeonabend: Die Todesminen');
 		expect((await fetchEvent('910000000000000001'))?.signUps.length).toBe(7);
 		const startTime = Math.floor(Date.now() / 1000) + 86_400;
 		const id = await createEvent('900000000000000001', 'demo-raidhelper-key', {

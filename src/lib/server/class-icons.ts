@@ -13,12 +13,12 @@ export const isClassId = (id: string) => CLASSES.some((c) => c.id === id);
 
 /** Enregistre l'icône d'une classe ; renvoie un message d'erreur ou null. */
 export async function saveClassIcon(classId: string, file: File) {
-	if (!isClassId(classId)) return 'Classe inconnue.';
-	if (!IMAGE_TYPES[file.type]) return 'Format accepté : PNG, JPEG ou WebP';
-	if (file.size > MAX_BYTES) return 'Image trop lourde (512 Ko maximum)';
+	if (!isClassId(classId)) return 'Unbekannte Klasse.';
+	if (!IMAGE_TYPES[file.type]) return 'Erlaubtes Format: PNG, JPEG oder WebP';
+	if (file.size > MAX_BYTES) return 'Bild zu groß (maximal 512 KB)';
 	const data = Buffer.from(await file.arrayBuffer());
 	const ext = imageExtension(file.type, data);
-	if (!ext) return 'Format accepté : PNG, JPEG ou WebP (le fichier n’est pas une image de ce type)';
+	if (!ext) return 'Erlaubtes Format: PNG, JPEG oder WebP (die Datei ist kein Bild dieses Typs)';
 	const icons = getClassIcons();
 	const dir = uploadsDir();
 	mkdirSync(dir, { recursive: true });

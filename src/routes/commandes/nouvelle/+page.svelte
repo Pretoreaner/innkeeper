@@ -13,19 +13,19 @@
 	let quantity = $state(1);
 	const crafts = $derived(craftsFor(Math.max(1, Number(quantity) || 1), data.recipe?.made));
 	const cost = $derived(data.recipe?.reagents ? reagentCost(data.recipe.reagents, crafts, data.prices) : null);
-	const when = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' });
+	const when = new Intl.DateTimeFormat('de-DE', { timeStyle: 'short' });
 	// Un joueur peut avoir plusieurs persos qui connaissent la recette : un seul choix par joueur.
 	const players = $derived([...new Map((data.recipe?.artisans ?? []).map((a) => [a.playerId, a])).values()]);
 </script>
 
-<svelte:head><title>Nouvelle commande · {cfg.guild.name}</title></svelte:head>
+<svelte:head><title>Neuer Auftrag · {cfg.guild.name}</title></svelte:head>
 
-<h1>Nouvelle commande</h1>
+<h1>Neuer Auftrag</h1>
 
 {#if !data.recipe}
 	<p class="notice warn">
-		Personne dans la guilde ne connaît cette recette, ou elle n'a pas encore été exportée. Cherche ce qu'il te faut dans
-		<a href="/artisans">Artisans</a>, puis clique sur le nom de la recette.
+		Niemand in der Gilde kennt dieses Rezept, oder es wurde noch nicht exportiert. Suche, was du brauchst, unter
+		<a href="/artisans">Handwerker</a> und klicke dann auf den Namen des Rezepts.
 	</p>
 {:else}
 	{#if form?.error}<p class="notice bad">{form.error}</p>{/if}
@@ -37,54 +37,54 @@
 		</h2>
 		<div class="grid">
 			<div>
-				<label for="quantity">Quantité</label>
+				<label for="quantity">Menge</label>
 				<input id="quantity" name="quantity" type="number" min="1" max="200" bind:value={quantity} required />
 			</div>
 			<div>
-				<label for="artisanId">Artisan</label>
+				<label for="artisanId">Handwerker</label>
 				<select id="artisanId" name="artisanId" value={players.some((a) => a.playerId === data.artisan) ? data.artisan : ''}>
-					<option value="">N'importe qui ({players.length} {players.length > 1 ? 'artisans la connaissent' : 'artisan la connaît'})</option>
+					<option value="">Egal wer ({players.length} {players.length > 1 ? 'Handwerker kennen es' : 'Handwerker kennt es'})</option>
 					{#each players as a (a.playerId)}<option value={a.playerId}>{a.name}{a.name === a.player ? '' : ` (${a.player})`}</option>{/each}
 				</select>
 			</div>
 		</div>
 		<fieldset>
-			<legend>Composants</legend>
-			<label class="choice"><input type="radio" name="materials" value="provided" bind:group={materials} /> Je fournis les composants</label>
-			<label class="choice"><input type="radio" name="materials" value="missing" bind:group={materials} /> Je ne les ai pas : l'artisan devra les trouver</label>
+			<legend>Materialien</legend>
+			<label class="choice"><input type="radio" name="materials" value="provided" bind:group={materials} /> Ich stelle die Materialien</label>
+			<label class="choice"><input type="radio" name="materials" value="missing" bind:group={materials} /> Ich habe sie nicht: Der Handwerker muss sie besorgen</label>
 		</fieldset>
 		{#if data.recipe.reagents}
 			<div class="reagents">
-				<p><strong>Composants{crafts > 1 ? ` pour ${crafts} fabrications` : ''} :</strong> {reagentList(data.recipe.reagents, crafts)}</p>
+				<p><strong>Materialien{crafts > 1 ? ` für ${crafts} Herstellungen` : ''}:</strong> {reagentList(data.recipe.reagents, crafts)}</p>
 				{#if cost}
 					<p class="muted small">
-						≈ <strong>{formatMoney(cost.total)}</strong> à l'hôtel des ventes{cost.missing.length ? `, sans ${cost.missing.join(', ')} (prix inconnu)` : ''}{data.at
-							? `, prix de ${when.format(data.at)}`
-							: ''}. Une estimation : l'artisan fixe son prix.
+						≈ <strong>{formatMoney(cost.total)}</strong> im Auktionshaus{cost.missing.length ? `, ohne ${cost.missing.join(', ')} (Preis unbekannt)` : ''}{data.at
+							? `, Preise vom ${when.format(data.at)}`
+							: ''}. Eine Schätzung: Der Handwerker legt seinen Preis fest.
 					</p>
 				{/if}
 			</div>
 		{/if}
 		{#if materials === 'provided'}
-			<MoneyInput name="commission" label="Commission offerte (facultatif)" hint="Un petit quelque chose pour l'artisan, en plus des composants." />
+			<MoneyInput name="commission" label="Angebotene Provision (optional)" hint="Eine kleine Aufmerksamkeit für den Handwerker, zusätzlich zu den Materialien." />
 		{:else}
 			<MoneyInput
 				name="budget"
-				label="Budget maximum (facultatif)"
-				hint="L'artisan propose son prix, composants compris. S'il tient dans ton budget, il prend la commande aussitôt ; sinon, tu acceptes ou tu refuses."
+				label="Maximales Budget (optional)"
+				hint="Der Handwerker schlägt seinen Preis vor, Materialien inklusive. Passt er in dein Budget, übernimmt er den Auftrag sofort; sonst nimmst du an oder lehnst ab."
 			/>
 		{/if}
 		<div>
-			<label for="comment">Commentaire (facultatif)</label>
-			<textarea id="comment" name="comment" maxlength="300" rows="3" placeholder="Pour quand ? Une précision pour l'artisan ?"></textarea>
+			<label for="comment">Kommentar (optional)</label>
+			<textarea id="comment" name="comment" maxlength="300" rows="3" placeholder="Bis wann? Ein Hinweis für den Handwerker?"></textarea>
 		</div>
 		<p class="hint muted">
-			{#if data.announced}La commande sera annoncée dans le salon des commandes sur Discord. {/if}Tu peux avoir {data.max} commandes en cours
-			au plus. Une commande que personne ne prend est fermée au bout de 14 jours.
+			{#if data.announced}Der Auftrag wird im Auftragskanal auf Discord angekündigt. {/if}Du kannst höchstens {data.max} offene Aufträge
+			haben. Ein Auftrag, den niemand annimmt, wird nach 14 Tagen geschlossen.
 		</p>
 		<div class="row">
-			<button>Passer la commande</button>
-			<a class="button secondary" href="/artisans">Retour</a>
+			<button>Auftrag aufgeben</button>
+			<a class="button secondary" href="/artisans">Zurück</a>
 		</div>
 	</form>
 {/if}

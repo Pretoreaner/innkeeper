@@ -79,7 +79,7 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const id = Number(form.get('id'));
 		const rating = form.get('rating');
-		if (rating !== 'up' && rating !== 'down') return fail(400, { error: 'Avis invalide.', id });
+		if (rating !== 'up' && rating !== 'down') return fail(400, { error: 'Ungültige Bewertung.', id });
 		const note = typeof form.get('note') === 'string' ? (form.get('note') as string) : null;
 		const result = await rateOrder(id, { id: user.id, officer: user.permission === 'officer' }, rating, note);
 		if ('error' in result) return fail(400, { error: result.error, id, rating });

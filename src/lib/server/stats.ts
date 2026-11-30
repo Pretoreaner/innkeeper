@@ -128,12 +128,12 @@ export function officerStats(now = new Date()) {
 			const own = chars.filter((k) => k.userId === u.discordId);
 			const main = own.find((k) => k.isMain);
 			const missing: string[] = [];
-			if (!own.length) missing.push('aucun perso');
+			if (!own.length) missing.push('kein Charakter');
 			else {
-				if (own.some((k) => !k.surname)) missing.push('nom de famille');
-				if (main && !main.spec) missing.push('spé du main');
-				if (main && !main.professions.length) missing.push('métiers du main');
-				if (main && !main.pve && !main.pvp) missing.push('intérêts du main');
+				if (own.some((k) => !k.surname)) missing.push('Nachname');
+				if (main && !main.spec) missing.push('Spezialisierung des Mains');
+				if (main && !main.professions.length) missing.push('Berufe des Mains');
+				if (main && !main.pve && !main.pvp) missing.push('Interessen des Mains');
 			}
 			return { id: u.discordId, displayName: u.displayName, missing };
 		})

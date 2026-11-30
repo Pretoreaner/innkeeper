@@ -22,7 +22,7 @@ export function publicConfig() {
 			serverType: guild?.serverType ?? null,
 			tagline: guild?.tagline ?? '',
 			accentColor: guild?.accentColor ?? DEFAULT_ACCENTS[faction],
-			timezone: guild?.timezone ?? 'Europe/Paris',
+			timezone: guild?.timezone ?? 'Europe/Berlin',
 			// Le nom du fichier change à chaque envoi : il sert de version contre le cache.
 			logoUrl: guild?.logo ? `/logo?v=${guild.logo}` : null,
 			bannerUrl: guild?.banner ? `/banniere?v=${guild.banner}` : null,

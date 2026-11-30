@@ -27,11 +27,11 @@
 		const dps = comp.byRole.melee.length + comp.byRole.ranged.length;
 		return [
 			{ label: 'Tank', role: 'tank', have: comp.byRole.tank.length, need: 1 },
-			{ label: 'Soigneur', role: 'healer', have: comp.byRole.healer.length, need: 1 },
+			{ label: 'Heiler', role: 'healer', have: comp.byRole.healer.length, need: 1 },
 			{ label: 'DPS', role: 'dps', have: dps, need: Math.max(size - 2, 0) }
 		];
 	});
-	const missing = $derived(groupSlots.filter((g) => g.have < g.need).map((g) => `${g.need - g.have} ${g.label.toLowerCase()}${g.need - g.have > 1 && g.label !== 'DPS' ? 's' : ''}`));
+	const missing = $derived(groupSlots.filter((g) => g.have < g.need).map((g) => `${g.need - g.have} ${g.label}${g.need - g.have > 1 && g.label === 'Tank' ? 's' : ''}`));
 	// Peut-être / en retard : ils pourraient compléter le groupe.
 	const pendingNote = $derived(
 		comp.pending.map((s) => `${s.name} (${ROLE_LABELS[s.likelyRole!].toLowerCase()}, ${(RAID_HELPER.statuses[s.category] ?? s.category).toLowerCase()})`).join(', ')
@@ -44,7 +44,7 @@
 	}
 </script>
 
-<a class="back" href="/sorties"><Glyph name="arrow-left" size={16} /> Sorties</a>
+<a class="back" href="/sorties"><Glyph name="arrow-left" size={16} /> Termine</a>
 
 <header class="head">
 	{#if data.event.image}<img class="cover" src={data.event.image} alt="" />{/if}
@@ -52,16 +52,16 @@
 		<div class="title-row">
 			<OutingIcon activity={data.event.type?.activity} size={64} />
 			<div>
-				<p class="eyebrow">{[data.event.type?.label, data.event.limit && `${data.event.limit} places`].filter(Boolean).join(' · ') || 'Sortie'}</p>
+				<p class="eyebrow">{[data.event.type?.label, data.event.limit && `${data.event.limit} places`].filter(Boolean).join(' · ') || 'Termin'}</p>
 				<h1>{data.event.title}</h1>
 				<p class="meta muted">
-					{data.event.when}{#if data.event.leader}{' '}· organisé par {data.event.leader}{/if}
+					{data.event.when}{#if data.event.leader}{' '}· organisiert von {data.event.leader}{/if}
 				</p>
 			</div>
 		</div>
 		<div class="actions">
 			<a class="button secondary small" href="https://raid-helper.dev/event/{data.event.id}" target="_blank" rel="noopener"><Glyph name="external" size={16} /> Raid-Helper</a>
-			<a class="button secondary small" href="/sorties/{data.event.id}?actualiser" data-sveltekit-reload title="Relire les inscriptions sur Raid-Helper"><Glyph name="refresh" size={16} /> Actualiser</a>
+			<a class="button secondary small" href="/sorties/{data.event.id}?actualiser" data-sveltekit-reload title="Anmeldungen bei Raid-Helper neu laden"><Glyph name="refresh" size={16} /> Aktualisieren</a>
 			{#if data.canDelete}
 				<form
 					method="POST"
@@ -69,43 +69,43 @@
 					use:enhance
 					onsubmit={(e) => {
 						const n = comp.presentCount + comp.benchCount;
-						if (!window.confirm(`Supprimer « ${data.event.title} » ? Le message disparaîtra de Discord${n ? ` et les ${n} inscriptions seront perdues` : ''}.`)) e.preventDefault();
+						if (!window.confirm(`„${data.event.title}“ löschen? Die Nachricht verschwindet aus Discord${n ? ` und die ${n} Anmeldungen gehen verloren` : ''}.`)) e.preventDefault();
 					}}
 				>
-					<button class="danger small"><Glyph name="trash" size={16} /> Supprimer</button>
+					<button class="danger small"><Glyph name="trash" size={16} /> Löschen</button>
 				</form>
 			{/if}
 		</div>
 	</div>
 	{#if form?.deleteError}<p class="notice bad"><Glyph name="warning" /> {form.deleteError}</p>{/if}
-	{#if form?.edited}<p class="notice ok"><Glyph name="check" /> Sortie modifiée, sur le site comme sur Discord.</p>{/if}
+	{#if form?.edited}<p class="notice ok"><Glyph name="check" /> Termin geändert, auf der Seite wie auf Discord.</p>{/if}
 </header>
 
 {#if data.edit}
 	{@const ev = data.edit.values}
 	<details class="card edit" open={Boolean(form?.editError)}>
-		<summary><Glyph name="pencil" size={16} /> Modifier la sortie</summary>
+		<summary><Glyph name="pencil" size={16} /> Termin bearbeiten</summary>
 		{#if form?.editError}<p class="error">{form.editError}</p>{/if}
 		<form method="POST" action="?/edit" use:enhance={keepValues} class="edit-form">
 			<div class="wide">
-				<label for="edit-title">Titre</label>
+				<label for="edit-title">Titel</label>
 				<input id="edit-title" name="title" required minlength="2" maxlength="100" value={ev.title} />
 			</div>
 			<div class="wide">
-				<label for="edit-description">Description <span class="muted">(affichée dans l'événement sur Discord)</span></label>
+				<label for="edit-description">Description <span class="muted">(wird im Event auf Discord angezeigt)</span></label>
 				<textarea id="edit-description" name="description" rows="4" maxlength="1500">{ev.description}</textarea>
 			</div>
 			<div>
-				<label for="edit-date">Date</label>
+				<label for="edit-date">Datum</label>
 				<input id="edit-date" name="date" type="date" required value={ev.date} />
 			</div>
 			<div>
-				<label for="edit-time">Heure ({data.edit.timezone})</label>
+				<label for="edit-time">Uhrzeit ({data.edit.timezone})</label>
 				<input id="edit-time" name="time" type="time" required value={ev.time} />
 			</div>
 			{#if data.edit.officers}
 				<div>
-					<label for="edit-leader">Chef de raid</label>
+					<label for="edit-leader">Raidleiter</label>
 					<select id="edit-leader" name="leaderId" required value={ev.leaderId}>
 						{#if ev.leaderId && !data.edit.officers.some((o) => o.id === ev.leaderId)}<option value={ev.leaderId}>{data.event.leader || ev.leaderId}</option>{/if}
 						{#each data.edit.officers as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
@@ -114,7 +114,7 @@
 			{:else}
 				<input type="hidden" name="leaderId" value={ev.leaderId} />
 			{/if}
-			<div class="wide row"><button>Enregistrer les modifications</button></div>
+			<div class="wide row"><button>Änderungen speichern</button></div>
 		</form>
 	</details>
 {/if}
@@ -125,14 +125,14 @@
 			<span class="serif num filled">{comp.presentCount}{#if data.event.limit}<small> / {data.event.limit}</small>{/if}</span>
 			<div>
 				{#if full}
-					<span class="badge good"><Glyph name="check" size={14} /> Complet</span>
+					<span class="badge good"><Glyph name="check" size={14} /> Voll</span>
 				{:else if free !== null}
-					<span class="badge warn">{free} place{free > 1 ? 's' : ''} libre{free > 1 ? 's' : ''}</span>
+					<span class="badge warn">{free} {free > 1 ? 'Plätze' : 'Platz'} frei</span>
 				{:else}
-					<span class="badge plain">inscrits</span>
+					<span class="badge plain">Angemeldete</span>
 				{/if}
 				<p class="muted small">
-					{#if comp.benchCount}{comp.benchCount} sur le banc{:else}Personne sur le banc{/if}
+					{#if comp.benchCount}{comp.benchCount} auf der Ersatzbank{:else}Niemand auf der Ersatzbank{/if}
 				</p>
 			</div>
 		</div>
@@ -140,14 +140,14 @@
 			<p class="notice warn">
 				<Glyph name="warning" />
 				<span>
-					{#if comp.withoutAccount}{comp.withoutAccount} inscrit{comp.withoutAccount > 1 ? 's' : ''} sans compte sur le site.{/if}
-					{#if comp.withoutCharacter}{comp.withoutCharacter} sans perso de la classe inscrite.{/if}
+					{#if comp.withoutAccount}{comp.withoutAccount} {comp.withoutAccount > 1 ? 'Angemeldete' : 'Angemeldeter'} ohne Konto auf der Seite.{/if}
+					{#if comp.withoutCharacter}{comp.withoutCharacter} ohne Charakter der angemeldeten Klasse.{/if}
 				</span>
 			</p>
 		{/if}
 
 		{#if small}
-			<section class="strip" aria-label="Composition du groupe">
+			<section class="strip" aria-label="Gruppenaufstellung">
 				{#each groupSlots as g (g.label)}
 					<span class="slot" class:done={g.have >= g.need}>
 						{#if g.role !== 'dps'}<span class="mark" style:color="var(--r-{g.role})"><Glyph name={ROLE_ICONS[g.role as 'tank' | 'healer']} size={16} /></span>{:else}<span class="mark" style:color="var(--r-melee)"><Glyph name="swords" size={16} /></span>{/if}
@@ -155,15 +155,15 @@
 					</span>
 				{/each}
 				<span class="strip-note" class:ok={!missing.length}>
-					{missing.length ? `Il manque : ${missing.join(', ')}.` : 'Groupe complet en rôles.'}
-					{#if pendingNote}<span class="pending muted">En attente : {pendingNote}.</span>{/if}
+					{missing.length ? `Es fehlt: ${missing.join(', ')}.` : 'Gruppe in allen Rollen vollständig.'}
+					{#if pendingNote}<span class="pending muted">Ausstehend: {pendingNote}.</span>{/if}
 				</span>
 			</section>
 		{:else}
-			<section class="strip" aria-label="Classes présentes, utile pour les buffs de raid">
+			<section class="strip" aria-label="Vorhandene Klassen, nützlich für Raid-Buffs">
 				{#each cfg.classes as c (c.id)}
 					{@const n = comp.byClass[c.id] ?? 0}
-					<span class="cover-class" class:none={!n} title={n ? `${n} ${c.name}` : `Aucun ${c.name} : ses buffs manqueront`}>
+					<span class="cover-class" class:none={!n} title={n ? `${n} ${c.name}` : `Kein ${c.name}: Seine Buffs werden fehlen`}>
 						<span class="dot" style:--c={c.color}></span>{c.name}<strong class="num">{n}</strong>
 					</span>
 				{/each}
@@ -176,7 +176,7 @@
 					<h2>
 						<span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={18} /></span>
 						{ROLE_LABELS[r]} <span class="muted num">{comp.byRole[r].length}</span>
-						{#if comp.backups[r].length}<span class="backup muted" title="Inscrits d'un autre rôle qui peuvent le tenir (spé secondaire ou reroll)">+{comp.backups[r].length} possible{comp.backups[r].length > 1 ? 's' : ''}</span>{/if}
+						{#if comp.backups[r].length}<span class="backup muted" title="Angemeldete mit anderer Rolle, die sie übernehmen können (Zweitspezialisierung oder Twink)">+{comp.backups[r].length} möglich</span>{/if}
 					</h2>
 					<ul>
 						{#each comp.byRole[r] as s (s.id)}
@@ -187,28 +187,28 @@
 									<strong>{s.name}</strong>
 									<span class="muted small">
 										{#if s.class}{className(cfg, s.class)}{#if s.spec}{' '}{specName(cfg, s.class, s.spec)}{/if}{:else}{s.rhSpec ?? '?'}{/if}
-										{#if s.otherRoles.length}{' · '}peut aussi {#each s.otherRoles as o, i (o.role)}{i ? ', ' : ''}{ROLE_LABELS[o.role].toLowerCase()} ({o.via}){/each}{/if}
+										{#if s.otherRoles.length}{' · '}kann auch {#each s.otherRoles as o, i (o.role)}{i ? ', ' : ''}{ROLE_LABELS[o.role].toLowerCase()} ({o.via}){/each}{/if}
 									</span>
 									{#if !s.player}
-										<span class="flag small">Pas de compte sur le site</span>
+										<span class="flag small">Kein Konto auf der Seite</span>
 									{:else if !s.character}
-										<span class="flag small"><a href="/joueurs/{s.player.id}">{s.player.displayName}</a> : aucun perso {s.class ? className(cfg, s.class) : ''} renseigné</span>
+										<span class="flag small"><a href="/joueurs/{s.player.id}">{s.player.displayName}</a>: kein Charakter {s.class ? className(cfg, s.class) : ''} eingetragen</span>
 									{/if}
 									{#if s.note}<span class="muted small">« {s.note} »</span>{/if}
 								</div>
 								{#if s.player && s.character}
-									<a class="site muted small" href="/joueurs/{s.player.id}" title="{fullName(s.character)}, {s.character.isMain ? 'main' : 'reroll'}">
-										{s.character.isMain ? '' : 'reroll · '}niv. {s.character.level}
+									<a class="site muted small" href="/joueurs/{s.player.id}" title="{fullName(s.character)}, {s.character.isMain ? 'Main' : 'Twink'}">
+										{s.character.isMain ? '' : 'Twink · '}St. {s.character.level}
 									</a>
 								{/if}
 							</li>
 						{:else}
-							<li class="none muted small">Personne pour l'instant</li>
+							<li class="none muted small">Zurzeit niemand</li>
 						{/each}
 					</ul>
 					{#if comp.bench[r].length}
 						<p class="bench small">
-							<span class="muted">Sur le banc :</span>
+							<span class="muted">Auf der Ersatzbank:</span>
 							{#each comp.bench[r] as b, i (b.id)}{i ? ', ' : ' '}<span class="cls"><span class="dot" style:--c={b.class ? classColor(cfg, b.class) : 'transparent'}></span>{b.name}</span>{/each}
 						</p>
 					{/if}
@@ -229,13 +229,13 @@
 										<strong>{s.name}</strong>
 										<span class="muted small">
 											{#if s.likelyRole}<span class="mark" style:color="var(--r-{s.likelyRole})" title={ROLE_LABELS[s.likelyRole]}><Glyph name={ROLE_ICONS[s.likelyRole]} size={14} /></span>{/if}
-											{#if s.class}{className(cfg, s.class)}{#if s.spec}{' '}{specName(cfg, s.class, s.spec)}{/if}{:else if !s.player}pas de compte sur le site{:else}pas de perso sur sa fiche{/if}
-											{#if s.fromSheet}<span title="Raid-Helper n'a pas de spé pour cette inscription : c'est le main de sa fiche"> · d'après sa fiche</span>{/if}
+											{#if s.class}{className(cfg, s.class)}{#if s.spec}{' '}{specName(cfg, s.class, s.spec)}{/if}{:else if !s.player}kein Konto auf der Seite{:else}kein Charakter im Eintrag{/if}
+											{#if s.fromSheet}<span title="Raid-Helper hat keine Spezialisierung für diese Anmeldung: Es ist der Main aus dem Eintrag"> · laut Eintrag</span>{/if}
 										</span>
 									</div>
 									{#if s.player && s.character}
-										<a class="site muted small" href="/joueurs/{s.player.id}" title="{fullName(s.character)}, {s.character.isMain ? 'main' : 'reroll'}">
-											{s.character.isMain ? '' : 'reroll · '}niv. {s.character.level}
+										<a class="site muted small" href="/joueurs/{s.player.id}" title="{fullName(s.character)}, {s.character.isMain ? 'Main' : 'Twink'}">
+											{s.character.isMain ? '' : 'Twink · '}St. {s.character.level}
 										</a>
 									{/if}
 								</li>
@@ -245,7 +245,7 @@
 				{/each}
 				{#if comp.unknown.length}
 					<div>
-						<p class="muted small">Non classés <span class="num">({comp.unknown.length})</span></p>
+						<p class="muted small">Nicht zugeordnet <span class="num">({comp.unknown.length})</span></p>
 						<p>{comp.unknown.map((s) => `${s.name} (${s.category})`).join(', ')}</p>
 					</div>
 				{/if}
@@ -254,7 +254,7 @@
 
 		{#if cmp}
 			<section class="compare-res">
-				<h2>Comparaison avec « {cmp.name} »</h2>
+				<h2>Vergleich mit „{cmp.name}“</h2>
 				<div class="cmp-roles">
 					{#each ROLES as r (r)}
 						<div class:short={cmp.signed[r] < cmp.target[r]}>
@@ -263,36 +263,36 @@
 						</div>
 					{/each}
 				</div>
-				<p class="muted small">Inscrits du roster / persos prévus dans « {cmp.name} », par rôle.</p>
+				<p class="muted small">Angemeldete aus dem Roster / in „{cmp.name}“ eingeplante Charaktere, nach Rolle.</p>
 				<div class="cmp-lists">
 					<div>
-						<h3>Inscrits du roster <span class="muted num">({cmp.registered.length})</span></h3>
+						<h3>Angemeldete aus dem Roster <span class="muted num">({cmp.registered.length})</span></h3>
 						<ul>
 							{#each cmp.registered as m (m.id)}
 								<li>
 									<span class="cls"><span class="dot" style:--c={classColor(cfg, m.class)}></span>{m.name}</span>
 									<span class="muted">· {m.player}</span>
 									{#if m.otherCharacter}
-										<span class="flag">inscrit avec un autre perso ({m.signup.class ? className(cfg, m.signup.class) : m.signup.name})</span>
+										<span class="flag">mit einem anderen Charakter angemeldet ({m.signup.class ? className(cfg, m.signup.class) : m.signup.name})</span>
 									{/if}
 								</li>
 							{/each}
 						</ul>
 					</div>
 					<div>
-						<h3>Absents du roster <span class="muted num">({cmp.missing.length})</span></h3>
+						<h3>Fehlende aus dem Roster <span class="muted num">({cmp.missing.length})</span></h3>
 						<ul>
 							{#each cmp.missing as m (m.id)}
 								<li>
 									<span class="cls"><span class="dot" style:--c={classColor(cfg, m.class)}></span>{m.name}</span>
 									<span class="muted">· {m.player} · {ROLE_LABELS[m.role]}</span>
-									<span class={m.status ? 'muted' : 'flag'}>{m.status ?? 'pas inscrit'}</span>
+									<span class={m.status ? 'muted' : 'flag'}>{m.status ?? 'nicht angemeldet'}</span>
 								</li>
 							{/each}
 						</ul>
 					</div>
 					<div>
-						<h3>Inscrits hors roster <span class="muted num">({cmp.outsiders.length})</span></h3>
+						<h3>Angemeldete außerhalb des Rosters <span class="muted num">({cmp.outsiders.length})</span></h3>
 						<ul>
 							{#each cmp.outsiders as s (s.id)}
 								<li>
@@ -311,56 +311,56 @@
 		<aside class="side">
 			{#if su}
 				<section class="card signup">
-					<h2>Mon inscription</h2>
+					<h2>Meine Anmeldung</h2>
 					{#if su.current}
 						<p>
-							Inscrit avec <strong>{su.current.name}</strong> ·
+							Angemeldet mit <strong>{su.current.name}</strong> ·
 							{RAID_HELPER.roles[su.current.category] ? ROLE_LABELS[RAID_HELPER.roles[su.current.category]] : (RAID_HELPER.statuses[su.current.category] ?? su.current.category)}{su.current.spec ? ` (${su.current.spec.replace(/1$/, '')})` : ''}
 						</p>
 					{:else}
-						<p class="muted small">Pas encore inscrit. L'inscription apparaît aussi sur le message Raid-Helper dans Discord.</p>
+						<p class="muted small">Noch nicht angemeldet. Die Anmeldung erscheint auch in der Raid-Helper-Nachricht auf Discord.</p>
 					{/if}
 					{#if form?.signupError}<p class="error">{form.signupError}</p>{/if}
 					{#if su.characters.length}
 						<form method="POST" action="?/signup" use:enhance={keepValues} class="signup-form">
 							<div>
-								<label for="characterId">Perso</label>
+								<label for="characterId">Charakter</label>
 								<select id="characterId" name="characterId" value={chosen?.id ?? ''} onchange={(e) => (characterId = Number(e.currentTarget.value))}>
-									{#each su.characters as c (c.id)}<option value={c.id}>{c.name} · {className(cfg, c.class)}{c.isMain ? ' (main)' : ''}</option>{/each}
+									{#each su.characters as c (c.id)}<option value={c.id}>{c.name} · {className(cfg, c.class)}{c.isMain ? ' (Main)' : ''}</option>{/each}
 								</select>
 							</div>
 							<div>
-								<label for="status">Statut</label>
+								<label for="status">Status</label>
 								<select id="status" name="status" bind:value={status}>
 									{#each Object.entries(su.statuses) as [key, label] (key)}<option value={key}>{label}</option>{/each}
 								</select>
 							</div>
-							{#if chosen && chosen.role2 && (status === 'present' || status === 'Bench')}
+							{#if chosen && chosen.role2 && (status === 'present' || status === 'Ersatzbank')}
 								<div>
-									<label for="slot">Spé</label>
+									<label for="slot">Spez.</label>
 									<select id="slot" name="slot">
 										<option value="main">{chosen.spec ? specName(cfg, chosen.class, chosen.spec) : ROLE_LABELS[chosen.role]}</option>
 										<option value="second">{chosen.spec2 ? specName(cfg, chosen.class, chosen.spec2) : ROLE_LABELS[chosen.role2]}</option>
 									</select>
 								</div>
 							{/if}
-							<button>{su.current ? 'Modifier mon inscription' : 'M’inscrire'}</button>
-							{#if su.current}<button class="link quit" formaction="?/cancel" formnovalidate>Me désinscrire</button>{/if}
+							<button>{su.current ? 'Meine Anmeldung ändern' : 'Anmelden'}</button>
+							{#if su.current}<button class="link quit" formaction="?/cancel" formnovalidate>Abmelden</button>{/if}
 						</form>
 					{:else}
-						<p class="muted small">Crée d'abord ta fiche de perso dans <a href="/persos/nouveau">Mes persos</a>.</p>
+						<p class="muted small">Erstelle zuerst deinen Charaktereintrag unter <a href="/persos/nouveau">Meine Charaktere</a>.</p>
 					{/if}
 				</section>
 			{/if}
 
 			{#if data.rosters.length && !small}
 				<form method="GET" class="compare">
-					<label for="roster">Comparer avec un roster</label>
+					<label for="roster">Mit einem Roster vergleichen</label>
 					<select id="roster" name="roster" value={cmp?.id ?? ''} onchange={submit}>
-						<option value="">Aucun</option>
+						<option value="">Keine</option>
 						{#each data.rosters as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
 					</select>
-					<noscript><button>Comparer</button></noscript>
+					<noscript><button>Vergleichen</button></noscript>
 				</form>
 			{/if}
 		</aside>

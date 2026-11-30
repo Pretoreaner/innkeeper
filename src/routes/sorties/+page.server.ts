@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		member: memberChannelId ? (events?.filter(isMember) ?? null) : null,
 		eventsError,
 		source,
-		timezone: getGuild()?.timezone ?? 'Europe/Paris',
+		timezone: getGuild()?.timezone ?? 'Europe/Berlin',
 		canCreate: isOfficer(locals) && Boolean(apiKey),
 		canPropose: Boolean(locals.user && apiKey && memberChannelId)
 	};

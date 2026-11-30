@@ -20,7 +20,7 @@ export const actions: Actions = {
 		const form = await request.formData();
 		// Sans choix transmis (formulaire incomplet), le mode actuel est conservé.
 		const access = accessSchema.safeParse({ mode: form.get('access') ?? getAccess().mode });
-		if (!access.success) return fail(400, { error: 'Mode d’accès invalide' });
+		if (!access.success) return fail(400, { error: 'Ungültiger Zugriffsmodus' });
 		const previousMode = getAccess().mode;
 		setAccess(access.data);
 		if (previousMode !== access.data.mode) audit(locals, 'access.update', undefined, { avant: previousMode, apres: access.data.mode });
@@ -46,7 +46,7 @@ export const actions: Actions = {
 			audit(locals, 'roles.sync', undefined, { roles: synced });
 			return { synced };
 		} catch (e) {
-			return fail(400, { error: e instanceof Error ? e.message : 'Synchronisation impossible' });
+			return fail(400, { error: e instanceof Error ? e.message : 'Synchronisierung nicht möglich' });
 		}
 	}
 };

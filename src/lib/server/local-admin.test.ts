@@ -17,7 +17,7 @@ import {
 } from './local-admin';
 import { db, schema } from './db';
 
-describe('admin local', () => {
+describe('lokaler Admin', () => {
 	it('le code d’installation n’est valable qu’une fois', () => {
 		const code = setupCode();
 		expect(checkSetupCode('mauvais')).toBe(false);
@@ -39,8 +39,8 @@ describe('admin local', () => {
 		createLocalAdmin('aubergiste', 'motdepasse-solide');
 		expect(hasLocalAdmin()).toBe(true);
 		expect(login('aubergiste', 'motdepasse-solide', '10.0.0.1').admin?.username).toBe('aubergiste');
-		expect(login('aubergiste', 'faux', '10.0.0.1').error).toBe('Identifiants incorrects.');
-		expect(login('inconnu', 'motdepasse-solide', '10.0.0.1').error).toBe('Identifiants incorrects.');
+		expect(login('aubergiste', 'faux', '10.0.0.1').error).toBe('Falsche Zugangsdaten.');
+		expect(login('inconnu', 'motdepasse-solide', '10.0.0.1').error).toBe('Falsche Zugangsdaten.');
 	});
 
 	it('bloque une adresse après 10 échecs, même avec le bon mot de passe ensuite', () => {
@@ -53,7 +53,7 @@ describe('admin local', () => {
 	it('un admin en ajoute un autre, avec un mot de passe provisoire à changer', () => {
 		const first = login('aubergiste', 'motdepasse-solide', '10.0.0.4').admin!;
 		expect(addLocalAdmin('x', 'aubergiste')).toEqual({ error: expect.stringMatching(/3 à 32/) });
-		expect(addLocalAdmin('aubergiste', 'aubergiste')).toEqual({ error: 'Cet identifiant est déjà pris.' });
+		expect(addLocalAdmin('aubergiste', 'aubergiste')).toEqual({ error: 'Dieser Benutzername ist bereits vergeben.' });
 
 		const added = addLocalAdmin('tavernier', 'aubergiste');
 		if ('error' in added) throw new Error(added.error);
@@ -74,10 +74,10 @@ describe('admin local', () => {
 		expect(login('tavernier', 'nouveau-mot-de-passe', '10.0.0.4').admin?.mustChangePassword).toBe(false);
 
 		// Jamais soi-même, jamais le dernier.
-		expect(removeLocalAdmin(first.id, first)).toEqual({ error: 'Tu ne peux pas retirer ton propre compte.' });
+		expect(removeLocalAdmin(first.id, first)).toEqual({ error: 'Du kannst dein eigenes Konto nicht entfernen.' });
 		expect(removeLocalAdmin(second.id, first)).toMatchObject({ removed: { username: 'tavernier' } });
-		expect(login('tavernier', 'nouveau-mot-de-passe', '10.0.0.4').error).toBe('Identifiants incorrects.');
-		expect(removeLocalAdmin(first.id, { id: 999 })).toEqual({ error: 'Il faut garder au moins un admin.' });
+		expect(login('tavernier', 'nouveau-mot-de-passe', '10.0.0.4').error).toBe('Falsche Zugangsdaten.');
+		expect(removeLocalAdmin(first.id, { id: 999 })).toEqual({ error: 'Es muss mindestens ein Admin bleiben.' });
 	});
 
 	it('la page Compte admin ajoute et retire un admin, réservée à l’admin local', async () => {

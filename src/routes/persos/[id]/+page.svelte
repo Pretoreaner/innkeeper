@@ -6,7 +6,7 @@
 	let { data, form } = $props();
 </script>
 
-<h1>Modifier {fullName(data.character)}</h1>
+<h1>{fullName(data.character)} bearbeiten</h1>
 
 <HomonymWarning homonyms={data.homonyms} viewerId={data.character.userId} />
 
@@ -17,7 +17,7 @@
 	values={form?.values ?? data.character}
 	errors={form?.errors}
 	action="?/save"
-	submitLabel="Enregistrer"
+	submitLabel="Speichern"
 	cancelHref={data.character.userId === data.user?.id ? '/persos' : '/admin'}
 	mainStatus={data.character.isMain ? 'current' : 'reroll'}
 	mainName={data.mainName}
@@ -28,10 +28,10 @@
 	action="?/delete"
 	class="delete"
 	onsubmit={(e) => {
-		if (!window.confirm(`Supprimer ${data.character.name} ?`)) e.preventDefault();
+		if (!window.confirm(`${data.character.name} löschen?`)) e.preventDefault();
 	}}
 >
-	<button class="danger">Supprimer ce perso</button>
+	<button class="danger">Diesen Charakter löschen</button>
 </form>
 
 <style>

@@ -22,8 +22,8 @@ export function readMoney(form: FormData, name: string): { value: number | null 
 	const parts = (['Gold', 'Silver', 'Copper'] as const).map((unit) => String(form.get(`${name}${unit}`) ?? '').trim());
 	if (parts.every((p) => p === '')) return { value: null };
 	const [gold, silver, copper] = parts.map((p) => (p === '' ? 0 : Number(p)));
-	if (![gold, silver, copper].every((n) => Number.isInteger(n) && n >= 0)) return { error: 'Montant invalide : des nombres entiers de po, pa et pc.' };
+	if (![gold, silver, copper].every((n) => Number.isInteger(n) && n >= 0)) return { error: 'Ungültiger Betrag: ganze Zahlen in G, S und K.' };
 	const value = gold * COPPER_PER_GOLD + silver * COPPER_PER_SILVER + copper;
-	if (value > MAX_MONEY) return { error: 'Montant trop élevé.' };
+	if (value > MAX_MONEY) return { error: 'Betrag zu hoch.' };
 	return { value: value || null };
 }

@@ -5,8 +5,8 @@
 </script>
 
 <p>
-	Dernière étape : présente ta guilde. Tout reste modifiable ensuite dans l'administration, et ces informations
-	alimenteront la page publique du site.
+	Letzter Schritt: Stelle deine Gilde vor. Alles bleibt danach in der Verwaltung änderbar, und diese Angaben
+	füllen die öffentliche Seite.
 </p>
 
-<GuildForm values={form?.values} errors={form?.errors} timezones={data.timezones} submitLabel="Terminer l'installation" />
+<GuildForm values={form?.values} errors={form?.errors} timezones={data.timezones} submitLabel="Installation abschließen" />

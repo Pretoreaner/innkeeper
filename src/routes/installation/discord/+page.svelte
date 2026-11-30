@@ -5,14 +5,14 @@
 </script>
 
 <p>
-	Les joueurs se connectent avec leur compte Discord, et le site vérifie qu'ils sont membres du serveur de la guilde.
-	Il faut pour cela une application Discord, gratuite, à créer une fois.
+	Die Spieler melden sich mit ihrem Discord-Konto an, und die Seite prüft, ob sie Mitglieder des Gildenservers sind.
+	Dafür braucht es eine kostenlose Discord-Anwendung, die einmal erstellt wird.
 </p>
 
 <DiscordForm
 	values={form?.values ?? data.values}
 	errors={form?.errors}
 	redirectUrl={data.redirectUrl}
-	submitLabel="Vérifier et continuer"
+	submitLabel="Prüfen und weiter"
 	skippable
 />

@@ -4,7 +4,7 @@ export type SortDir = 'asc' | 'desc';
 export type SortValue = string | number | null | undefined;
 
 // Ordre alphabétique français, sans tenir compte des accents ni de la casse, « 2 » avant « 10 ».
-const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+const collator = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
 
 /**
  * Copie triée de `rows`. Les valeurs vides restent toujours à la fin, quel que soit le sens ;

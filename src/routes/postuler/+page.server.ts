@@ -32,8 +32,8 @@ export const actions: Actions = {
 
 		if (!parsed.data || missing >= 0 || charterMissing) {
 			const errors: Record<string, string> = { ...(parsed.errors ?? {}) };
-			if (missing >= 0) errors[`answer-${missing}`] = 'Réponse requise';
-			if (charterMissing) errors.charter = 'Accepte la charte pour envoyer ta candidature';
+			if (missing >= 0) errors[`answer-${missing}`] = 'Antwort erforderlich';
+			if (charterMissing) errors.charter = 'Akzeptiere die Gildenregeln, um deine Bewerbung abzuschicken';
 			return fail(400, { errors, values: parsed.values ?? null, answers: answers.map((a) => a.answer), charter });
 		}
 

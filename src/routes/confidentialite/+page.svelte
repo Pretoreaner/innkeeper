@@ -1,70 +1,70 @@
 <script lang="ts">
 	let { data } = $props();
-	const guild = $derived(data.config.guild?.name ?? 'la guilde');
+	const guild = $derived(data.config.guild?.name ?? 'die Gilde');
 </script>
 
-<svelte:head><title>Confidentialité · {guild}</title></svelte:head>
+<svelte:head><title>Datenschutz · {guild}</title></svelte:head>
 
 <article class="card privacy">
-	<h1>Confidentialité</h1>
+	<h1>Datenschutz</h1>
 	<p class="lead">
-		Ce site est l'outil de {guild}, une guilde de World of Warcraft Forever. Il est géré bénévolement par des membres
-		de la guilde, sans publicité ni pistage{data.config.wowheadTooltips ? ' (voir « Bulles Wowhead » plus bas)' : ''}. Il n'est lié ni à Blizzard, ni à Discord.
+		Diese Seite ist das Werkzeug von {guild}, einer Gilde in World of Warcraft Forever. Sie wird ehrenamtlich von Mitgliedern
+		der Gilde betrieben, ohne Werbung und ohne Tracking{data.config.wowheadTooltips ? ' (siehe „Wowhead-Tooltips“ weiter unten)' : ''}. Sie steht weder mit Blizzard noch mit Discord in Verbindung.
 	</p>
 
-	<h2>Connexion avec Discord</h2>
+	<h2>Anmeldung mit Discord</h2>
 	<ul>
 		<li>
-			Tu te connectes <strong>sur discord.com</strong>, la page officielle de Discord : le site ne voit
-			<strong>jamais ton mot de passe</strong> et ne te le demandera jamais.
+			Du meldest dich <strong>auf discord.com</strong> an, der offiziellen Seite von Discord: Die Seite sieht
+			<strong>nie dein Passwort</strong> und wird dich nie danach fragen.
 		</li>
 		<li>
-			Discord nous transmet seulement ton identifiant, ton pseudo et ton avatar, ainsi que tes rôles sur le serveur de
-			la guilde, pour savoir si tu es membre ou officier.
+			Discord übermittelt uns nur deine ID, deinen Benutzernamen und deinen Avatar sowie deine Rollen auf dem Server
+			der Gilde, um zu wissen, ob du Mitglied oder Offizier bist.
 		</li>
 		<li>
-			Si ta candidature est acceptée et que tu choisis « Rejoindre le serveur », Discord te demande en plus
-			l'autorisation de t'y ajouter. Elle ne sert qu'une fois, pour cette entrée.
+			Wenn deine Bewerbung angenommen wird und du „Dem Server beitreten“ wählst, fragt Discord zusätzlich nach
+			der Erlaubnis, dich hinzuzufügen. Sie wird nur einmal genutzt, für diesen Beitritt.
 		</li>
-		<li>Tu peux retirer l'accès à tout moment dans Discord : Paramètres → Applications autorisées.</li>
+		<li>Du kannst den Zugriff jederzeit in Discord entziehen: Einstellungen → Autorisierte Apps.</li>
 	</ul>
 
-	<h2>Ce que le site conserve</h2>
+	<h2>Was die Seite speichert</h2>
 	<ul>
-		<li>Les fiches de tes personnages et ce que tu y écris (niveau, spécialisations, métiers, intérêts, notes).</li>
-		<li>Ta candidature, si tu en déposes une, et l'avis des officiers.</li>
-		<li>Tes commandes de craft (recette, quantité, commentaire), visibles des membres et annoncées sur le Discord de la guilde.</li>
+		<li>Die Einträge deiner Charaktere und was du dort schreibst (Stufe, Spezialisierungen, Berufe, Interessen, Notizen).</li>
+		<li>Deine Bewerbung, falls du eine einreichst, und die Meinungen der Offiziere.</li>
+		<li>Deine Handwerksaufträge (Rezept, Menge, Kommentar), sichtbar für die Mitglieder und im Discord der Gilde angekündigt.</li>
 		<li>
-			Les données venues du jeu : niveau, métiers, dernière connexion en jeu et recettes. Elles viennent de l'addon de
-			la guilde, et de l'Armurerie publique de Blizzard (API Battle.net) si la guilde l'a connectée.
+			Die Daten aus dem Spiel: Stufe, Berufe, letzte Anmeldung im Spiel und Rezepte. Sie stammen vom Addon
+			der Gilde und aus dem öffentlichen Blizzard-Arsenal (Battle.net-API), falls die Gilde es verbunden hat.
 		</li>
-		<li>Un journal des actions des officiers, gardé 1 an, consulté seulement en cas de litige.</li>
+		<li>Ein Protokoll der Aktionen der Offiziere, 1 Jahr aufbewahrt, nur bei Streitfällen eingesehen.</li>
 	</ul>
 	<p>
-		Les données restent sur le serveur de la guilde, avec des sauvegardes gardées 60 jours au plus. Elles ne sont ni
-		vendues ni partagées. Seule exception, sans rien sur toi : pour afficher les recettes en français et avec leur icône, le
-		serveur demande à Wowhead leur nom et leur icône, en n'envoyant que le numéro de la recette.
+		Die Daten bleiben auf dem Server der Gilde, mit Backups, die höchstens 60 Tage aufbewahrt werden. Sie werden weder
+		verkauft noch weitergegeben. Einzige Ausnahme, ohne Daten über dich: Um die Rezepte auf Deutsch und mit ihrem Symbol anzuzeigen, fragt der
+		Server bei Wowhead ihren Namen und ihr Symbol ab und sendet dabei nur die Nummer des Rezepts.
 	</p>
 
 	{#if data.config.wowheadTooltips}
-		<h2>Bulles Wowhead</h2>
+		<h2>Wowhead-Tooltips</h2>
 		<p>
-			Pour afficher la fiche d'une recette au survol et la petite icône de chaque recette, le site charge un script et des
-			images de <strong>Wowhead</strong>, la base de données du jeu. Ton navigateur contacte alors les serveurs de Wowhead, qui reçoivent ton adresse IP et la page
-			consultée, selon leur propre politique de confidentialité.
+			Um die Infos eines Rezepts beim Überfahren und das kleine Symbol jedes Rezepts anzuzeigen, lädt die Seite ein Skript und
+			Bilder von <strong>Wowhead</strong>, der Spieldatenbank. Dein Browser kontaktiert dann die Server von Wowhead, die deine IP-Adresse und die aufgerufene
+			Seite erhalten, gemäß ihrer eigenen Datenschutzerklärung.
 		</p>
 	{/if}
 
 	<h2>Cookies</h2>
 	<p>
-		Seulement ceux nécessaires à la connexion (ta session). Aucun cookie de mesure d'audience, de publicité ou de réseau
-		social.
+		Nur die für die Anmeldung nötigen (deine Sitzung). Keine Cookies für Reichweitenmessung, Werbung oder soziale
+		Netzwerke.
 	</p>
 
-	<h2>Tes données</h2>
+	<h2>Deine Daten</h2>
 	<p>
-		Pour consulter, corriger ou supprimer tes données, contacte un officier de la guilde sur Discord. Tes fiches de
-		personnage se modifient et se suppriment directement depuis « Mes persos ».
+		Um deine Daten einzusehen, zu korrigieren oder zu löschen, wende dich auf Discord an einen Offizier der Gilde. Deine
+		Charaktereinträge kannst du direkt unter „Meine Charaktere“ ändern und löschen.
 	</p>
 </article>
 

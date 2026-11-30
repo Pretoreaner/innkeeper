@@ -11,7 +11,7 @@ const recent = new Map<string, number[]>();
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const who = locals.user?.id ?? locals.candidate?.id ?? (locals.admin ? `admin:${locals.admin.id}` : null);
-	if (!who) error(401, 'Connexion requise');
+	if (!who) error(401, 'Anmeldung erforderlich');
 	const now = Date.now();
 	const hits = (recent.get(who) ?? []).filter((t) => now - t < WINDOW_MS);
 	if (hits.length >= MAX_PER_WINDOW) return json({ status: 'unavailable' }, { status: 429 });

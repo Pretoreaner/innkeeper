@@ -17,18 +17,18 @@ export const demoEnabled = () => env.INNKEEPER_DEMO === '1';
 export function initDemo() {
 	if (!getGuild()) setDemoEvents(seedDemo());
 	else if (!getDemoMarker())
-		throw new Error('INNKEEPER_DEMO=1 sur une base qui n’est pas une base de démo : refusé. Retire la variable, ou utilise un volume de données vide.');
-	installDemoFetch(Object.values(DEMO_CHANNELS), { id: DEMO_GUILD_ID, name: getGuild()?.name ?? 'Démo' });
-	console.log('\n=== Innkeeper en mode démo ===\nGuilde fictive, Discord et Raid-Helper simulés. Connexion : choix du profil sur /connexion.\n');
+		throw new Error('INNKEEPER_DEMO=1 auf einer Datenbank, die keine Demo-Datenbank ist: abgelehnt. Entferne die Variable oder verwende ein leeres Datenvolume.');
+	installDemoFetch(Object.values(DEMO_CHANNELS), { id: DEMO_GUILD_ID, name: getGuild()?.name ?? 'Demo' });
+	console.log('\n=== Innkeeper im Demo-Modus ===\nFiktive Gilde, Discord und Raid-Helper simuliert. Anmeldung: Profilauswahl unter /connexion.\n');
 }
 
 /** Profils proposés à la connexion : un par niveau d'accès. */
 export const DEMO_PROFILES = [
-	{ key: 'admin', label: 'Admin de l’instance', description: 'Tous les réglages : Discord, rôles, journal, comptes admin.', pseudo: null },
-	{ key: 'officer', label: 'Officier', description: 'Aldren : candidatures, rosters, sorties officielles, admin de la guilde.', pseudo: 'Aldren' },
-	{ key: 'member', label: 'Membre', description: 'Pipwick : ses persos, le roster, les sorties et inscriptions.', pseudo: 'Pipwick' },
-	{ key: 'newcomer', label: 'Nouvelle recrue', description: 'Tamsin : membre récent, suivi dans la progression.', pseudo: 'Tamsin' },
-	{ key: 'candidate', label: 'Candidat', description: 'Aelith : pas encore dans la guilde, voit sa candidature.', pseudo: 'Aelith' }
+	{ key: 'admin', label: 'Instanz-Admin', description: 'Alle Einstellungen: Discord, Rollen, Protokoll, Admin-Konten.', pseudo: null },
+	{ key: 'officer', label: 'Offizier', description: 'Aldren: Bewerbungen, Roster, offizielle Termine, Gilden-Admin.', pseudo: 'Aldren' },
+	{ key: 'member', label: 'Mitglied', description: 'Pipwick: seine Charaktere, der Roster, Termine und Anmeldungen.', pseudo: 'Pipwick' },
+	{ key: 'newcomer', label: 'Neuer Bewerber', description: 'Tamsin: neues Mitglied, wird im Fortschritt begleitet.', pseudo: 'Tamsin' },
+	{ key: 'candidate', label: 'Bewerber', description: 'Aelith: noch nicht in der Gilde, sieht ihre Bewerbung.', pseudo: 'Aelith' }
 ] as const;
 
 const COOKIE = 'demo_user';

@@ -31,11 +31,11 @@ export const actions: Actions = {
 		if (form.has('remove')) {
 			removeClassIcon(classId);
 		} else {
-			if (!(file instanceof File) || file.size === 0) return fail(400, { iconError: 'Choisis une image.', iconClass: classId });
+			if (!(file instanceof File) || file.size === 0) return fail(400, { iconError: 'Wähle ein Bild.', iconClass: classId });
 			const problem = await saveClassIcon(classId, file);
 			if (problem) return fail(400, { iconError: problem, iconClass: classId });
 		}
-		audit(locals, 'class-icon.update', { label: classId, url: '/admin/guilde' }, { action: form.has('remove') ? 'retirée' : 'envoyée' });
+		audit(locals, 'class-icon.update', { label: classId, url: '/admin/guilde' }, { action: form.has('remove') ? 'entfernt' : 'hochgeladen' });
 		return { iconSaved: classId };
 	},
 	wowhead: async ({ locals, request }) => {
@@ -43,7 +43,7 @@ export const actions: Actions = {
 		const on = (await request.formData()).get('tooltips') === 'on';
 		if (on !== getWowheadTooltips()) {
 			setWowheadTooltips(on);
-			audit(locals, 'guild.update', { label: 'Bulles Wowhead', url: '/admin/guilde' }, { champs: ['wowheadTooltips'], valeur: on ? 'activées' : 'désactivées' });
+			audit(locals, 'guild.update', { label: 'Wowhead-Tooltips', url: '/admin/guilde' }, { champs: ['wowheadTooltips'], valeur: on ? 'aktiviert' : 'deaktiviert' });
 		}
 		return { wowheadSaved: true };
 	}

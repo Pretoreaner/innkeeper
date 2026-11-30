@@ -4,19 +4,19 @@
 
 	let { data } = $props();
 	const cfg = $derived(data.config);
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 
 	const TABS = [
-		{ id: 'pending', label: 'En attente' },
-		{ id: 'accepted', label: 'Acceptées' },
-		{ id: 'refused', label: 'Refusées' },
-		{ id: 'withdrawn', label: 'Retirées' }
+		{ id: 'pending', label: 'Ausstehend' },
+		{ id: 'accepted', label: 'Angenommen' },
+		{ id: 'refused', label: 'Abgelehnt' },
+		{ id: 'withdrawn', label: 'Zurückgezogen' }
 	];
 </script>
 
 <div class="row head">
-	<h1>Candidatures</h1>
-	<a href="/admin/recrutement" class="muted">Réglages du recrutement</a>
+	<h1>Bewerbungen</h1>
+	<a href="/admin/recrutement" class="muted">Rekrutierungseinstellungen</a>
 </div>
 
 <nav class="tabs">
@@ -26,7 +26,7 @@
 </nav>
 
 {#if data.applications.length === 0}
-	<p class="card muted">Aucune candidature ici.</p>
+	<p class="card muted">Hier keine Bewerbungen.</p>
 {:else}
 	<ul class="list">
 		{#each data.applications as a (a.app.id)}
@@ -38,7 +38,7 @@
 						<strong>{a.name}</strong>
 						<span>
 							<span class="cls"><span class="dot" style:--c={classColor(cfg, c.class)}></span>{c.name} · {className(cfg, c.class)}</span>
-							<span class="muted">· {specRole(cfg, c.class, c.spec ?? null, c.role)} · niv. {c.level}</span>
+							<span class="muted">· {specRole(cfg, c.class, c.spec ?? null, c.role)} · St. {c.level}</span>
 						</span>
 						<span><InterestBadges pve={c.pve ?? null} pvp={c.pvp ?? null} compact /></span>
 					</div>

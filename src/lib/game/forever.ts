@@ -9,18 +9,18 @@ export type Faction = (typeof FACTIONS)[number];
 /** Faction d'une guilde : une faction, ou les deux. */
 export type GuildFaction = Faction | 'both';
 
-export const FACTION_LABELS: Record<Faction, string> = { alliance: 'Alliance', horde: 'Horde' };
-export const GUILD_FACTION_LABELS: Record<GuildFaction, string> = { ...FACTION_LABELS, both: 'Multi-faction' };
+export const FACTION_LABELS: Record<Faction, string> = { alliance: 'Allianz', horde: 'Horde' };
+export const GUILD_FACTION_LABELS: Record<GuildFaction, string> = { ...FACTION_LABELS, both: 'Fraktionsübergreifend' };
 
 // Types de serveur (règles choisies par chaque joueur sur le méga-serveur de Forever).
 // `upcoming` : annoncé, pas encore ouvert.
 export const SERVER_TYPES = ['pvp', 'pve', 'rp', 'hardcore'] as const;
 export type ServerType = (typeof SERVER_TYPES)[number];
 export const SERVER_TYPE_INFO: Record<ServerType, { label: string; name: string; upcoming?: boolean }> = {
-	pvp: { label: 'JcJ', name: 'Joueur contre joueur' },
-	pve: { label: 'JcE', name: 'Joueur contre environnement' },
-	rp: { label: 'JdR', name: 'Jeu de rôle' },
-	hardcore: { label: 'Hardcore', name: 'Une seule vie', upcoming: true }
+	pvp: { label: 'PvP', name: 'Spieler gegen Spieler' },
+	pve: { label: 'PvE', name: 'Spieler gegen Umgebung' },
+	rp: { label: 'RP', name: 'Rollenspiel' },
+	hardcore: { label: 'Hardcore', name: 'Nur ein Leben', upcoming: true }
 };
 
 export interface Spec {
@@ -49,12 +49,12 @@ export const DUAL_SPEC_LEVEL = 40;
 export const CLASSES: readonly GameClass[] = [
 	{
 		id: 'warrior',
-		name: 'Guerrier',
+		name: 'Krieger',
 		color: '#C69B6D',
 		specs: [
-			{ id: 'arms', name: 'Armes', roles: ['melee'] },
-			{ id: 'fury', name: 'Fureur', roles: ['melee'] },
-			{ id: 'protection', name: 'Protection', roles: ['tank'] }
+			{ id: 'arms', name: 'Waffen', roles: ['melee'] },
+			{ id: 'fury', name: 'Furor', roles: ['melee'] },
+			{ id: 'protection', name: 'Schutz', roles: ['tank'] }
 		]
 	},
 	{
@@ -62,69 +62,69 @@ export const CLASSES: readonly GameClass[] = [
 		name: 'Paladin',
 		color: '#F48CBA',
 		specs: [
-			{ id: 'holy', name: 'Sacré', roles: ['healer'] },
-			{ id: 'protection', name: 'Protection', roles: ['tank'] },
-			{ id: 'retribution', name: 'Vindicte', roles: ['melee'] }
+			{ id: 'holy', name: 'Heilig', roles: ['healer'] },
+			{ id: 'protection', name: 'Schutz', roles: ['tank'] },
+			{ id: 'retribution', name: 'Vergeltung', roles: ['melee'] }
 		]
 	},
 	{
 		id: 'hunter',
-		name: 'Chasseur',
+		name: 'Jäger',
 		color: '#AAD372',
 		specs: [
-			{ id: 'beast-mastery', name: 'Maîtrise des bêtes', roles: ['ranged'] },
-			{ id: 'marksmanship', name: 'Précision', roles: ['ranged'] },
-			{ id: 'survival', name: 'Survie', roles: ['ranged'] }
+			{ id: 'beast-mastery', name: 'Tierherrschaft', roles: ['ranged'] },
+			{ id: 'marksmanship', name: 'Treffsicherheit', roles: ['ranged'] },
+			{ id: 'survival', name: 'Überleben', roles: ['ranged'] }
 		]
 	},
 	{
 		id: 'rogue',
-		name: 'Voleur',
+		name: 'Schurke',
 		color: '#FFF468',
 		specs: [
-			{ id: 'assassination', name: 'Assassinat', roles: ['melee'] },
-			{ id: 'combat', name: 'Combat', roles: ['melee'] },
-			{ id: 'subtlety', name: 'Finesse', roles: ['melee'] }
+			{ id: 'assassination', name: 'Meucheln', roles: ['melee'] },
+			{ id: 'combat', name: 'Kampf', roles: ['melee'] },
+			{ id: 'subtlety', name: 'Täuschung', roles: ['melee'] }
 		]
 	},
 	{
 		id: 'priest',
-		name: 'Prêtre',
+		name: 'Priester',
 		color: '#FFFFFF',
 		specs: [
-			{ id: 'discipline', name: 'Discipline', roles: ['healer'] },
-			{ id: 'holy', name: 'Sacré', roles: ['healer'] },
-			{ id: 'shadow', name: 'Ombre', roles: ['ranged'] }
+			{ id: 'discipline', name: 'Disziplin', roles: ['healer'] },
+			{ id: 'holy', name: 'Heilig', roles: ['healer'] },
+			{ id: 'shadow', name: 'Schatten', roles: ['ranged'] }
 		]
 	},
 	{
 		id: 'shaman',
-		name: 'Chaman',
+		name: 'Schamane',
 		color: '#0070DD',
 		specs: [
-			{ id: 'elemental', name: 'Élémentaire', roles: ['ranged'] },
-			{ id: 'enhancement', name: 'Amélioration', roles: ['melee', 'tank'] },
-			{ id: 'restoration', name: 'Restauration', roles: ['healer'] }
+			{ id: 'elemental', name: 'Elementar', roles: ['ranged'] },
+			{ id: 'enhancement', name: 'Verstärkung', roles: ['melee', 'tank'] },
+			{ id: 'restoration', name: 'Wiederherstellung', roles: ['healer'] }
 		]
 	},
 	{
 		id: 'mage',
-		name: 'Mage',
+		name: 'Magier',
 		color: '#3FC7EB',
 		specs: [
-			{ id: 'arcane', name: 'Arcanes', roles: ['ranged'] },
-			{ id: 'fire', name: 'Feu', roles: ['ranged'] },
-			{ id: 'frost', name: 'Givre', roles: ['ranged'] }
+			{ id: 'arcane', name: 'Arkan', roles: ['ranged'] },
+			{ id: 'fire', name: 'Feuer', roles: ['ranged'] },
+			{ id: 'frost', name: 'Frost', roles: ['ranged'] }
 		]
 	},
 	{
 		id: 'warlock',
-		name: 'Démoniste',
+		name: 'Hexenmeister',
 		color: '#8788EE',
 		specs: [
-			{ id: 'affliction', name: 'Affliction', roles: ['ranged'] },
-			{ id: 'demonology', name: 'Démonologie', roles: ['ranged'] },
-			{ id: 'destruction', name: 'Destruction', roles: ['ranged'] }
+			{ id: 'affliction', name: 'Gebrechen', roles: ['ranged'] },
+			{ id: 'demonology', name: 'Dämonologie', roles: ['ranged'] },
+			{ id: 'destruction', name: 'Zerstörung', roles: ['ranged'] }
 		]
 	},
 	{
@@ -132,9 +132,9 @@ export const CLASSES: readonly GameClass[] = [
 		name: 'Druide',
 		color: '#FF7C0A',
 		specs: [
-			{ id: 'balance', name: 'Équilibre', roles: ['ranged'] },
-			{ id: 'feral', name: 'Combat farouche', roles: ['tank', 'melee'] },
-			{ id: 'restoration', name: 'Restauration', roles: ['healer'] }
+			{ id: 'balance', name: 'Gleichgewicht', roles: ['ranged'] },
+			{ id: 'feral', name: 'Wilder Kampf', roles: ['tank', 'melee'] },
+			{ id: 'restoration', name: 'Wiederherstellung', roles: ['healer'] }
 		]
 	}
 ];
@@ -142,33 +142,33 @@ export const CLASSES: readonly GameClass[] = [
 // Le Skyborne (Éolide) choisit sa faction à la création : une entrée par variante.
 // Noms français officiels (API Battle.net, playable-race 95 et 96).
 export const RACES: readonly Race[] = [
-	{ id: 'human', name: 'Humain', faction: 'alliance', classes: ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'mage', 'warlock'] },
-	{ id: 'dwarf', name: 'Nain', faction: 'alliance', classes: ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'shaman'] },
-	{ id: 'gnome', name: 'Gnome', faction: 'alliance', classes: ['warrior', 'rogue', 'priest', 'mage', 'warlock'] },
-	{ id: 'night-elf', name: 'Elfe de la nuit', faction: 'alliance', classes: ['warrior', 'hunter', 'rogue', 'priest', 'druid'] },
-	{ id: 'skyborne-alliance', name: 'Éolide de l’Ordre suprême', faction: 'alliance', classes: ['warrior', 'hunter', 'rogue', 'druid', 'mage'] },
+	{ id: 'human', name: 'Mensch', faction: 'alliance', classes: ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'mage', 'warlock'] },
+	{ id: 'dwarf', name: 'Zwerg', faction: 'alliance', classes: ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'shaman'] },
+	{ id: 'gnome', name: 'Gnom', faction: 'alliance', classes: ['warrior', 'rogue', 'priest', 'mage', 'warlock'] },
+	{ id: 'night-elf', name: 'Nachtelf', faction: 'alliance', classes: ['warrior', 'hunter', 'rogue', 'priest', 'druid'] },
+	{ id: 'skyborne-alliance', name: 'Eolide des Hohen Ordens', faction: 'alliance', classes: ['warrior', 'hunter', 'rogue', 'druid', 'mage'] },
 	{ id: 'orc', name: 'Orc', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'shaman', 'warlock', 'mage'] },
 	{ id: 'tauren', name: 'Tauren', faction: 'horde', classes: ['warrior', 'hunter', 'shaman', 'druid'] },
 	{ id: 'troll', name: 'Troll', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'priest', 'mage', 'shaman', 'warlock'] },
-	{ id: 'undead', name: 'Mort-vivant', faction: 'horde', classes: ['warrior', 'rogue', 'priest', 'mage', 'warlock', 'paladin'] },
-	{ id: 'skyborne-horde', name: 'Éolide sculpte-vents', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'druid', 'shaman'] }
+	{ id: 'undead', name: 'Untoter', faction: 'horde', classes: ['warrior', 'rogue', 'priest', 'mage', 'warlock', 'paladin'] },
+	{ id: 'skyborne-horde', name: 'Eolide der Windformer', faction: 'horde', classes: ['warrior', 'hunter', 'rogue', 'druid', 'shaman'] }
 ];
 
 // Métiers principaux (2 au maximum par perso) et secondaires (sans limite).
 // skillLine : identifiant de la compétence dans le jeu, indépendant de la langue (export de l'addon).
 export const PROFESSIONS = [
-	{ id: 'alchemy', skillLine: 171, name: 'Alchimie', secondary: false },
-	{ id: 'blacksmithing', skillLine: 164, name: 'Forge', secondary: false },
-	{ id: 'enchanting', skillLine: 333, name: 'Enchantement', secondary: false },
-	{ id: 'engineering', skillLine: 202, name: 'Ingénierie', secondary: false },
-	{ id: 'herbalism', skillLine: 182, name: 'Herboristerie', secondary: false },
-	{ id: 'leatherworking', skillLine: 165, name: 'Travail du cuir', secondary: false },
-	{ id: 'mining', skillLine: 186, name: 'Minage', secondary: false },
-	{ id: 'skinning', skillLine: 393, name: 'Dépeçage', secondary: false },
-	{ id: 'tailoring', skillLine: 197, name: 'Couture', secondary: false },
-	{ id: 'cooking', skillLine: 185, name: 'Cuisine', secondary: true },
-	{ id: 'first-aid', skillLine: 129, name: 'Secourisme', secondary: true },
-	{ id: 'fishing', skillLine: 356, name: 'Pêche', secondary: true }
+	{ id: 'alchemy', skillLine: 171, name: 'Alchemie', secondary: false },
+	{ id: 'blacksmithing', skillLine: 164, name: 'Schmiedekunst', secondary: false },
+	{ id: 'enchanting', skillLine: 333, name: 'Verzauberkunst', secondary: false },
+	{ id: 'engineering', skillLine: 202, name: 'Ingenieurskunst', secondary: false },
+	{ id: 'herbalism', skillLine: 182, name: 'Kräuterkunde', secondary: false },
+	{ id: 'leatherworking', skillLine: 165, name: 'Lederverarbeitung', secondary: false },
+	{ id: 'mining', skillLine: 186, name: 'Bergbau', secondary: false },
+	{ id: 'skinning', skillLine: 393, name: 'Kürschnerei', secondary: false },
+	{ id: 'tailoring', skillLine: 197, name: 'Schneiderei', secondary: false },
+	{ id: 'cooking', skillLine: 185, name: 'Kochkunst', secondary: true },
+	{ id: 'first-aid', skillLine: 129, name: 'Erste Hilfe', secondary: true },
+	{ id: 'fishing', skillLine: 356, name: 'Angeln', secondary: true }
 ] as const;
 export const MAX_PRIMARY_PROFESSIONS = 2;
 export const MAX_PROFESSION_LEVEL = 300;
@@ -183,7 +183,7 @@ export function racesFor(faction: GuildFaction) {
 // Le suffixe 1 distingue les homonymes (Protection1, Holy1 = paladin ; Restoration1 = chaman).
 export const RAID_HELPER = {
 	roles: { Tank: 'tank', Melee: 'melee', Ranged: 'ranged', Healer: 'healer' } as Record<string, Role>,
-	statuses: { Late: 'En retard', Bench: 'Remplaçant', Tentative: 'Peut-être', Absence: 'Absent' } as Record<string, string>,
+	statuses: { Late: 'Verspätet', Bench: 'Ersatz', Tentative: 'Vielleicht', Absence: 'Abwesend' } as Record<string, string>,
 	specs: {
 		Protection: { class: 'warrior', spec: 'protection' },
 		Arms: { class: 'warrior', spec: 'arms' },
@@ -253,39 +253,39 @@ export interface Instance {
  * créées. Tranches de niveau d'après Blizzard pour les nouveautés.
  */
 export const INSTANCES: readonly Instance[] = [
-	{ id: 'ragefire', name: 'Gouffre de Ragefeu', kind: 'dungeon', size: 5, levels: [13, 18] },
-	{ id: 'hall-of-thanes', name: 'La salle des Thanes', kind: 'dungeon', size: 5, levels: [13, 18], isNew: true },
-	{ id: 'ruins-of-lordaeron', name: 'Ruines de Lordaeron', kind: 'dungeon', size: 5, levels: [15, 20], isNew: true },
-	{ id: 'wailing-caverns', name: 'Cavernes des Lamentations', kind: 'dungeon', size: 5, levels: [17, 24] },
-	{ id: 'deadmines', name: 'Les Mortemines', kind: 'dungeon', size: 5, levels: [17, 26] },
-	{ id: 'shadowfang', name: "Donjon d'Ombrecroc", kind: 'dungeon', size: 5, levels: [22, 30] },
-	{ id: 'blackfathom', name: 'Profondeurs de Brassenoire', kind: 'dungeon', size: 5, levels: [24, 32] },
-	{ id: 'stockade', name: 'La Prison de Hurlevent', kind: 'dungeon', size: 5, levels: [24, 32] },
-	{ id: 'excavation-site', name: 'Excavations : les Paluns', kind: 'dungeon', size: 5, levels: [24, 29], isNew: true },
-	{ id: 'city-of-dalaran', name: 'Cité de Dalaran', kind: 'dungeon', size: 5, levels: [28, 33], isNew: true },
+	{ id: 'ragefire', name: 'Der Flammenschlund', kind: 'dungeon', size: 5, levels: [13, 18] },
+	{ id: 'hall-of-thanes', name: 'Die Halle der Thane', kind: 'dungeon', size: 5, levels: [13, 18], isNew: true },
+	{ id: 'ruins-of-lordaeron', name: 'Ruinen von Lordaeron', kind: 'dungeon', size: 5, levels: [15, 20], isNew: true },
+	{ id: 'wailing-caverns', name: 'Die Höhlen des Wehklagens', kind: 'dungeon', size: 5, levels: [17, 24] },
+	{ id: 'deadmines', name: 'Die Todesminen', kind: 'dungeon', size: 5, levels: [17, 26] },
+	{ id: 'shadowfang', name: "Burg Schattenfang", kind: 'dungeon', size: 5, levels: [22, 30] },
+	{ id: 'blackfathom', name: 'Die Tiefschwarze Grotte', kind: 'dungeon', size: 5, levels: [24, 32] },
+	{ id: 'stockade', name: 'Das Verlies', kind: 'dungeon', size: 5, levels: [24, 32] },
+	{ id: 'excavation-site', name: 'Ausgrabungen: Sumpfland', kind: 'dungeon', size: 5, levels: [24, 29], isNew: true },
+	{ id: 'city-of-dalaran', name: 'Die Stadt Dalaran', kind: 'dungeon', size: 5, levels: [28, 33], isNew: true },
 	{ id: 'gnomeregan', name: 'Gnomeregan', kind: 'dungeon', size: 5, levels: [29, 38] },
-	{ id: 'razorfen-kraul', name: 'Kraal de Tranchebauge', kind: 'dungeon', size: 5, levels: [29, 38] },
-	{ id: 'scarlet-monastery', name: 'Monastère Écarlate', kind: 'dungeon', size: 5, levels: [34, 45] },
-	{ id: 'drowned-city', name: 'La cité Submergée', kind: 'dungeon', size: 5, levels: [35, 40], isNew: true },
-	{ id: 'razorfen-downs', name: 'Souilles de Tranchebauge', kind: 'dungeon', size: 5, levels: [37, 46] },
+	{ id: 'razorfen-kraul', name: 'Der Kral der Klingenhauer', kind: 'dungeon', size: 5, levels: [29, 38] },
+	{ id: 'scarlet-monastery', name: 'Das Scharlachrote Kloster', kind: 'dungeon', size: 5, levels: [34, 45] },
+	{ id: 'drowned-city', name: 'Die Versunkene Stadt', kind: 'dungeon', size: 5, levels: [35, 40], isNew: true },
+	{ id: 'razorfen-downs', name: 'Die Hügel der Klingenhauer', kind: 'dungeon', size: 5, levels: [37, 46] },
 	{ id: 'kroldok-stronghold', name: "Bastion Krol'dok", kind: 'dungeon', size: 5, levels: [40, 45], isNew: true },
 	{ id: 'uldaman', name: 'Uldaman', kind: 'dungeon', size: 5, levels: [41, 51] },
 	{ id: 'zulfarrak', name: "Zul'Farrak", kind: 'dungeon', size: 5, levels: [44, 54] },
 	{ id: 'maraudon', name: 'Maraudon', kind: 'dungeon', size: 5, levels: [46, 55] },
-	{ id: 'alcaz-island-prison', name: "Prison d'Alcaz", kind: 'dungeon', size: 5, levels: [48, 53], isNew: true },
-	{ id: 'sunken-temple', name: "Le temple d'Atal'Hakkar", kind: 'dungeon', size: 5, levels: [50, 56] },
-	{ id: 'blackrock-depths', name: 'Profondeurs de Rochenoire', kind: 'dungeon', size: 5, levels: [52, 60] },
-	{ id: 'lower-blackrock', name: 'Bas du pic Rochenoire', kind: 'dungeon', size: 5, levels: [55, 60] },
-	{ id: 'dire-maul', name: 'Haches-Tripes', kind: 'dungeon', size: 5, levels: [55, 60] },
-	{ id: 'blackmaw-hold', name: 'Repaire des Noiregueules', kind: 'dungeon', size: 5, levels: [55, 60], isNew: true },
+	{ id: 'alcaz-island-prison', name: "Gefängnis von Alcaz", kind: 'dungeon', size: 5, levels: [48, 53], isNew: true },
+	{ id: 'sunken-temple', name: "Der Tempel von Atal'Hakkar", kind: 'dungeon', size: 5, levels: [50, 56] },
+	{ id: 'blackrock-depths', name: 'Die Schwarzfelstiefen', kind: 'dungeon', size: 5, levels: [52, 60] },
+	{ id: 'lower-blackrock', name: 'Untere Schwarzfelsspitze', kind: 'dungeon', size: 5, levels: [55, 60] },
+	{ id: 'dire-maul', name: 'Düsterbruch', kind: 'dungeon', size: 5, levels: [55, 60] },
+	{ id: 'blackmaw-hold', name: 'Hort der Schwarzschlunde', kind: 'dungeon', size: 5, levels: [55, 60], isNew: true },
 	{ id: 'stratholme', name: 'Stratholme', kind: 'dungeon', size: 5, levels: [58, 60] },
 	{ id: 'scholomance', name: 'Scholomance', kind: 'dungeon', size: 5, levels: [58, 60] },
-	{ id: 'shapers-terrace', name: 'La terrasse du Façonneur', kind: 'dungeon', size: 5, levels: [58, 60], isNew: true },
+	{ id: 'shapers-terrace', name: 'Die Terrasse des Formers', kind: 'dungeon', size: 5, levels: [58, 60], isNew: true },
 	// Donjon à 10 dans le Classic d'origine ; pas annoncé comme raid dans Forever.
-	{ id: 'upper-blackrock', name: 'Sommet du pic Rochenoire', kind: 'dungeon', size: 10, levels: [58, 60] },
-	{ id: 'barrow-deeps', name: 'Profondeurs des Saisons', kind: 'raid', size: 10, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
-	{ id: 'hyjal-summit', name: "Sommet d'Hyjal", kind: 'raid', size: 20, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
-	{ id: 'onyxia', name: "Repaire d'Onyxia", kind: 'raid', size: 40, levels: [60, 60], opensOn: '2026-12-09' }
+	{ id: 'upper-blackrock', name: 'Obere Schwarzfelsspitze', kind: 'dungeon', size: 10, levels: [58, 60] },
+	{ id: 'barrow-deeps', name: 'Tiefen der Jahreszeiten', kind: 'raid', size: 10, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
+	{ id: 'hyjal-summit', name: "Hyjalgipfel", kind: 'raid', size: 20, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
+	{ id: 'onyxia', name: "Onyxias Hort", kind: 'raid', size: 40, levels: [60, 60], opensOn: '2026-12-09' }
 ];
 
 /** Rôle tenu par une spé Raid-Helper (pour les inscrits sans catégorie de rôle, sur le banc). */

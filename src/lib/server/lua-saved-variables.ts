@@ -53,7 +53,7 @@ class Parser {
 	}
 	fail(msg: string): never {
 		const line = this.s.slice(0, this.pos).split('\n').length;
-		throw new LuaParseError(`${msg} (ligne ${line})`);
+		throw new LuaParseError(`${msg} (Zeile ${line})`);
 	}
 
 	/** Espaces et commentaires (`-- …` et `--[[ … ]]`). */
@@ -72,20 +72,20 @@ class Parser {
 
 	expect(ch: string) {
 		this.skip();
-		if (this.peek() !== ch) this.fail(`« ${ch} » attendu`);
+		if (this.peek() !== ch) this.fail(`„${ch}“ erwartet`);
 		this.pos++;
 	}
 
 	identifier() {
 		this.skip();
 		const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(this.s.slice(this.pos, this.pos + 200));
-		if (!m) this.fail('Nom de variable attendu');
+		if (!m) this.fail('Variablenname erwartet');
 		this.pos += m[0].length;
 		return m[0];
 	}
 
 	value(depth: number): LuaValue {
-		if (depth > MAX_DEPTH) this.fail('Imbrication trop profonde');
+		if (depth > MAX_DEPTH) this.fail('Verschachtelung zu tief');
 		this.skip();
 		const c = this.peek();
 		if (c === '{') return this.table(depth);
@@ -95,7 +95,7 @@ class Parser {
 		if (word === 'true') return true;
 		if (word === 'false') return false;
 		if (word === 'nil') return null;
-		this.fail(`Valeur inattendue « ${word} »`);
+		this.fail(`Unerwarteter Wert „${word}“`);
 	}
 
 	table(depth: number): LuaTable {
@@ -125,7 +125,7 @@ class Parser {
 			}
 			this.skip();
 			if (this.peek() === ',' || this.peek() === ';') this.pos++;
-			else if (this.peek() !== '}') this.fail('« , » ou « } » attendu');
+			else if (this.peek() !== '}') this.fail('„,“ oder „}“ erwartet');
 		}
 	}
 
@@ -156,22 +156,22 @@ class Parser {
 				let digits = e;
 				while (digits.length < 3 && /\d/.test(this.peek() ?? '')) digits += this.s[this.pos++];
 				const byte = Number(digits);
-				if (byte > 255) this.fail('Octet invalide');
+				if (byte > 255) this.fail('Ungültiges Byte');
 				bytes.push(byte);
 				continue;
 			}
 			flush();
 			out += e in simple ? simple[e] : e;
 		}
-		this.fail('Chaîne non terminée');
+		this.fail('Nicht abgeschlossene Zeichenkette');
 	}
 
 	number(): number {
 		const m = /^-?(0x[0-9a-fA-F]+|\d*\.?\d+(?:[eE][-+]?\d+)?|\d+\.)/.exec(this.s.slice(this.pos, this.pos + 64));
-		if (!m) this.fail('Nombre invalide');
+		if (!m) this.fail('Ungültige Zahl');
 		this.pos += m[0].length;
 		const n = Number(m[0]);
-		if (Number.isNaN(n)) this.fail('Nombre invalide');
+		if (Number.isNaN(n)) this.fail('Ungültige Zahl');
 		return n;
 	}
 }

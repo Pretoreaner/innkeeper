@@ -9,7 +9,7 @@ export class BotError extends Error {}
 
 function config() {
 	const discord = getDiscord();
-	if (!discord?.botToken) throw new BotError('Le bot n’est pas configuré (Admin → Connexion Discord).');
+	if (!discord?.botToken) throw new BotError('Der Bot ist nicht konfiguriert (Admin → Discord-Verbindung).');
 	return { token: discord.botToken, guildId: discord.guildId };
 }
 
@@ -38,7 +38,7 @@ async function call(path: string, init: RequestInit = {}, retried = false): Prom
 			return call(path, init, true);
 		}
 	}
-	if (res.status === 403) throw new BotError('Le bot n’a pas la permission nécessaire sur Discord.');
+	if (res.status === 403) throw new BotError('Dem Bot fehlt die nötige Berechtigung auf Discord.');
 	return res;
 }
 
@@ -53,20 +53,20 @@ export async function guildMember(userId: string) {
 	if (res.status === 404) {
 		// Serveur introuvable : ce n'est pas le membre qui manque, on ne conclut rien.
 		const body = (await res.json().catch(() => null)) as { code?: number } | null;
-		if (body?.code === UNKNOWN_GUILD) throw new BotError('Le bot ne trouve pas le serveur de la guilde.');
+		if (body?.code === UNKNOWN_GUILD) throw new BotError('Der Bot findet den Gildenserver nicht.');
 		return null;
 	}
-	if (!res.ok) throw new BotError(`Discord a répondu ${res.status}`);
+	if (!res.ok) throw new BotError(`Discord antwortete ${res.status}`);
 	return (await res.json()) as { roles: string[]; nick: string | null };
 }
 
 /** Donne un rôle à un membre. Le rôle doit être placé sous celui du bot dans la hiérarchie. */
-export async function addRole(userId: string, roleId: string, reason = 'Candidature acceptée sur le portail de la guilde (Innkeeper)') {
+export async function addRole(userId: string, roleId: string, reason = 'Bewerbung im Gildenportal angenommen (Innkeeper)') {
 	const res = await call(`/guilds/${config().guildId}/members/${userId}/roles/${roleId}`, {
 		method: 'PUT',
 		headers: { 'X-Audit-Log-Reason': encodeURIComponent(reason) }
 	});
-	if (!res.ok) throw new BotError(`Impossible d'attribuer le rôle (Discord a répondu ${res.status}). Vérifie que le rôle du bot est au-dessus.`);
+	if (!res.ok) throw new BotError(`Rolle konnte nicht vergeben werden (Discord antwortete ${res.status}). Prüfe, ob die Bot-Rolle darüber steht.`);
 }
 
 /** Retire un rôle à un membre. Même règle : le rôle doit être sous celui du bot. */
@@ -75,7 +75,7 @@ export async function removeRole(userId: string, roleId: string, reason: string)
 		method: 'DELETE',
 		headers: { 'X-Audit-Log-Reason': encodeURIComponent(reason) }
 	});
-	if (!res.ok) throw new BotError(`Impossible de retirer le rôle (Discord a répondu ${res.status}).`);
+	if (!res.ok) throw new BotError(`Rolle konnte nicht entfernt werden (Discord antwortete ${res.status}).`);
 }
 
 /**
@@ -86,12 +86,12 @@ export async function removeRole(userId: string, roleId: string, reason: string)
 export async function addMember(userId: string, accessToken: string, roles: string[]) {
 	const res = await call(`/guilds/${config().guildId}/members/${userId}`, {
 		method: 'PUT',
-		headers: { 'X-Audit-Log-Reason': 'Candidature acceptée sur le portail de la guilde (Innkeeper)' },
+		headers: { 'X-Audit-Log-Reason': 'Bewerbung im Gildenportal angenommen (Innkeeper)' },
 		body: JSON.stringify({ access_token: accessToken, roles })
 	});
 	if (res.status === 201) return true;
 	if (res.status === 204) return false;
-	throw new BotError(`Impossible de faire entrer la recrue sur le serveur (Discord a répondu ${res.status}).`);
+	throw new BotError(`Bewerber konnte nicht auf den Server geholt werden (Discord antwortete ${res.status}).`);
 }
 
 /** Invitation à usage unique, valable 7 jours, vers le salon indiqué. */
@@ -100,14 +100,14 @@ export async function createInvite(channelId: string) {
 		method: 'POST',
 		body: JSON.stringify({ max_age: 7 * 86400, max_uses: 1, unique: true })
 	});
-	if (!res.ok) throw new BotError(`Impossible de créer l'invitation (Discord a répondu ${res.status}).`);
+	if (!res.ok) throw new BotError(`Einladung konnte nicht erstellt werden (Discord antwortete ${res.status}).`);
 	return `https://discord.gg/${((await res.json()) as { code: string }).code}`;
 }
 
 /** Salons textuels du serveur, dans l'ordre de Discord. */
 export async function textChannels() {
 	const res = await call(`/guilds/${config().guildId}/channels`);
-	if (!res.ok) throw new BotError(`Discord a répondu ${res.status}`);
+	if (!res.ok) throw new BotError(`Discord antwortete ${res.status}`);
 	const channels = (await res.json()) as { id: string; name: string; type: number; position: number }[];
 	return channels.filter((c) => c.type === 0).sort((a, b) => a.position - b.position);
 }
@@ -125,7 +125,7 @@ export async function listMembers() {
 	let after = '0';
 	for (;;) {
 		const res = await call(`/guilds/${config().guildId}/members?limit=1000&after=${after}`);
-		if (!res.ok) throw new BotError(`Discord a répondu ${res.status} à la liste des membres.`);
+		if (!res.ok) throw new BotError(`Discord antwortete ${res.status} auf die Mitgliederliste.`);
 		const page = (await res.json()) as ServerMember[];
 		members.push(...page);
 		if (page.length < 1000) return members;
@@ -136,7 +136,7 @@ export async function listMembers() {
 /** Derniers messages d'un salon (ID, auteur), sans leur contenu. */
 export async function recentMessages(channelId: string, limit = 100) {
 	const res = await call(`/channels/${channelId}/messages?limit=${limit}`);
-	if (!res.ok) throw new BotError(`Discord a répondu ${res.status}`);
+	if (!res.ok) throw new BotError(`Discord antwortete ${res.status}`);
 	return (await res.json()) as { id: string; author: { id: string; bot?: boolean } }[];
 }
 
@@ -163,7 +163,7 @@ export async function postMessage(channelId: string, message: { content?: string
 			allowed_mentions: { parse: ['roles'], users: mentionUsers.slice(0, 100) }
 		})
 	});
-	if (!res.ok) throw new BotError(`Impossible de poster le message (Discord a répondu ${res.status}).`);
+	if (!res.ok) throw new BotError(`Nachricht konnte nicht gepostet werden (Discord antwortete ${res.status}).`);
 	const posted = (await res.json().catch(() => null)) as { id?: string } | null;
 	return posted?.id ?? null;
 }
@@ -174,7 +174,7 @@ export async function editMessage(channelId: string, messageId: string, message:
 		method: 'PATCH',
 		body: JSON.stringify({ ...message, allowed_mentions: { parse: [] } })
 	});
-	if (!res.ok) throw new BotError(`Impossible de modifier le message (Discord a répondu ${res.status}).`);
+	if (!res.ok) throw new BotError(`Nachricht konnte nicht geändert werden (Discord antwortete ${res.status}).`);
 }
 
 /**
@@ -183,7 +183,7 @@ export async function editMessage(channelId: string, messageId: string, message:
  */
 export async function sendDirectMessage(userId: string, message: { content?: string; embeds?: Embed[] }) {
 	const res = await call('/users/@me/channels', { method: 'POST', body: JSON.stringify({ recipient_id: userId }) });
-	if (!res.ok) throw new BotError(`Impossible d'ouvrir la conversation privée (Discord a répondu ${res.status}).`);
+	if (!res.ok) throw new BotError(`Privatnachricht konnte nicht geöffnet werden (Discord antwortete ${res.status}).`);
 	const channel = (await res.json()) as { id: string };
 	await postMessage(channel.id, message);
 }

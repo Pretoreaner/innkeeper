@@ -2,7 +2,7 @@
 // « Remèdes »…), dans l'ordre de l'export, qui suit celui du jeu. Les recettes d'un ancien
 // export, sans sous-section, vont dans « Autres », à la fin.
 
-export const OTHER_CATEGORY = 'Autres';
+export const OTHER_CATEGORY = 'Sonstige';
 
 export interface RecipeGroup<R> {
 	category: string | null;
@@ -17,7 +17,7 @@ export function groupRecipes<R extends { name: string; category?: string | null 
 		list.push(r);
 		groups.set(key, list);
 	}
-	const byName = (a: R, b: R) => a.name.localeCompare(b.name, 'fr');
+	const byName = (a: R, b: R) => a.name.localeCompare(b.name, 'de');
 	const named = [...groups].filter(([k]) => k !== null).map(([category, list]) => ({ category, recipes: list.toSorted(byName) }));
 	const other = groups.get(null);
 	return other ? [...named, { category: named.length ? OTHER_CATEGORY : null, recipes: other.toSorted(byName) }] : named;
@@ -37,7 +37,7 @@ export interface ReagentLike {
 /** Nombre de fabrications pour obtenir `quantity` objets (une recette peut en donner plusieurs). */
 export const craftsFor = (quantity: number, made: number | null | undefined) => Math.ceil(quantity / Math.max(made ?? 1, 1));
 
-export const reagentName = (r: ReagentLike) => r.name || `objet ${r.id}`;
+export const reagentName = (r: ReagentLike) => r.name || `Gegenstand ${r.id}`;
 
 /** « 6 Feuillargent, 3 Fiole vide » pour `crafts` fabrications. */
 export const reagentList = (reagents: ReagentLike[], crafts = 1) => reagents.map((r) => `${r.count * crafts} ${reagentName(r)}`).join(', ');

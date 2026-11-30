@@ -91,7 +91,7 @@ describe('import des données du jeu', () => {
 		expect(p.lastOnlineAt?.getTime()).toBe((1793500000 - (3 * 24 + 5) * 3600) * 1000);
 		expect(p.recipes).toBeUndefined();
 
-		expect(plan.withoutSheet).toEqual([{ name: 'Inconnu', level: 9, class: 'Démoniste', rank: 'Recrue' }]);
+		expect(plan.withoutSheet).toEqual([{ name: 'Unbekannt', level: 9, class: 'Hexenmeister', rank: 'Neuling' }]);
 
 		expect(applyImport(plan)).toBe(2);
 		const saved = getCharacter(drektar.id)!;
@@ -150,7 +150,7 @@ describe('ordre des exports', () => {
 	const exportAt = (exportedAt: number, level: number) => ({
 		format: 1,
 		exportedAt,
-		roster: [{ name: 'Zuljin', level, class: 'SHAMAN', rank: 'Membre', offline: { days: 1 } }]
+		roster: [{ name: 'Zuljin', level, class: 'SHAMAN', rank: 'Mitglied', offline: { days: 1 } }]
 	});
 
 	it('un export plus ancien que les données de la fiche ne les remplace pas', () => {
@@ -179,7 +179,7 @@ describe('ordre des exports', () => {
 		const own = (exportedAt: number, list: { id: number; name: string }[]) => ({ format: 1, exportedAt, player: { name: 'Voljin', level: 30 }, recipes: forge(list) });
 		applyImport(planImport(own(1793500000, [{ id: 2662, name: 'Ceinture en cuivre' }])));
 		// Registre de guilde plus récent, envoyé par un officier : il ne contient aucune recette.
-		applyImport(planImport({ format: 1, exportedAt: 1793600000, roster: [{ name: 'Voljin', level: 31, class: 'SHAMAN', rank: 'Membre', offline: { days: 0 } }] }));
+		applyImport(planImport({ format: 1, exportedAt: 1793600000, roster: [{ name: 'Voljin', level: 31, class: 'SHAMAN', rank: 'Mitglied', offline: { days: 0 } }] }));
 
 		// Export du joueur arrivé en retard : niveau ignoré, mais la recette apprise entre-temps est gardée.
 		const late = planImport(own(1793550000, [{ id: 2662, name: 'Ceinture en cuivre' }, { id: 2663, name: 'Bracelets en cuivre' }]));
@@ -215,7 +215,7 @@ describe('fiches du même nom', () => {
 		const cousin = sheet('h1', 'Zalazane', { surname: 'Prime', isMain: false });
 		expect(homonyms([alone.id, cousin.id])).toEqual({});
 		// Même règle que l'import : les deux fiches restent sans mise à jour.
-		expect(planImport({ format: 1, exportedAt: 1793600000, roster: [{ name: 'Rokhan', level: 20, class: 'SHAMAN', rank: 'Membre', offline: { days: 0 } }] }).ambiguous).toEqual(['Rokhan']);
+		expect(planImport({ format: 1, exportedAt: 1793600000, roster: [{ name: 'Rokhan', level: 20, class: 'SHAMAN', rank: 'Mitglied', offline: { days: 0 } }] }).ambiguous).toEqual(['Rokhan']);
 		expect(homonyms([])).toEqual({});
 	});
 });
@@ -245,20 +245,20 @@ describe('noms complets du registre de Forever', () => {
 		createUser('n3');
 		createUser('n4');
 		const mine = sheet('n3', 'Garona', { surname: 'Halforcen' });
-		const other = sheet('n4', 'Garona', { surname: 'Autre', isMain: true });
+		const other = sheet('n4', 'Garona', { surname: 'Sonstiges', isMain: true });
 		const plan = planImport({
 			format: 1,
 			exportedAt: 1793840000,
 			player: { name: 'Garona', level: 7, class: 'SHAMAN' },
 			roster: [member('Garona Halforcen', 7, 'SHAMAN')],
-			guildProfessions: [{ skillLine: 182, name: 'Herboristerie', members: [{ name: 'Garona Halforcen', skill: 1 }] }],
-			professions: [{ skillLine: 182, name: 'Herboristerie', skill: 23 }],
-			recipes: { skill129: { skillLine: 129, name: 'Secourisme', skill: 3, list: [{ id: 3275, name: 'Bandage en lin' }] } }
+			guildProfessions: [{ skillLine: 182, name: 'Kräuterkunde', members: [{ name: 'Garona Halforcen', skill: 1 }] }],
+			professions: [{ skillLine: 182, name: 'Kräuterkunde', skill: 23 }],
+			recipes: { skill129: { skillLine: 129, name: 'Erste Hilfe', skill: 3, list: [{ id: 3275, name: 'Leinenverband' }] } }
 		});
 		const update = plan.updates.find((u) => u.characterId === mine.id)!;
 		expect(update.level).toEqual({ from: 1, to: 7 });
 		expect(update.professions?.to).toEqual([{ id: 'herbalism', level: 23 }]);
-		expect(update.recipes?.[0].recipes).toEqual([{ id: 3275, name: 'Bandage en lin' }]);
+		expect(update.recipes?.[0].recipes).toEqual([{ id: 3275, name: 'Leinenverband' }]);
 		// L'autre Garona n'est pas dans la guilde en jeu.
 		expect(plan.updates.some((u) => u.characterId === other.id)).toBe(false);
 		expect(plan.notFound.map((n) => n.characterId)).toContain(other.id);
@@ -290,7 +290,7 @@ describe('dernière synchronisation', () => {
 
 		const before = rosterReport()!;
 		expect(before).toMatchObject({ by: 'Vinshal', via: 'sync', rosterSize: 1, linked: 0 });
-		expect(before.withoutSheet).toEqual([{ name: 'Mokvar Lame', level: 12, class: 'Guerrier', rank: 'Novice' }]);
+		expect(before.withoutSheet).toEqual([{ name: 'Mokvar Lame', level: 12, class: 'Krieger', rank: 'Novice' }]);
 		expect(before.notFound.map((n) => n.characterId)).toContain(fiche.id);
 
 		// Nom de famille corrigé sur la fiche : les listes suivent sans nouvel envoi.
@@ -303,7 +303,7 @@ describe('dernière synchronisation', () => {
 
 	it('un envoi sans registre (clé de membre, perso hors guilde) ne remplace pas le dernier registre', () => {
 		const before = rosterReport();
-		applyImport(planImport({ format: 1, exportedAt: 1793950000, player: { name: 'Mokvar', level: 13 } }), { by: 'Autre', via: 'sync' });
+		applyImport(planImport({ format: 1, exportedAt: 1793950000, player: { name: 'Mokvar', level: 13 } }), { by: 'Sonstiges', via: 'sync' });
 		expect(rosterReport()?.by).toBe(before?.by);
 	});
 });
@@ -325,7 +325,7 @@ describe('changement de métier', () => {
 			role: 'melee',
 			professions: [{ id: 'alchemy', level: 40 }, { id: 'herbalism', level: 60 }, { id: 'cooking', level: 20 }]
 		});
-		applyImport(planImport(exportOf([{ skillLine: 182, skill: 60 }, { skillLine: 171, skill: 40 }], { skill171: { skillLine: 171, skill: 40, list: [{ id: 2330, name: 'Potion de soins mineure' }] } })));
+		applyImport(planImport(exportOf([{ skillLine: 182, skill: 60 }, { skillLine: 171, skill: 40 }], { skill171: { skillLine: 171, skill: 40, list: [{ id: 2330, name: 'Schwacher Heiltrank' }] } })));
 		expect(getCharacter(gaz.id)!.knownRecipes?.map((r) => r.profession)).toEqual(['alchemy']);
 
 		// Alchimie oubliée pour la Forge, Cuisine jamais apprise en jeu.
@@ -349,7 +349,7 @@ describe('changement de métier', () => {
 		const plan = planImport({
 			format: 1,
 			exportedAt: 1794300000,
-			guildProfessions: [{ skillLine: 182, name: 'Herboristerie', members: [{ name: 'Rokk', skill: 10 }] }]
+			guildProfessions: [{ skillLine: 182, name: 'Kräuterkunde', members: [{ name: 'Rokk', skill: 10 }] }]
 		});
 		expect(plan.updates.find((u) => u.characterId === rokk.id)?.professions?.to).toEqual([
 			{ id: 'alchemy', level: 40 },
@@ -364,8 +364,8 @@ describe('changement de métier', () => {
 			format: 1,
 			exportedAt: 1794400000,
 			guildProfessions: [
-				{ skillLine: 165, name: 'Travail du cuir', members: [{ name: 'Zha', skill: 1 }] },
-				{ skillLine: 393, name: 'Dépeçage', members: [{ name: 'Zha', skill: 1 }] }
+				{ skillLine: 165, name: 'Lederverarbeitung', members: [{ name: 'Zha', skill: 1 }] },
+				{ skillLine: 393, name: 'Kürschnerei', members: [{ name: 'Zha', skill: 1 }] }
 			]
 		});
 		expect(plan.updates.find((u) => u.characterId === zha.id)?.professions).toBeUndefined();

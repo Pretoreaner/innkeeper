@@ -12,7 +12,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 async function loadEvent(param: string, fresh = false) {
 	const id = parseEventId(param);
-	if (!id) error(404, 'Identifiant d’événement invalide');
+	if (!id) error(404, 'Ungültige Event-ID');
 	// Avant une inscription : état à jour, au cas où le membre vient de s'inscrire sur Discord.
 	if (fresh) forgetEvent(id);
 	let event;
@@ -20,10 +20,10 @@ async function loadEvent(param: string, fresh = false) {
 		event = await fetchEvent(id);
 	} catch (e) {
 		console.error(e);
-		error(502, 'Raid-Helper ne répond pas, réessaie dans un instant.');
+		error(502, 'Raid-Helper antwortet nicht, versuche es gleich noch einmal.');
 	}
 	// On ne sert que les événements du serveur de la guilde.
-	if (!event || event.serverId !== getDiscord()?.guildId) error(404, 'Événement introuvable sur le serveur de la guilde');
+	if (!event || event.serverId !== getDiscord()?.guildId) error(404, 'Event auf dem Gildenserver nicht gefunden');
 	return event;
 }
 
@@ -32,10 +32,10 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	// « Actualiser » (?actualiser) : relecture immédiate, sans attendre la fin du cache d'une minute.
 	const event = await loadEvent(params.id, url.searchParams.has('actualiser'));
 
-	const when = new Intl.DateTimeFormat('fr-FR', {
+	const when = new Intl.DateTimeFormat('de-DE', {
 		dateStyle: 'full',
 		timeStyle: 'short',
-		timeZone: getGuild()?.timezone ?? 'Europe/Paris'
+		timeZone: getGuild()?.timezone ?? 'Europe/Berlin'
 	}).format(new Date(event.startTime * 1000));
 
 	const composition = buildComposition(event);
@@ -66,7 +66,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 
 	// Officiers : toutes les sorties ; membres : celles qu'ils ont proposées.
 	const canManage = canManageOuting(locals, event.id) && Boolean(getRaidHelper().apiKey);
-	const tz = getGuild()?.timezone ?? 'Europe/Paris';
+	const tz = getGuild()?.timezone ?? 'Europe/Berlin';
 	return {
 		canDelete: canManage,
 		edit: canManage
@@ -99,29 +99,29 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	};
 };
 
-const FIELD_LABELS = { title: 'titre', description: 'description', startTime: 'date et heure', leaderId: 'chef de raid' } as const;
+const FIELD_LABELS = { title: 'titre', description: 'description', startTime: 'Datum und Uhrzeit', leaderId: 'Raidleiter' } as const;
 
 export const actions: Actions = {
 	edit: async ({ locals, params, request }) => {
 		const { apiKey } = getRaidHelper();
-		if (!canManageOuting(locals, params.id) || !apiKey) return fail(403, { editError: 'Réservé aux officiers et à l’organisateur.' });
+		if (!canManageOuting(locals, params.id) || !apiKey) return fail(403, { editError: 'Nur für Offiziere und den Organisator.' });
 		const form = await request.formData();
 		const parsed = outingEditSchema.safeParse(Object.fromEntries(['title', 'description', 'date', 'time', 'leaderId'].map((k) => [k, form.get(k) ?? ''])));
 		if (!parsed.success) return fail(400, { editError: parsed.error.issues[0].message });
 		const event = await loadEvent(params.id, true);
 		const o = parsed.data;
-		const startTime = zonedToUnix(o.date, o.time, getGuild()?.timezone ?? 'Europe/Paris');
+		const startTime = zonedToUnix(o.date, o.time, getGuild()?.timezone ?? 'Europe/Berlin');
 		const changes = { title: o.title, description: o.description, startTime, leaderId: isOfficer(locals) ? o.leaderId : (event.leaderId ?? o.leaderId) };
 		let failed: string[];
 		try {
 			failed = await editEvent(event.id, apiKey, changes);
 		} catch (e) {
-			return fail(502, { editError: e instanceof RaidHelperError ? e.message : 'Raid-Helper ne répond pas, réessaie dans un instant.' });
+			return fail(502, { editError: e instanceof RaidHelperError ? e.message : 'Raid-Helper antwortet nicht, versuche es gleich noch einmal.' });
 		}
 		forgetDiscovered();
 		updateOutingRecord(event.id, { title: o.title, startTime: new Date(startTime * 1000) });
 		if (failed.length) {
-			return fail(502, { editError: `Raid-Helper n’a pas pris en compte : ${failed.map((k) => FIELD_LABELS[k as keyof typeof FIELD_LABELS]).join(', ')}.` });
+			return fail(502, { editError: `Raid-Helper hat nicht übernommen: ${failed.map((k) => FIELD_LABELS[k as keyof typeof FIELD_LABELS]).join(', ')}.` });
 		}
 		const before = { title: event.title, description: event.description ?? '', startTime: event.startTime, leaderId: event.leaderId };
 		const changed = Object.keys(changes).filter((k) => String(before[k as keyof typeof before]) !== String(changes[k as keyof typeof changes]));
@@ -130,12 +130,12 @@ export const actions: Actions = {
 	},
 	delete: async ({ locals, params }) => {
 		const { apiKey } = getRaidHelper();
-		if (!canManageOuting(locals, params.id) || !apiKey) return fail(403, { deleteError: 'Réservé aux officiers et à l’organisateur.' });
+		if (!canManageOuting(locals, params.id) || !apiKey) return fail(403, { deleteError: 'Nur für Offiziere und den Organisator.' });
 		const event = await loadEvent(params.id, true);
 		try {
-			if (!(await deleteEvent(event.id, apiKey))) return fail(502, { deleteError: 'Raid-Helper n’a pas supprimé la sortie, réessaie dans un instant.' });
+			if (!(await deleteEvent(event.id, apiKey))) return fail(502, { deleteError: 'Raid-Helper hat den Termin nicht gelöscht, versuche es gleich noch einmal.' });
 		} catch (e) {
-			return fail(502, { deleteError: e instanceof RaidHelperError ? e.message : 'Raid-Helper ne répond pas, réessaie dans un instant.' });
+			return fail(502, { deleteError: e instanceof RaidHelperError ? e.message : 'Raid-Helper antwortet nicht, versuche es gleich noch einmal.' });
 		}
 		forgetDiscovered();
 		deleteOutingRecord(event.id);
@@ -145,7 +145,7 @@ export const actions: Actions = {
 	signup: async ({ locals, params, request }) => {
 		const me = locals.user;
 		const { apiKey } = getRaidHelper();
-		if (!me || !apiKey) return fail(403, { signupError: 'Inscription depuis le site indisponible.' });
+		if (!me || !apiKey) return fail(403, { signupError: 'Anmeldung über die Seite nicht verfügbar.' });
 		const parsed = signupSchema.safeParse(Object.fromEntries(await request.formData()));
 		if (!parsed.success) return fail(400, { signupError: parsed.error.issues[0].message });
 		const problem = await saveSignup(await loadEvent(params.id, true), apiKey, me.id, parsed.data);
@@ -154,7 +154,7 @@ export const actions: Actions = {
 	cancel: async ({ locals, params }) => {
 		const me = locals.user;
 		const { apiKey } = getRaidHelper();
-		if (!me || !apiKey) return fail(403, { signupError: 'Inscription depuis le site indisponible.' });
+		if (!me || !apiKey) return fail(403, { signupError: 'Anmeldung über die Seite nicht verfügbar.' });
 		const problem = await cancelSignup(await loadEvent(params.id, true), apiKey, me.id);
 		return problem ? fail(502, { signupError: problem }) : { cancelled: true };
 	}

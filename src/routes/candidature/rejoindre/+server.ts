@@ -20,7 +20,7 @@ export const GET: RequestHandler = async ({ locals, url, cookies }) => {
 	const back = (error: string) => redirect(303, `/candidature?arrivee=${encodeURIComponent(error)}`);
 
 	if (!code) {
-		if (url.searchParams.has('error')) back('Tu as refusé l’autorisation sur Discord. Tu peux réessayer, ou utiliser le lien d’invitation.');
+		if (url.searchParams.has('error')) back('Du hast die Autorisierung auf Discord abgelehnt. Du kannst es erneut versuchen oder den Einladungslink verwenden.');
 		const state = randomBytes(16).toString('hex');
 		cookies.set(STATE_COOKIE, state, { path: '/candidature/rejoindre', httpOnly: true, sameSite: 'lax', maxAge: 600 });
 		const params = new URLSearchParams({
@@ -35,16 +35,16 @@ export const GET: RequestHandler = async ({ locals, url, cookies }) => {
 
 	const expected = cookies.get(STATE_COOKIE);
 	cookies.delete(STATE_COOKIE, { path: '/candidature/rejoindre' });
-	if (!expected || url.searchParams.get('state') !== expected) back('Lien expiré, recommence depuis cette page.');
+	if (!expected || url.searchParams.get('state') !== expected) back('Link abgelaufen, fang auf dieser Seite neu an.');
 
 	let token: string;
 	try {
 		token = (await exchangeCode(discord.clientId, discord.clientSecret, code, redirectUri)).access_token;
 		// Le compte qui a autorisé doit être celui de la candidature.
-		if ((await tokenOwner(token)) !== me.id) back('Tu as autorisé un autre compte Discord que celui de ta candidature.');
+		if ((await tokenOwner(token)) !== me.id) back('Du hast ein anderes Discord-Konto autorisiert als das deiner Bewerbung.');
 	} catch (e) {
 		if (e && typeof e === 'object' && 'status' in e) throw e;
-		back('Discord ne répond pas, réessaie dans un instant.');
+		back('Discord antwortet nicht, versuche es gleich noch einmal.');
 	}
 	const error = await joinWithToken(app, token!);
 	if (error) back(error);

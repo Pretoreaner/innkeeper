@@ -39,11 +39,11 @@ export function listSyncTokens(userId: string) {
 
 /** Crée une clé ; elle n'est renvoyée qu'ici, en clair, pour être copiée dans le programme. */
 export function createSyncToken(userId: string, label: string) {
-	if (listSyncTokens(userId).length >= MAX_TOKENS) throw new SyncError(`${MAX_TOKENS} clés au plus : révoque celles qui ne servent plus.`, 400);
+	if (listSyncTokens(userId).length >= MAX_TOKENS) throw new SyncError(`Höchstens ${MAX_TOKENS} Schlüssel: Widerrufe die, die nicht mehr gebraucht werden.`, 400);
 	const token = `iks_${randomBytes(24).toString('base64url')}`;
 	db()
 		.insert(syncTokens)
-		.values({ userId, label: label.trim().slice(0, 40) || 'Mon PC', tokenHash: sha256(token), hint: token.slice(0, 8) })
+		.values({ userId, label: label.trim().slice(0, 40) || 'Mein PC', tokenHash: sha256(token), hint: token.slice(0, 8) })
 		.run();
 	return token;
 }
@@ -64,16 +64,16 @@ const bearer = (header: string | null) => /^Bearer\s+(iks_[\w-]+)$/.exec(header 
 /** Clé lue dans l'en-tête `Authorization: Bearer …`, d'après les rôles Discord en cache. */
 export function identify(header: string | null): SyncIdentity {
 	const token = bearer(header);
-	if (!token) throw new SyncError('Clé de synchronisation manquante.', 401);
+	if (!token) throw new SyncError('Synchronisationsschlüssel fehlt.', 401);
 	const row = db()
 		.select({ t: syncTokens, u: users })
 		.from(syncTokens)
 		.innerJoin(users, eq(users.discordId, syncTokens.userId))
 		.where(eq(syncTokens.tokenHash, sha256(token)))
 		.get();
-	if (!row) throw new SyncError('Clé inconnue ou révoquée : crée-en une nouvelle sur le site (Mes persos → Synchronisation).', 401);
+	if (!row) throw new SyncError('Unbekannter oder widerrufener Schlüssel: Erstelle einen neuen auf der Seite (Meine Charaktere → Synchronisierung).', 401);
 	const permission = permissionFor(row.u);
-	if (!permission) throw new SyncError('Ce compte n’a plus accès au site de la guilde.', 403);
+	if (!permission) throw new SyncError('Dieses Konto hat keinen Zugriff mehr auf die Gildenseite.', 403);
 	return {
 		tokenId: row.t.id,
 		lastUsedAt: row.t.lastUsedAt,
@@ -109,7 +109,7 @@ export function syncExport(who: SyncIdentity, source: string, now = Date.now()):
 		touch({ lastUsedAt: new Date(now) });
 		return { scope, unchanged: true, changed: 0, synced: 0 };
 	}
-	if (who.lastUsedAt && now - who.lastUsedAt.getTime() < MIN_INTERVAL_MS) throw new SyncError('Envois trop rapprochés : réessaie dans quelques secondes.', 429);
+	if (who.lastUsedAt && now - who.lastUsedAt.getTime() < MIN_INTERVAL_MS) throw new SyncError('Zu schnell hintereinander gesendet: Versuche es in ein paar Sekunden erneut.', 429);
 
 	const plan = planImport(readExport(source));
 	if (scope === 'own') {
@@ -130,9 +130,9 @@ export function syncExport(who: SyncIdentity, source: string, now = Date.now()):
 
 	if (changed) {
 		const locals = { user: who.user, candidate: null, admin: null } as unknown as App.Locals;
-		audit(locals, 'game.sync', { label: plan.guild ?? 'Données du jeu', url: scope === 'guild' ? '/admin/import' : '/persos' }, {
+		audit(locals, 'game.sync', { label: plan.guild ?? 'Spieldaten', url: scope === 'guild' ? '/admin/import' : '/persos' }, {
 			persos: changed,
-			portee: scope === 'guild' ? 'guilde' : 'ses persos',
+			portee: scope === 'guild' ? 'ganze Gilde' : 'eigene Charaktere',
 			export: plan.exportedAt.toISOString()
 		});
 	}

@@ -6,11 +6,11 @@
 	const status = $derived(page.status);
 	const message = $derived.by(() => {
 		const raw = page.error?.message ?? '';
-		if (status === 404 && (!raw || raw === 'Not Found')) return 'Cette page n’existe pas, ou plus.';
-		if (status >= 500 && (!raw || raw === 'Internal Error')) return 'Une erreur inattendue est survenue. Réessaie dans un instant ; si elle revient, préviens un officier.';
+		if (status === 404 && (!raw || raw === 'Not Found')) return 'Diese Seite gibt es nicht (mehr).';
+		if (status >= 500 && (!raw || raw === 'Internal Error')) return 'Ein unerwarteter Fehler ist aufgetreten. Versuche es gleich noch einmal; wenn er wieder auftritt, sag einem Offizier Bescheid.';
 		return raw;
 	});
-	const title = $derived(status === 404 ? 'Page introuvable' : status === 403 ? 'Accès réservé' : status >= 500 ? 'Oups, un souci' : 'Erreur');
+	const title = $derived(status === 404 ? 'Seite nicht gefunden' : status === 403 ? 'Zugriff beschränkt' : status >= 500 ? 'Hoppla, ein Problem' : 'Fehler');
 </script>
 
 <svelte:head><title>{title}</title></svelte:head>
@@ -20,8 +20,8 @@
 	<h1>{title}</h1>
 	<p>{message}</p>
 	<div class="row">
-		{#if status >= 500}<button onclick={() => location.reload()}>Réessayer</button>{/if}
-		<a class="button secondary" href="/">Retour à l'accueil</a>
+		{#if status >= 500}<button onclick={() => location.reload()}>Erneut versuchen</button>{/if}
+		<a class="button secondary" href="/">Zurück zur Startseite</a>
 	</div>
 </section>
 

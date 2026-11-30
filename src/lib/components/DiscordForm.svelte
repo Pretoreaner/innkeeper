@@ -19,15 +19,11 @@
 	} = $props();
 
 	// Nom conseillé : celui du site de la guilde, pas de la guilde elle-même (32 caractères au plus).
-	const suggestedName = $derived(guildName ? `Portail ${ofName(guildName)}`.slice(0, 32) : 'Portail de <ta guilde>');
+	const suggestedName = $derived(guildName ? `Portal ${ofName(guildName)}`.slice(0, 32) : 'Portal von <deiner Gilde>');
 
-	/** « de » contracté devant l'article du nom : du Phénix, des Allys, de la Horde, de l'Aube. */
+	/** Deutscher Fork: „Portal von <Gildenname>“, ohne französische Artikel-Logik. */
 	function ofName(name: string): string {
-		const m = /^(?:(le|la|les)\s+|l['’]\s*)(.+)$/i.exec(name.trim());
-		if (!m) return `de ${name}`;
-		const article = m[1]?.toLowerCase();
-		if (!article) return `de l'${m[2]}`;
-		return `${article === 'le' ? 'du' : article === 'les' ? 'des' : 'de la'} ${m[2]}`;
+		return `von ${name.trim()}`;
 	}
 
 	let submitting = $state(false);
@@ -48,27 +44,27 @@
 >
 	<ol class="steps muted">
 		<li>
-			Crée une application sur
-			<a href="https://discord.com/developers/applications" target="_blank" rel="noopener">le portail développeur Discord</a>,
-			puis renseigne son onglet <strong>Informations générales</strong> :
+			Erstelle eine Anwendung im
+			<a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord-Entwicklerportal</a>,
+			und fülle dann den Tab <strong>General Information</strong>:
 			<ul class="naming">
 				<li>
-					<strong>Nom</strong> : par exemple <code>{suggestedName}</code>. C'est ce que les joueurs lisent à la connexion
-					(« … veut accéder à ton compte ») : nomme <em>le site</em>, pas seulement la guilde, sinon on croit autoriser
-					la guilde et le rôle du bot portera le nom de la guilde au milieu de vos rangs.
+					<strong>Name</strong>: zum Beispiel <code>{suggestedName}</code>. Das lesen die Spieler bei der Anmeldung
+					(„… möchte auf dein Konto zugreifen“): Benenne <em>die Seite</em>, nicht nur die Gilde, sonst glaubt man, die Gilde
+					zu autorisieren, und die Bot-Rolle trägt den Gildennamen mitten in euren Rängen.
 				</li>
-				<li><strong>Icône</strong> : le logo de la guilde, affiché sur l'écran d'autorisation.</li>
-				<li><strong>Description</strong> : une phrase et l'adresse du site, visibles sur le profil du bot.</li>
+				<li><strong>Icon</strong>: das Gildenlogo, angezeigt auf dem Autorisierungsbildschirm.</li>
+				<li><strong>Description</strong>: ein Satz und die Adresse der Seite, sichtbar im Profil des Bots.</li>
 			</ul>
 		</li>
 		<li>
-			Dans <strong>OAuth2 → Redirects</strong>, ajoute exactement ces deux adresses : <code>{redirectUrl}</code> (connexion)
-			et <code>{new URL(redirectUrl).origin}/candidature/rejoindre</code> (entrée des recrues sur le serveur).
+			Unter <strong>OAuth2 → Redirects</strong> trägst du genau diese zwei Adressen ein: <code>{redirectUrl}</code> (Anmeldung)
+			und <code>{new URL(redirectUrl).origin}/candidature/rejoindre</code> (Beitritt der Bewerber zum Server).
 		</li>
-		<li>Copie ici l'identifiant du client et la clé secrète (OAuth2).</li>
+		<li>Kopiere hier die Client-ID und das Client-Secret (OAuth2).</li>
 		<li>
-			ID du serveur : dans Discord, active le mode développeur (Paramètres → Avancés), puis clic droit sur le
-			serveur → Copier l'identifiant du serveur.
+			Server-ID: Aktiviere in Discord den Entwicklermodus (Einstellungen → Erweitert), dann Rechtsklick auf den
+			Server → Server-ID kopieren.
 		</li>
 	</ol>
 
@@ -76,55 +72,55 @@
 
 	<div class="grid">
 		<div>
-			<label for="clientId">Identifiant du client *</label>
+			<label for="clientId">Client-ID *</label>
 			<input id="clientId" name="clientId" required inputmode="numeric" value={values.clientId ?? ''} />
 			{#if errors.clientId}<p class="error">{errors.clientId}</p>{/if}
 		</div>
 		<div>
-			<label for="clientSecret">Clé secrète du client {values.hasSecret ? '' : '*'}</label>
+			<label for="clientSecret">Client-Secret {values.hasSecret ? '' : '*'}</label>
 			<input
 				id="clientSecret"
 				name="clientSecret"
 				type="password"
 				autocomplete="off"
 				required={!values.hasSecret}
-				placeholder={values.hasSecret ? 'Inchangée (laisser vide)' : ''}
+				placeholder={values.hasSecret ? 'Unverändert (leer lassen)' : ''}
 			/>
 			{#if errors.clientSecret}<p class="error">{errors.clientSecret}</p>{/if}
 		</div>
 		<div>
-			<label for="guildId">ID du serveur Discord *</label>
+			<label for="guildId">Discord-Server-ID *</label>
 			<input id="guildId" name="guildId" required inputmode="numeric" value={values.guildId ?? ''} />
 			{#if errors.guildId}<p class="error">{errors.guildId}</p>{/if}
 		</div>
 	</div>
 
 	<details open={values.hasBot || Boolean(errors.botToken)}>
-		<summary>Bot de la guilde (nécessaire au recrutement et aux sorties)</summary>
+		<summary>Gilden-Bot (nötig für Rekrutierung und Termine)</summary>
 		<p class="muted small">
-			Le bot synchronise les vrais noms des rôles, fait entrer les recrues acceptées sur le serveur, annonce les
-			candidatures aux officiers et repère les sorties Raid-Helper. Crée-le dans l'onglet Bot du portail développeur,
-			colle son token ici, puis invite-le depuis Admin → Connexion Discord (lien fourni, avec les permissions
-			nécessaires). Il faut être administrateur du serveur Discord pour l'inviter.
+			Der Bot übernimmt die echten Rollennamen, holt angenommene Bewerber auf den Server, meldet den Offizieren neue
+			Bewerbungen und erkennt Raid-Helper-Termine. Erstelle ihn im Tab „Bot“ des Entwicklerportals,
+			füge sein Token hier ein und lade ihn dann über Admin → Discord-Verbindung ein (Link mit den nötigen
+			Berechtigungen wird angezeigt). Zum Einladen musst du Administrator des Discord-Servers sein.
 		</p>
-		<label for="botToken">Token du bot</label>
+		<label for="botToken">Bot-Token</label>
 		<input
 			id="botToken"
 			name="botToken"
 			type="password"
 			autocomplete="off"
-			placeholder={values.hasBot ? 'Inchangé (laisser vide)' : ''}
+			placeholder={values.hasBot ? 'Unverändert (leer lassen)' : ''}
 		/>
 		{#if errors.botToken}<p class="error">{errors.botToken}</p>{/if}
 		{#if values.hasBot}
-			<label class="choice"><input type="checkbox" name="removeBot" /> Retirer le bot</label>
+			<label class="choice"><input type="checkbox" name="removeBot" /> Bot entfernen</label>
 		{/if}
 	</details>
 
 	<div class="row">
-		<button disabled={submitting}>{submitting ? 'Vérification auprès de Discord…' : submitLabel}</button>
+		<button disabled={submitting}>{submitting ? 'Prüfung bei Discord…' : submitLabel}</button>
 		{#if skippable}
-			<button class="secondary" formaction="?/skip" formnovalidate>Configurer plus tard</button>
+			<button class="secondary" formaction="?/skip" formnovalidate>Später einrichten</button>
 		{/if}
 	</div>
 </form>

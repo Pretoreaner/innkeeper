@@ -18,8 +18,8 @@ const OFFICIER = '900000000000000001';
 const MEMBRE = '900000000000000004';
 setAccess({ mode: 'mapped-roles' });
 recordSeenRoles([OFFICIER, MEMBRE]);
-updateRole(OFFICIER, { label: 'Officier', permission: 'officer' });
-updateRole(MEMBRE, { label: 'Membre', permission: 'member' });
+updateRole(OFFICIER, { label: 'Offizier', permission: 'officer' });
+updateRole(MEMBRE, { label: 'Mitglied', permission: 'member' });
 
 createUser('officier', [OFFICIER]);
 createUser('drektar', [MEMBRE]);
@@ -66,7 +66,7 @@ describe('clés de synchronisation', () => {
 
 		expect(revokeSyncToken('krenna', row.id)).toBe(false);
 		expect(revokeSyncToken('drektar', row.id)).toBe(true);
-		expect(() => identify(`Bearer ${token}`)).toThrow(/révoquée/);
+		expect(() => identify(`Bearer ${token}`)).toThrow(/widerrufener/);
 	});
 
 	it('refusent une clé absente, inconnue, ou d’un compte qui n’a plus accès', () => {

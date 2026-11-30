@@ -6,11 +6,11 @@ export const characterSlug = (name: string, surname: string | null | undefined) 
 		.map((v) => v?.trim())
 		.filter(Boolean)
 		.join('-')
-		.toLocaleLowerCase('fr')
+		.toLocaleLowerCase('de')
 		.replace(/\s+/g, '-');
 
 export const armoryUrl = (region: string, name: string, surname: string | null | undefined) =>
-	`https://worldofwarcraft.blizzard.com/fr-fr/forever/${region}/armory/character/${encodeURIComponent(characterSlug(name, surname))}`;
+	`https://worldofwarcraft.blizzard.com/de-de/forever/${region}/armory/character/${encodeURIComponent(characterSlug(name, surname))}`;
 
 /**
  * Lien vers la page du perso dans l'Armurerie, seulement s'il y a été trouvé (sinon la page de

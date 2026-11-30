@@ -47,10 +47,10 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		.all()
 		.map((r) => r.name);
 
-	const format = new Intl.DateTimeFormat('fr-FR', {
+	const format = new Intl.DateTimeFormat('de-DE', {
 		dateStyle: 'short',
 		timeStyle: 'medium',
-		timeZone: getGuild()?.timezone ?? 'Europe/Paris'
+		timeZone: getGuild()?.timezone ?? 'Europe/Berlin'
 	});
 
 	return {

@@ -6,7 +6,7 @@
 </script>
 
 {#if href}
-	<a class="armory-link" {href} target="_blank" rel="noopener" title="Voir {name} dans l'Armurerie de Blizzard" aria-label="Voir {name} dans l'Armurerie de Blizzard">
+	<a class="armory-link" {href} target="_blank" rel="noopener" title="{name} im Blizzard-Arsenal ansehen" aria-label="{name} im Blizzard-Arsenal ansehen">
 		<Glyph name="external" size={14} />
 	</a>
 {/if}

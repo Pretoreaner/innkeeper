@@ -44,7 +44,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 
 	const rosters = listRosters(officer);
 	const roster = filters.equipe ? getRoster(Number(filters.equipe), officer) : undefined;
-	if (filters.equipe && !roster) error(404, 'Roster introuvable');
+	if (filters.equipe && !roster) error(404, 'Roster nicht gefunden');
 	const memberIds = roster ? rosterCharacterIds(roster.id) : [];
 
 	// Les anciens membres n'apparaissent plus (Admin → Anciens membres).
@@ -143,7 +143,7 @@ async function rosterAction(locals: App.Locals, request: Request) {
 export const actions: Actions = {
 	add: async ({ locals, request }) => {
 		const target = await rosterAction(locals, request);
-		if (!target) return fail(400, { error: 'Choisis un perso.' });
+		if (!target) return fail(400, { error: 'Wähle einen Charakter.' });
 		addToRoster(target.rosterId, target.characterId);
 		audit(locals, 'roster.add', target.target, { roster: target.rosterName });
 	},

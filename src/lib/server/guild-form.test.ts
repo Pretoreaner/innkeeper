@@ -3,7 +3,7 @@ import { formData } from '../../test/helpers';
 import { parseGuildForm } from './guild-form';
 import { guildSchema } from './settings';
 
-const base = { name: 'Le Pacte de Test', faction: 'horde', accentColor: '#b3261e', timezone: 'Europe/Paris' };
+const base = { name: 'Le Pacte de Test', faction: 'horde', accentColor: '#b3261e', timezone: 'Europe/Berlin' };
 
 describe('profil de guilde : type de serveur', () => {
 	it('est demandé dans le formulaire', async () => {

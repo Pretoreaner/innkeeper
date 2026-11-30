@@ -8,9 +8,9 @@
 	const cfg = $derived(data.config);
 	const withoutCharacter = $derived(data.players.filter((p) => p.characters.length === 0).length);
 
-	const PERMISSION_LABELS = { officer: 'Officier', member: 'Membre' } as const;
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-	const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const PERMISSION_LABELS = { officer: 'Offizier', member: 'Mitglied' } as const;
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 	let copied = $state(false);
 
 	// Mentions Discord (<@id>) à coller dans un message pour relancer tout le monde d'un coup.
@@ -24,24 +24,24 @@
 
 {#if data.welcome}
 	<section class="card welcome">
-		<h2>Installation terminée 🎉</h2>
+		<h2>Installation abgeschlossen 🎉</h2>
 		<ol>
 			{#if data.discordReady}
-				<li>Ouvre une fenêtre privée et connecte-toi avec Discord : tes rôles apparaîtront dans <a href="/admin/roles">Rôles Discord</a>.</li>
-				<li>Désigne le ou les rôles <strong>Officier</strong>, et choisis qui peut accéder au site.</li>
+				<li>Öffne ein privates Fenster und melde dich mit Discord an: Deine Rollen erscheinen dann unter <a href="/admin/roles">Discord-Rollen</a>.</li>
+				<li>Lege die Rolle(n) <strong>Offizier</strong> fest und wähle, wer auf die Seite zugreifen darf.</li>
 			{:else}
-				<li>Configure la <a href="/admin/discord">connexion Discord</a> : sans elle, les joueurs ne peuvent pas se connecter.</li>
+				<li>Richte die <a href="/admin/discord">Discord-Verbindung</a> ein: Ohne sie können sich die Spieler nicht anmelden.</li>
 			{/if}
-			<li>Complète le <a href="/admin/guilde">profil de la guilde</a> quand tu veux.</li>
-			<li>Partage l'adresse du site sur le Discord de la guilde.</li>
+			<li>Vervollständige das <a href="/admin/guilde">Gildenprofil</a>, wann du willst.</li>
+			<li>Teile die Adresse der Seite im Discord der Gilde.</li>
 		</ol>
 	</section>
 {/if}
 
 <div class="page-head">
 	<div>
-		<h1>Joueurs</h1>
-		<p class="sub">{data.players.length} joueurs connectés au moins une fois · {withoutCharacter} sans perso renseigné</p>
+		<h1>Spieler</h1>
+		<p class="sub">{data.players.length} Spieler mindestens einmal angemeldet · {withoutCharacter} ohne eingetragenen Charakter</p>
 	</div>
 </div>
 
@@ -49,15 +49,15 @@
 {#if data.missing?.length}
 	<details class="card missing" open>
 		<summary>
-			<strong>Sur Discord, sans compte sur le site</strong> <span class="muted">({data.missing.length})</span>
+			<strong>Auf Discord, ohne Konto auf der Seite</strong> <span class="muted">({data.missing.length})</span>
 		</summary>
 		<p class="muted small">
-			Membres du serveur dont un rôle donne accès au site, mais qui ne s'y sont jamais connectés. Les Éclaireurs et les
-			bots ne sont pas comptés.
+			Servermitglieder, deren Rolle Zugriff auf die Seite gibt, die sich aber nie angemeldet haben. Späher und
+			Bots werden nicht gezählt.
 		</p>
 		<div class="row">
-			<button class="secondary" onclick={copyMentions}>{copied ? 'Mentions copiées ✔' : 'Copier les mentions'}</button>
-			<span class="muted small">À coller dans un message Discord pour les relancer d'un coup.</span>
+			<button class="secondary" onclick={copyMentions}>{copied ? 'Erwähnungen kopiert ✔' : 'Erwähnungen kopieren'}</button>
+			<span class="muted small">Zum Einfügen in eine Discord-Nachricht, um alle auf einmal zu erinnern.</span>
 		</div>
 		<ul class="missing-list">
 			{#each data.missing as m (m.id)}
@@ -65,14 +65,14 @@
 					{#if m.avatar}<img src={m.avatar} alt="" />{:else}<span class="no-avatar"></span>{/if}
 					<span>
 						<strong>{m.name}</strong>
-						<span class="muted small">@{m.username} · {m.topRole ?? (m.permission === 'officer' ? 'Officier' : 'Membre')} · sur le Discord depuis le {dayFormat.format(m.joinedAt)}</span>
+						<span class="muted small">@{m.username} · {m.topRole ?? (m.permission === 'officer' ? 'Offizier' : 'Mitglied')} · auf dem Discord seit {dayFormat.format(m.joinedAt)}</span>
 					</span>
 				</li>
 			{/each}
 		</ul>
 	</details>
 {:else if data.missing}
-	<p class="muted small">Tous les membres du Discord qui ont accès au site s'y sont déjà connectés.</p>
+	<p class="muted small">Alle Discord-Mitglieder mit Zugriff auf die Seite haben sich bereits angemeldet.</p>
 {/if}
 
 <ul class="players">
@@ -82,10 +82,10 @@
 				{#if p.avatar}<img src={p.avatar} alt="" />{:else}<span class="initial" aria-hidden="true">{p.displayName[0]?.toUpperCase()}</span>{/if}
 				<div class="who">
 					<a href="/joueurs/{p.id}"><strong>{p.displayName}</strong></a>
-					<span class="muted small">@{p.username} · vu le {dateFormat.format(p.lastLogin)}</span>
+					<span class="muted small">@{p.username} · zuletzt gesehen am {dateFormat.format(p.lastLogin)}</span>
 				</div>
-				<span class="badge" class:main={p.permission === 'officer'} class:plain={!p.permission}>{p.permission ? PERMISSION_LABELS[p.permission] : 'Sans accès'}</span>
-				<a class="button secondary small" href="/persos/nouveau?pour={p.id}"><Glyph name="plus" size={15} /> Perso</a>
+				<span class="badge" class:main={p.permission === 'officer'} class:plain={!p.permission}>{p.permission ? PERMISSION_LABELS[p.permission] : 'Ohne Zugriff'}</span>
+				<a class="button secondary small" href="/persos/nouveau?pour={p.id}"><Glyph name="plus" size={15} /> Charakter</a>
 			</div>
 			{#if p.characters.length}
 				<ul class="chars">
@@ -99,13 +99,13 @@
 								{className(cfg, c.class)}
 								· {specRole(cfg, c.class, c.spec, c.role)}
 								{#if c.spec2 || c.role2}/ {specRole(cfg, c.class, c.spec2, c.role2)}{/if}
-								· niv. {c.level}
+								· St. {c.level}
 							</span>
 						</li>
 					{/each}
 				</ul>
 			{:else}
-				<p class="muted small none">Aucun perso.</p>
+				<p class="muted small none">Kein Charakter.</p>
 			{/if}
 		</li>
 	{/each}

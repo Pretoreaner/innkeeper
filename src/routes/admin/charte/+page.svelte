@@ -6,19 +6,19 @@
 	// svelte-ignore state_referenced_locally
 	let text = $state(form?.text ?? data.charter?.text ?? '');
 	let saving = $state(false);
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeStyle: 'short' });
 </script>
 
-<h1>Charte et règlement</h1>
+<h1>Gildenregeln und Satzung</h1>
 <p class="muted intro">
-	Publiée sur la page <a href="/charte">Charte</a>, visible de tous, même sans connexion. Quand elle existe, les
-	candidats doivent la lire et l'accepter pour postuler.
+	Veröffentlicht auf der Seite <a href="/charte">Gildenregeln</a>, für alle sichtbar, auch ohne Anmeldung. Wenn es sie gibt, müssen
+	Bewerber sie lesen und akzeptieren, um sich zu bewerben.
 	{#if data.charter?.updatedAt}
-		Dernière modification le {dateFormat.format(data.charter.updatedAt)}{#if data.charter.updatedBy}{' '}par {data.charter.updatedBy}{/if}.
+		Zuletzt geändert am {dateFormat.format(data.charter.updatedAt)}{#if data.charter.updatedBy}{' '}von {data.charter.updatedBy}{/if}.
 	{/if}
 </p>
 
-{#if form?.saved}<p class="card saved">Charte enregistrée.</p>{/if}
+{#if form?.saved}<p class="card saved">Gildenregeln gespeichert.</p>{/if}
 
 <form
 	method="POST"
@@ -32,24 +32,24 @@
 	}}
 >
 	<div class="card write">
-		<label for="text">Texte</label>
+		<label for="text">Text</label>
 		<textarea id="text" name="text" rows="24" maxlength="20000" bind:value={text}></textarea>
 		{#if form?.error}<p class="error">{form.error}</p>{/if}
 		<p class="muted help">
-			<code># Titre</code>, <code>## Sous-titre</code>, <code>- élément de liste</code>, <code>**gras**</code>,
-			<code>*italique*</code>. Une ligne vide sépare les paragraphes. Laisser vide retire la charte.
+			<code># Überschrift</code>, <code>## Unterüberschrift</code>, <code>- Listeneintrag</code>, <code>**fett**</code>,
+			<code>*kursiv*</code>. Eine Leerzeile trennt Absätze. Leer lassen entfernt die Gildenregeln.
 		</p>
 		<div class="row">
-			<button disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
+			<button disabled={saving}>{saving ? 'Wird gespeichert…' : 'Speichern'}</button>
 			<span class="muted small">{text.length} / 20 000</span>
 		</div>
 	</div>
-	<section class="card preview" aria-label="Aperçu">
-		<p class="label muted">Aperçu</p>
+	<section class="card preview" aria-label="Vorschau">
+		<p class="label muted">Vorschau</p>
 		{#if text.trim()}
 			<RichText {text} document />
 		{:else}
-			<p class="muted">Rien à afficher : la page Charte indiquera que la guilde n'en a pas encore publié.</p>
+			<p class="muted">Nichts anzuzeigen: Die Seite „Gildenregeln“ zeigt an, dass die Gilde noch keine veröffentlicht hat.</p>
 		{/if}
 	</section>
 </form>

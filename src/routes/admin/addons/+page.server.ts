@@ -19,13 +19,13 @@ export const actions: Actions = {
 		if (!parsed.success) return fail(400, { error: parsed.error.issues[0].message, form: 'new' });
 		createAddon(parsed.data);
 		audit(locals, 'addon.create', target(parsed.data.name), { importance: parsed.data.importance });
-		return { saved: `« ${parsed.data.name} » ajouté.` };
+		return { saved: `„${parsed.data.name}“ hinzugefügt.` };
 	},
 	innkeeperSync: async ({ locals }) => {
 		requireOfficer(locals);
 		createAddon(INNKEEPER_SYNC);
 		audit(locals, 'addon.create', target(INNKEEPER_SYNC.name));
-		return { saved: '« Innkeeper Sync » ajouté.' };
+		return { saved: '„Innkeeper Sync“ hinzugefügt.' };
 	},
 	update: async ({ locals, request }) => {
 		requireOfficer(locals);
@@ -33,9 +33,9 @@ export const actions: Actions = {
 		const id = Number(form.get('id'));
 		const parsed = parseAddonForm(form);
 		if (!parsed.success) return fail(400, { error: parsed.error.issues[0].message, form: id });
-		if (!updateAddon(id, parsed.data)) return fail(404, { error: 'Addon introuvable', form: id });
+		if (!updateAddon(id, parsed.data)) return fail(404, { error: 'Addon nicht gefunden', form: id });
 		audit(locals, 'addon.update', target(parsed.data.name));
-		return { saved: `« ${parsed.data.name} » enregistré.` };
+		return { saved: `„${parsed.data.name}“ gespeichert.` };
 	},
 	move: async ({ locals, request }) => {
 		requireOfficer(locals);
@@ -47,6 +47,6 @@ export const actions: Actions = {
 		const id = Number((await request.formData()).get('id'));
 		const addon = getAddon(id);
 		if (addon && deleteAddon(id)) audit(locals, 'addon.delete', { label: addon.name });
-		return { saved: addon ? `« ${addon.name} » retiré.` : null };
+		return { saved: addon ? `„${addon.name}“ entfernt.` : null };
 	}
 };

@@ -30,7 +30,7 @@ import type { Actions, PageServerLoad } from './$types';
 // Modèle Raid-Helper des événements : rôles et spés de WoW Forever.
 const RAID_HELPER_TEMPLATE = 'wowforever';
 
-const timezone = () => getGuild()?.timezone ?? 'Europe/Paris';
+const timezone = () => getGuild()?.timezone ?? 'Europe/Berlin';
 
 /**
  * Qui peut créer quoi. Officiers : sorties officielles, et sorties membres s'ils ont un
@@ -49,7 +49,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	requireViewer(locals);
 	const { settings, officer, kinds } = permissions(locals);
 	if (!settings.apiKey) redirect(303, officer ? '/admin/sorties' : '/sorties');
-	if (kinds.length === 0) error(403, 'Les sorties des membres ne sont pas encore ouvertes : il manque leur salon (Admin → Sorties).');
+	if (kinds.length === 0) error(403, 'Mitglieder-Termine sind noch nicht freigeschaltet: Ihr Kanal fehlt (Admin → Termine).');
 
 	let channels: { id: string; name: string }[] = [];
 	let channelsError: string | null = null;
@@ -57,7 +57,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		try {
 			channels = (await textChannels()).map((c) => ({ id: c.id, name: c.name }));
 		} catch (e) {
-			channelsError = e instanceof BotError ? e.message : 'Discord ne répond pas.';
+			channelsError = e instanceof BotError ? e.message : 'Discord antwortet nicht.';
 		}
 	}
 
@@ -102,7 +102,7 @@ export const actions: Actions = {
 		// Type demandé ; à défaut, le premier permis (un membre ne peut proposer que des sorties membres).
 		const asked = form.get('kind');
 		const kind: OutingKind = asked === 'member' || asked === 'official' ? asked : kinds[0];
-		if (!kinds.includes(kind)) return fail(403, { error: 'Tu ne peux pas créer ce type de sortie.' });
+		if (!kinds.includes(kind)) return fail(403, { error: 'Diesen Termintyp kannst du nicht erstellen.' });
 
 		// Sortie membre : salon dédié et organisateur imposés, quoi que dise le formulaire.
 		const fields = Object.fromEntries(['activity', 'instanceId', 'title', 'description', 'date', 'time', 'channelId', 'leaderId'].map((k) => [k, form.get(k) ?? '']));
@@ -112,16 +112,16 @@ export const actions: Actions = {
 		const o = parsed.data;
 
 		if (kind === 'member') {
-			if (!memberActivityAllowed(o.activity)) return fail(400, { error: 'Les raids sont organisés par les officiers.' });
+			if (!memberActivityAllowed(o.activity)) return fail(400, { error: 'Raids werden von den Offizieren organisiert.' });
 			if (!isOfficer(locals) && upcomingMemberOutings(locals.user!.id) >= MAX_UPCOMING_MEMBER_OUTINGS) {
-				return fail(400, { error: `Tu as déjà ${MAX_UPCOMING_MEMBER_OUTINGS} sorties à venir : attends qu'une soit passée, ou supprimes-en une.` });
+				return fail(400, { error: `Du hast bereits ${MAX_UPCOMING_MEMBER_OUTINGS} anstehende Termine: Warte, bis einer vorbei ist, oder lösche einen.` });
 			}
 		}
 
 		const guildId = getDiscord()?.guildId;
-		if (!settings.apiKey || !guildId) return fail(400, { error: 'Raid-Helper n’est pas configuré (Admin → Sorties).' });
+		if (!settings.apiKey || !guildId) return fail(400, { error: 'Raid-Helper ist nicht konfiguriert (Admin → Termine).' });
 		const startTime = zonedToUnix(o.date, o.time, timezone());
-		if (startTime < Date.now() / 1000) return fail(400, { error: 'Cette date est déjà passée.' });
+		if (startTime < Date.now() / 1000) return fail(400, { error: 'Dieses Datum liegt bereits in der Vergangenheit.' });
 		let id: string;
 		try {
 			id = await createEvent(guildId, settings.apiKey, {
@@ -137,7 +137,7 @@ export const actions: Actions = {
 				advancedSettings: advancedSettings(o.activity, o.instanceId, activityImageUrl(o.activity, o.instanceId), kind === 'official' && settings.discordEvents)
 			});
 		} catch (e) {
-			return fail(502, { error: e instanceof RaidHelperError ? e.message : 'Raid-Helper ne répond pas, réessaie dans un instant.' });
+			return fail(502, { error: e instanceof RaidHelperError ? e.message : 'Raid-Helper antwortet nicht, versuche es gleich noch einmal.' });
 		}
 		recordOuting({
 			eventId: id,
@@ -149,7 +149,7 @@ export const actions: Actions = {
 			startTime: new Date(startTime * 1000)
 		});
 		forgetDiscovered();
-		audit(locals, 'outing.create', { label: o.title, url: `/sorties/${id}` }, { date: `${o.date} ${o.time}`, genre: kind === 'member' ? 'sortie membre' : 'officielle' });
+		audit(locals, 'outing.create', { label: o.title, url: `/sorties/${id}` }, { date: `${o.date} ${o.time}`, genre: kind === 'member' ? 'Mitglieder-Termin' : 'officielle' });
 		const rosterId = kind === 'official' ? Number(form.get('rosterId')) : 0;
 		redirect(303, `/sorties/${id}${rosterId ? `?roster=${rosterId}` : ''}`);
 	}

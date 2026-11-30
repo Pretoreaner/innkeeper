@@ -2,21 +2,21 @@
 	import RichText from '$lib/components/RichText.svelte';
 
 	let { data } = $props();
-	const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 </script>
 
-<svelte:head><title>Charte et règlement · {data.config.guild.name}</title></svelte:head>
+<svelte:head><title>Gildenregeln und Satzung · {data.config.guild.name}</title></svelte:head>
 
-<div class="page-head"><h1>Charte et règlement</h1></div>
+<div class="page-head"><h1>Gildenregeln und Satzung</h1></div>
 
 <article class="card charter">
 	{#if data.charter}
 		<RichText text={data.charter.text} document />
 		{#if data.charter.updatedAt}
-			<p class="muted updated">Mise à jour le {dayFormat.format(data.charter.updatedAt)}.</p>
+			<p class="muted updated">Aktualisiert am {dayFormat.format(data.charter.updatedAt)}.</p>
 		{/if}
 	{:else}
-		<p class="muted">La guilde n'a pas encore publié sa charte.</p>
+		<p class="muted">Die Gilde hat ihre Gildenregeln noch nicht veröffentlicht.</p>
 	{/if}
 </article>
 

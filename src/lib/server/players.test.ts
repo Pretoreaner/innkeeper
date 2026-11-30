@@ -9,7 +9,7 @@ const SANG_NEUF = '900000000000000005';
 
 setAccess({ mode: 'mapped-roles' });
 recordSeenRoles([SANG_NEUF]);
-updateRole(SANG_NEUF, { label: 'Recrue', permission: 'member' });
+updateRole(SANG_NEUF, { label: 'Neuling', permission: 'member' });
 
 createUser('joueur', [SANG_NEUF]);
 createUser('candidat', []);
@@ -27,7 +27,7 @@ describe('page joueur', () => {
 	it('montre le main puis les rerolls, avec les noms des rôles Discord', () => {
 		const player = getPlayer('joueur', false)!;
 		expect(player.characters.map((c) => c.name)).toEqual(['Thrall', 'Rexxar']);
-		expect(player.roles).toEqual(['Recrue']);
+		expect(player.roles).toEqual(['Neuling']);
 	});
 
 	it('cache aux membres les notes, les rosters réservés aux officiers et le suivi', () => {

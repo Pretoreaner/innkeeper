@@ -9,11 +9,12 @@ import type { KnownRecipes } from './db/schema';
 // chaque recette, gardée ici et recopiée dans les fiches comme les noms.
 
 const WOWHEAD_TOOLTIP = 'https://nether.wowhead.com/tooltip/spell';
-// dataEnv 16 : WoW Forever (CLASSICPLUS) ; locale 2 : français.
-const WOWHEAD_QUERY = 'dataEnv=16&locale=2';
+// dataEnv 16 : WoW Forever (CLASSICPLUS) ; locale 3 : Deutsch (deutsche Fassung dieses Forks).
+const WOWHEAD_QUERY = 'dataEnv=16&locale=3';
 const PARALLEL = 4;
 
-export const isFrench = (locale: string | null | undefined) => !!locale && /^fr/i.test(locale);
+// Deutscher Fork: Rezeptnamen werden auf Deutsch gehalten (Export aus einem deutschen Client = deDE).
+export const isFrench = (locale: string | null | undefined) => !!locale && /^de/i.test(locale);
 
 /** Retient les noms d'un export fait avec un jeu en français. */
 export function learnFrenchNames(known: KnownRecipes[]) {
@@ -153,5 +154,5 @@ async function translateAll(fetchFn: Fetch) {
 /** Lance la traduction sans l'attendre (pas pendant les tests : pas d'appel extérieur). */
 export function scheduleTranslation() {
 	if (process.env.VITEST) return;
-	translateInBackground().catch((e) => console.warn('Traduction des recettes :', e));
+	translateInBackground().catch((e) => console.warn('Rezeptübersetzung:', e));
 }

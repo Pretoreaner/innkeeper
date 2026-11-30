@@ -48,5 +48,5 @@ export async function membersWithoutAccount(): Promise<MissingAccount[]> {
 				joinedAt: new Date(m.joined_at)
 			};
 		})
-		.sort((a, b) => (a.permission === b.permission ? a.name.localeCompare(b.name, 'fr') : a.permission === 'officer' ? -1 : 1));
+		.sort((a, b) => (a.permission === b.permission ? a.name.localeCompare(b.name, 'de') : a.permission === 'officer' ? -1 : 1));
 }

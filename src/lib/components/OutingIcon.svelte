@@ -13,7 +13,7 @@
 	const ref = (name: string) => `url(#${id(name)})`;
 
 	const kind = $derived(getActivity(activity)?.id ?? 'other');
-	const label = $derived(getActivity(activity)?.name ?? 'Autre');
+	const label = $derived(getActivity(activity)?.name ?? 'Sonstiges');
 	const VORTEX = {
 		dungeon: { light: '#9fe3ff', mid: '#1f7fd6', core0: '#14466e', core1: '#03101d' },
 		raid: { light: '#c8ff8a', mid: '#3fa81e', core0: '#25551a', core1: '#051204' }

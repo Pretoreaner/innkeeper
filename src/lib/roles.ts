@@ -3,9 +3,9 @@ export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
 	tank: 'Tank',
-	healer: 'Soigneur',
-	melee: 'Mêlée',
-	ranged: 'Distance'
+	healer: 'Heiler',
+	melee: 'Nahkampf',
+	ranged: 'Fernkampf'
 };
 
 /** Icône de chaque rôle (voir Glyph.svelte) : un rôle se lit toujours avec son icône et son libellé. */

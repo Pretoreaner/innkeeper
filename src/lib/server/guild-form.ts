@@ -23,8 +23,8 @@ export function imageExtension(type: string, data: Uint8Array) {
 
 // Images de la guilde : champ du formulaire → clé du profil, taille maximale.
 const IMAGES = {
-	logo: { maxBytes: 1024 * 1024, label: '1 Mo' },
-	banner: { maxBytes: 4 * 1024 * 1024, label: '4 Mo' }
+	logo: { maxBytes: 1024 * 1024, label: '1 MB' },
+	banner: { maxBytes: 4 * 1024 * 1024, label: '4 MB' }
 } as const;
 type ImageKind = keyof typeof IMAGES;
 
@@ -51,11 +51,11 @@ export function serveUpload(file: string | null | undefined) {
 async function readImage(form: FormData, kind: ImageKind) {
 	const file = form.get(kind);
 	if (!(file instanceof File) || file.size === 0) return { upload: null };
-	if (!IMAGE_TYPES[file.type]) return { error: 'Format accepté : PNG, JPEG ou WebP' };
-	if (file.size > IMAGES[kind].maxBytes) return { error: `Image trop lourde (${IMAGES[kind].label} maximum)` };
+	if (!IMAGE_TYPES[file.type]) return { error: 'Erlaubtes Format: PNG, JPEG oder WebP' };
+	if (file.size > IMAGES[kind].maxBytes) return { error: `Bild zu groß (maximal ${IMAGES[kind].label})` };
 	const data = Buffer.from(await file.arrayBuffer());
 	const ext = imageExtension(file.type, data);
-	if (!ext) return { error: 'Format accepté : PNG, JPEG ou WebP (le fichier n’est pas une image de ce type)' };
+	if (!ext) return { error: 'Erlaubtes Format: PNG, JPEG oder WebP (die Datei ist kein Bild dieses Typs)' };
 	return { upload: { data, ext } };
 }
 
@@ -78,7 +78,7 @@ export async function parseGuildForm(form: FormData, current: GuildProfile | nul
 			text: str('recruitmentText')
 		},
 		accentColor: str('accentColor') || DEFAULT_ACCENTS[faction] || DEFAULT_ACCENTS.both,
-		timezone: str('timezone') || 'Europe/Paris',
+		timezone: str('timezone') || 'Europe/Berlin',
 		discordInvite: str('discordInvite'),
 		publicStats: form.get('publicStats') === 'on',
 		bannerTitle: form.get('bannerTitle') === 'on',
@@ -96,7 +96,7 @@ export async function parseGuildForm(form: FormData, current: GuildProfile | nul
 
 	const result = guildSchema.safeParse(raw);
 	// Facultatif dans le profil enregistré (anciens profils), mais à choisir dans le formulaire.
-	if (!raw.serverType) errors.serverType = 'Choisis le type de serveur de la guilde';
+	if (!raw.serverType) errors.serverType = 'Wähle den Servertyp der Gilde';
 	if (!result.success) {
 		for (const issue of result.error.issues) errors[String(issue.path[0] ?? 'form')] ??= issue.message;
 	}

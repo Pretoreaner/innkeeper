@@ -5,35 +5,35 @@
 
 	let { data, form } = $props();
 	const cfg = $derived(data.config);
-	const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
-	const when = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+	const day = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 
 	type Person = (typeof data.former)[number];
 
 	function how(p: Person) {
-		if (p.leftBy === 'Battle.net') return p.leftForGuild ? `a rejoint la guilde « ${p.leftForGuild} » (vu par Battle.net)` : 'a quitté la guilde en jeu, sans nouvelle guilde (vu par Battle.net)';
-		return `départ noté par ${p.leftBy}`;
+		if (p.leftBy === 'Battle.net') return p.leftForGuild ? `ist der Gilde „${p.leftForGuild}“ beigetreten (laut Battle.net)` : 'hat die Gilde im Spiel verlassen, ohne neue Gilde (laut Battle.net)';
+		return `Austritt vermerkt von ${p.leftBy}`;
 	}
 </script>
 
-<h1>Anciens membres</h1>
+<h1>Ehemalige Mitglieder</h1>
 <p class="muted intro">
-	Un ancien membre n'a plus accès au site et n'apparaît plus dans le roster, les artisans, les rosters ni les statistiques. Ses fiches sont gardées : s'il revient,
-	« Réintégrer » les rend visibles (ses rôles Discord se rendent sur Discord). Un départ est repéré tout seul quand aucun de ses persos n'est plus dans la guilde en jeu
-	et que l'Armurerie en montre un dans une autre guilde ou sans guilde.
-	{#if data.demoteFormer}Le bot retire alors ses rôles de membre.{:else}Les rôles Discord ne sont pas touchés (réglable dans <a href="/admin/recrutement">Recrutement</a>).{/if}
-	{#if !data.announces}<br />Choisis le salon des annonces dans <a href="/admin/recrutement">Recrutement</a> pour que les officiers soient prévenus sur Discord.{/if}
+	Ein ehemaliges Mitglied hat keinen Zugriff mehr auf die Seite und erscheint nicht mehr im Roster, bei den Handwerkern, in den Rostern oder den Statistiken. Seine Einträge bleiben erhalten: Kommt es zurück,
+	macht „Wieder aufnehmen“ sie wieder sichtbar (die Discord-Rollen werden auf Discord zurückgegeben). Ein Austritt wird automatisch erkannt, wenn keiner seiner Charaktere mehr in der Gilde im Spiel ist
+	und das Arsenal einen in einer anderen Gilde oder ohne Gilde zeigt.
+	{#if data.demoteFormer}Der Bot entfernt dann seine Mitgliederrollen.{:else}Die Discord-Rollen werden nicht angetastet (einstellbar unter <a href="/admin/recrutement">Rekrutierung</a>).{/if}
+	{#if !data.announces}<br />Wähle den Ankündigungskanal unter <a href="/admin/recrutement">Rekrutierung</a>, damit die Offiziere auf Discord benachrichtigt werden.{/if}
 </p>
 
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
-{#if form?.left}<p class="notice ok">Départ de {form.left} enregistré.</p>{/if}
-{#if form?.reinstated}<p class="notice ok">{form.reinstated} est de nouveau membre sur le site. Pense à lui rendre ses rôles sur Discord.</p>{/if}
+{#if form?.left}<p class="notice ok">Austritt von {form.left} gespeichert.</p>{/if}
+{#if form?.reinstated}<p class="notice ok">{form.reinstated} ist wieder Mitglied auf der Seite. Denk daran, die Discord-Rollen zurückzugeben.</p>{/if}
 
 {#snippet chars(p: Person)}
 	{#if p.characters.length}
 		<ul class="chars">
 			{#each p.characters as c (c.id)}
-				<li><span class="dot" style:--c={classColor(cfg, c.class)}></span>{c.name}{c.surname ? ` ${c.surname}` : ''} <span class="muted">{className(cfg, c.class)} niv. {c.level}{c.isMain ? ' · main' : ''}</span></li>
+				<li><span class="dot" style:--c={classColor(cfg, c.class)}></span>{c.name}{c.surname ? ` ${c.surname}` : ''} <span class="muted">{className(cfg, c.class)} St. {c.level}{c.isMain ? ' · Main' : ''}</span></li>
 			{/each}
 		</ul>
 	{/if}
@@ -50,73 +50,73 @@
 {/snippet}
 
 {#if data.suspects.length}
-	<h2>Plus dans la guilde en jeu <span class="muted">({data.suspects.length})</span></h2>
+	<h2>Nicht mehr in der Gilde im Spiel <span class="muted">({data.suspects.length})</span></h2>
 	<p class="muted small intro">
-		Aucun de leurs persos n'est dans le registre de la guilde. Le départ se confirme tout seul si l'Armurerie montre un perso dans une autre guilde ; sinon (perso
-		renommé, introuvable, ou officier), c'est à vous de décider.
+		Keiner ihrer Charaktere steht im Gildenverzeichnis. Der Austritt bestätigt sich von selbst, wenn das Arsenal einen Charakter in einer anderen Gilde zeigt; andernfalls (Charakter
+		umbenannt, nicht auffindbar oder Offizier) entscheidet ihr.
 	</p>
 	<ul class="list">
 		{#each data.suspects as p (p.id)}
 			<li class="card person">
 				{@render who(p)}
-				<p class="muted small">Absent du registre depuis le {when.format(p.absentSince!)}{p.officer ? ' · officier : jamais confirmé automatiquement' : ''}</p>
+				<p class="muted small">Seit {when.format(p.absentSince!)} nicht im Verzeichnis{p.officer ? ' · Offizier: nie automatisch bestätigt' : ''}</p>
 				<form method="POST" action="?/leave" use:enhance={keepValues} class="row">
 					<input type="hidden" name="userId" value={p.id} />
-					<input name="comment" maxlength="500" placeholder="Pourquoi ? (facultatif)" aria-label="Raison du départ de {p.displayName}" />
-					<button class="secondary">Confirmer le départ</button>
+					<input name="comment" maxlength="500" placeholder="Warum? (optional)" aria-label="Grund des Austritts von {p.displayName}" />
+					<button class="secondary">Austritt bestätigen</button>
 				</form>
 			</li>
 		{/each}
 	</ul>
 {/if}
 
-<h2>Anciens membres <span class="muted">({data.former.length})</span></h2>
+<h2>Ehemalige Mitglieder <span class="muted">({data.former.length})</span></h2>
 {#if data.former.length}
 	<ul class="list">
 		{#each data.former as p (p.id)}
 			<li class="card person" class:unseen={!p.seen}>
 				<div class="head">
 					{@render who(p)}
-					{#if !p.seen}<span class="badge new">Nouveau</span>{/if}
+					{#if !p.seen}<span class="badge new">Neu</span>{/if}
 				</div>
-				<p class="small">Parti le {day.format(p.leftAt!)} : {how(p)}.</p>
-				{#if p.leftDiscord}<p class="muted small">Discord : {p.leftDiscord}</p>{/if}
+				<p class="small">Ausgetreten am {day.format(p.leftAt!)}: {how(p)}.</p>
+				{#if p.leftDiscord}<p class="muted small">Discord: {p.leftDiscord}</p>{/if}
 				<form method="POST" action="?/comment" use:enhance={keepValues} class="comment">
 					<input type="hidden" name="userId" value={p.id} />
-					<label class="small" for="comment-{p.id}">Commentaire des officiers</label>
+					<label class="small" for="comment-{p.id}">Kommentar der Offiziere</label>
 					<div class="row">
-						<input id="comment-{p.id}" name="comment" maxlength="500" value={p.leftComment ?? ''} placeholder="Pourquoi est-il parti ? (rejoint des amis, pause…)" />
-						<button class="secondary">Enregistrer</button>
+						<input id="comment-{p.id}" name="comment" maxlength="500" value={p.leftComment ?? ''} placeholder="Warum ist er gegangen? (zu Freunden gewechselt, Pause…)" />
+						<button class="secondary">Speichern</button>
 					</div>
 				</form>
 				<div class="row actions">
 					{#if !p.seen}
 						<form method="POST" action="?/seen" use:enhance>
 							<input type="hidden" name="userId" value={p.id} />
-							<button class="secondary small">Vu</button>
+							<button class="secondary small">Gesehen</button>
 						</form>
 					{/if}
 					<form method="POST" action="?/reinstate" use:enhance>
 						<input type="hidden" name="userId" value={p.id} />
-						<button class="secondary small">Réintégrer</button>
+						<button class="secondary small">Wieder aufnehmen</button>
 					</form>
 				</div>
 			</li>
 		{/each}
 	</ul>
 {:else}
-	<p class="muted">Aucun départ pour l'instant.</p>
+	<p class="muted">Noch keine Austritte.</p>
 {/if}
 
-<h2>Noter un départ</h2>
-<p class="muted small intro">Pour un membre parti sans que le jeu le montre encore (ou sans Battle.net).</p>
+<h2>Austritt vermerken</h2>
+<p class="muted small intro">Für ein Mitglied, das gegangen ist, ohne dass das Spiel es schon zeigt (oder ohne Battle.net).</p>
 <form method="POST" action="?/leave" use:enhance class="row manual">
-	<select name="userId" aria-label="Joueur" required>
-		<option value="">— Choisir un joueur —</option>
+	<select name="userId" aria-label="Spieler" required>
+		<option value="">— Spieler auswählen —</option>
 		{#each data.players as p (p.id)}<option value={p.id}>{p.displayName}</option>{/each}
 	</select>
-	<input name="comment" maxlength="500" placeholder="Pourquoi ? (facultatif)" aria-label="Raison du départ" />
-	<button class="secondary">Noter le départ</button>
+	<input name="comment" maxlength="500" placeholder="Warum? (optional)" aria-label="Grund des Austritts" />
+	<button class="secondary">Austritt vermerken</button>
 </form>
 
 <style>

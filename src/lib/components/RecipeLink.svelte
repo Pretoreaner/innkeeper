@@ -30,8 +30,8 @@
 		target="_blank"
 		rel="noopener"
 		data-wh-icon-added="true"
-		title="Voir {recipe.name} sur Wowhead"
-		aria-label="Voir {recipe.name} sur Wowhead"><Glyph name="external" size={13} /></a
+		title="{recipe.name} auf Wowhead ansehen"
+		aria-label="{recipe.name} auf Wowhead ansehen"><Glyph name="external" size={13} /></a
 	>
 {:else}
 	<a class="name" href={recipeUrl(recipe.id)} target="_blank" rel="noopener" data-wh-icon-added={icon ? 'true' : undefined}>{@render label()}</a>

@@ -26,7 +26,7 @@ function localsFor(profile: Profile): App.Locals {
 		case 'anonyme':
 			return base as unknown as App.Locals;
 		case 'candidat':
-			return { ...base, candidate: { id: CANDIDATE, displayName: 'Candidat', avatar: null } } as unknown as App.Locals;
+			return { ...base, candidate: { id: CANDIDATE, displayName: 'Bewerber', avatar: null } } as unknown as App.Locals;
 		case 'membre':
 			return { ...base, user: user(MEMBER, 'member') } as unknown as App.Locals;
 		case 'officier':
@@ -85,7 +85,7 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/commandes/nouvelle': { load: 'joueur', default: 'joueur' },
 	'/candidature': { load: { exempt: 'parcours candidat' }, withdraw: { exempt: 'parcours candidat' } },
 	'/charte': { load: { exempt: 'charte publique' } },
-	'/connexion': { load: { exempt: 'connexion Discord' }, default: { exempt: 'connexion Discord' } },
+	'/connexion': { load: { exempt: 'Discord-Verbindung' }, default: { exempt: 'Discord-Verbindung' } },
 	'/deconnexion': { default: { exempt: 'déconnexion' } },
 	'/installation': { load: { exempt: 'assistant, fermé une fois l’admin créé' }, default: { exempt: 'code d’installation à usage unique' } },
 	// Après l'installation, les chargements renvoient vers /admin/discord et /admin/guilde, elles-mêmes gardées.

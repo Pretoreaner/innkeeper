@@ -3,17 +3,17 @@
 	import OutingIcon from '$lib/components/OutingIcon.svelte';
 
 	let { data } = $props();
-	const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-FR', { ...options, timeZone: data.timezone });
+	const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('de-DE', { ...options, timeZone: data.timezone });
 	const dayNum = $derived(fmt({ day: 'numeric' }));
 	const weekday = $derived(fmt({ weekday: 'long' }));
 	const hour = $derived(fmt({ hour: '2-digit', minute: '2-digit' }));
 	const month = $derived(fmt({ month: 'long', year: 'numeric' }));
 	const all = $derived([...(data.official ?? []), ...(data.member ?? [])]);
 	const next = $derived(all.toSorted((a, b) => a.startTime - b.startTime)[0]);
-	const relative = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
+	const relative = new Intl.RelativeTimeFormat('de-DE', { numeric: 'auto' });
 	const fromNow = (t: number) => {
 		const days = Math.round((t * 1000 - Date.now()) / 86_400_000);
-		return days < 1 ? "aujourd'hui" : relative.format(days, 'day');
+		return days < 1 ? "heute" : relative.format(days, 'day');
 	};
 	// Regroupe par mois, dans l'ordre d'arrivée (déjà chronologique).
 	const byMonth = <T extends { startTime: number }>(events: T[]) => {
@@ -29,17 +29,17 @@
 
 <div class="page-head">
 	<div>
-		<h1>Sorties</h1>
-		{#if next}<p class="sub">Prochaine sortie {fromNow(next.startTime)}, à {hour.format(next.startTime * 1000)} : {next.title}.</p>{/if}
+		<h1>Termine</h1>
+		{#if next}<p class="sub">Nächster Termin {fromNow(next.startTime)}, um {hour.format(next.startTime * 1000)} Uhr: {next.title}.</p>{/if}
 	</div>
 	{#if data.canCreate}
-		<a class="button" href="/sorties/nouvelle"><Glyph name="plus" size={18} /> Nouvelle sortie</a>
+		<a class="button" href="/sorties/nouvelle"><Glyph name="plus" size={18} /> Neuer Termin</a>
 	{:else if data.canPropose}
-		<a class="button" href="/sorties/nouvelle"><Glyph name="plus" size={18} /> Proposer une sortie</a>
+		<a class="button" href="/sorties/nouvelle"><Glyph name="plus" size={18} /> Termin vorschlagen</a>
 	{/if}
 </div>
 
-{#if data.deleted}<p class="notice ok"><Glyph name="check" /> Sortie supprimée, sur le site comme sur Discord.</p>{/if}
+{#if data.deleted}<p class="notice ok"><Glyph name="check" /> Termin gelöscht, auf der Seite wie auf Discord.</p>{/if}
 {#if data.eventsError}<p class="notice warn"><Glyph name="warning" /> {data.eventsError}</p>{/if}
 
 {#snippet list(events: NonNullable<typeof data.official>, empty: string)}
@@ -59,11 +59,11 @@
 								<span class="serif title">{e.title}</span>
 								<span class="muted small">
 									<!-- Type connu pour les sorties créées depuis le site ; les autres viennent de Discord. -->
-									<strong class="type {e.type?.activity ?? 'other'}">{e.type?.label ?? 'Événement Discord'}</strong>
-									{[e.leaderName && `organisé par ${e.leaderName}`, e.channelName && `#${e.channelName}`].filter(Boolean).map((t) => ` · ${t}`).join('')}
+									<strong class="type {e.type?.activity ?? 'other'}">{e.type?.label ?? 'Discord-Event'}</strong>
+									{[e.leaderName && `organisiert von ${e.leaderName}`, e.channelName && `#${e.channelName}`].filter(Boolean).map((t) => ` · ${t}`).join('')}
 								</span>
 							</span>
-							{#if e.signUpCount !== null}<span class="count num">{e.signUpCount} inscrit{e.signUpCount > 1 ? 's' : ''}</span>{/if}
+							{#if e.signUpCount !== null}<span class="count num">{e.signUpCount} {e.signUpCount > 1 ? 'Anmeldungen' : 'Anmeldung'}</span>{/if}
 							<span class="go" aria-hidden="true"><Glyph name="chevron-right" /></span>
 						</a>
 					</li>
@@ -77,32 +77,32 @@
 
 {#if data.official}
 	<section class="group">
-		{#if data.member}<h2>Sorties officielles</h2>{/if}
-		{@render list(data.official, data.source === 'bot' ? "Aucune sortie à venir pour l'instant. Les sorties Raid-Helper postées dans les salons du serveur apparaissent ici." : "Aucune sortie à venir pour l'instant.")}
+		{#if data.member}<h2>Offizielle Termine</h2>{/if}
+		{@render list(data.official, data.source === 'bot' ? "Zurzeit keine anstehenden Termine. Raid-Helper-Termine, die in den Kanälen des Servers gepostet werden, erscheinen hier." : "Zurzeit keine anstehenden Termine.")}
 	</section>
 {/if}
 
 {#if data.member}
 	<section class="group">
 		<div class="section-head">
-			<h2>Sorties des membres</h2>
-			{#if data.canPropose && data.canCreate}<a class="button secondary small" href="/sorties/nouvelle">Proposer une sortie</a>{/if}
+			<h2>Mitglieder-Termine</h2>
+			{#if data.canPropose && data.canCreate}<a class="button secondary small" href="/sorties/nouvelle">Termin vorschlagen</a>{/if}
 		</div>
-		{@render list(data.member, 'Aucune sortie proposée pour l’instant : lance la première ! Donjon, quêtes, farm… tout le monde peut proposer.')}
+		{@render list(data.member, 'Noch keine Termine vorgeschlagen: Starte den ersten! Dungeon, Quests, Farmen… Jeder darf vorschlagen.')}
 	</section>
 {/if}
 
 <details class="lookup" open={!data.official || data.invalid}>
-	<summary class="muted">Retrouver un événement par son ID ou son lien</summary>
+	<summary class="muted">Ein Event über seine ID oder seinen Link finden</summary>
 	<form method="GET" class="lookup-form">
 		<div class="row">
-			<input id="evenement" name="evenement" required placeholder="123456789012345678" aria-label="ID ou lien de l'événement" />
-			<button class="secondary">Voir la composition</button>
+			<input id="evenement" name="evenement" required placeholder="123456789012345678" aria-label="ID oder Link des Events" />
+			<button class="secondary">Aufstellung ansehen</button>
 		</div>
-		{#if data.invalid}<p class="error">Aucun identifiant d'événement trouvé dans ce texte.</p>{/if}
+		{#if data.invalid}<p class="error">In diesem Text wurde keine Event-ID gefunden.</p>{/if}
 		<p class="muted small">
-			Dans Discord (mode développeur activé) : clic droit sur le message Raid-Helper → Copier l'identifiant du
-			message. Un lien vers le message ou vers raid-helper.dev fonctionne aussi.
+			In Discord (Entwicklermodus aktiviert): Rechtsklick auf die Raid-Helper-Nachricht → Nachrichten-ID
+			kopieren. Ein Link zur Nachricht oder zu raid-helper.dev funktioniert auch.
 		</p>
 	</form>
 </details>

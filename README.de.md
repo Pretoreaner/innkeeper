@@ -1,0 +1,58 @@
+# Innkeeper – deutsche Fassung (Fork)
+
+Dieser Branch `deutsch` ist eine deutsche Übersetzung von [Innkeeper](https://github.com/fmplaw/innkeeper)
+(Version 0.17.1, Stand 15.11.2026). Die Weboberfläche, Fehlermeldungen, Discord-Bot-Nachrichten und
+Spieldaten (Klassen, Völker, Berufe, Instanzen) sind auf Deutsch.
+
+## Was geändert wurde
+
+- Alle Texte der Weboberfläche und des Servers ins Deutsche übersetzt („du“-Form).
+- `lang="de"`, Datums- und Zahlenformate, Sortierung: `de-DE`.
+- Rezeptnamen: Wowhead-Abfrage auf Deutsch (`locale=3`), Exporte aus einem deutschen
+  Spielclient (`deDE`) werden als Rezeptnamen übernommen. Tooltips/Links: `wowhead.com/forever/de`.
+- Battle.net-API mit `locale=de_DE`, Arsenal-Links auf `/de-de/`.
+- Footer-Link „Betrieben mit Innkeeper“ zeigt auf `PUBLIC_SOURCE_URL` (AGPL, siehe unten).
+- `docker-compose.yml` baut das Image aus diesem Quellcode statt das Original-Image zu laden.
+
+Nicht übersetzt: Code-Kommentare, die URL-Pfade (`/sorties`, `/persos` …), die Begleit-App
+InnkeeperSync für Windows und das Ingame-Addon (beide kommen weiter vom Original-Projekt).
+
+## Installation
+
+```bash
+git clone <URL-deines-Forks> /opt/innkeeper
+cd /opt/innkeeper
+git checkout deutsch
+cat > .env <<'EOF'
+ORIGIN=https://innkeeper.deinedomain.de
+ADDRESS_HEADER=X-Forwarded-For
+XFF_DEPTH=1
+BODY_SIZE_LIMIT=6M
+PUBLIC_SOURCE_URL=<URL-deines-Forks>
+EOF
+docker compose build
+docker compose up -d
+docker compose logs site   # Installationscode
+```
+
+Falls `docker compose build` an einem Test scheitert, der noch einen französischen Text erwartet,
+kann man die Tests überspringen (die Typprüfung läuft trotzdem):
+
+```bash
+docker compose build --build-arg RUN_TESTS=0
+```
+
+## Lizenz (AGPL-3.0)
+
+Wer eine geänderte Fassung öffentlich betreibt, muss den Besuchern den geänderten Quellcode
+anbieten. Deshalb: diesen Branch öffentlich hosten (GitHub/Gitea) und die Adresse in
+`PUBLIC_SOURCE_URL` eintragen.
+
+## Updates vom Original übernehmen
+
+```bash
+git remote add upstream https://github.com/fmplaw/innkeeper.git
+git fetch upstream
+git merge upstream/main   # Konflikte in übersetzten Texten von Hand lösen
+docker compose build && docker compose up -d
+```

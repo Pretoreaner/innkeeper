@@ -6,108 +6,108 @@
 	const s = $derived(data.settings);
 </script>
 
-<h1>Recrutement</h1>
+<h1>Rekrutierung</h1>
 <p class="muted intro">
-	L'ouverture du recrutement et les classes recherchées se règlent dans <a href="/admin/guilde">Guilde</a>. Ici : ce
-	que fait le bot quand une candidature arrive ou est acceptée, et les questions posées aux candidats.
+	Die Öffnung der Rekrutierung und die gesuchten Klassen stellst du ein unter <a href="/admin/guilde">Gilde</a>. Hier: was
+	der Bot tut, wenn eine Bewerbung eingeht oder angenommen wird, und die Fragen an die Bewerber.
 </p>
 
-{#if form?.saved}<p class="notice ok">Réglages enregistrés.</p>{/if}
-{#if form?.tested}<p class="notice ok">Message de test envoyé : vérifie le salon sur Discord.</p>{/if}
+{#if form?.saved}<p class="notice ok">Einstellungen gespeichert.</p>{/if}
+{#if form?.tested}<p class="notice ok">Testnachricht gesendet: Prüfe den Kanal auf Discord.</p>{/if}
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 {#if !data.botReady}
-	<p class="notice warn">Le bot n'est pas encore configuré (Admin → Connexion Discord) : les salons ne peuvent pas être listés.</p>
+	<p class="notice warn">Der Bot ist noch nicht eingerichtet (Admin → Discord-Verbindung): Die Kanäle können nicht aufgelistet werden.</p>
 {:else if data.channelsError}
 	<p class="notice warn">{data.channelsError}</p>
 {/if}
 
 <form method="POST" action="?/save" use:enhance={keepValues} class="card form">
 	<fieldset>
-		<legend>Arrivée d'une recrue acceptée</legend>
+		<legend>Ankunft eines angenommenen Bewerbers</legend>
 		<div class="grid">
 			<div>
-				<label for="arrivalRoleId">Rôle donné par le bot</label>
+				<label for="arrivalRoleId">Vom Bot vergebene Rolle</label>
 				<select id="arrivalRoleId" name="arrivalRoleId" value={s.arrivalRoleId ?? ''}>
-					<option value="">— Choisir —</option>
+					<option value="">— Auswählen —</option>
 					{#each data.roles as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
 				</select>
-				<p class="hint muted">Le rôle du bot doit être placé au-dessus de ce rôle sur Discord.</p>
+				<p class="hint muted">Die Bot-Rolle muss auf Discord über dieser Rolle stehen.</p>
 			</div>
 			<div>
-				<label for="inviteChannelId">Salon d'arrivée des invitations</label>
+				<label for="inviteChannelId">Kanal für Einladungen</label>
 				<select id="inviteChannelId" name="inviteChannelId" value={s.inviteChannelId ?? ''}>
-					<option value="">— Choisir —</option>
+					<option value="">— Auswählen —</option>
 					{#each data.channels as ch (ch.id)}<option value={ch.id}># {ch.name}</option>{/each}
-					{#if s.inviteChannelId && !data.channels.some((ch) => ch.id === s.inviteChannelId)}<option value={s.inviteChannelId}>Salon {s.inviteChannelId}</option>{/if}
+					{#if s.inviteChannelId && !data.channels.some((ch) => ch.id === s.inviteChannelId)}<option value={s.inviteChannelId}>Kanal {s.inviteChannelId}</option>{/if}
 				</select>
-				<p class="hint muted">Pour un candidat accepté qui n'est pas encore sur le serveur.</p>
+				<p class="hint muted">Für einen angenommenen Bewerber, der noch nicht auf dem Server ist.</p>
 			</div>
 		</div>
 	</fieldset>
 
 	<fieldset>
-		<legend>Annonces aux officiers</legend>
+		<legend>Meldungen an die Offiziere</legend>
 		<div class="grid">
 			<div>
-				<label for="notifyChannelId">Salon des annonces</label>
+				<label for="notifyChannelId">Ankündigungskanal</label>
 				<select id="notifyChannelId" name="notifyChannelId" value={s.notifyChannelId ?? ''}>
-					<option value="">— Aucune annonce —</option>
+					<option value="">— Keine Meldungen —</option>
 					{#each data.channels as ch (ch.id)}<option value={ch.id}># {ch.name}</option>{/each}
-					{#if s.notifyChannelId && !data.channels.some((ch) => ch.id === s.notifyChannelId)}<option value={s.notifyChannelId}>Salon {s.notifyChannelId}</option>{/if}
+					{#if s.notifyChannelId && !data.channels.some((ch) => ch.id === s.notifyChannelId)}<option value={s.notifyChannelId}>Kanal {s.notifyChannelId}</option>{/if}
 				</select>
-				<p class="hint muted">Salon privé : autorise le bot à y voir, écrire et intégrer des liens.</p>
+				<p class="hint muted">Privater Kanal: Erlaube dem Bot, ihn zu sehen, dort zu schreiben und Links einzubetten.</p>
 			</div>
 			<div>
-				<label for="mentionRoleId">Rôle à mentionner</label>
+				<label for="mentionRoleId">Zu erwähnende Rolle</label>
 				<select id="mentionRoleId" name="mentionRoleId" value={s.mentionRoleId ?? ''}>
-					<option value="">— Personne —</option>
+					<option value="">— Niemand —</option>
 					{#each data.roles as r (r.id)}<option value={r.id}>@{r.name}</option>{/each}
 				</select>
 			</div>
 		</div>
-		<div class="row"><button class="secondary" formaction="?/test" formnovalidate>Envoyer un message de test</button></div>
+		<div class="row"><button class="secondary" formaction="?/test" formnovalidate>Testnachricht senden</button></div>
 	</fieldset>
 
 	<fieldset>
-		<legend>Départ d'un membre</legend>
+		<legend>Austritt eines Mitglieds</legend>
 		<p class="hint muted intro">
-			Quand un membre quitte la guilde en jeu (vu par la synchronisation Battle.net) ou qu'un officier note son départ, il n'a plus accès au site et
-			disparaît du roster. Les officiers sont prévenus dans le salon des annonces ; ils le retrouvent dans <a href="/admin/anciens">Anciens membres</a>.
+			Wenn ein Mitglied die Gilde im Spiel verlässt (laut Battle.net-Synchronisierung) oder ein Offizier seinen Austritt vermerkt, hat es keinen Zugriff mehr auf die Seite und
+			verschwindet aus dem Roster. Die Offiziere werden im Ankündigungskanal benachrichtigt; sie finden es wieder unter <a href="/admin/anciens">Ehemalige Mitglieder</a>.
 		</p>
-		<label class="check"><input type="checkbox" name="demoteFormer" checked={s.demoteFormer} /> Le bot retire ses rôles de membre sur Discord</label>
+		<label class="check"><input type="checkbox" name="demoteFormer" checked={s.demoteFormer} /> Der Bot entfernt seine Mitgliederrollen auf Discord</label>
 		<div class="grid">
 			<div>
-				<label for="formerRoleId">Rôle donné à la place (facultatif)</label>
+				<label for="formerRoleId">Stattdessen vergebene Rolle (optional)</label>
 				<select id="formerRoleId" name="formerRoleId" value={s.formerRoleId ?? ''}>
-					<option value="">— Aucun —</option>
+					<option value="">— Keine —</option>
 					{#each data.roles as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
 				</select>
-				<p class="hint muted">Par exemple le rôle des invités, pour qu'il reste sur le serveur. Le rôle du bot doit être placé au-dessus des rôles de membre sur Discord.</p>
+				<p class="hint muted">Zum Beispiel die Gastrolle, damit es auf dem Server bleibt. Die Bot-Rolle muss auf Discord über den Mitgliederrollen stehen.</p>
 			</div>
 		</div>
 	</fieldset>
 
 	<fieldset>
-		<legend>Candidatures</legend>
+		<legend>Bewerbungen</legend>
 		<div>
-			<label for="questions">Questions posées aux candidats (une par ligne)</label>
+			<label for="questions">Fragen an die Bewerber (eine pro Zeile)</label>
 			<textarea id="questions" name="questions" rows="6">{s.questions.join('\n')}</textarea>
-			<p class="hint muted">Modèle de départ : {data.defaultQuestions.join(' · ')}</p>
+			<p class="hint muted">Startvorlage: {data.defaultQuestions.join(' · ')}</p>
 		</div>
 		<div class="grid">
 			<div>
-				<label for="reapplyDays">Délai avant de repostuler après un refus (jours)</label>
+				<label for="reapplyDays">Wartezeit bis zur erneuten Bewerbung nach einer Ablehnung (Tage)</label>
 				<input id="reapplyDays" name="reapplyDays" type="number" min="0" max="365" value={s.reapplyDays} />
 			</div>
 			<div>
-				<label for="reviewDays">Revue de progression des nouveaux membres après (jours)</label>
+				<label for="reviewDays">Fortschrittsprüfung neuer Mitglieder nach (Tagen)</label>
 				<input id="reviewDays" name="reviewDays" type="number" min="7" max="730" value={s.reviewDays} />
-				<p class="hint muted">Voir <a href="/admin/progression">Progression</a>. 90 jours = environ 3 mois.</p>
+				<p class="hint muted">Siehe <a href="/admin/progression">Fortschritt</a>. 90 Tage = etwa 3 Monate.</p>
 			</div>
 		</div>
 	</fieldset>
 
-	<div class="row"><button>Enregistrer</button></div>
+	<div class="row"><button>Speichern</button></div>
 </form>
 
 <style>

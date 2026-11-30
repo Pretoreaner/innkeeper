@@ -15,7 +15,7 @@ export function requireViewer(locals: App.Locals) {
 export function requireOfficer(locals: App.Locals) {
 	if (locals.admin) return;
 	const user = requireUser(locals);
-	if (user.permission !== 'officer') error(403, 'Réservé aux officiers');
+	if (user.permission !== 'officer') error(403, 'Nur für Offiziere');
 }
 
 /** Admin de l'instance : l'admin local, ou un compte Discord qu'il a désigné comme admin. */

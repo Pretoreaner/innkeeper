@@ -5,31 +5,31 @@
 
 	let { data, form } = $props();
 	const cfg = $derived(data.config);
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 	const isoDate = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 
 	function seniority(days: number) {
-		if (days < 31) return `${days} jour${days > 1 ? 's' : ''}`;
+		if (days < 31) return `${days} ${days === 1 ? 'Tag' : 'Tage'}`;
 		const months = Math.floor(days / 30.44);
-		return `${months} mois`;
+		return `${months} ${months === 1 ? 'Monat' : 'Monate'}`;
 	}
 
 	const due = $derived(data.newcomers.filter((n) => n.due));
 	const others = $derived(data.newcomers.filter((n) => !n.due));
 </script>
 
-<h1>Progression</h1>
+<h1>Fortschritt</h1>
 
 {#if !data.arrivalRole}
 	<p class="notice warn">
-		Choisis d'abord le rôle d'arrivée des recrues dans <a href="/admin/recrutement">Recrutement</a> : c'est lui qui
-		désigne les nouveaux membres à suivre.
+		Wähle zuerst die Ankunftsrolle der Neulinge unter <a href="/admin/recrutement">Rekrutierung</a>: Sie bestimmt,
+		welche neuen Mitglieder begleitet werden.
 	</p>
 {:else}
 	<p class="muted intro">
-		Membres portant le rôle <strong>{data.arrivalRole}</strong>, du plus ancien au plus récent. Au-delà de
-		{data.reviewDays} jours (réglable dans <a href="/admin/recrutement">Recrutement</a>), ils sont signalés pour
-		qu'un officier décide d'une promotion. La promotion se fait sur Discord ; « Revu » repousse le rappel de 30 jours.
+		Mitglieder mit der Rolle <strong>{data.arrivalRole}</strong>, vom ältesten zum neuesten. Nach
+		{data.reviewDays} Tagen (einstellbar unter <a href="/admin/recrutement">Rekrutierung</a>) werden sie markiert, damit
+		ein Offizier über eine Beförderung entscheidet. Die Beförderung erfolgt auf Discord; „Geprüft“ verschiebt die Erinnerung um 30 Tage.
 	</p>
 	{#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 
@@ -42,48 +42,48 @@
 					{#if n.main}
 						<span class="muted">
 							· <span class="cls"><span class="dot" style:--c={classColor(cfg, n.main.class)}></span>{n.main.name}</span>
-							{className(cfg, n.main.class)} niv. {n.main.level}
+							{className(cfg, n.main.class)} St. {n.main.level}
 						</span>
 					{/if}
 					<div class="muted small">
-						Arrivé le {dateFormat.format(n.arrival)}{n.arrivalKnown ? '' : ' (première connexion au site, approximatif)'}
+						Beigetreten am {dateFormat.format(n.arrival)}{n.arrivalKnown ? '' : ' (erste Anmeldung auf der Seite, ungefähr)'}
 						· {seniority(n.days)}
 					</div>
 					{#if n.reviewedAt}
 						<div class="muted small">
-							Revu le {dateFormat.format(n.reviewedAt)}{n.reviewNote ? ` : « ${n.reviewNote} »` : ''}
+							Geprüft am {dateFormat.format(n.reviewedAt)}{n.reviewNote ? `: „${n.reviewNote}“` : ''}
 						</div>
 					{/if}
 				</div>
-				{#if n.due}<span class="badge due-badge">À revoir</span>{/if}
+				{#if n.due}<span class="badge due-badge">Zu prüfen</span>{/if}
 			</div>
 			<div class="actions">
 				<form method="POST" action="?/review" use:enhance={keepValues} class="row">
 					<input type="hidden" name="userId" value={n.id} />
-					<input name="note" maxlength="300" placeholder="Note (facultatif)" aria-label="Note de revue pour {n.name}" />
-					<button class="secondary">Revu, on garde le rôle</button>
+					<input name="note" maxlength="300" placeholder="Notiz (optional)" aria-label="Prüfnotiz für {n.name}" />
+					<button class="secondary">Geprüft, Rolle bleibt</button>
 				</form>
 				<form method="POST" action="?/joined" use:enhance={keepValues} class="row">
 					<input type="hidden" name="userId" value={n.id} />
-					<input type="date" name="date" value={isoDate(n.arrival)} aria-label="Date d'arrivée de {n.name}" />
-					<button class="secondary">Corriger l'arrivée</button>
+					<input type="date" name="date" value={isoDate(n.arrival)} aria-label="Beitrittsdatum von {n.name}" />
+					<button class="secondary">Beitritt korrigieren</button>
 				</form>
 			</div>
 		</li>
 	{/snippet}
 
-	<h2>À revoir <span class="muted">({due.length})</span></h2>
+	<h2>Zu prüfen <span class="muted">({due.length})</span></h2>
 	{#if due.length}
 		<ul class="list">{#each due as n (n.id)}{@render member(n)}{/each}</ul>
 	{:else}
-		<p class="muted">Personne pour l'instant.</p>
+		<p class="muted">Zurzeit niemand.</p>
 	{/if}
 
-	<h2>Autres nouveaux membres <span class="muted">({others.length})</span></h2>
+	<h2>Weitere neue Mitglieder <span class="muted">({others.length})</span></h2>
 	{#if others.length}
 		<ul class="list">{#each others as n (n.id)}{@render member(n)}{/each}</ul>
 	{:else}
-		<p class="muted">Aucun.</p>
+		<p class="muted">Keine.</p>
 	{/if}
 {/if}
 

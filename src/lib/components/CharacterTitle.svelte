@@ -27,7 +27,7 @@
 	<ClassEmblem {cfg} classId={c.class} role={c.role} size={big ? 56 : 44} />
 	<div class="id">
 		<h2><span class="name class-ink" style:--c={classColor(cfg, c.class)}>{c.name}</span>{#if c.surname}{' '}<span class="surname">{c.surname}</span>{/if}<ArmoryLink href={armoryHref} name={c.name} /></h2>
-		<span class="meta">Niv. {c.level}{#if c.race}{' '}{raceName(cfg, c.race)}{/if} {className(cfg, c.class)} · {specRole(cfg, c.class, c.spec, c.role)}</span>
+		<span class="meta">St. {c.level}{#if c.race}{' '}{raceName(cfg, c.race)}{/if} {className(cfg, c.class)} · {specRole(cfg, c.class, c.spec, c.role)}</span>
 	</div>
 	{#if children}<div class="extra">{@render children()}</div>{/if}
 </div>

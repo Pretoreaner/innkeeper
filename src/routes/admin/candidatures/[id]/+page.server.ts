@@ -27,7 +27,7 @@ function candidateOf(app: Application) {
 function loadApplication(locals: App.Locals, rawId: string) {
 	requireOfficer(locals);
 	const app = getApplication(Number(rawId));
-	if (!app) error(404, 'Candidature introuvable');
+	if (!app) error(404, 'Bewerbung nicht gefunden');
 	return { app, voter: voterOf(locals)! };
 }
 
@@ -70,11 +70,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 export const actions: Actions = {
 	vote: async ({ locals, params, request }) => {
 		const { app, voter } = loadApplication(locals, params.id);
-		if (app.status !== 'pending') return fail(400, { error: 'La décision est déjà prise.' });
+		if (app.status !== 'pending') return fail(400, { error: 'Die Entscheidung ist bereits gefallen.' });
 		const form = await request.formData();
 		const value = Number(form.get('value')) === -1 ? -1 : 1;
 		const comment = String(form.get('comment') ?? '').trim().slice(0, 1000) || null;
-		if (value === -1 && !comment) return fail(400, { error: 'Explique ton avis défavorable en quelques mots.' });
+		if (value === -1 && !comment) return fail(400, { error: 'Erkläre deine ablehnende Meinung in wenigen Worten.' });
 		vote(app, voter, value, comment);
 		audit(locals, 'application.vote', target(app), { avis: value > 0 ? '+1' : '−1', commentaire: comment ?? undefined });
 	},
@@ -84,22 +84,22 @@ export const actions: Actions = {
 	},
 	accept: async ({ locals, params, request }) => {
 		const { app, voter } = loadApplication(locals, params.id);
-		if (app.status !== 'pending') return fail(400, { error: 'La décision est déjà prise.' });
+		if (app.status !== 'pending') return fail(400, { error: 'Die Entscheidung ist bereits gefallen.' });
 		const form = await request.formData();
 		const down = votesFor(app.id).filter((v) => v.value < 0).length;
 		if (down > 0 && form.get('confirm') !== 'on')
-			return fail(400, { error: 'Il y a des avis défavorables : coche la case de confirmation pour accepter quand même.' });
+			return fail(400, { error: 'Es gibt ablehnende Stimmen: Setze den Bestätigungshaken, um trotzdem anzunehmen.' });
 		const message = String(form.get('message') ?? '').trim().slice(0, 1000) || null;
 		const accepted = await acceptApplication(app, voter, message);
-		if (!accepted) return fail(400, { error: 'La décision est déjà prise.' });
+		if (!accepted) return fail(400, { error: 'Die Entscheidung ist bereits gefallen.' });
 		audit(locals, 'application.accept', target(app), { avisDefavorables: down || undefined, message: message ?? undefined });
 		return { decided: 'accepted', arrivalError: accepted.arrivalError };
 	},
 	refuse: async ({ locals, params, request }) => {
 		const { app, voter } = loadApplication(locals, params.id);
-		if (app.status !== 'pending') return fail(400, { error: 'La décision est déjà prise.' });
+		if (app.status !== 'pending') return fail(400, { error: 'Die Entscheidung ist bereits gefallen.' });
 		const message = String((await request.formData()).get('message') ?? '').trim().slice(0, 1000) || null;
-		if (!refuseApplication(app, voter, message)) return fail(400, { error: 'La décision est déjà prise.' });
+		if (!refuseApplication(app, voter, message)) return fail(400, { error: 'Die Entscheidung ist bereits gefallen.' });
 		audit(locals, 'application.refuse', target(app), { message: message ?? undefined });
 		return { decided: 'refused' };
 	},

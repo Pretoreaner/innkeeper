@@ -1,7 +1,11 @@
 services:
   site:
-    # Version publiée ; pour construire depuis les sources, remplace par `build: .`
-    image: ghcr.io/fmplaw/innkeeper:0.17.1
+    # Deutscher Fork: wird aus dem Quellcode gebaut (docker compose build).
+    build:
+      context: .
+      args:
+        RUN_TESTS: "1"
+    image: innkeeper-de:0.17.1-de
     env_file: .env
     ports:
       # Joignable seulement depuis cette machine, par le reverse proxy HTTPS : Docker passe

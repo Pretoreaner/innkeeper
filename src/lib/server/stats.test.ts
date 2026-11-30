@@ -12,7 +12,7 @@ horde();
 setGuild({ ...getGuild()!, recruitment: { open: true, classes: ['priest'], roles: ['healer'], text: '' } });
 setAccess({ mode: 'mapped-roles' });
 recordSeenRoles([MEMBRE]);
-updateRole(MEMBRE, { label: 'Membre', permission: 'member' });
+updateRole(MEMBRE, { label: 'Mitglied', permission: 'member' });
 
 createUser('actif', [MEMBRE], { lastLogin: daysAgo(1) });
 createUser('mois', [MEMBRE], { lastLogin: daysAgo(12) });
@@ -21,7 +21,7 @@ createUser('absent', [MEMBRE], { lastLogin: daysAgo(45) });
 createUser('parti', [], { lastLogin: daysAgo(2) });
 
 const add = (values: Partial<typeof schema.characters.$inferInsert> & { userId: string; name: string; class: string; role: 'tank' | 'healer' | 'melee' | 'ranged' }) =>
-	db().insert(schema.characters).values({ race: 'orc', surname: 'Nom', level: 1, ...values }).run();
+	db().insert(schema.characters).values({ race: 'orc', surname: 'Name', level: 1, ...values }).run();
 
 add({ userId: 'actif', name: 'Thrall', class: 'shaman', spec: 'restoration', role: 'healer', role2: 'ranged', isMain: true, level: 60, pve: 'competitive', professions: [{ id: 'alchemy', level: 280 }, { id: 'herbalism', level: 300 }] });
 add({ userId: 'actif', name: 'Rexxar', class: 'hunter', role: 'ranged', level: 30, professions: [{ id: 'alchemy', level: 120 }] });
@@ -70,7 +70,7 @@ describe('statistiques des officiers', () => {
 		expect(s.activity).toMatchObject({ week: 1, month: 1, older: 1, seenInGame: null });
 		expect(s.activity.inactive.map((u) => u.id)).toEqual(['absent']);
 		expect(s.incomplete).toEqual([
-			{ id: 'absent', displayName: 'Joueur absent', missing: ['nom de famille', 'spé du main', 'métiers du main', 'intérêts du main'] }
+			{ id: 'absent', displayName: 'Joueur absent', missing: ['Nachname', 'Spezialisierung des Mains', 'Berufe des Mains', 'Interessen des Mains'] }
 		]);
 	});
 });

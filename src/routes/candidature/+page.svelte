@@ -9,29 +9,29 @@
 	const cfg = $derived(data.config);
 	const app = $derived(data.app);
 	const c = $derived(app.character);
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 
 	const STATUS = {
-		pending: { label: 'En cours d’examen', text: 'Les officiers étudient ta candidature. La réponse s’affichera sur cette page ; si tu es déjà sur notre serveur Discord, le bot te la donnera aussi par message privé.' },
-		accepted: { label: 'Acceptée', text: 'Bienvenue dans la guilde !' },
-		refused: { label: 'Non retenue', text: 'Ta candidature n’a pas été retenue cette fois-ci.' },
-		withdrawn: { label: 'Retirée', text: 'Tu as retiré ta candidature.' }
+		pending: { label: 'Wird geprüft', text: 'Die Offiziere prüfen deine Bewerbung. Die Antwort erscheint auf dieser Seite; wenn du schon auf unserem Discord-Server bist, schickt der Bot sie dir auch per Privatnachricht.' },
+		accepted: { label: 'Angenommen', text: 'Willkommen in der Gilde!' },
+		refused: { label: 'Nicht angenommen', text: 'Deine Bewerbung wurde diesmal nicht angenommen.' },
+		withdrawn: { label: 'Zurückgezogen', text: 'Du hast deine Bewerbung zurückgezogen.' }
 	} as const;
 
 	// Étapes de la candidature : où on en est, d'un coup d'œil.
 	const steps = $derived.by(() => {
 		const decided = app.status === 'accepted' || app.status === 'refused';
 		const list = [
-			{ label: 'Déposée', detail: dateFormat.format(app.createdAt), done: true, current: false },
-			{ label: 'Examen par les officiers', detail: '', done: decided, current: app.status === 'pending' },
-			{ label: app.status === 'refused' ? 'Non retenue' : 'Décision', detail: '', done: decided, current: false }
+			{ label: 'Eingereicht', detail: dateFormat.format(app.createdAt), done: true, current: false },
+			{ label: 'Prüfung durch die Offiziere', detail: '', done: decided, current: app.status === 'pending' },
+			{ label: app.status === 'refused' ? 'Nicht angenommen' : 'Entscheidung', detail: '', done: decided, current: false }
 		];
-		if (app.status !== 'refused') list.push({ label: 'Arrivée sur le Discord', detail: '', done: Boolean(app.roleAssigned), current: app.status === 'accepted' && !app.roleAssigned });
+		if (app.status !== 'refused') list.push({ label: 'Beitritt zum Discord', detail: '', done: Boolean(app.roleAssigned), current: app.status === 'accepted' && !app.roleAssigned });
 		return list;
 	});
 </script>
 
-<div class="page-head"><h1>Ma candidature</h1></div>
+<div class="page-head"><h1>Meine Bewerbung</h1></div>
 
 {#if app.status !== 'withdrawn'}
 	<ol class="steps">
@@ -47,7 +47,7 @@
 <section class="card status {app.status}">
 	<div class="row head">
 		<span class="pill">{STATUS[app.status].label}</span>
-		<span class="muted small">Déposée le {dateFormat.format(app.createdAt)}</span>
+		<span class="muted small">Eingereicht am {dateFormat.format(app.createdAt)}</span>
 	</div>
 	<p>{STATUS[app.status].text}</p>
 	{#if app.decisionMessage}
@@ -56,26 +56,26 @@
 
 	{#if app.status === 'accepted'}
 		{#if app.roleAssigned}
-			<p>Tu as reçu ton rôle sur le Discord. <a class="button" href="/persos">Accéder à mon espace</a></p>
+			<p>Du hast deine Rolle auf dem Discord erhalten. <a class="button" href="/persos">Zu meinem Bereich</a></p>
 		{:else if data.canJoin}
-			<p>Il te reste à rejoindre notre serveur Discord : autorise-nous sur Discord et tu y entres directement, avec ton rôle.</p>
+			<p>Jetzt musst du nur noch unserem Discord-Server beitreten: Autorisiere uns auf Discord, und du kommst direkt mit deiner Rolle hinein.</p>
 			{#if data.joinError}<p class="error">{data.joinError}</p>{/if}
-			<p class="row"><a class="button" href="/candidature/rejoindre" data-sveltekit-reload>Rejoindre le serveur Discord</a></p>
+			<p class="row"><a class="button" href="/candidature/rejoindre" data-sveltekit-reload>Dem Discord-Server beitreten</a></p>
 			{#if app.inviteUrl}
 				<p class="muted small">
-					Ça ne fonctionne pas ? <a href={app.inviteUrl} target="_blank" rel="noopener">Lien d'invitation classique</a>
-					(personnel, valable 7 jours), puis <a href="/candidature" data-sveltekit-reload>reviens sur cette page</a>.
+					Klappt nicht? <a href={app.inviteUrl} target="_blank" rel="noopener">Normaler Einladungslink</a>
+					(persönlich, 7 Tage gültig), dann <a href="/candidature" data-sveltekit-reload>komm auf diese Seite zurück</a>.
 				</p>
 			{/if}
 		{:else if app.inviteUrl}
-			<p>Il te reste à rejoindre notre serveur Discord. Une fois dessus, reviens sur cette page : ton rôle te sera attribué automatiquement.</p>
+			<p>Jetzt musst du nur noch unserem Discord-Server beitreten. Danach komm auf diese Seite zurück: Deine Rolle wird automatisch vergeben.</p>
 			<p class="row">
-				<a class="button" href={app.inviteUrl} target="_blank" rel="noopener">Rejoindre le serveur Discord</a>
-				<a class="button secondary" href="/candidature" data-sveltekit-reload>J'ai rejoint le serveur</a>
+				<a class="button" href={app.inviteUrl} target="_blank" rel="noopener">Dem Discord-Server beitreten</a>
+				<a class="button secondary" href="/candidature" data-sveltekit-reload>Ich bin dem Server beigetreten</a>
 			</p>
-			<p class="muted small">Lien personnel, valable 7 jours et utilisable une seule fois.</p>
+			<p class="muted small">Persönlicher Link, 7 Tage gültig und nur einmal nutzbar.</p>
 		{/if}
-		{#if data.arrivalError}<p class="muted small">Ton arrivée n'est pas encore finalisée, un officier va s'en occuper.</p>{/if}
+		{#if data.arrivalError}<p class="muted small">Dein Beitritt ist noch nicht abgeschlossen, ein Offizier kümmert sich darum.</p>{/if}
 	{/if}
 
 	{#if app.status === 'pending'}
@@ -83,24 +83,24 @@
 			method="POST"
 			action="?/withdraw"
 			onsubmit={(e) => {
-				if (!window.confirm('Retirer ta candidature ?')) e.preventDefault();
+				if (!window.confirm('Deine Bewerbung zurückziehen?')) e.preventDefault();
 			}}
 		>
-			<button class="secondary">Retirer ma candidature</button>
+			<button class="secondary">Meine Bewerbung zurückziehen</button>
 		</form>
 	{:else if app.status === 'withdrawn'}
-		<p><a class="button" href="/postuler">Postuler à nouveau</a></p>
+		<p><a class="button" href="/postuler">Erneut bewerben</a></p>
 	{/if}
 </section>
 
 <section class="card">
-	<p class="eyebrow">Le perso présenté</p>
+	<p class="eyebrow">Der vorgestellte Charakter</p>
 	<CharacterTitle {cfg} character={{ name: c.name, surname: c.surname ?? null, class: c.class, spec: c.spec ?? null, role: c.role, race: c.race ?? null, level: Number(c.level ?? 1) }} big />
-	{#if c.spec2 || c.role2}<p class="muted">Spé secondaire : {specRole(cfg, c.class, c.spec2 ?? null, c.role2 ?? null)}</p>{/if}
+	{#if c.spec2 || c.role2}<p class="muted">Zweitspezialisierung: {specRole(cfg, c.class, c.spec2 ?? null, c.role2 ?? null)}</p>{/if}
 	{#if c.pve || c.pvp}<p><InterestBadges pve={c.pve ?? null} pvp={c.pvp ?? null} /></p>{/if}
 	{#if c.professions?.length}<p class="muted">{professionNames(cfg, c.professions)}</p>{/if}
 
-	<p class="eyebrow answers-title">Tes réponses</p>
+	<p class="eyebrow answers-title">Deine Antworten</p>
 	<dl class="answers">
 		{#each app.answers as a, i (i)}
 			<div>

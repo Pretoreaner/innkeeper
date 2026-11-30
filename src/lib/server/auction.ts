@@ -148,10 +148,10 @@ export async function fillReagentNames(fetchFn: Fetch = fetch, max = 100) {
 /** Relit les prix de l'HV choisi et remplace ceux de la base. */
 export async function refreshPrices(fetchFn: Fetch = fetch) {
 	const { auctionRuleset, auctionHouse } = getCrafts();
-	if (!auctionRuleset || !auctionHouse) return { ok: false, message: 'Aucun hôtel des ventes choisi.' };
+	if (!auctionRuleset || !auctionHouse) return { ok: false, message: 'Kein Auktionshaus ausgewählt.' };
 	try {
 		const data = commoditiesSchema.parse((await getDynamic(`/data/wow/ruleset/${auctionRuleset}/auctions/${auctionHouse}/commodities`, fetchFn)) ?? {});
-		if (!data.auctions.length) throw new BattlenetError('Battle.net ne donne aucun prix pour cet hôtel des ventes.');
+		if (!data.auctions.length) throw new BattlenetError('Battle.net liefert keine Preise für dieses Auktionshaus.');
 		const prices = withVendorPrices(summarize(data.auctions), await vendorPrices(fetchFn));
 		const now = new Date();
 		db().transaction((tx) => {
@@ -159,11 +159,11 @@ export async function refreshPrices(fetchFn: Fetch = fetch) {
 			for (let i = 0; i < prices.length; i += 500) tx.insert(schema.auctionPrices).values(prices.slice(i, i + 500).map((p) => ({ ...p, updatedAt: now }))).run();
 		});
 		await fillReagentNames(fetchFn);
-		const message = `${prices.length} objets à l’hôtel des ventes.`;
+		const message = `${prices.length} Gegenstände im Auktionshaus.`;
 		setAuctionStatus({ at: now.getTime(), ok: true, message });
 		return { ok: true, message };
 	} catch (e) {
-		const message = e instanceof BattlenetError ? e.message : `Prix de l’hôtel des ventes indisponibles (${e instanceof Error ? e.message : e}).`;
+		const message = e instanceof BattlenetError ? e.message : `Auktionshauspreise nicht verfügbar (${e instanceof Error ? e.message : e}).`;
 		setAuctionStatus({ at: Date.now(), ok: false, message });
 		return { ok: false, message };
 	}
@@ -174,7 +174,7 @@ export function startAuctionSchedule() {
 	if (process.env.VITEST) return;
 	const tick = () => {
 		const { auctionHouse } = getCrafts();
-		if (isConfigured() && auctionHouse) refreshPrices().catch((e) => console.warn('Hôtel des ventes :', e));
+		if (isConfigured() && auctionHouse) refreshPrices().catch((e) => console.warn('Auktionshaus:', e));
 	};
 	setTimeout(tick, 90_000).unref();
 	setInterval(tick, AUCTION_EVERY_MS).unref();

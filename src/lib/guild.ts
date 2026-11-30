@@ -4,11 +4,11 @@ export const AMBITIONS = ['pve', 'pvp', 'rp', 'casual', 'hardcore'] as const;
 export type Ambition = (typeof AMBITIONS)[number];
 
 export const AMBITION_LABELS: Record<Ambition, string> = {
-	pve: 'Raids et donjons (JcE)',
-	pvp: 'Champs de bataille et JcJ',
-	rp: 'Jeu de rôle',
-	casual: 'Ambiance détendue',
-	hardcore: 'Progression exigeante'
+	pve: 'Raids und Dungeons (PvE)',
+	pvp: 'Schlachtfelder und PvP',
+	rp: 'Rollenspiel',
+	casual: 'Entspannte Atmosphäre',
+	hardcore: 'Anspruchsvoller Fortschritt'
 };
 
 export const AMBITION_ICONS = {

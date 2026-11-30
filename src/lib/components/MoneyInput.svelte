@@ -6,9 +6,9 @@
 <fieldset class="money">
 	<legend>{label}</legend>
 	<div class="coins">
-		<label><input name="{name}Gold" type="number" min="0" max="100000" inputmode="numeric" aria-label="{label} : pièces d'or" /> <span class="gold">po</span></label>
-		<label><input name="{name}Silver" type="number" min="0" max="99" inputmode="numeric" aria-label="{label} : pièces d'argent" /> <span class="silver">pa</span></label>
-		<label><input name="{name}Copper" type="number" min="0" max="99" inputmode="numeric" aria-label="{label} : pièces de cuivre" /> <span class="copper">pc</span></label>
+		<label><input name="{name}Gold" type="number" min="0" max="100000" inputmode="numeric" aria-label="{label}: Goldmünzen" /> <span class="gold">G</span></label>
+		<label><input name="{name}Silver" type="number" min="0" max="99" inputmode="numeric" aria-label="{label}: Silbermünzen" /> <span class="silver">S</span></label>
+		<label><input name="{name}Copper" type="number" min="0" max="99" inputmode="numeric" aria-label="{label}: Kupfermünzen" /> <span class="copper">K</span></label>
 	</div>
 	{#if hint}<p class="hint muted">{hint}</p>{/if}
 </fieldset>

@@ -3,18 +3,18 @@
 </script>
 
 <form method="POST" action="?/login" class="card login">
-	<h1>Admin de l'instance</h1>
-	<p class="muted">Connexion locale, hors Discord. Les joueurs et officiers se connectent avec Discord.</p>
+	<h1>Instanz-Admin</h1>
+	<p class="muted">Lokale Anmeldung, ohne Discord. Spieler und Offiziere melden sich mit Discord an.</p>
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
 	<div>
-		<label for="username">Identifiant</label>
+		<label for="username">Benutzername</label>
 		<input id="username" name="username" required autocomplete="username" value={form?.username ?? ''} />
 	</div>
 	<div>
-		<label for="password">Mot de passe</label>
+		<label for="password">Passwort</label>
 		<input id="password" name="password" type="password" required autocomplete="current-password" />
 	</div>
-	<button>Se connecter</button>
+	<button>Anmelden</button>
 </form>
 
 <style>

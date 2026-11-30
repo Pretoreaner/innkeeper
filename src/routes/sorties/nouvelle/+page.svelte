@@ -45,34 +45,34 @@
 	}
 </script>
 
-<p><a href="/sorties" class="muted">← Sorties</a></p>
-<h1>{data.kinds.includes('official') ? 'Nouvelle sortie' : 'Proposer une sortie'}</h1>
+<p><a href="/sorties" class="muted">← Termine</a></p>
+<h1>{data.kinds.includes('official') ? 'Neuer Termin' : 'Termin vorschlagen'}</h1>
 <p class="muted intro">
-	La sortie est créée dans Raid-Helper, qui la poste sur Discord. Les joueurs s'y inscrivent sur Discord ou depuis le
-	site. Heures en {data.timezone}.
+	Der Termin wird in Raid-Helper erstellt, das ihn auf Discord postet. Die Spieler melden sich auf Discord oder über die
+	Seite an. Uhrzeiten in {data.timezone}.
 </p>
 
 {#if data.kinds.length > 1}
 	<fieldset class="kinds">
-		<legend>Publier comme</legend>
-		<label class="choice"><input type="radio" name="kind-choice" value="official" checked={kind === 'official'} onchange={() => pickKind('official')} /> Sortie officielle de la guilde</label>
-		<label class="choice"><input type="radio" name="kind-choice" value="member" checked={kind === 'member'} onchange={() => pickKind('member')} /> Sortie membre (donjon, quêtes… entre joueurs)</label>
+		<legend>Veröffentlichen als</legend>
+		<label class="choice"><input type="radio" name="kind-choice" value="official" checked={kind === 'official'} onchange={() => pickKind('official')} /> Offizieller Gildentermin</label>
+		<label class="choice"><input type="radio" name="kind-choice" value="member" checked={kind === 'member'} onchange={() => pickKind('member')} /> Mitglieder-Termin (Dungeon, Quests… unter Spielern)</label>
 	</fieldset>
 {/if}
 
 {#if member}
 	<p class="card info">
-		Ta sortie sera publiée dans <strong>#{data.memberChannel ?? 'sorties membres'}</strong> et c'est toi qui l'organises : tu
-		pourras la modifier ou la supprimer depuis sa page.
-		{#if data.remaining !== null}Encore <strong>{Math.max(data.remaining, 0)}</strong> sortie{data.remaining > 1 ? 's' : ''} possible{data.remaining > 1 ? 's' : ''} (3 à venir au plus par joueur).{/if}
+		Dein Termin wird veröffentlicht in <strong>#{data.memberChannel ?? 'Mitglieder-Termine'}</strong>, und du organisierst ihn: Du
+		kannst ihn auf seiner Seite ändern oder löschen.
+		{#if data.remaining !== null}Noch <strong>{Math.max(data.remaining, 0)}</strong> {data.remaining > 1 ? 'Termine' : 'Termin'} möglich (höchstens 3 anstehende pro Spieler).{/if}
 	</p>
 {/if}
 
 {#if data.templates.length && !member}
 	<div class="templates">
-		<label for="modele">Partir d'un modèle</label>
+		<label for="modele">Von einer Vorlage ausgehen</label>
 		<select id="modele" value={data.template ?? ''} onchange={(e) => goto(`?modele=${e.currentTarget.value}`, { replaceState: true })}>
-			<option value="">— Aucun —</option>
+			<option value="">— Keine —</option>
 			{#each data.templates as t (t.id)}<option value={t.id}>{t.name}</option>{/each}
 		</select>
 	</div>
@@ -97,17 +97,17 @@
 		<input type="hidden" name="rosterId" value={v.rosterId ?? ''} />
 		<div class="grid">
 			<div>
-				<label for="activity">Type de sortie</label>
+				<label for="activity">Termintyp</label>
 				<select id="activity" name="activity" value={activity} onchange={(e) => pickActivity(e.currentTarget.value)}>
-					<option value="">— Libre —</option>
+					<option value="">— Frei —</option>
 					{#each activities as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
 				</select>
 			</div>
 			{#if choices.length}
 				<div>
-					<label for="instanceId">{chosenActivity?.instances === 'raid' ? 'Raid' : 'Donjon'}</label>
+					<label for="instanceId">{chosenActivity?.instances === 'raid' ? 'Raid' : 'Dungeon'}</label>
 					<select id="instanceId" name="instanceId" value={instanceId} onchange={(e) => pickInstance(e.currentTarget.value)}>
-						<option value="">— Choisir —</option>
+						<option value="">— Auswählen —</option>
 						{#each choices as i (i.id)}<option value={i.id}>{instanceLabel(i)}</option>{/each}
 					</select>
 				</div>
@@ -118,45 +118,45 @@
 				<div class="facts wide">
 					{#if image}<img src={image} alt="" />{/if}
 					<p class="muted">
-						{places ? `${places} places` : 'Places illimitées'}{instance ? ` · ${levelRange(instance)}` : ''} · durée {chosenActivity.duration / 60} h
-						{#if !image}<br /><span class="small">Pas d'image pour cette sortie : un officier peut en ajouter dans Admin → Sorties.</span>{/if}
+						{places ? `${places} Plätze` : 'Unbegrenzte Plätze'}{instance ? ` · ${levelRange(instance)}` : ''} · Dauer {chosenActivity.duration / 60} Std.
+						{#if !image}<br /><span class="small">Kein Bild für diesen Termin: Ein Offizier kann unter Admin → Termine eines hinzufügen.</span>{/if}
 					</p>
 				</div>
 			{/if}
 			<div class="wide">
-				<label for="title">Titre</label>
-				<input id="title" name="title" required minlength="2" maxlength="100" bind:value={title} placeholder="Cœur du Magma" />
+				<label for="title">Titel</label>
+				<input id="title" name="title" required minlength="2" maxlength="100" bind:value={title} placeholder="Geschmolzener Kern" />
 			</div>
 			<div class="wide">
-				<label for="description">Description <span class="muted">(affichée dans l'événement sur Discord)</span></label>
+				<label for="description">Description <span class="muted">(wird im Event auf Discord angezeigt)</span></label>
 				<textarea
 					id="description"
 					name="description"
 					rows="4"
 					maxlength="1500"
-					placeholder={"Rendez-vous devant l'entrée à 20h50.\nPrévoir potions et nourriture. Quête de la clé à faire avant si possible."}
+					placeholder={"Treffpunkt vor dem Eingang um 20:50 Uhr.\nTränke und Essen mitbringen. Schlüsselquest wenn möglich vorher erledigen."}
 				>{v.description}</textarea>
 			</div>
 			<div>
-				<label for="date">Date</label>
+				<label for="date">Datum</label>
 				<input id="date" name="date" type="date" required min={data.today} value={v.date} />
 			</div>
 			<div>
-				<label for="time">Heure</label>
+				<label for="time">Uhrzeit</label>
 				<input id="time" name="time" type="time" required value={v.time} />
 			</div>
 			{#if !member}
 				<div>
-					<label for="channelId">Salon</label>
+					<label for="channelId">Kanal</label>
 					<select id="channelId" name="channelId" required value={v.channelId}>
-						<option value="">— Choisir —</option>
+						<option value="">— Auswählen —</option>
 						{#each data.channels as ch (ch.id)}<option value={ch.id}># {ch.name}</option>{/each}
 					</select>
 				</div>
 				<div>
-					<label for="leaderId">Chef de raid</label>
+					<label for="leaderId">Raidleiter</label>
 					<select id="leaderId" name="leaderId" required value={v.leaderId}>
-						<option value="">— Choisir —</option>
+						<option value="">— Auswählen —</option>
 						{#each data.officers as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
 					</select>
 				</div>
@@ -164,7 +164,7 @@
 		</div>
 		<div class="row">
 			<button disabled={submitting || (member && data.remaining !== null && data.remaining <= 0)}>
-				{submitting ? 'Création dans Raid-Helper…' : member ? 'Proposer la sortie' : 'Créer la sortie'}
+				{submitting ? 'Wird in Raid-Helper erstellt…' : member ? 'Termin vorschlagen' : 'Termin erstellen'}
 			</button>
 		</div>
 	</form>

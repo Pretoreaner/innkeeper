@@ -15,41 +15,41 @@
 	} = $props();
 
 	const status = $derived(gameStatus(character, importAt));
-	const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+	const day = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 
 	type Badge = { kind: 'seen' | 'exists' | 'missing' | 'pending'; icon: string; label: string; tip: string };
 	const badge = $derived.by((): Badge | null => {
-		const sync = importAt ? ` (synchro du ${day.format(importAt)})` : '';
+		const sync = importAt ? ` (Synchronisierung vom ${day.format(importAt)})` : '';
 		if (character.armoryStatus === 'mismatch')
 			return {
 				kind: 'missing',
 				icon: '⚠',
-				label: 'autre classe en jeu',
-				tip: "Un perso de ce nom existe dans le jeu, mais avec une autre classe que celle de la fiche. Vérifie la classe, ou le nom s'il s'agit d'un autre perso."
+				label: 'andere Klasse im Spiel',
+				tip: "Ein Charakter mit diesem Namen existiert im Spiel, aber mit einer anderen Klasse als im Eintrag. Prüfe die Klasse oder den Namen, falls es ein anderer Charakter ist."
 			};
 		if (status === 'seen')
-			return { kind: 'seen', icon: '✔', label: 'en jeu', tip: `Dans la guilde en jeu : ce perso est dans le registre de la guilde${sync}.` };
+			return { kind: 'seen', icon: '✔', label: 'im Spiel', tip: `In der Gilde im Spiel: Dieser Charakter steht im Gildenverzeichnis${sync}.` };
 		if (character.armoryStatus === 'found')
 			return {
 				kind: 'exists',
 				icon: '✔',
-				label: 'existe en jeu',
-				tip: "Ce perso existe dans le jeu (Armurerie de Blizzard), mais il n'est pas dans la guilde : pas encore invité, ou parti. Il passera à « en jeu » une fois dans la guilde."
+				label: 'existiert im Spiel',
+				tip: "Dieser Charakter existiert im Spiel (Blizzard-Arsenal), ist aber nicht in der Gilde: noch nicht eingeladen oder ausgetreten. Er wechselt zu „im Spiel“, sobald er in der Gilde ist."
 			};
 		if (character.declaredNew)
-			return { kind: 'pending', icon: '', label: 'nouveau perso, pas encore créé', tip: "Le joueur indique que ce perso n'existe pas encore en jeu. Il sera vérifié tout seul une fois créé." };
+			return { kind: 'pending', icon: '', label: 'neuer Charakter, noch nicht erstellt', tip: "Der Spieler gibt an, dass dieser Charakter im Spiel noch nicht existiert. Er wird automatisch geprüft, sobald er erstellt ist." };
 		if (status === 'missing' || character.armoryStatus === 'missing')
 			return {
 				kind: 'missing',
 				icon: '⚠',
-				label: 'pas trouvé en jeu',
+				label: 'nicht im Spiel gefunden',
 				tip:
 					status === 'missing'
-						? `Aucun perso de ce nom dans la guilde en jeu${sync}. Le prénom ou le nom de famille de la fiche est peut-être différent de celui du jeu, ou le perso n'est pas encore dans la guilde.`
-						: "Introuvable dans le jeu (Armurerie de Blizzard) : nom mal orthographié, ou perso pas reconnecté au jeu depuis longtemps."
+						? `Kein Charakter mit diesem Namen in der Gilde im Spiel${sync}. Vor- oder Nachname im Eintrag weichen vielleicht vom Spiel ab, oder der Charakter ist noch nicht in der Gilde.`
+						: "Im Spiel nicht gefunden (Blizzard-Arsenal): Name falsch geschrieben, oder der Charakter war lange nicht mehr eingeloggt."
 			};
 		if (status === 'pending' && showPending)
-			return { kind: 'pending', icon: '', label: 'pas encore vérifié en jeu', tip: 'Fiche créée après la dernière synchro : elle sera vérifiée à la prochaine.' };
+			return { kind: 'pending', icon: '', label: 'noch nicht im Spiel geprüft', tip: 'Eintrag nach der letzten Synchronisierung erstellt: Er wird bei der nächsten geprüft.' };
 		return null;
 	});
 

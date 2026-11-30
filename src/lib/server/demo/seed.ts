@@ -33,10 +33,10 @@ export const DEMO_ROLES = { officer: '700000000000000001', member: '700000000000
 
 const DAY = 86_400_000;
 const QUESTIONS = [
-	'Quelle est ton expérience de World of Warcraft ?',
-	'Quelles sont tes disponibilités pour jouer ?',
-	'Qu’est-ce qui te motive à rejoindre la guilde ?',
-	'Comment as-tu connu la guilde ?'
+	'Welche Erfahrung hast du mit World of Warcraft?',
+	'Wann hast du Zeit zum Spielen?',
+	'Was motiviert dich, der Gilde beizutreten?',
+	'Wie hast du die Gilde gefunden?'
 ];
 
 type Char = [name: string, surname: string, race: string, cls: string, spec: string, role: 'tank' | 'healer' | 'melee' | 'ranged', level: number, professions: [string, number][]];
@@ -48,37 +48,37 @@ const { officer: R_OFF, member: R_MEM, newcomer: R_NEW } = DEMO_ROLES;
 const DEMO_ICONS: Record<number, string> = { 13378: 'spell_holy_greaterheal', 13380: 'inv_enchant_formulagood_01', 13419: 'inv_enchant_formulagood_01', 13421: 'spell_holy_greaterheal', 13464: 'inv_enchant_formulagood_01', 13485: 'spell_holy_greaterheal', 13501: 'spell_holy_greaterheal', 13503: 'spell_holy_greaterheal', 13522: 'inv_enchant_formulagood_01', 13536: 'inv_enchant_formulagood_01', 13538: 'spell_holy_greaterheal', 13607: 'spell_holy_greaterheal', 13612: 'inv_enchant_formulagood_01', 13617: 'inv_enchant_formulagood_01', 13620: 'inv_enchant_formulagood_01', 13622: 'spell_holy_greaterheal', 13626: 'spell_holy_greaterheal', 13628: 'inv_staff_10', 2149: 'inv_boots_04', 2329: 'inv_potion_56', 2387: 'inv_misc_cape_14', 2538: 'inv_misc_food_18', 2540: 'inv_misc_food_18', 2660: 'inv_stone_sharpeningstone_01', 2663: 'inv_bracer_03', 2881: 'inv_misc_leatherscrap_03', 2963: 'inv_fabric_linen_02', 3275: 'inv_misc_bandage_15', 3276: 'inv_misc_bandage_18', 3277: 'inv_misc_bandage_14', 7418: 'spell_holy_greaterheal', 7420: 'spell_holy_greaterheal', 7421: 'inv_staff_goldfeathered_01', 7426: 'spell_holy_greaterheal', 7428: 'spell_holy_greaterheal', 7443: 'inv_enchant_formulagood_01', 7454: 'spell_holy_greaterheal', 7457: 'spell_holy_greaterheal', 7745: 'spell_holy_greaterheal', 7748: 'spell_holy_greaterheal', 7766: 'inv_enchant_formulagood_01', 7771: 'inv_enchant_formulagood_01', 7776: 'inv_enchant_formulagood_01', 7779: 'spell_holy_greaterheal', 7782: 'inv_enchant_formulagood_01', 7786: 'inv_enchant_formulagood_01', 7788: 'spell_holy_greaterheal', 7793: 'inv_misc_note_01', 7934: 'inv_misc_slime_01', 8604: 'inv_egg_03' };
 const R = (id: number, name: string, category?: string) => ({ id, name, ...(category && { category }), ...(DEMO_ICONS[id] && { icon: DEMO_ICONS[id] }) });
 const DEMO_RECIPES: Record<string, KnownRecipes[]> = {
-	Aldren: [{ profession: 'blacksmithing', skill: 182, recipes: [R(2660, 'Pierre à aiguiser brute'), R(2663, 'Brassards en cuivre')] }],
+	Aldren: [{ profession: 'blacksmithing', skill: 182, recipes: [R(2660, 'Rauer Wetzstein'), R(2663, 'Kupferarmschienen')] }],
 	Ysolde: [
 		{
 			profession: 'alchemy',
 			skill: 168,
 			recipes: [
 				// Composants exportés par l'addon 1.4 ; la Fiole vide n'a pas de prix à l'HV de démo (estimation partielle).
-				{ ...R(2330, 'Potion de soins mineure'), reagents: [{ id: 2447, name: 'Pacifique', count: 1 }, { id: 765, name: 'Feuillargent', count: 1 }, { id: 3371, name: 'Fiole vide', count: 1 }] },
-				R(2329, 'Élixir de force du lion')
+				{ ...R(2330, 'Schwacher Heiltrank'), reagents: [{ id: 2447, name: 'Friedensblume', count: 1 }, { id: 765, name: 'Silberblatt', count: 1 }, { id: 3371, name: 'Leeres Fläschchen', count: 1 }] },
+				R(2329, 'Elixier der Löwenstärke')
 			]
 		}
 	],
 	Lysandre: [
-		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Rouleau d’étoffe de lin'), R(2387, 'Cape en lin')] },
+		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Ballen Leinenstoff'), R(2387, 'Leinenumhang')] },
 		// Liste longue : montre le cadre qui défile et le filtre.
 		{
 			profession: 'enchanting',
 			skill: 158,
 			recipes: [
-			R(7418, 'Enchantement de brassards (Endurance médiocre)'), R(7420, 'Enchantement de plastron (Endurance médiocre)'), R(7421, 'Bâtonnet runique en cuivre'), R(7426, 'Ench. de plastron (Absorption mineure)'), R(7428, 'Ench. de bracelets (Déviation mineure)'), R(7443, 'Enchantement de plastron (Intelligence mineure)'), R(7454, 'Ench. de cape (Résistance mineure)'), R(7457, 'Ench. de bracelets (Endurance mineure)'), R(7745, 'Ench. d’arme 2M (impact mineur)'), R(7748, 'Enchantement de plastron (Endurance inférieure)'),
-			R(7766, 'Ench. de bracelets (Esprit mineur)'), R(7771, 'Ench. de cape (Protection mineure)'), R(7776, 'Enchantement de plastron (Intelligence inférieure)'), R(7779, 'Ench. de bracelets (Agilité mineure)'), R(7782, 'Ench. de bracelets (Force mineure)'), R(7786, 'Ench. d’arme (Tueur de bête mineur)'), R(7788, 'Ench. d’arme (Frappe mineure)'), R(7793, 'Ench. d’arme 2M (Intelligence inférieure)'), R(13378, 'Ench. de bouclier (Endurance mineure)'), R(13380, 'Ench. d’arme 2M (Esprit inférieur)'),
-			R(13419, 'Ench. de cape (Agilité mineure)'), R(13421, 'Ench. de cape (Protection inférieure)'), R(13464, 'Ench. de bouclier (Protection inférieure)'), R(13485, 'Ench. de bouclier (Esprit inférieur)'), R(13501, 'Ench. de bracelets (Endurance inférieure)'), R(13503, 'Ench. d’arme (Frappe inférieure)'), R(13522, 'Ench. de cape (Résistance à l’Ombre inf.)'), R(13536, 'Ench. de bracelets (Force inférieure)'), R(13538, 'Ench. de plastron (Absorption inférieure)'), R(13607, 'Enchantement de plastron (Intelligence)'),
-			R(13612, 'Ench. de gants (Minage)'), R(13617, 'Ench. de gants (Herboristerie)'), R(13620, 'Ench. de gants (Pêche)'), R(13622, 'Ench. de bracelets (Intelligence inférieure)'), R(13626, 'Ench. de plastron (Caract. mineures)'), R(13628, 'Bâtonnet runique en or')
+			R(7418, 'Armschiene verzaubern (Schwache Ausdauer)'), R(7420, 'Brust verzaubern (Schwache Ausdauer)'), R(7421, 'Runenverzierte Kupferrute'), R(7426, 'Verz. Brust (Schwache Absorption)'), R(7428, 'Verz. Armschiene (Schwache Abwehr)'), R(7443, 'Brust verzaubern (Schwache Intelligenz)'), R(7454, 'Verz. Umhang (Schwacher Widerstand)'), R(7457, 'Verz. Armschiene (Schwache Ausdauer)'), R(7745, 'Verz. 2H-Waffe (Schwacher Einschlag)'), R(7748, 'Brust verzaubern (Geringe Ausdauer)'),
+			R(7766, 'Verz. Armschiene (Schwache Willenskraft)'), R(7771, 'Verz. Umhang (Schwacher Schutz)'), R(7776, 'Brust verzaubern (Geringe Intelligenz)'), R(7779, 'Verz. Armschiene (Schwache Beweglichkeit)'), R(7782, 'Verz. Armschiene (Schwache Stärke)'), R(7786, 'Verz. Waffe (Schwacher Wildtiertöter)'), R(7788, 'Verz. Waffe (Schwaches Schlagen)'), R(7793, 'Verz. 2H-Waffe (Geringe Intelligenz)'), R(13378, 'Verz. Schild (Schwache Ausdauer)'), R(13380, 'Verz. 2H-Waffe (Geringe Willenskraft)'),
+			R(13419, 'Verz. Umhang (Schwache Beweglichkeit)'), R(13421, 'Verz. Umhang (Geringer Schutz)'), R(13464, 'Verz. Schild (Geringer Schutz)'), R(13485, 'Verz. Schild (Geringe Willenskraft)'), R(13501, 'Verz. Armschiene (Geringe Ausdauer)'), R(13503, 'Verz. Waffe (Geringes Schlagen)'), R(13522, 'Verz. Umhang (Ger. Schattenwiderstand)'), R(13536, 'Verz. Armschiene (Geringe Stärke)'), R(13538, 'Verz. Brust (Geringe Absorption)'), R(13607, 'Brust verzaubern (Intelligenz)'),
+			R(13612, 'Verz. Handschuhe (Bergbau)'), R(13617, 'Verz. Handschuhe (Kräuterkunde)'), R(13620, 'Verz. Handschuhe (Angeln)'), R(13622, 'Verz. Armschiene (Geringe Intelligenz)'), R(13626, 'Verz. Brust (Schwache Werte)'), R(13628, 'Runenverzierte Goldrute')
 			]
 		}
 	],
-	Eodric: [{ profession: 'leatherworking', skill: 171, recipes: [R(2881, 'Cuir léger'), R(2149, 'Bottes en cuir cousues main')] }],
+	Eodric: [{ profession: 'leatherworking', skill: 171, recipes: [R(2881, 'Leichtes Leder'), R(2149, 'Handgenähte Lederstiefel')] }],
 	Brunhild: [
 		// Exportées par l'addon 0.17 : rangées par sous-section, comme dans la fenêtre du métier.
-		{ profession: 'first-aid', skill: 150, recipes: [{ ...R(3275, 'Bandage en lin', 'Bandages'), reagents: [{ id: 2589, name: 'Étoffe de lin', count: 1 }] }, { ...R(3276, 'Bandage épais en lin', 'Bandages'), reagents: [{ id: 2589, name: 'Étoffe de lin', count: 2 }] }, { ...R(3277, 'Bandage en laine', 'Bandages'), reagents: [{ id: 2592, name: 'Étoffe de laine', count: 1 }] }, R(7934, 'Anti-venin', 'Remèdes')] },
-		{ profession: 'cooking', skill: 120, recipes: [R(2538, 'Viande de loup grillée', 'Plats courants'), R(8604, 'Œufs aux herbes', 'Nourriture modifiant l’Endurance'), R(2540, 'Viande de sanglier rôtie', 'Nourriture modifiant la Force')] }
+		{ profession: 'first-aid', skill: 150, recipes: [{ ...R(3275, 'Leinenverband', 'Verbände'), reagents: [{ id: 2589, name: 'Leinenstoff', count: 1 }] }, { ...R(3276, 'Schwerer Leinenverband', 'Verbände'), reagents: [{ id: 2589, name: 'Leinenstoff', count: 2 }] }, { ...R(3277, 'Wollverband', 'Verbände'), reagents: [{ id: 2592, name: 'Wollstoff', count: 1 }] }, R(7934, 'Gegengift', 'Heilmittel')] },
+		{ profession: 'cooking', skill: 120, recipes: [R(2538, 'Gegrilltes Wolfsfleisch', 'Einfache Gerichte'), R(8604, 'Kräuterbackeier', 'Ausdauersteigerndes Essen'), R(2540, 'Gebratenes Eberfleisch', 'Stärkesteigerndes Essen')] }
 	]
 };
 
@@ -108,13 +108,13 @@ const APPLICANTS: [string, Char, string[], [string, 1 | -1][]][] = [
 	[
 		'Aelith',
 		['Aelith', 'Chantorée', 'night-elf', 'priest', 'holy', 'healer', 22, []],
-		["Joueuse depuis Vanilla, j'ai soigné en raid jusqu'à Wrath.", 'Tous les soirs sauf le jeudi, et le dimanche après-midi.', 'Une guilde posée pour découvrir Forever sans pression.', 'Par le Discord francophone de Forever.'],
+		["Spiele seit Vanilla, habe bis Wrath im Raid geheilt.", 'Jeden Abend außer donnerstags, und sonntagnachmittags.', 'Eine entspannte Gilde, um Forever ohne Druck zu entdecken.', 'Über den deutschsprachigen Forever-Discord.'],
 		[['Ysolde', 1], ['Aldren', 1]]
 	],
 	[
 		'Gorvan',
 		['Gorvan', 'Fendroc', 'dwarf', 'warrior', 'protection', 'tank', 18, []],
-		['Je reprends WoW après plusieurs années, surtout en tank.', 'Mercredi et dimanche soir, parfois en semaine.', "J'aime l'ambiance des raids organisés.", 'Un ami de Thorgrim.'],
+		['Ich fange nach mehreren Jahren wieder mit WoW an, vor allem als Tank.', 'Mittwoch- und Sonntagabend, manchmal unter der Woche.', "Ich mag die Atmosphäre organisierter Raids.", 'Ein Freund von Thorgrim.'],
 		[['Aldren', 1]]
 	]
 ];
@@ -125,7 +125,7 @@ export const demoUserId = (pseudo: string) => {
 	if (i >= 0) return String(800000000000000001n + BigInt(i));
 	const j = APPLICANTS.findIndex(([p]) => p === pseudo);
 	if (j >= 0) return String(800000000000000101n + BigInt(j));
-	throw new Error(`Joueur de démo inconnu : ${pseudo}`);
+	throw new Error(`Unbekannter Demo-Spieler: ${pseudo}`);
 };
 
 const SPECS: Record<string, string> = {
@@ -133,12 +133,12 @@ const SPECS: Record<string, string> = {
 	'priest:holy': 'Holy',
 	'warrior:fury': 'Fury',
 	'mage:frost': 'Frost',
-	'warlock:affliction': 'Affliction',
+	'warlock:affliction': 'Gebrechen',
 	'druid:restoration': 'Restoration',
-	'rogue:combat': 'Combat',
+	'rogue:combat': 'Kampf',
 	'hunter:marksmanship': 'Marksmanship',
-	'warrior:protection': 'Protection',
-	'priest:discipline': 'Discipline',
+	'warrior:protection': 'Schutz',
+	'priest:discipline': 'Disziplin',
 	'mage:fire': 'Fire',
 	'hunter:survival': 'Survival',
 	'warlock:demonology': 'Demonology',
@@ -152,17 +152,17 @@ const RH_ROLE = { tank: 'Tank', melee: 'Melee', ranged: 'Ranged', healer: 'Heale
 export function seedDemo(now = Date.now()): DemoEvent[] {
 	setGuild(
 		guildSchema.parse({
-			name: 'Les Gardiens de l’Aube',
+			name: 'Die Hüter der Morgenröte',
 			faction: 'alliance',
 			serverType: 'pve',
-			tagline: 'Guilde PvE détendue, raids le mercredi et le dimanche',
+			tagline: 'Entspannte PvE-Gilde, Raids mittwochs und sonntags',
 			description:
-				"Nous sommes une guilde francophone d'adultes qui jouent pour le plaisir de jouer ensemble : donjons en soirée, quêtes de groupe, et un roster de raid qui se prépare pour l'ouverture des profondeurs des Saisons.\n\nOn privilégie la bonne humeur et la ponctualité aux performances.",
+				"Wir sind eine deutschsprachige Gilde von Erwachsenen, die aus Spaß am gemeinsamen Spielen zocken: Dungeons am Abend, Gruppenquests und ein Raid-Roster, das sich auf die Eröffnung der Tiefen der Jahreszeiten vorbereitet.\n\nGute Laune und Pünktlichkeit sind uns wichtiger als Leistung.",
 			ambitions: ['pve', 'casual'],
-			schedule: 'Raids : mercredi et dimanche, 21 h – 23 h 30\nDonjons et quêtes : tous les soirs, à la demande',
-			recruitment: { open: true, classes: ['priest', 'shaman', 'warrior'], roles: ['healer', 'tank'], text: 'On cherche surtout des soigneurs pour compléter le roster de raid.' },
+			schedule: 'Raids: mittwochs und sonntags, 21:00 – 23:30 Uhr\nDungeons und Quests: jeden Abend, nach Bedarf',
+			recruitment: { open: true, classes: ['priest', 'shaman', 'warrior'], roles: ['healer', 'tank'], text: 'Wir suchen vor allem Heiler, um das Raid-Roster zu vervollständigen.' },
 			accentColor: '#4f8fd6',
-			timezone: 'Europe/Paris',
+			timezone: 'Europe/Berlin',
 			publicStats: true
 		})
 	);
@@ -187,10 +187,10 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 		...PLAYERS.flatMap(([, roles, chars]) =>
 			chars
 				.filter(([name]) => name !== 'Quillon')
-				.map(([name, surname, , cls, , , level]) => ({ name: `${name} ${surname}`, level, class: cls.toUpperCase(), rank: roles.includes(R_OFF) ? 'Officier' : roles.includes(R_NEW) ? 'Recrue' : 'Membre' }))
+				.map(([name, surname, , cls, , , level]) => ({ name: `${name} ${surname}`, level, class: cls.toUpperCase(), rank: roles.includes(R_OFF) ? 'Offizier' : roles.includes(R_NEW) ? 'Neuling' : 'Mitglied' }))
 		),
-		{ name: 'Rowena Brisevent', level: 22, class: 'MAGE', rank: 'Recrue' },
-		{ name: 'Garrick Tonnelier', level: 18, class: 'WARRIOR', rank: 'Recrue' }
+		{ name: 'Rowena Brisevent', level: 22, class: 'MAGE', rank: 'Neuling' },
+		{ name: 'Garrick Tonnelier', level: 18, class: 'WARRIOR', rank: 'Neuling' }
 	];
 	const synced = { appliedAt: Math.floor((now - 2 * 3_600_000) / 1000), exportedAt: Math.floor((now - 3 * 3_600_000) / 1000) };
 	setGameImport({ ...synced, rosterSize: gameRoster.length });
@@ -200,9 +200,9 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 	setCharter({ text: CHARTER, updatedAt: now, updatedBy: 'Aldren' });
 
 	for (const [id, name, permission, position] of [
-		[R_OFF, 'Officier', 'officer', 3],
-		[R_MEM, 'Membre', 'member', 2],
-		[R_NEW, 'Nouvelle recrue', 'member', 1]
+		[R_OFF, 'Offizier', 'officer', 3],
+		[R_MEM, 'Mitglied', 'member', 2],
+		[R_NEW, 'Neuer Bewerber', 'member', 1]
 	] as const)
 		db().insert(schema.discordRoles).values({ id, name, permission, position }).onConflictDoNothing().run();
 
@@ -256,8 +256,8 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 			roles: [],
 			leftAt: new Date(now - 2 * DAY),
 			leftBy: 'Battle.net',
-			leftForGuild: 'Les Lames du Nord',
-			leftDiscord: 'Rôles retirés par le bot : Membre.'
+			leftForGuild: 'Die Klingen des Nordens',
+			leftDiscord: 'Vom Bot entfernte Rollen: Mitglied.'
 		})
 		.where(eq(schema.users.discordId, demoUserId('Corwen')))
 		.run();
@@ -273,13 +273,13 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 			.insert(schema.craftOrders)
 			.values({ requesterId: demoUserId(requester), recipeId, recipeName, profession, ...extra })
 			.run();
-	order('Thorgrim', 3277, 'Bandage en laine', 'first-aid', { quantity: 20, materials: true, commission: 2000, comment: 'Pour le raid de jeudi, je t’envoie l’étoffe.', createdAt: new Date(now - 5 * 3_600_000) });
-	order('Aldren', 8604, 'Œufs aux herbes', 'cooking', { quantity: 10, materials: false, budget: 5000, status: 'quoted', quotedBy: demoUserId('Brunhild'), price: 8000, createdAt: new Date(now - 8 * 3_600_000) });
-	order('Pipwick', 2330, 'Potion de soins mineure', 'alchemy', { quantity: 10, materials: false, price: 12_000, status: 'taken', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - DAY) });
-	order('Lysandre', 2663, 'Brassards en cuivre', 'blacksmithing', { quantity: 1, materials: true, status: 'delivered', takenBy: demoUserId('Aldren'), createdAt: new Date(now - 3 * DAY), closedAt: new Date(now - 2 * DAY), rating: 'up', ratedAt: new Date(now - 2 * DAY) });
+	order('Thorgrim', 3277, 'Wollverband', 'first-aid', { quantity: 20, materials: true, commission: 2000, comment: 'Für den Raid am Donnerstag schicke ich dir den Stoff.', createdAt: new Date(now - 5 * 3_600_000) });
+	order('Aldren', 8604, 'Kräuterbackeier', 'cooking', { quantity: 10, materials: false, budget: 5000, status: 'quoted', quotedBy: demoUserId('Brunhild'), price: 8000, createdAt: new Date(now - 8 * 3_600_000) });
+	order('Pipwick', 2330, 'Schwacher Heiltrank', 'alchemy', { quantity: 10, materials: false, price: 12_000, status: 'taken', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - DAY) });
+	order('Lysandre', 2663, 'Kupferarmschienen', 'blacksmithing', { quantity: 1, materials: true, status: 'delivered', takenBy: demoUserId('Aldren'), createdAt: new Date(now - 3 * DAY), closedAt: new Date(now - 2 * DAY), rating: 'up', ratedAt: new Date(now - 2 * DAY) });
 	// Livrées : une notée 👍 plus tôt, une à noter par Aldren (profil d'officier de la démo).
-	order('Pipwick', 3275, 'Bandage en lin', 'first-aid', { quantity: 20, materials: true, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 20 * DAY), closedAt: new Date(now - 18 * DAY), rating: 'up', ratedAt: new Date(now - 18 * DAY) });
-	order('Aldren', 2329, 'Élixir de force du lion', 'alchemy', { quantity: 5, materials: true, commission: 2000, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 2 * DAY), closedAt: new Date(now - DAY) });
+	order('Pipwick', 3275, 'Leinenverband', 'first-aid', { quantity: 20, materials: true, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 20 * DAY), closedAt: new Date(now - 18 * DAY), rating: 'up', ratedAt: new Date(now - 18 * DAY) });
+	order('Aldren', 2329, 'Elixier der Löwenstärke', 'alchemy', { quantity: 5, materials: true, commission: 2000, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 2 * DAY), closedAt: new Date(now - DAY) });
 
 	APPLICANTS.forEach(([pseudo, [name, surname, race, cls, spec, role, level], answers, votes], i) => {
 		const userId = demoUserId(pseudo);
@@ -298,7 +298,7 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 		for (const [voter, value] of votes) db().insert(schema.applicationVotes).values({ applicationId: app.id, voterId: demoUserId(voter), voterName: voter, value }).run();
 	});
 
-	const roster = db().insert(schema.rosters).values({ name: 'Roster Profondeurs des Saisons', description: 'Groupe de 10 pour l’ouverture du raid', visibility: 'members' }).returning().get();
+	const roster = db().insert(schema.rosters).values({ name: 'Roster Tiefen der Jahreszeiten', description: '10er-Gruppe für die Raid-Eröffnung', visibility: 'members' }).returning().get();
 	const mains = db().select().from(schema.characters).all().filter((c) => c.isMain);
 	for (const c of [...mains].sort((a, b) => b.level - a.level).slice(0, 10)) db().insert(schema.rosterMembers).values({ rosterId: roster.id, characterId: c.id }).run();
 
@@ -331,7 +331,7 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 				userId: c.userId,
 				name: c.name,
 				className: status ?? RH_ROLE[c.role],
-				specName: status && status !== 'Bench' ? undefined : SPECS[`${c.class}:${c.spec}`],
+				specName: status && status !== 'Ersatzbank' ? undefined : SPECS[`${c.class}:${c.spec}`],
 				status: 'primary',
 				position: k + 1,
 				entryTime: Math.floor(now / 1000) - (20 - k) * 3600
@@ -357,16 +357,16 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 		};
 	};
 	return [
-		event('910000000000000001', 'Soirée donjon : Les Mortemines', true, 'Aldren', at(1, 21), 'Run complet avec la quête des Défias. Prévoyez potions et nourriture.', 'dungeon', 'deadmines', 5, [
+		event('910000000000000001', 'Dungeonabend: Die Todesminen', true, 'Aldren', at(1, 21), 'Kompletter Run mit der Defias-Questreihe. Bringt Tränke und Essen mit.', 'dungeon', 'deadmines', 5, [
 			['Aldren'],
 			['Ysolde'],
 			['Thorgrim'],
 			['Lysandre'],
 			['Eodric'],
-			['Dorna', 'Bench'],
-			['Pipwick', 'Tentative']
+			['Dorna', 'Ersatzbank'],
+			['Pipwick', 'Versuch']
 		]),
-		event('910000000000000002', 'Raid : Profondeurs des Saisons (ouverture)', true, 'Ysolde', at(41, 21), 'Première soirée sur le nouveau raid. Composition indicative, on ajuste selon les présents.', 'raid', 'barrow-deeps', 10, [
+		event('910000000000000002', 'Raid: Tiefen der Jahreszeiten (Eröffnung)', true, 'Ysolde', at(41, 21), 'Erster Abend im neuen Raid. Aufstellung vorläufig, wir passen sie an die Anwesenden an.', 'raid', 'barrow-deeps', 10, [
 			['Aldren'],
 			['Halvard'],
 			['Ysolde'],
@@ -377,41 +377,41 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 			['Lysandre'],
 			['Pipwick'],
 			['Dorna'],
-			['Fennick', 'Bench'],
+			['Fennick', 'Ersatzbank'],
 			['Kerrin', 'Late'],
 			['Tamsin', 'Absence']
 		]),
-		event('910000000000000003', 'Quêtes de groupe aux Carmines', false, 'Pipwick', at(2, 20), 'Les quêtes élites de la région, tranquille.', 'quests', null, 5, [['Pipwick'], ['Fennick'], ['Tamsin'], ['Quillon']]),
-		event('910000000000000004', 'Farm cuir et herbes', false, 'Veyra', at(3, 18), 'Une heure de récolte en duo ou trio.', 'farm', null, 0, [['Veyra'], ['Kerrin']])
+		event('910000000000000003', 'Gruppenquests im Rotkammgebirge', false, 'Pipwick', at(2, 20), 'Die Elitequests der Region, ganz entspannt.', 'quests', null, 5, [['Pipwick'], ['Fennick'], ['Tamsin'], ['Quillon']]),
+		event('910000000000000004', 'Leder und Kräuter farmen', false, 'Veyra', at(3, 18), 'Eine Stunde Sammeln zu zweit oder zu dritt.', 'farm', null, 0, [['Veyra'], ['Kerrin']])
 	];
 }
 
 const ADDONS: [string, 'essential' | 'raid' | 'recommended' | 'useful', 'guild' | 'dungeons' | 'quests' | 'professions' | 'pvp' | 'interface', string, string | null, string | null, ('tank' | 'healer')[]][] = [
-	['Innkeeper Sync', 'essential', 'guild', 'Exporte ton registre de guilde, tes métiers et tes recettes pour le site de la guilde.', 'https://www.curseforge.com/projects/1777916', '/addon/InnkeeperSync.zip', []],
-	['Deadly Boss Mods', 'raid', 'dungeons', 'Alertes de boss : toute la guilde utilise le même, pour entendre les mêmes annonces.', 'https://www.curseforge.com/wow/addons/deadly-boss-mods', null, []],
-	['Questie', 'recommended', 'quests', 'Toutes les quêtes disponibles sur la carte, avec les maîtres de métier et les boîtes aux lettres.', 'https://www.curseforge.com/wow/addons/questie', null, []],
-	['Auctionator', 'recommended', 'professions', 'Hôtel des ventes plus simple : prix dans les infobulles, mise en vente en un clic.', 'https://www.curseforge.com/wow/addons/auctionator', null, []],
-	['EasyMarks', 'recommended', 'dungeons', 'Marquer les cibles en un clic.', null, null, ['tank']],
-	['Details!', 'useful', 'interface', 'Le compteur de dégâts est intégré au jeu ; Details! l’habille autrement.', 'https://www.curseforge.com/wow/addons/details', null, []]
+	['Innkeeper Sync', 'essential', 'guild', 'Exportiert dein Gildenverzeichnis, deine Berufe und Rezepte für die Gildenseite.', 'https://www.curseforge.com/projects/1777916', '/addon/InnkeeperSync.zip', []],
+	['Deadly Boss Mods', 'raid', 'dungeons', 'Boss-Warnungen: Die ganze Gilde nutzt dasselbe, damit alle die gleichen Ansagen hören.', 'https://www.curseforge.com/wow/addons/deadly-boss-mods', null, []],
+	['Questie', 'recommended', 'quests', 'Alle verfügbaren Quests auf der Karte, mit Berufslehrern und Briefkästen.', 'https://www.curseforge.com/wow/addons/questie', null, []],
+	['Auctionator', 'recommended', 'professions', 'Einfacheres Auktionshaus: Preise in den Tooltips, Einstellen mit einem Klick.', 'https://www.curseforge.com/wow/addons/auctionator', null, []],
+	['EasyMarks', 'recommended', 'dungeons', 'Ziele mit einem Klick markieren.', null, null, ['tank']],
+	['Details!', 'useful', 'interface', 'Der Schadensmesser ist ins Spiel integriert; Details! gibt ihm ein anderes Aussehen.', 'https://www.curseforge.com/wow/addons/details', null, []]
 ];
 
-const CHARTER = `Bienvenue chez les Gardiens de l'Aube ! Quelques règles simples pour que chacun s'y sente bien, en jeu comme sur Discord.
+const CHARTER = `Willkommen bei den Hütern der Morgenröte! Ein paar einfache Regeln, damit sich alle wohlfühlen, im Spiel wie auf Discord.
 
-# Nos valeurs
+# Unsere Werte
 
-## Respect
-Pour chacun, en jeu comme sur Discord. Pas d'insultes, pas de moqueries sur le niveau ou l'équipement.
+## Respekt
+Gegenüber allen, im Spiel wie auf Discord. Keine Beleidigungen, kein Spott über Stufe oder Ausrüstung.
 
-## Aucune obligation
-Chacun joue à son rythme, selon ses disponibilités. La vie réelle passe avant le jeu.
+## Keine Verpflichtung
+Jeder spielt in seinem Tempo, je nach Zeit. Das echte Leben geht vor.
 
-## Entraide
-On se soutient, on partage, on apprend ensemble.
+## Zusammenhalt
+Wir unterstützen uns, teilen und lernen gemeinsam.
 
-# Les salons Discord
+# Die Discord-Kanäle
 
-- **#annonces** : lecture seule.
-- **#sorties-officielles** : raids et événements organisés par les officiers.
-- **#sorties-membres** : donjons, quêtes et farm proposés par les membres.
+- **#ankündigungen**: nur lesen.
+- **#offizielle-termine**: Raids und Events, organisiert von den Offizieren.
+- **#mitglieder-termine**: Dungeons, Quests und Farmen, vorgeschlagen von Mitgliedern.
 
-**Que la Lumière guide nos pas !**`;
+**Möge das Licht unsere Schritte leiten!**`;

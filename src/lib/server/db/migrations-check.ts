@@ -14,20 +14,20 @@ export function migrationProblems(sqlFiles: string[], journal: Journal): string[
 	const byNumber = new Map<string, string[]>();
 	for (const tag of tags) {
 		const n = number(tag);
-		if (!n) problems.push(`${tag}.sql : nom sans numéro.`);
+		if (!n) problems.push(`${tag}.sql: Name ohne Nummer.`);
 		else byNumber.set(n, [...(byNumber.get(n) ?? []), tag]);
 	}
 	for (const [n, same] of byNumber)
 		if (same.length > 1)
-			problems.push(`Migrations ${n} en double : ${same.join(', ')}. Garde la première, supprime l'autre et relance npm run db:generate.`);
+			problems.push(`Migrationen ${n} doppelt: ${same.join(', ')}. Behalte die erste, lösche die andere und starte npm run db:generate erneut.`);
 
 	const inJournal = new Set(journal.entries.map((e) => e.tag));
-	for (const tag of tags) if (!inJournal.has(tag)) problems.push(`${tag}.sql absent du journal (drizzle/meta/_journal.json).`);
-	for (const { tag } of journal.entries) if (!tags.includes(tag)) problems.push(`Entrée ${tag} du journal sans fichier .sql.`);
+	for (const tag of tags) if (!inJournal.has(tag)) problems.push(`${tag}.sql fehlt im Journal (drizzle/meta/_journal.json).`);
+	for (const { tag } of journal.entries) if (!tags.includes(tag)) problems.push(`Journaleintrag ${tag} ohne .sql-Datei.`);
 
 	journal.entries.forEach((e, i) => {
-		if (e.idx !== i) problems.push(`Entrée ${e.tag} du journal : numéro ${e.idx}, attendu ${i}.`);
-		else if (Number(number(e.tag)) !== i) problems.push(`Entrée ${e.tag} du journal : fichier numéroté ${number(e.tag)}, attendu ${i}.`);
+		if (e.idx !== i) problems.push(`Journaleintrag ${e.tag}: Nummer ${e.idx}, erwartet ${i}.`);
+		else if (Number(number(e.tag)) !== i) problems.push(`Journaleintrag ${e.tag}: Datei nummeriert mit ${number(e.tag)}, erwartet ${i}.`);
 	});
 	return problems;
 }

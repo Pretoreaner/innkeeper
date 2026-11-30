@@ -15,7 +15,7 @@ export async function fetchGuildMember(accessToken: string, guildId: string) {
 		signal: AbortSignal.timeout(10_000)
 	});
 	if (res.status === 404 || res.status === 403) return null;
-	if (!res.ok) throw new Error(`Discord a répondu ${res.status} pour le serveur ${guildId}`);
+	if (!res.ok) throw new Error(`Discord antwortete ${res.status} für den Server ${guildId}`);
 	return (await res.json()) as GuildMember;
 }
 
@@ -30,7 +30,7 @@ export async function exchangeCode(clientId: string, clientSecret: string, code:
 		body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }),
 		signal: AbortSignal.timeout(10_000)
 	});
-	if (!res.ok) throw new Error(`Discord a refusé le code d'autorisation (${res.status}).`);
+	if (!res.ok) throw new Error(`Discord hat den Autorisierungscode abgelehnt (${res.status}).`);
 	return (await res.json()) as { access_token: string; scope: string };
 }
 
@@ -40,7 +40,7 @@ export async function tokenOwner(accessToken: string) {
 		headers: { Authorization: `Bearer ${accessToken}` },
 		signal: AbortSignal.timeout(10_000)
 	});
-	if (!res.ok) throw new Error(`Discord a répondu ${res.status} pour le profil.`);
+	if (!res.ok) throw new Error(`Discord antwortete ${res.status} für das Profil.`);
 	return ((await res.json()) as { id: string }).id;
 }
 
@@ -56,8 +56,8 @@ export async function verifyApp(clientId: string, clientSecret: string) {
 		signal: AbortSignal.timeout(10_000)
 	});
 	if (res.ok) return null;
-	if (res.status === 401) return 'Identifiant ou clé secrète refusés par Discord.';
-	return `Discord a répondu ${res.status} lors de la vérification.`;
+	if (res.status === 401) return 'Client-ID oder Client-Secret von Discord abgelehnt.';
+	return `Discord antwortete ${res.status} bei der Prüfung.`;
 }
 
 // Permissions demandées à l'invitation du bot, et rien d'autre :
@@ -95,6 +95,6 @@ export async function verifyBot(token: string) {
 		signal: AbortSignal.timeout(10_000)
 	});
 	if (res.ok) return null;
-	if (res.status === 401) return 'Token de bot refusé par Discord.';
-	return `Discord a répondu ${res.status} lors de la vérification du bot.`;
+	if (res.status === 401) return 'Bot-Token von Discord abgelehnt.';
+	return `Discord antwortete ${res.status} bei der Prüfung des Bots.`;
 }

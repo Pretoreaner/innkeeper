@@ -63,7 +63,7 @@ export async function fetchEvent(id: string): Promise<RaidHelperEvent | null> {
 		remember(cache, id, { at: Date.now(), event: null }, CACHE_MAX);
 		return null;
 	}
-	if (!res.ok) throw new Error(`Raid-Helper a répondu ${res.status}`);
+	if (!res.ok) throw new Error(`Raid-Helper antwortete ${res.status}`);
 
 	const event = (await res.json()) as RaidHelperEvent;
 	remember(cache, id, { at: Date.now(), event }, CACHE_MAX);
@@ -92,8 +92,8 @@ async function authed(path: string, apiKey: string, init: RequestInit = {}) {
 			}
 		})();
 		console.error(`Raid-Helper ${init.method ?? 'GET'} ${path} → ${res.status} ${reason}`);
-		if (res.status === 401 || /key|token|unauthori/i.test(reason)) throw new RaidHelperError('Clé API Raid-Helper refusée : vérifie-la dans Admin → Sorties.');
-		throw new RaidHelperError(`Raid-Helper a refusé l'opération${reason ? ` : « ${reason} »` : ` (${res.status})`}.`);
+		if (res.status === 401 || /key|token|unauthori/i.test(reason)) throw new RaidHelperError('Raid-Helper-API-Schlüssel abgelehnt: Prüfe ihn unter Admin → Termine.');
+		throw new RaidHelperError(`Raid-Helper hat den Vorgang abgelehnt${reason ? `: „${reason}“` : ` (${res.status})`}.`);
 	}
 	return res;
 }
@@ -118,12 +118,12 @@ export async function listUpcoming(serverId: string, apiKey: string): Promise<Up
 	if (upcoming?.key === key && Date.now() - upcoming.at < CACHE_TTL_MS) return upcoming.events;
 	const since = Math.floor(Date.now() / 1000) - 6 * 3600;
 	const res = await authed(`/servers/${serverId}/events`, apiKey, { headers: { StartTimeFilter: String(since) } });
-	if (!res.ok) throw new RaidHelperError(`Raid-Helper a répondu ${res.status}`);
+	if (!res.ok) throw new RaidHelperError(`Raid-Helper antwortete ${res.status}`);
 	const body = (await res.json()) as { postedEvents?: Record<string, unknown>[] };
 	const events = (body.postedEvents ?? [])
 		.map((e) => ({
 			id: String(e.id),
-			title: String(e.displayTitle || e.title || 'Sans titre'),
+			title: String(e.displayTitle || e.title || 'Ohne Titel'),
 			startTime: Number(e.startTime),
 			channelId: e.channelId ? String(e.channelId) : null,
 			channelName: typeof e.channelName === 'string' ? e.channelName : null,
@@ -141,9 +141,9 @@ export async function listUpcoming(serverId: string, apiKey: string): Promise<Up
 export async function verifyApiKey(serverId: string, apiKey: string) {
 	try {
 		const res = await authed(`/servers/${serverId}/events`, apiKey, { headers: { StartTimeFilter: String(Math.floor(Date.now() / 1000)) } });
-		return res.ok ? null : `Raid-Helper a répondu ${res.status} lors de la vérification.`;
+		return res.ok ? null : `Raid-Helper antwortete ${res.status} bei der Prüfung.`;
 	} catch (e) {
-		return e instanceof RaidHelperError ? e.message : 'Raid-Helper ne répond pas, réessaie dans un instant.';
+		return e instanceof RaidHelperError ? e.message : 'Raid-Helper antwortet nicht, versuche es gleich noch einmal.';
 	}
 }
 
@@ -171,7 +171,7 @@ export async function createEvent(serverId: string, apiKey: string, event: NewEv
 		status?: string;
 		event?: { id?: string; startTime?: number; advancedSettings?: Record<string, unknown> };
 	};
-	if (!res.ok || !data.event?.id) throw new RaidHelperError(`Raid-Helper n'a pas créé l'événement (${data.status ?? res.status}).`);
+	if (!res.ok || !data.event?.id) throw new RaidHelperError(`Raid-Helper hat das Event nicht erstellt (${data.status ?? res.status}).`);
 	const id = String(data.event.id);
 	// Format de date du serveur différent (MM-JJ…), ou réglages ignorés à la création : on les remet.
 	const fix: Record<string, unknown> = {};

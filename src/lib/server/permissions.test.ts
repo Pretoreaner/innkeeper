@@ -29,7 +29,7 @@ describe('permissions selon les rôles Discord', () => {
 
 	it('mode « rôles désignés » : sans rôle Membre ou Officier, pas d’accès (les Éclaireurs restent dehors)', () => {
 		setAccess({ mode: 'mapped-roles' });
-		updateRole(MEMBER, { label: 'Recrue', permission: 'member' });
+		updateRole(MEMBER, { label: 'Neuling', permission: 'member' });
 		expect(permissionFor(onServer([GUEST]))).toBeNull();
 		expect(permissionFor(onServer([]))).toBeNull();
 		expect(permissionFor(onServer([MEMBER]))).toBe('member');
@@ -55,12 +55,12 @@ describe('permissions selon les rôles Discord', () => {
 		expect(permissionFor(stored('900000000000000101'))).toBeNull();
 
 		// Sur le serveur sans aucun rôle : membre en mode « tout membre du serveur ».
-		recordDiscordLogin('900000000000000102', { username: 'nouveau', name: 'Nouveau', image: null }, { nick: null, roles: [] });
-		expect(stored('900000000000000102')).toMatchObject({ inGuild: true, roles: [], displayName: 'Nouveau' });
+		recordDiscordLogin('900000000000000102', { username: 'nouveau', name: 'Neu', image: null }, { nick: null, roles: [] });
+		expect(stored('900000000000000102')).toMatchObject({ inGuild: true, roles: [], displayName: 'Neu' });
 		expect(permissionFor(stored('900000000000000102'))).toBe('member');
 
 		// Il quitte le serveur puis se reconnecte : plus d'accès.
-		recordDiscordLogin('900000000000000102', { username: 'nouveau', name: 'Nouveau', image: null }, null);
+		recordDiscordLogin('900000000000000102', { username: 'nouveau', name: 'Neu', image: null }, null);
 		expect(permissionFor(stored('900000000000000102'))).toBeNull();
 	});
 

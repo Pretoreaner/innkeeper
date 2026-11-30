@@ -4,20 +4,20 @@
 
 	let { data, form } = $props();
 
-	const VISIBILITY = { members: 'Visible par les membres', officers: 'Réservé aux officiers' } as const;
+	const VISIBILITY = { members: 'Für Mitglieder sichtbar', officers: 'Nur für Offiziere' } as const;
 </script>
 
-<h1>Rosters</h1>
+<h1>Roster</h1>
 <p class="muted intro">
-	Un roster est une équipe composée par les officiers : roster raid principal, rerolls, équipe PvP… Les persos
-	s'ajoutent depuis la page <a href="/roster">Roster</a>, onglet du roster concerné. Un perso peut faire partie de
-	plusieurs rosters, et « Toute la guilde » reste toujours disponible.
+	Ein Roster ist ein von den Offizieren zusammengestelltes Team: Haupt-Raidroster, Twinks, PvP-Team… Charaktere
+	werden über die Seite <a href="/roster">Roster</a> hinzugefügt, im Tab des jeweiligen Rosters. Ein Charakter kann zu
+	mehreren Rostern gehören, und „Die ganze Gilde“ ist immer verfügbar.
 </p>
 
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
-{#if form?.created}<p class="notice ok">Roster créé.</p>{/if}
-{#if form?.saved}<p class="notice ok">Roster enregistré.</p>{/if}
-{#if form?.deleted}<p class="notice ok">Roster supprimé.</p>{/if}
+{#if form?.created}<p class="notice ok">Roster erstellt.</p>{/if}
+{#if form?.saved}<p class="notice ok">Roster gespeichert.</p>{/if}
+{#if form?.deleted}<p class="notice ok">Roster gelöscht.</p>{/if}
 
 <div class="list">
 	{#each data.rosters as r (r.id)}
@@ -25,11 +25,11 @@
 			<input type="hidden" name="id" value={r.id} />
 			<div class="fields">
 				<div>
-					<label for="name-{r.id}">Nom</label>
+					<label for="name-{r.id}">Name</label>
 					<input id="name-{r.id}" name="name" required minlength="2" maxlength="60" value={r.name} />
 				</div>
 				<div>
-					<label for="visibility-{r.id}">Visibilité</label>
+					<label for="visibility-{r.id}">Sichtbarkeit</label>
 					<select id="visibility-{r.id}" name="visibility" value={r.visibility}>
 						{#each Object.entries(VISIBILITY) as [value, label] (value)}<option {value}>{label}</option>{/each}
 					</select>
@@ -40,42 +40,42 @@
 				</div>
 			</div>
 			<div class="row actions">
-				<a href="/roster?equipe={r.id}">{r.size} perso{r.size > 1 ? 's' : ''} · voir</a>
+				<a href="/roster?equipe={r.id}">{r.size} {r.size > 1 ? 'Charaktere' : 'Charakter'} · ansehen</a>
 				<span class="spacer"></span>
-				<button class="secondary">Enregistrer</button>
+				<button class="secondary">Speichern</button>
 				<button
 					class="danger"
 					formaction="?/delete"
 					onclick={(e) => {
-						if (!window.confirm(`Supprimer le roster « ${r.name} » ? Les persos restent dans la guilde.`)) e.preventDefault();
-					}}>Supprimer</button
+						if (!window.confirm(`Roster „${r.name}“ löschen? Die Charaktere bleiben in der Gilde.`)) e.preventDefault();
+					}}>Löschen</button
 				>
 			</div>
 		</form>
 	{:else}
-		<p class="muted">Aucun roster pour l'instant.</p>
+		<p class="muted">Noch keine Roster.</p>
 	{/each}
 </div>
 
 <form method="POST" action="?/create" use:enhance class="card roster new">
-	<h2>Nouveau roster</h2>
+	<h2>Neuer Roster</h2>
 	<div class="fields">
 		<div>
-			<label for="new-name">Nom</label>
-			<input id="new-name" name="name" required minlength="2" maxlength="60" placeholder="Roster raid principal" />
+			<label for="new-name">Name</label>
+			<input id="new-name" name="name" required minlength="2" maxlength="60" placeholder="Haupt-Raidroster" />
 		</div>
 		<div>
-			<label for="new-visibility">Visibilité</label>
+			<label for="new-visibility">Sichtbarkeit</label>
 			<select id="new-visibility" name="visibility">
 				{#each Object.entries(VISIBILITY) as [value, label] (value)}<option {value}>{label}</option>{/each}
 			</select>
 		</div>
 		<div class="wide">
 			<label for="new-description">Description</label>
-			<input id="new-description" name="description" maxlength="300" placeholder="Équipe du mercredi et du dimanche" />
+			<input id="new-description" name="description" maxlength="300" placeholder="Team für Mittwoch und Sonntag" />
 		</div>
 	</div>
-	<div class="row"><button>Créer le roster</button></div>
+	<div class="row"><button>Roster erstellen</button></div>
 </form>
 
 <style>

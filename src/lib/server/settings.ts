@@ -14,7 +14,7 @@ export { DEFAULT_ACCENTS } from '$lib/guild';
 
 const isTimeZone = (tz: string) => {
 	try {
-		new Intl.DateTimeFormat('fr-FR', { timeZone: tz });
+		new Intl.DateTimeFormat('de-DE', { timeZone: tz });
 		return true;
 	} catch {
 		return false;
@@ -22,11 +22,11 @@ const isTimeZone = (tz: string) => {
 };
 
 export const guildSchema = z.object({
-	name: z.string().trim().min(2, 'Nom trop court').max(60),
-	faction: z.enum(['alliance', 'horde', 'both'], 'Faction invalide'),
+	name: z.string().trim().min(2, 'Name zu kurz').max(60),
+	faction: z.enum(['alliance', 'horde', 'both'], 'Ungültige Fraktion'),
 	// Type de serveur Forever (JcJ, JcE…). Null pour les profils enregistrés avant ce réglage ;
 	// le formulaire l'exige à la prochaine modification.
-	serverType: z.enum(SERVER_TYPES, 'Type de serveur invalide').nullable().default(null),
+	serverType: z.enum(SERVER_TYPES, 'Ungültiger Servertyp').nullable().default(null),
 	tagline: z.string().trim().max(140).default(''),
 	description: z.string().trim().max(5000).default(''),
 	ambitions: z.array(z.enum(AMBITIONS)).default([]),
@@ -39,13 +39,13 @@ export const guildSchema = z.object({
 			text: z.string().trim().max(2000)
 		})
 		.default({ open: false, classes: [], roles: [], text: '' }),
-	accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur invalide (format #rrggbb)'),
-	timezone: z.string().refine(isTimeZone, 'Fuseau horaire inconnu').default('Europe/Paris'),
+	accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Ungültige Farbe (Format #rrggbb)'),
+	timezone: z.string().refine(isTimeZone, 'Unbekannte Zeitzone').default('Europe/Berlin'),
 	// Lien d'invitation public vers le serveur Discord, affiché sur l'accueil.
 	discordInvite: z
 		.string()
 		.trim()
-		.refine((v) => v === '' || /^https:\/\/(discord\.gg|discord\.com\/invite)\/[\w-]+$/.test(v), 'Lien attendu : https://discord.gg/…')
+		.refine((v) => v === '' || /^https:\/\/(discord\.gg|discord\.com\/invite)\/[\w-]+$/.test(v), 'Link erwartet: https://discord.gg/…')
 		.default(''),
 	// Répartition anonyme (joueurs, rôles, classes) visible sans connexion.
 	publicStats: z.boolean().default(true),
@@ -58,9 +58,9 @@ export const guildSchema = z.object({
 export type GuildProfile = z.output<typeof guildSchema>;
 
 export const discordSchema = z.object({
-	clientId: z.string().trim().regex(/^\d{17,20}$/, 'Identifiant d’application invalide'),
-	clientSecret: z.string().trim().min(16, 'Clé secrète invalide'),
-	guildId: z.string().trim().regex(/^\d{17,20}$/, 'ID de serveur invalide'),
+	clientId: z.string().trim().regex(/^\d{17,20}$/, 'Ungültige Anwendungs-ID'),
+	clientSecret: z.string().trim().min(16, 'Ungültiges Client-Secret'),
+	guildId: z.string().trim().regex(/^\d{17,20}$/, 'Ungültige Server-ID'),
 	botToken: z.string().trim().nullable().default(null)
 });
 export type DiscordSettings = z.output<typeof discordSchema>;
@@ -72,16 +72,16 @@ export const accessSchema = z.object({
 export type AccessSettings = z.output<typeof accessSchema>;
 
 export const DEFAULT_QUESTIONS = [
-	'Quelle est ton expérience de World of Warcraft ?',
-	'Quelles sont tes disponibilités pour jouer ?',
-	"Qu'est-ce qui te motive à rejoindre la guilde ?",
-	'Comment as-tu connu la guilde ?'
+	'Welche Erfahrung hast du mit World of Warcraft?',
+	'Wann hast du Zeit zum Spielen?',
+	"Was motiviert dich, der Gilde beizutreten?",
+	'Wie hast du die Gilde gefunden?'
 ];
 
 // Identifiant Discord facultatif : chaîne vide (formulaire) ou null (relu en base) = aucun.
 const discordId = z.preprocess(
 	(v) => (typeof v === 'string' ? v.trim() || null : (v ?? null)),
-	z.string().regex(/^\d{17,20}$/, 'Identifiant Discord invalide').nullable()
+	z.string().regex(/^\d{17,20}$/, 'Ungültige Discord-ID').nullable()
 );
 
 export const recruitmentSchema = z.object({
@@ -104,7 +104,7 @@ export type RecruitmentSettings = z.output<typeof recruitmentSchema>;
 
 export const raidHelperSchema = z.object({
 	// Clé API du serveur (commande /apikey de Raid-Helper, réservée aux admins Discord).
-	apiKey: z.string().trim().min(10, 'Clé API invalide').nullable().default(null),
+	apiKey: z.string().trim().min(10, 'Ungültiger API-Schlüssel').nullable().default(null),
 	// Salon des sorties officielles, quand le modèle n'en précise pas.
 	defaultChannelId: discordId.default(null),
 	// Salon des sorties proposées par les membres ; vide = les membres ne peuvent pas proposer.
@@ -193,7 +193,7 @@ export const setItemNames = (names: Record<number, string>) => write('itemNames'
 
 // Charte et règlement de la guilde : page publique /charte, à accepter pour postuler.
 export const charterSchema = z.object({
-	text: z.string().trim().max(20_000, 'Charte trop longue (20 000 caractères au plus)'),
+	text: z.string().trim().max(20_000, 'Gildenregeln zu lang (höchstens 20.000 Zeichen)'),
 	// Dernière modification (millisecondes) et son auteur, affichés sous la charte.
 	updatedAt: z.number().nullable().default(null),
 	updatedBy: z.string().nullable().default(null)
@@ -247,8 +247,8 @@ export const setGameRanks = (ranks: Record<string, string>) => write('gameRanks'
 // API Battle.net : registre de guilde, niveaux, métiers et dernière connexion, sans addon.
 // Client créé par la guilde sur develop.battle.net ; la clé secrète n'est jamais renvoyée au navigateur.
 export const battlenetSchema = z.object({
-	clientId: z.string().trim().min(20, 'Client ID invalide').max(64).nullable().default(null),
-	clientSecret: z.string().trim().min(20, 'Clé secrète invalide').max(128).nullable().default(null),
+	clientId: z.string().trim().min(20, 'Ungültige Client-ID').max(64).nullable().default(null),
+	clientSecret: z.string().trim().min(20, 'Ungültiges Client-Secret').max(128).nullable().default(null),
 	region: z.enum(['eu', 'us']).default('eu'),
 	// Nom de la guilde dans l'adresse de l'Armurerie : « le-pacte-des-anciens ».
 	guildSlug: z
@@ -256,7 +256,7 @@ export const battlenetSchema = z.object({
 		.trim()
 		.toLowerCase()
 		.max(80)
-		.regex(/^[\p{L}\p{N}-]*$/u, 'Nom de guilde attendu comme dans l’adresse de l’Armurerie : le-pacte-des-anciens')
+		.regex(/^[\p{L}\p{N}-]*$/u, 'Gildenname wie in der Arsenal-Adresse erwartet: der-pakt-der-alten')
 		.default('')
 });
 export type BattlenetSettings = z.output<typeof battlenetSchema>;

@@ -148,8 +148,8 @@ export function refuseApplication(app: Application, voter: Voter, message: strin
 export async function ensureArrival(app: Application): Promise<string | null> {
 	if (app.status !== 'accepted' || app.roleAssignedAt) return null;
 	const settings = getRecruitment();
-	if (!botReady()) return 'Le bot n’est pas configuré : la recrue n’a pas pu recevoir son rôle.';
-	if (!settings.arrivalRoleId) return 'Aucun rôle d’arrivée n’est choisi (Admin → Recrutement).';
+	if (!botReady()) return 'Der Bot ist nicht konfiguriert: Der Neuling konnte seine Rolle nicht erhalten.';
+	if (!settings.arrivalRoleId) return 'Keine Ankunftsrolle ausgewählt (Admin → Rekrutierung).';
 	try {
 		const member = await guildMember(app.userId);
 		if (member) {
@@ -158,7 +158,7 @@ export async function ensureArrival(app: Application): Promise<string | null> {
 		}
 		return null;
 	} catch (e) {
-		return e instanceof BotError ? e.message : 'Discord ne répond pas, réessaie dans un instant.';
+		return e instanceof BotError ? e.message : 'Discord antwortet nicht, versuche es gleich noch einmal.';
 	}
 }
 
@@ -170,7 +170,7 @@ export async function ensureArrival(app: Application): Promise<string | null> {
 export async function joinWithToken(app: Application, accessToken: string): Promise<string | null> {
 	if (app.status !== 'accepted' || app.roleAssignedAt) return null;
 	const roleId = getRecruitment().arrivalRoleId;
-	if (!botReady() || !roleId) return 'Le recrutement n’est pas encore configuré, un officier va s’en occuper.';
+	if (!botReady() || !roleId) return 'Die Rekrutierung ist noch nicht eingerichtet, ein Offizier kümmert sich darum.';
 	try {
 		const added = await addMember(app.userId, accessToken, [roleId]);
 		// Déjà sur le serveur : Discord ignore les rôles demandés, on donne le rôle à part.
@@ -180,7 +180,7 @@ export async function joinWithToken(app: Application, accessToken: string): Prom
 		return null;
 	} catch (e) {
 		await fallbackInvite(app);
-		return e instanceof BotError ? e.message : 'Discord ne répond pas, réessaie dans un instant.';
+		return e instanceof BotError ? e.message : 'Discord antwortet nicht, versuche es gleich noch einmal.';
 	}
 }
 
@@ -192,7 +192,7 @@ async function fallbackInvite(app: Application) {
 		const inviteUrl = await createInvite(channelId);
 		db().update(applications).set({ inviteUrl }).where(eq(applications.id, app.id)).run();
 	} catch (e) {
-		console.error('Invitation de secours impossible :', e instanceof Error ? e.message : e);
+		console.error('Ersatzeinladung nicht möglich:', e instanceof Error ? e.message : e);
 	}
 }
 
@@ -210,21 +210,21 @@ function markArrived(app: Application, memberRoles: string[]) {
  */
 async function notifyCandidate(app: Application) {
 	if (!botReady()) return;
-	const guild = getGuild()?.name ?? 'la guilde';
+	const guild = getGuild()?.name ?? 'die Gilde';
 	const accepted = app.status === 'accepted';
 	const lines = [
 		accepted
-			? `Bonne nouvelle : ta candidature pour **${guild}** est acceptée, bienvenue parmi nous !`
-			: `Ta candidature pour **${guild}** n’a pas été retenue cette fois-ci.`,
+			? `Gute Nachricht: Deine Bewerbung bei **${guild}** wurde angenommen, willkommen bei uns!`
+			: `Deine Bewerbung bei **${guild}** wurde diesmal nicht angenommen.`,
 		...(app.decisionMessage ? [`> ${app.decisionMessage.replace(/\n/g, '\n> ')}`] : []),
-		...(accepted ? [] : [`Tu pourras postuler à nouveau dans ${getRecruitment().reapplyDays} jours.`]),
-		`Détails : ${env.ORIGIN ?? ''}/candidature`
+		...(accepted ? [] : [`Du kannst dich in ${getRecruitment().reapplyDays} Tagen erneut bewerben.`]),
+		`Details: ${env.ORIGIN ?? ''}/candidature`
 	];
 	try {
 		if (!(await guildMember(app.userId))) return;
 		await sendDirectMessage(app.userId, { content: lines.join('\n\n') });
 	} catch (e) {
-		console.error('MP de décision impossible :', e instanceof Error ? e.message : e);
+		console.error('Privatnachricht zur Entscheidung nicht möglich:', e instanceof Error ? e.message : e);
 	}
 }
 
@@ -243,9 +243,9 @@ async function announce(app: Application, event: 'new' | 'accepted' | 'refused')
 	const url = `${env.ORIGIN ?? ''}/admin/candidatures/${app.id}`;
 	const color = parseInt((getGuild()?.accentColor ?? '#b3261e').slice(1), 16);
 	const titles = {
-		new: `Nouvelle candidature : ${user?.name ?? c.name}`,
-		accepted: `Candidature acceptée par ${app.decidedBy} : ${user?.name ?? c.name}`,
-		refused: `Candidature refusée par ${app.decidedBy} : ${user?.name ?? c.name}`
+		new: `Neue Bewerbung: ${user?.name ?? c.name}`,
+		accepted: `Bewerbung angenommen von ${app.decidedBy}: ${user?.name ?? c.name}`,
+		refused: `Bewerbung abgelehnt von ${app.decidedBy}: ${user?.name ?? c.name}`
 	};
 	try {
 		await postMessage(settings.notifyChannelId, {
@@ -255,11 +255,11 @@ async function announce(app: Application, event: 'new' | 'accepted' | 'refused')
 					title: titles[event],
 					url,
 					color,
-					description: `${c.name} · ${gameClass?.name ?? c.class}${spec ? ` ${spec}` : ''} (${ROLE_LABELS[c.role!]}) · niveau ${c.level}`,
+					description: `${c.name} · ${gameClass?.name ?? c.class}${spec ? ` ${spec}` : ''} (${ROLE_LABELS[c.role!]}) · Stufe ${c.level}`,
 					fields:
 						event === 'new'
 							? [
-									...(interests ? [{ name: 'Intérêts', value: interests }] : []),
+									...(interests ? [{ name: 'Interessen', value: interests }] : []),
 									...app.answers.slice(0, 3).map((a) => ({ name: a.question.slice(0, 250), value: (a.answer || '—').slice(0, 300) }))
 								]
 							: []
@@ -267,6 +267,6 @@ async function announce(app: Application, event: 'new' | 'accepted' | 'refused')
 			]
 		});
 	} catch (e) {
-		console.error('Annonce de candidature impossible :', e instanceof Error ? e.message : e);
+		console.error('Bewerbungsmeldung nicht möglich:', e instanceof Error ? e.message : e);
 	}
 }

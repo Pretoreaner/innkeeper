@@ -17,7 +17,7 @@ export const actions: Actions = {
 		const ip = getClientAddress();
 		const result = login(username, String(form.get('password') ?? ''), ip);
 		if (result.error) {
-			auditLogin('admin.login-failed', username || '(vide)', ip);
+			auditLogin('admin.login-failed', username || '(leer)', ip);
 			return fail(400, { username, error: result.error });
 		}
 		auditLogin('admin.login', result.admin.username, ip);

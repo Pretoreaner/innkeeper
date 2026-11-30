@@ -7,10 +7,10 @@
 
 <div class="login">
 	<Crest src={data.config.guild.logoUrl} size={88} />
-	<h1>Connexion</h1>
+	<h1>Anmeldung</h1>
 	{#if data.message}<p class="error">{data.message}</p>{/if}
 	{#if data.demoProfiles}
-		<p class="muted">Site de démonstration : choisis qui tu veux être. Tu pourras changer de profil à tout moment.</p>
+		<p class="muted">Demo-Seite: Wähle, wer du sein möchtest. Du kannst das Profil jederzeit wechseln.</p>
 		<div class="profiles">
 			{#each data.demoProfiles as p (p.key)}
 				<form method="POST">
@@ -23,22 +23,22 @@
 			{/each}
 		</div>
 	{:else}
-	<p class="muted">L'accès est réservé aux membres du serveur Discord de la guilde.</p>
+	<p class="muted">Der Zugriff ist den Mitgliedern des Discord-Servers der Gilde vorbehalten.</p>
 	{#if !data.discordReady}
-		<p class="error">La connexion Discord n'est pas encore configurée par l'admin du site.</p>
+		<p class="error">Die Discord-Anmeldung wurde vom Admin der Seite noch nicht eingerichtet.</p>
 	{:else}
 	<form method="POST">
 		<input type="hidden" name="providerId" value="discord" />
 		<input type="hidden" name="redirectTo" value="/persos" />
-		<button class="discord"><Glyph name="message" size={18} /> Se connecter avec Discord</button>
+		<button class="discord"><Glyph name="message" size={18} /> Mit Discord anmelden</button>
 	</form>
 	<p class="reassure muted">
-		Tu seras redirigé vers <strong>discord.com</strong> pour te connecter : le site ne voit jamais ton mot de passe.
-		<a href="/confidentialite">Ce que le site récupère</a>
+		Du wirst weitergeleitet zu <strong>discord.com</strong> zum Anmelden: Die Seite sieht nie dein Passwort.
+		<a href="/confidentialite">Was die Seite abruft</a>
 	</p>
 	{/if}
 	{/if}
-	{#if !data.demoProfiles}<p class="admin-link"><a href="/admin/connexion" class="muted">Connexion admin de l'instance</a></p>{/if}
+	{#if !data.demoProfiles}<p class="admin-link"><a href="/admin/connexion" class="muted">Anmeldung als Instanz-Admin</a></p>{/if}
 </div>
 
 <style>

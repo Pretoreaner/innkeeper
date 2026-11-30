@@ -15,8 +15,8 @@ describe('journal d’audit', () => {
 	});
 
 	it('n’enregistre pas les détails vides ou indéfinis', () => {
-		audit(asAdmin(), 'discord.update', undefined, { application: undefined, bot: 'retiré' });
-		expect(last().details).toEqual({ bot: 'retiré' });
+		audit(asAdmin(), 'discord.update', undefined, { application: undefined, bot: 'entfernt' });
+		expect(last().details).toEqual({ bot: 'entfernt' });
 		audit(asAdmin(), 'discord.update', undefined, { application: undefined });
 		expect(last().details).toBeNull();
 	});
@@ -35,7 +35,7 @@ describe('journal d’audit', () => {
 
 	it('purge les entrées de plus de 12 mois', () => {
 		const before = db().select().from(schema.auditLog).all().length;
-		db().insert(schema.auditLog).values({ actorType: 'system', actorName: 'Système', action: 'guild.update', at: new Date(Date.now() - 400 * 86_400_000) }).run();
+		db().insert(schema.auditLog).values({ actorType: 'system', actorName: 'System', action: 'guild.update', at: new Date(Date.now() - 400 * 86_400_000) }).run();
 		expect(purgeAuditLog()).toBe(1);
 		expect(db().select().from(schema.auditLog).all()).toHaveLength(before);
 	});

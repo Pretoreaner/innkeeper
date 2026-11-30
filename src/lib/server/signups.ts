@@ -11,21 +11,21 @@ import { addSignup, deleteSignup, editSignup, fetchEvent, RaidHelperError, type 
  * Statuts proposés ; `present` inscrit le perso dans son rôle, les autres sont des catégories
  * Raid-Helper. Le remplaçant garde sa spé : les officiers voient quel rôle il peut tenir.
  */
-export const SIGNUP_STATUSES = { present: 'Présent', Bench: 'Remplaçant (dispo si besoin)', Tentative: 'Peut-être', Late: 'En retard', Absence: 'Absent' } as const;
+export const SIGNUP_STATUSES = { present: 'Dabei', Bench: 'Ersatz (verfügbar bei Bedarf)', Tentative: 'Vielleicht', Late: 'Verspätet', Absence: 'Abwesend' } as const;
 export type SignupStatus = keyof typeof SIGNUP_STATUSES;
 
 export const signupSchema = z.object({
-	characterId: z.coerce.number().int().positive('Choisis un perso'),
+	characterId: z.coerce.number().int().positive('Wähle einen Charakter'),
 	slot: z.enum(['main', 'second']).default('main'),
 	status: z.enum(Object.keys(SIGNUP_STATUSES) as [SignupStatus, ...SignupStatus[]])
 });
 
 /** Ce qu'on envoie à Raid-Helper pour un perso, une spé (principale ou secondaire) et un statut. */
 export function signupPayload(c: Pick<Character, 'name' | 'class' | 'spec' | 'role' | 'spec2' | 'role2'>, slot: 'main' | 'second', status: SignupStatus): SignUpInput {
-	if (status !== 'present' && status !== 'Bench') return { className: status, name: c.name };
+	if (status !== 'present' && status !== 'Ersatzbank') return { className: status, name: c.name };
 	const second = slot === 'second' && c.role2;
 	const rh = second ? toRaidHelper(c.class, c.spec2, c.role2!) : toRaidHelper(c.class, c.spec, c.role);
-	return { className: status === 'Bench' ? 'Bench' : rh.className, ...(rh.specName ? { specName: rh.specName } : {}), name: c.name };
+	return { className: status === 'Ersatzbank' ? 'Ersatzbank' : rh.className, ...(rh.specName ? { specName: rh.specName } : {}), name: c.name };
 }
 
 /** Inscription actuelle du membre (une seule par événement), ou null. */
@@ -38,16 +38,16 @@ async function reread(eventId: string, userId: string) {
 }
 
 // Comme sur la page de la sortie : on ne change plus les inscriptions une fois la sortie commencée.
-const STARTED = 'Cette sortie a déjà commencé : les inscriptions ne se modifient plus depuis le site.';
+const STARTED = 'Dieser Termin hat bereits begonnen: Anmeldungen lassen sich auf der Seite nicht mehr ändern.';
 const started = (event: RaidHelperEvent, now = Date.now()) => event.startTime <= now / 1000;
 
-const failure = (e: unknown) => (e instanceof RaidHelperError ? e.message : 'Raid-Helper ne répond pas, réessaie dans un instant.');
+const failure = (e: unknown) => (e instanceof RaidHelperError ? e.message : 'Raid-Helper antwortet nicht, versuche es gleich noch einmal.');
 
 /** Crée ou modifie l'inscription du membre. Renvoie un message d'erreur, ou null. */
 export async function saveSignup(event: RaidHelperEvent, apiKey: string, userId: string, input: z.output<typeof signupSchema>) {
 	if (started(event)) return STARTED;
 	const character = listCharacters(userId).find((c) => c.id === input.characterId);
-	if (!character) return 'Ce perso ne t’appartient pas.';
+	if (!character) return 'Dieser Charakter gehört dir nicht.';
 	const payload = signupPayload(character, input.slot, input.status);
 	const current = mySignup(event, userId);
 	try {
@@ -56,9 +56,9 @@ export async function saveSignup(event: RaidHelperEvent, apiKey: string, userId:
 		// Hors « présent », Raid-Helper garde l'ancienne spé : on ne la compare pas.
 		const specOk = !payload.specName || saved?.specName === payload.specName;
 		// Groupe complet : Raid-Helper place lui-même l'inscrit sur le banc (bench_overflow).
-		const overflow = saved?.className === 'Bench' && RAID_HELPER.roles[payload.className];
+		const overflow = saved?.className === 'Ersatzbank' && RAID_HELPER.roles[payload.className];
 		if (saved && (saved.className === payload.className || overflow) && saved.name === payload.name && specOk) return null;
-		return `Raid-Helper n’a pas enregistré l’inscription${answer ? ` : ${answer}` : ''}.`;
+		return `Raid-Helper hat die Anmeldung nicht gespeichert${answer ? `: ${answer}` : ''}.`;
 	} catch (e) {
 		return failure(e);
 	}
@@ -71,7 +71,7 @@ export async function cancelSignup(event: RaidHelperEvent, apiKey: string, userI
 	try {
 		const answer = await deleteSignup(event.id, apiKey, current.id);
 		if (!(await reread(event.id, userId))) return null;
-		return `Raid-Helper n’a pas supprimé l’inscription${answer ? ` : ${answer}` : ''}.`;
+		return `Raid-Helper hat die Anmeldung nicht gelöscht${answer ? `: ${answer}` : ''}.`;
 	} catch (e) {
 		return failure(e);
 	}

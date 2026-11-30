@@ -17,7 +17,7 @@ function resolveOwner(locals: App.Locals, url: URL) {
 	requireOfficer(locals);
 
 	const owner = db().select().from(schema.users).where(eq(schema.users.discordId, target)).get();
-	if (!owner) error(404, 'Joueur introuvable');
+	if (!owner) error(404, 'Spieler nicht gefunden');
 	return { id: owner.discordId, displayName: owner.displayName, self: false };
 }
 

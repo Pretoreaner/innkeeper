@@ -27,7 +27,7 @@ export const init: ServerInit = () => {
 	setInterval(purgeAuditLog, 86_400_000).unref();
 	if (!hasLocalAdmin()) {
 		const url = `${env.ORIGIN ?? 'http://localhost:3000'}/installation`;
-		console.log(`\n=== Installation d'Innkeeper ===\nOuvre ${url}\nCode d'installation : ${setupCode()}\n`);
+		console.log(`\n=== Innkeeper-Installation ===\nÖffne ${url}\nInstallationscode: ${setupCode()}\n`);
 	}
 };
 

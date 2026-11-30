@@ -5,10 +5,10 @@ import { getDiscord } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 const MESSAGES: Record<string, string> = {
-	'non-membre': "Ton compte Discord n'est pas membre du serveur de la guilde.",
-	'sans-role': "Tu es bien sur le serveur, mais aucun de tes rôles Discord ne donne accès au site.",
-	AccessDenied: 'Connexion refusée.',
-	Configuration: 'La connexion Discord est mal configurée. Préviens l’admin du site.'
+	'non-membre': "Dein Discord-Konto ist kein Mitglied des Gildenservers.",
+	'sans-role': "Du bist zwar auf dem Server, aber keine deiner Discord-Rollen gibt Zugriff auf die Seite.",
+	AccessDenied: 'Anmeldung abgelehnt.',
+	Configuration: 'Die Discord-Anmeldung ist falsch eingerichtet. Sag dem Admin der Seite Bescheid.'
 };
 
 export const load: PageServerLoad = ({ locals, url }) => {
@@ -17,7 +17,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	if (locals.candidate && !demoEnabled()) redirect(303, '/postuler');
 	const code = url.searchParams.get('erreur') ?? url.searchParams.get('error');
 	return {
-		message: code ? (MESSAGES[code] ?? 'La connexion a échoué, réessaie.') : null,
+		message: code ? (MESSAGES[code] ?? 'Die Anmeldung ist fehlgeschlagen, versuche es erneut.') : null,
 		discordReady: Boolean(getDiscord()),
 		// Mode démo : choix d'un profil au lieu de Discord.
 		demoProfiles: demoEnabled() ? DEMO_PROFILES.map(({ key, label, description }) => ({ key, label, description })) : null
@@ -28,7 +28,7 @@ export const actions: Actions = {
 	default: async (event) => {
 		if (!demoEnabled()) return signIn(event);
 		const key = String((await event.request.formData()).get('profile') ?? '');
-		if (!enterDemo(event.cookies, key, event.url.protocol === 'https:')) return fail(400, { error: 'Profil inconnu.' });
+		if (!enterDemo(event.cookies, key, event.url.protocol === 'https:')) return fail(400, { error: 'Unbekanntes Profil.' });
 		redirect(303, key === 'admin' ? '/admin' : key === 'candidate' ? '/candidature' : '/persos');
 	}
 };

@@ -14,33 +14,33 @@
 	const c = $derived(app.character);
 	const up = $derived(data.votes.filter((v) => v.value > 0));
 	const down = $derived(data.votes.filter((v) => v.value < 0));
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 
 	let voteValue = $state<'1' | '-1'>('1');
-	const STATUS = { pending: 'En attente', accepted: 'Acceptée', refused: 'Refusée', withdrawn: 'Retirée par le candidat' };
+	const STATUS = { pending: 'Ausstehend', accepted: 'Angenommen', refused: 'Abgelehnt', withdrawn: 'Vom Bewerber zurückgezogen' };
 </script>
 
-<a class="back" href="/admin/candidatures"><Glyph name="arrow-left" size={16} /> Candidatures</a>
+<a class="back" href="/admin/candidatures"><Glyph name="arrow-left" size={16} /> Bewerbungen</a>
 
 <header class="head">
 	{#if data.candidate.avatar}<img src={data.candidate.avatar} alt="" />{:else}<span class="initial" aria-hidden="true">{data.candidate.name[0]?.toUpperCase()}</span>{/if}
 	<div>
 		<h1>{data.candidate.name}</h1>
 		<p class="muted">
-			@{data.candidate.username} · déposée le {dateFormat.format(app.createdAt)}
+			@{data.candidate.username} · eingereicht am {dateFormat.format(app.createdAt)}
 		</p>
 		{#if app.charterAcceptedAt}
 			<p class="charter" class:changed={data.charterChangedAt}>
-				<Glyph name="check" size={14} /> Charte acceptée le {dateFormat.format(app.charterAcceptedAt)}
-				{#if data.charterChangedAt}{' '}· avant sa modification du {dateFormat.format(data.charterChangedAt)}{/if}
+				<Glyph name="check" size={14} /> Gildenregeln akzeptiert am {dateFormat.format(app.charterAcceptedAt)}
+				{#if data.charterChangedAt}{' '}· vor deren Änderung vom {dateFormat.format(data.charterChangedAt)}{/if}
 			</p>
 		{/if}
 		{#if data.discord}
 			<p class="small">
 				{#if data.discord.member}
-					Déjà sur le serveur Discord{data.discord.roles.length ? ` · ${data.discord.roles.join(', ')}` : ' · aucun rôle'}
+					Bereits auf dem Discord-Server{data.discord.roles.length ? ` · ${data.discord.roles.join(', ')}` : ' · keine Rolle'}
 				{:else}
-					Pas encore sur le serveur Discord
+					Noch nicht auf dem Discord-Server
 				{/if}
 			</p>
 		{/if}
@@ -52,31 +52,31 @@
 
 <div class="layout">
 	<section class="card">
-		<p class="eyebrow">Le perso présenté</p>
+		<p class="eyebrow">Der vorgestellte Charakter</p>
 		<CharacterTitle {cfg} character={{ name: c.name, surname: c.surname ?? null, class: c.class, spec: c.spec ?? null, role: c.role, race: c.race ?? null, level: Number(c.level ?? 1) }} big armoryHref={data.armory?.status === 'found' && cfg.armoryRegion ? armoryUrl(cfg.armoryRegion, c.name, c.surname) : null} />
 		{#if data.armory?.status === 'found'}
 			{@const a = data.armory}
 			{@const otherClass = a.classId && a.classId !== c.class}
 			<p class="armory" class:warn={otherClass}>
-				{otherClass ? '⚠' : '✔'} Dans l'Armurerie : {cfg.races.find((r) => r.id === a.raceId)?.name ?? '?'} ·
-				{cfg.classes.find((k) => k.id === a.classId)?.name ?? '?'} · niveau {a.level}{a.guild ? ` · guilde ${a.guild}` : ' · sans guilde'}{otherClass
-					? ' : pas la classe indiquée'
+				{otherClass ? '⚠' : '✔'} Im Arsenal: {cfg.races.find((r) => r.id === a.raceId)?.name ?? '?'} ·
+				{cfg.classes.find((k) => k.id === a.classId)?.name ?? '?'} · Stufe {a.level}{a.guild ? ` · Gilde ${a.guild}` : ' · ohne Gilde'}{otherClass
+					? ': nicht die angegebene Klasse'
 					: ''}
 			</p>
 		{:else if data.armory?.status === 'missing'}
 			<p class="armory warn">
 				{c.declaredNew
-					? 'Perso pas encore créé en jeu, d’après le candidat : introuvable dans l’Armurerie, c’est normal.'
-					: '⚠ Introuvable dans l’Armurerie : nom mal orthographié, ou perso pas reconnecté au jeu depuis longtemps.'}
+					? 'Charakter laut Bewerber noch nicht im Spiel erstellt: Dass er im Arsenal fehlt, ist normal.'
+					: '⚠ Nicht im Arsenal gefunden: Name falsch geschrieben, oder der Charakter war lange nicht mehr eingeloggt.'}
 			</p>
 		{/if}
-		{#if c.spec2 || c.role2}<p class="muted">Spé secondaire : {specRole(cfg, c.class, c.spec2 ?? null, c.role2 ?? null)}</p>{/if}
+		{#if c.spec2 || c.role2}<p class="muted">Zweitspezialisierung: {specRole(cfg, c.class, c.spec2 ?? null, c.role2 ?? null)}</p>{/if}
 		{#if c.pve || c.pvp}<p><InterestBadges pve={c.pve ?? null} pvp={c.pvp ?? null} /></p>{/if}
 		{#if c.professions?.length}<p class="muted">{professionNames(cfg, c.professions)}</p>{/if}
-		{#if c.recipes}<p class="muted small">Recettes : {c.recipes}</p>{/if}
+		{#if c.recipes}<p class="muted small">Rezepte: {c.recipes}</p>{/if}
 		{#if c.notes}<p class="muted small">{c.notes}</p>{/if}
 
-		<p class="eyebrow answers-title">Ses réponses</p>
+		<p class="eyebrow answers-title">Seine Antworten</p>
 		<dl class="answers">
 			{#each app.answers as a, i (i)}
 				<div>
@@ -89,8 +89,8 @@
 
 	<aside class="side">
 		<section class="card">
-			<h2>Avis des officiers <span class="tally"><span class="up">+{up.length}</span> <span class="down">−{down.length}</span></span></h2>
-			{#if data.votes.length === 0}<p class="muted">Aucun avis pour l'instant.</p>{/if}
+			<h2>Meinungen der Offiziere <span class="tally"><span class="up">+{up.length}</span> <span class="down">−{down.length}</span></span></h2>
+			{#if data.votes.length === 0}<p class="muted">Noch keine Meinungen.</p>{/if}
 			<ul class="votes">
 				{#each data.votes as v (v.voterId)}
 					<li class:negative={v.value < 0}>
@@ -103,20 +103,20 @@
 
 			{#if app.status === 'pending'}
 				<form method="POST" action="?/vote" use:enhance={keepValues} class="vote">
-					<div class="row" role="radiogroup" aria-label="Mon avis">
-						<label class="pill up-pill"><input type="radio" name="value" value="1" bind:group={voteValue} /><span><Glyph name="thumbs-up" size={15} /> Pour</span></label>
-						<label class="pill down-pill"><input type="radio" name="value" value="-1" bind:group={voteValue} /><span><Glyph name="thumbs-down" size={15} /> Contre</span></label>
+					<div class="row" role="radiogroup" aria-label="Meine Meinung">
+						<label class="pill up-pill"><input type="radio" name="value" value="1" bind:group={voteValue} /><span><Glyph name="thumbs-up" size={15} /> Dafür</span></label>
+						<label class="pill down-pill"><input type="radio" name="value" value="-1" bind:group={voteValue} /><span><Glyph name="thumbs-down" size={15} /> Dagegen</span></label>
 					</div>
 					<textarea
 						name="comment"
 						rows="2"
 						maxlength="1000"
 						required={voteValue === '-1'}
-						placeholder={voteValue === '-1' ? 'Pourquoi ? (obligatoire)' : 'Commentaire (facultatif)'}
+						placeholder={voteValue === '-1' ? 'Warum? (Pflicht)' : 'Kommentar (optional)'}
 					>{data.myVote?.comment ?? ''}</textarea>
 					<div class="row">
-						<button class="secondary">{data.myVote ? 'Modifier mon avis' : 'Donner mon avis'}</button>
-						{#if data.myVote}<button class="secondary" formaction="?/unvote" formnovalidate>Retirer mon avis</button>{/if}
+						<button class="secondary">{data.myVote ? 'Meine Meinung ändern' : 'Meine Meinung abgeben'}</button>
+						{#if data.myVote}<button class="secondary" formaction="?/unvote" formnovalidate>Meine Meinung zurückziehen</button>{/if}
 					</div>
 				</form>
 			{/if}
@@ -124,42 +124,42 @@
 
 		{#if app.status === 'pending'}
 			<section class="card decide">
-				<h2>Décision</h2>
+				<h2>Entscheidung</h2>
 				<form method="POST" use:enhance>
-					<label for="message">Message au candidat (facultatif)</label>
-					<textarea id="message" name="message" rows="3" maxlength="1000" placeholder="Bienvenue parmi nous ! / Merci pour ta candidature…"></textarea>
+					<label for="message">Nachricht an den Bewerber (optional)</label>
+					<textarea id="message" name="message" rows="3" maxlength="1000" placeholder="Willkommen bei uns! / Danke für deine Bewerbung…"></textarea>
 					{#if down.length}
 						<label class="choice warn">
 							<input type="checkbox" name="confirm" />
-							Accepter malgré {down.length} avis défavorable{down.length > 1 ? 's' : ''}
+							Trotz {down.length} {down.length > 1 ? 'ablehnender Stimmen' : 'ablehnender Stimme'} annehmen
 						</label>
 					{/if}
 					<div class="row">
-						<button formaction="?/accept">Accepter</button>
-						<button class="danger" formaction="?/refuse">Refuser</button>
+						<button formaction="?/accept">Annehmen</button>
+						<button class="danger" formaction="?/refuse">Ablehnen</button>
 					</div>
 				</form>
 			</section>
 		{:else}
 			<section class="card">
-				<h2>Décision</h2>
+				<h2>Entscheidung</h2>
 				<p>
 					{STATUS[app.status]}
-					{#if app.decidedBy}par <strong>{app.decidedBy}</strong>{/if}
-					{#if app.decidedAt}le {dateFormat.format(app.decidedAt)}{/if}
+					{#if app.decidedBy}von <strong>{app.decidedBy}</strong>{/if}
+					{#if app.decidedAt}am {dateFormat.format(app.decidedAt)}{/if}
 				</p>
 				{#if app.decisionMessage}<blockquote>{app.decisionMessage}</blockquote>{/if}
 				{#if app.status === 'accepted'}
 					{#if app.roleAssignedAt}
-						<p class="ok">Rôle d'arrivée attribué sur Discord le {dateFormat.format(app.roleAssignedAt)}.</p>
+						<p class="ok">Ankunftsrolle am {dateFormat.format(app.roleAssignedAt)} auf Discord vergeben.</p>
 					{:else}
 						<p class="muted">
-							{#if app.inviteUrl}Invitation envoyée : le rôle sera attribué quand la recrue reviendra sur le site après avoir rejoint le serveur.
-							{:else}Rôle d'arrivée pas encore attribué.{/if}
+							{#if app.inviteUrl}Einladung gesendet: Die Rolle wird vergeben, wenn der Neuling nach dem Serverbeitritt wieder auf die Seite kommt.
+							{:else}Ankunftsrolle noch nicht vergeben.{/if}
 						</p>
 						{#if form?.arrivalError}<p class="error">{form.arrivalError}</p>{/if}
 						<form method="POST" action="?/retry" use:enhance>
-							<button class="secondary">Réessayer l'arrivée sur Discord</button>
+							<button class="secondary">Discord-Beitritt erneut versuchen</button>
 						</form>
 					{/if}
 				{/if}

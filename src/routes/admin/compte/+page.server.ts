@@ -18,9 +18,9 @@ export const actions: Actions = {
 		const invalid = (field: string, message: string) => fail(400, { errors: { [field]: message } as Record<string, string> });
 
 		const check = login(admin.username, String(form.get('current') ?? ''), getClientAddress());
-		if (check.error) return invalid('current', 'Mot de passe actuel incorrect.');
-		if (password.length < 12) return invalid('password', '12 caractères minimum.');
-		if (password !== form.get('confirm')) return invalid('confirm', 'Les deux mots de passe diffèrent.');
+		if (check.error) return invalid('current', 'Aktuelles Passwort falsch.');
+		if (password.length < 12) return invalid('password', 'Mindestens 12 Zeichen.');
+		if (password !== form.get('confirm')) return invalid('confirm', 'Die beiden Passwörter stimmen nicht überein.');
 
 		setLocalAdminPassword(admin.id, password);
 		audit(locals, 'admin.password');
@@ -52,7 +52,7 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const grant = form.get('grant') === '1';
 		const account = setInstanceAdmin(String(form.get('id') ?? ''), grant);
-		if (!account) return fail(400, { discordError: 'Compte Discord inconnu : il doit s’être connecté au site au moins une fois.' });
+		if (!account) return fail(400, { discordError: 'Unbekanntes Discord-Konto: Es muss sich mindestens einmal auf der Seite angemeldet haben.' });
 		audit(locals, grant ? 'admin.discord-add' : 'admin.discord-remove', { label: account.displayName });
 		return { discordChanged: account.displayName, granted: grant };
 	}

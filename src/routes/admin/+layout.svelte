@@ -9,47 +9,47 @@
 	// Quinze pages rangées par usage : le quotidien d'abord, les réglages techniques à la fin.
 	const groups = $derived<{ label: string; links: Link[] }[]>([
 		{
-			label: 'La guilde',
+			label: 'Die Gilde',
 			links: [
-				{ href: '/admin', label: 'Joueurs', icon: 'users' },
-				{ href: '/admin/candidatures', label: 'Candidatures', icon: 'inbox', badge: data.pendingApplications },
-				{ href: '/admin/progression', label: 'Progression', icon: 'sparkles', badge: data.dueReviews },
-				{ href: '/admin/anciens', label: 'Anciens membres', icon: 'logout', badge: data.unseenDepartures },
-				{ href: '/admin/statistiques', label: 'Statistiques', icon: 'chart' }
+				{ href: '/admin', label: 'Spieler', icon: 'users' },
+				{ href: '/admin/candidatures', label: 'Bewerbungen', icon: 'inbox', badge: data.pendingApplications },
+				{ href: '/admin/progression', label: 'Fortschritt', icon: 'sparkles', badge: data.dueReviews },
+				{ href: '/admin/anciens', label: 'Ehemalige Mitglieder', icon: 'logout', badge: data.unseenDepartures },
+				{ href: '/admin/statistiques', label: 'Statistiken', icon: 'chart' }
 			]
 		},
 		{
 			label: 'Organisation',
 			links: [
-				{ href: '/admin/rosters', label: 'Rosters', icon: 'list' },
-				{ href: '/admin/sorties', label: 'Sorties', icon: 'calendar' },
-				{ href: '/admin/commandes', label: 'Commandes de craft', icon: 'package' },
-				{ href: '/admin/import', label: 'Import du jeu', icon: 'upload' }
+				{ href: '/admin/rosters', label: 'Roster', icon: 'list' },
+				{ href: '/admin/sorties', label: 'Termine', icon: 'calendar' },
+				{ href: '/admin/commandes', label: 'Handwerksaufträge', icon: 'package' },
+				{ href: '/admin/import', label: 'Spielimport', icon: 'upload' }
 			]
 		},
 		{
-			label: 'Vitrine',
+			label: 'Schaufenster',
 			links: [
-				{ href: '/admin/guilde', label: 'Guilde', icon: 'palette' },
-				{ href: '/admin/recrutement', label: 'Recrutement', icon: 'user-plus' },
-				{ href: '/admin/charte', label: 'Charte', icon: 'scroll' },
+				{ href: '/admin/guilde', label: 'Gilde', icon: 'palette' },
+				{ href: '/admin/recrutement', label: 'Rekrutierung', icon: 'user-plus' },
+				{ href: '/admin/charte', label: 'Gildenregeln', icon: 'scroll' },
 				{ href: '/admin/addons', label: 'Addons', icon: 'puzzle' }
 			]
 		},
 		...(data.instanceAdmin || data.admin
 			? [
 					{
-						label: 'Instance',
+						label: 'Instanz',
 						links: [
 							...(data.instanceAdmin
 								? ([
-										{ href: '/admin/roles', label: 'Rôles Discord', icon: 'key' },
-										{ href: '/admin/discord', label: 'Connexion Discord', icon: 'plug' },
-										{ href: '/admin/journal', label: 'Journal', icon: 'book' }
+										{ href: '/admin/roles', label: 'Discord-Rollen', icon: 'key' },
+										{ href: '/admin/discord', label: 'Discord-Verbindung', icon: 'plug' },
+										{ href: '/admin/journal', label: 'Protokoll', icon: 'book' }
 									] as const)
 								: []),
 							// Comptes admin et désignation des admins Discord : compte local seulement (accès de secours).
-							...(data.admin ? ([{ href: '/admin/compte', label: 'Compte admin', icon: 'lock' }] as const) : [])
+							...(data.admin ? ([{ href: '/admin/compte', label: 'Admin-Konto', icon: 'lock' }] as const) : [])
 						]
 					}
 				]
@@ -61,7 +61,7 @@
 
 {#if showNav}
 	<div class="admin">
-		<nav class="side" aria-label="Administration">
+		<nav class="side" aria-label="Verwaltung">
 			{#each groups as group (group.label)}
 				<div class="group">
 					<p>{group.label}</p>
@@ -79,8 +79,8 @@
 			{#if !data.config.guild.serverType}
 				<p class="notice warn">
 					<span>
-						Le type de serveur de la guilde (JcJ, JcE, JdR…) n'est pas encore renseigné : choisis-le dans
-						<a href="/admin/guilde">Admin → Guilde</a>, il s'affiche sur l'accueil et en bas de chaque page.
+						Der Servertyp der Gilde (PvP, PvE, RP…) ist noch nicht angegeben: Wähle ihn unter
+						<a href="/admin/guilde">Admin → Gilde</a>; er wird auf der Startseite und unten auf jeder Seite angezeigt.
 					</span>
 				</p>
 			{/if}

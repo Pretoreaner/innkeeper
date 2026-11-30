@@ -9,18 +9,18 @@ import { createEvent } from './raidhelper';
 describe('dates des sorties', () => {
 	it('lit la date et l’heure dans le fuseau de la guilde, heure d’été comprise', () => {
 		// 21h à Paris : UTC+1 en hiver, UTC+2 en été.
-		expect(zonedToUnix('2026-11-05', '21:00', 'Europe/Paris')).toBe(Date.UTC(2026, 10, 5, 20, 0) / 1000);
-		expect(zonedToUnix('2026-07-01', '21:00', 'Europe/Paris')).toBe(Date.UTC(2026, 6, 1, 19, 0) / 1000);
+		expect(zonedToUnix('2026-11-05', '21:00', 'Europe/Berlin')).toBe(Date.UTC(2026, 10, 5, 20, 0) / 1000);
+		expect(zonedToUnix('2026-07-01', '21:00', 'Europe/Berlin')).toBe(Date.UTC(2026, 6, 1, 19, 0) / 1000);
 		expect(zonedToUnix('2026-11-05', '21:00', 'America/New_York')).toBe(Date.UTC(2026, 10, 6, 2, 0) / 1000);
 	});
 
 	it('propose le prochain jour habituel, aujourd’hui compris', () => {
 		// Mardi 27 octobre 2026, 10h à Paris.
 		const now = new Date(Date.UTC(2026, 9, 27, 9, 0));
-		expect(today('Europe/Paris', now)).toBe('2026-10-27');
-		expect(nextWeekday(2, 'Europe/Paris', now)).toBe('2026-10-27');
-		expect(nextWeekday(3, 'Europe/Paris', now)).toBe('2026-10-28');
-		expect(nextWeekday(1, 'Europe/Paris', now)).toBe('2026-11-02');
+		expect(today('Europe/Berlin', now)).toBe('2026-10-27');
+		expect(nextWeekday(2, 'Europe/Berlin', now)).toBe('2026-10-27');
+		expect(nextWeekday(3, 'Europe/Berlin', now)).toBe('2026-10-28');
+		expect(nextWeekday(1, 'Europe/Berlin', now)).toBe('2026-11-02');
 	});
 
 	it('convertit au format de date de Raid-Helper', () => {
@@ -30,9 +30,9 @@ describe('dates des sorties', () => {
 
 describe('modèles de sortie', () => {
 	it('valide et enregistre un modèle, champs facultatifs vides compris', () => {
-		const parsed = templateSchema.parse({ name: 'Raid du mercredi', title: 'Cœur du Magma', description: '', channelId: '', weekday: '3', time: '21:00', rosterId: '' });
+		const parsed = templateSchema.parse({ name: 'Raid am Mittwoch', title: 'Geschmolzener Kern', description: '', channelId: '', weekday: '3', time: '21:00', rosterId: '' });
 		expect(parsed).toMatchObject({ description: null, channelId: null, weekday: 3, rosterId: null });
-		expect(getTemplate(createTemplate(parsed))?.title).toBe('Cœur du Magma');
+		expect(getTemplate(createTemplate(parsed))?.title).toBe('Geschmolzener Kern');
 	});
 
 	it('refuse une heure ou un jour invalides', () => {
@@ -166,9 +166,9 @@ describe('types de sortie et instances', () => {
 
 	it('libellé : niveaux, taille hors groupe de 5, nouveauté et date d’ouverture', async () => {
 		const { instanceLabel, getInstance } = await import('$lib/activities');
-		expect(instanceLabel(getInstance('hall-of-thanes')!)).toBe('La salle des Thanes (niveaux 13 à 18) · nouveau');
-		expect(instanceLabel(getInstance('hyjal-summit')!)).toBe("Sommet d'Hyjal (niveau 60, 20 joueurs) · nouveau · dès le 9 déc.");
-		expect(instanceLabel(getInstance('deadmines')!)).toBe('Les Mortemines (niveaux 17 à 26)');
+		expect(instanceLabel(getInstance('hall-of-thanes')!)).toBe('Die Halle der Thane (Stufe 13 bis 18) · neu');
+		expect(instanceLabel(getInstance('hyjal-summit')!)).toBe('Hyjalgipfel (Stufe 60, 20 Spieler) · neu · ab 9. Dez.');
+		expect(instanceLabel(getInstance('deadmines')!)).toBe('Die Todesminen (Stufe 17 bis 26)');
 	});
 });
 
@@ -266,8 +266,8 @@ describe('modification d’une sortie', () => {
 
 	it('convertit l’heure de début dans le fuseau de la guilde, aller-retour', async () => {
 		const { unixToZoned } = await import('./outings');
-		expect(unixToZoned(zonedToUnix('2026-11-05', '21:00', 'Europe/Paris'), 'Europe/Paris')).toEqual({ date: '2026-11-05', time: '21:00' });
-		expect(unixToZoned(zonedToUnix('2026-07-01', '00:30', 'Europe/Paris'), 'Europe/Paris')).toEqual({ date: '2026-07-01', time: '00:30' });
+		expect(unixToZoned(zonedToUnix('2026-11-05', '21:00', 'Europe/Berlin'), 'Europe/Berlin')).toEqual({ date: '2026-11-05', time: '21:00' });
+		expect(unixToZoned(zonedToUnix('2026-07-01', '00:30', 'Europe/Berlin'), 'Europe/Berlin')).toEqual({ date: '2026-07-01', time: '00:30' });
 	});
 });
 
@@ -287,7 +287,7 @@ describe('sorties des membres', () => {
 	it('compte seulement les sorties membres encore à venir', async () => {
 		const { recordOuting, upcomingMemberOutings } = await import('./outings');
 		const soon = new Date(Date.now() + 3_600_000);
-		recordOuting({ eventId: 'ev-m2', kind: 'member', createdBy: 'm3', title: 'Quêtes', activity: 'quests', instanceId: null, startTime: soon });
+		recordOuting({ eventId: 'ev-m2', kind: 'member', createdBy: 'm3', title: 'Quests', activity: 'quests', instanceId: null, startTime: soon });
 		recordOuting({ eventId: 'ev-m3', kind: 'member', createdBy: 'm3', title: 'Farm', activity: 'farm', instanceId: null, startTime: soon });
 		recordOuting({ eventId: 'ev-m4', kind: 'member', createdBy: 'm3', title: 'Passée', activity: 'farm', instanceId: null, startTime: new Date(Date.now() - 3_600_000) });
 		recordOuting({ eventId: 'ev-o1', kind: 'official', createdBy: 'm3', title: 'Raid', activity: 'raid', instanceId: 'onyxia', startTime: soon });
@@ -308,7 +308,7 @@ describe('refus de Raid-Helper', () => {
 	it('distingue une clé refusée d’un autre refus, et garde la raison', async () => {
 		const { deleteEvent } = await import('./raidhelper');
 		vi.stubGlobal('fetch', async () => Response.json({ error: 'missing permissions' }, { status: 403 }));
-		await expect(deleteEvent('881', 'cle')).rejects.toThrow(/« missing permissions »/);
+		await expect(deleteEvent('881', 'cle')).rejects.toThrow(/„missing permissions“/);
 		vi.stubGlobal('fetch', async () => Response.json({ error: 'invalid api key' }, { status: 401 }));
 		await expect(deleteEvent('881', 'cle')).rejects.toThrow(/Clé API/);
 	});
@@ -321,8 +321,8 @@ describe('type des sorties pour l’affichage', () => {
 		recordOuting({ eventId: 'ev-t1', kind: 'official', createdBy: null, title: 'Raid', activity: 'raid', instanceId: 'barrow-deeps', startTime: soon });
 		recordOuting({ eventId: 'ev-t2', kind: 'member', createdBy: 'm9', title: 'Sans type', activity: null, instanceId: null, startTime: soon });
 		const [raid, untyped, discord] = withOutingTypes([{ id: 'ev-t1' }, { id: 'ev-t2' }, { id: 'ev-discord' }]);
-		expect(raid.type).toEqual({ activity: 'raid', label: 'Raid · Profondeurs des Saisons' });
-		expect(untyped.type).toEqual({ activity: 'other', label: 'Autre' });
+		expect(raid.type).toEqual({ activity: 'raid', label: 'Raid · Tiefen der Jahreszeiten' });
+		expect(untyped.type).toEqual({ activity: 'other', label: 'Sonstiges' });
 		expect(discord.type).toBeNull();
 	});
 });

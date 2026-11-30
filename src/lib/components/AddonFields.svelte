@@ -20,27 +20,27 @@
 
 <div class="fields">
 	<div>
-		<label for="{id}-name">Nom *</label>
+		<label for="{id}-name">Name *</label>
 		<input id="{id}-name" name="name" required minlength="2" maxlength="60" value={values.name ?? ''} />
 	</div>
 	<div>
-		<label for="{id}-importance">Importance *</label>
+		<label for="{id}-importance">Wichtigkeit *</label>
 		<select id="{id}-importance" name="importance" value={values.importance ?? 'recommended'}>
 			{#each ADDON_IMPORTANCES as i (i)}<option value={i}>{IMPORTANCE_INFO[i].label}</option>{/each}
 		</select>
 	</div>
 	<div>
-		<label for="{id}-usage">Usage *</label>
+		<label for="{id}-usage">Einsatzbereich *</label>
 		<select id="{id}-usage" name="usage" value={values.usage ?? 'other'}>
 			{#each ADDON_USAGES as u (u)}<option value={u}>{USAGE_LABELS[u]}</option>{/each}
 		</select>
 	</div>
 	<div class="wide">
-		<label for="{id}-description">Ce qu'il fait, pourquoi la guilde le conseille</label>
+		<label for="{id}-description">Was es macht und warum die Gilde es empfiehlt</label>
 		<textarea id="{id}-description" name="description" rows="2" maxlength="500">{values.description ?? ''}</textarea>
 	</div>
 	<fieldset class="wide">
-		<legend>Pour qui ? <span class="muted">(rien de coché : tout le monde)</span></legend>
+		<legend>Für wen? <span class="muted">(nichts angehakt: für alle)</span></legend>
 		<div class="checks">
 			{#each ROLES as r (r)}
 				<label class="choice"><input type="checkbox" name="roles" value={r} checked={values.roles?.includes(r)} /> {ROLE_LABELS[r]}</label>
@@ -53,15 +53,15 @@
 		</div>
 	</fieldset>
 	<div>
-		<label for="{id}-cf">Lien CurseForge</label>
+		<label for="{id}-cf">CurseForge-Link</label>
 		<input id="{id}-cf" name="curseforgeUrl" type="url" placeholder="https://www.curseforge.com/wow/addons/…" value={values.curseforgeUrl ?? ''} />
 	</div>
 	<div>
-		<label for="{id}-wago">Lien Wago</label>
+		<label for="{id}-wago">Wago-Link</label>
 		<input id="{id}-wago" name="wagoUrl" type="url" placeholder="https://addons.wago.io/addons/…" value={values.wagoUrl ?? ''} />
 	</div>
 	<div>
-		<label for="{id}-other">Autre lien</label>
+		<label for="{id}-other">Anderer Link</label>
 		<input id="{id}-other" name="otherUrl" placeholder="https://… (site, GitHub)" value={values.otherUrl ?? ''} />
 	</div>
 </div>

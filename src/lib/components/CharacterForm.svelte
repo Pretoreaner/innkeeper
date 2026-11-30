@@ -134,8 +134,8 @@
 	const differences = $derived.by(() => {
 		if (!found) return [];
 		const list: string[] = [];
-		if (found.classId && cls && cls !== found.classId) list.push(`classe ${nameOf(config.classes, found.classId)} en jeu`);
-		if (found.raceId && race && race !== found.raceId) list.push(`race ${nameOf(config.races, found.raceId)} en jeu`);
+		if (found.classId && cls && cls !== found.classId) list.push(`Klasse ${nameOf(config.classes, found.classId)} im Spiel`);
+		if (found.raceId && race && race !== found.raceId) list.push(`Volk ${nameOf(config.races, found.raceId)} im Spiel`);
 		return list;
 	});
 
@@ -167,22 +167,22 @@
 	{#if errors.form}<p class="error">{errors.form}</p>{/if}
 
 	<fieldset>
-	<legend>Le perso</legend>
+	<legend>Der Charakter</legend>
 	<div class="grid">
 		<div>
-			<label for="name">Nom du perso *</label>
+			<label for="name">Charaktername *</label>
 			<input id="name" name="name" required minlength="2" maxlength="24" bind:value={name} />
 			{#if errors.name}<p class="error">{errors.name}</p>{/if}
 		</div>
 		<div>
-			<label for="surname">Nom de famille *</label>
+			<label for="surname">Nachname *</label>
 			<input id="surname" name="surname" required minlength="2" maxlength="24" bind:value={surname} />
 			{#if errors.surname}<p class="error">{errors.surname}</p>{/if}
 		</div>
 		<div>
-			<label for="race">Race *</label>
+			<label for="race">Volk *</label>
 			<select id="race" name="race" required bind:value={race} onchange={onRaceChange}>
-				<option value="" disabled>Choisir…</option>
+				<option value="" disabled>Auswählen…</option>
 				{#if config.guild.faction === 'both'}
 					{#each FACTIONS as f (f)}
 						<optgroup label={FACTION_LABELS[f]}>
@@ -196,14 +196,14 @@
 			{#if errors.race}<p class="error">{errors.race}</p>{/if}
 		</div>
 		<div>
-			<label for="level">Niveau *</label>
+			<label for="level">Stufe *</label>
 			<input id="level" name="level" type="number" min="1" max={config.maxLevel} required bind:value={level} />
 			{#if errors.level}<p class="error">{errors.level}</p>{/if}
 		</div>
 		<div>
-			<label for="class">Classe *</label>
+			<label for="class">Klasse *</label>
 			<select id="class" name="class" required bind:value={cls} onchange={onClassChange}>
-				<option value="" disabled>Choisir…</option>
+				<option value="" disabled>Auswählen…</option>
 				{#each classes as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
 			</select>
 			{#if errors.class}<p class="error">{errors.class}</p>{/if}
@@ -212,15 +212,15 @@
 			{#if mainStatus === null}
 				<!-- Candidature : pas de notion de main. -->
 			{:else if mainStatus === 'first'}
-				<p class="muted">Premier perso : il devient automatiquement le main.</p>
+				<p class="muted">Erster Charakter: Er wird automatisch zum Main.</p>
 			{:else if mainStatus === 'current'}
 				<p class="muted">
-					<span class="badge main">Main</span> Pour changer de main, promeus un reroll.
+					<span class="badge main">Main</span> Um den Main zu wechseln, befördere einen Twink.
 				</p>
 			{:else}
 				<label>
 					<input type="checkbox" name="isMain" checked={initial.isMain ?? false} />
-					<span>Reroll de <strong>{mainName}</strong> — en faire le main</span>
+					<span>Twink von <strong>{mainName}</strong> — zum Main machen</span>
 				</label>
 			{/if}
 		</div>
@@ -228,28 +228,28 @@
 	{#if config.armory}
 		<div class="armory" aria-live="polite">
 			{#if checking && !armory}
-				<p class="muted small">Recherche dans l'Armurerie…</p>
+				<p class="muted small">Suche im Arsenal…</p>
 			{:else if found}
 				<p class="found">
 					<span>
-						✔ Trouvé dans l'Armurerie : {nameOf(config.races, found.raceId)} · {nameOf(config.classes, found.classId)} · niveau
+						✔ Im Arsenal gefunden: {nameOf(config.races, found.raceId)} · {nameOf(config.classes, found.classId)} · Stufe
 						{found.level}{found.guild ? ` · ${found.guild}` : ''}
 					</span>
-					<button type="button" class="secondary small-button" onclick={fillFromArmory}>Remplir avec ces infos</button>
+					<button type="button" class="secondary small-button" onclick={fillFromArmory}>Mit diesen Angaben ausfüllen</button>
 				</p>
 				{#if differences.length}
-					<p class="warn small">⚠ Ta saisie ne correspond pas au jeu : {differences.join(', ')}.</p>
+					<p class="warn small">⚠ Deine Eingabe passt nicht zum Spiel: {differences.join(', ')}.</p>
 				{/if}
 			{:else if armory?.status === 'missing'}
 				<p class="warn small">
-					Introuvable dans l'Armurerie. Vérifie l'orthographe exacte du prénom et du nom de famille. L'Armurerie ne
-					connaît que les persos qui se sont déconnectés du jeu récemment.
+					Nicht im Arsenal gefunden. Prüfe die genaue Schreibweise von Vor- und Nachname. Das Arsenal kennt nur
+					Charaktere, die sich vor Kurzem aus dem Spiel ausgeloggt haben.
 				</p>
 			{/if}
 			{#if armory?.status === 'missing' || declaredNew}
 				<label class="new">
 					<input type="checkbox" name="declaredNew" bind:checked={declaredNew} />
-					<span>Ce perso n'existe pas encore en jeu : je vais le créer</span>
+					<span>Diesen Charakter gibt es im Spiel noch nicht: Ich werde ihn erstellen</span>
 				</label>
 			{/if}
 		</div>
@@ -260,9 +260,9 @@
 
 	<div class="specs">
 		<fieldset>
-			<legend>Spé principale</legend>
+			<legend>Hauptspezialisierung</legend>
 			<div>
-				<label for="spec">Spécialisation</label>
+				<label for="spec">Spezialisierung</label>
 				<select id="spec" name="spec" bind:value={spec} onchange={() => (role = fitRole(spec, role))}>
 					<option value="">—</option>
 					{#each specs as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
@@ -270,7 +270,7 @@
 				{#if errors.spec}<p class="error">{errors.spec}</p>{/if}
 			</div>
 			<div>
-				<span class="label" id="role-label">Rôle *</span>
+				<span class="label" id="role-label">Rolle *</span>
 				<div class="roles" role="radiogroup" aria-labelledby="role-label">
 					{#each rolesFor(spec) as r (r)}
 						<label class="pill role-pill">
@@ -284,24 +284,24 @@
 		</fieldset>
 
 		<fieldset disabled={!dualSpecOpen && !spec2 && !role2}>
-			<legend>Spé secondaire</legend>
+			<legend>Zweitspezialisierung</legend>
 			{#if !dualSpecOpen}
-				<p class="muted small">Se débloque au niveau {config.dualSpecLevel}.</p>
+				<p class="muted small">Wird ab Stufe {config.dualSpecLevel} freigeschaltet.</p>
 			{/if}
 			<div>
-				<label for="spec2">Spécialisation</label>
+				<label for="spec2">Spezialisierung</label>
 				<select id="spec2" name="spec2" bind:value={spec2} onchange={() => (role2 = fitRole(spec2, role2))}>
-					<option value="">Aucune</option>
+					<option value="">Keine</option>
 					{#each specs as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
 				</select>
 				{#if errors.spec2}<p class="error">{errors.spec2}</p>{/if}
 			</div>
 			<div>
-				<span class="label" id="role2-label">Rôle</span>
+				<span class="label" id="role2-label">Rolle</span>
 				<div class="roles" role="radiogroup" aria-labelledby="role2-label">
 					<label class="pill">
 						<input type="radio" name="role2" value="" bind:group={role2} />
-						<span>Aucun</span>
+						<span>Keine</span>
 					</label>
 					{#each rolesFor(spec2) as r (r)}
 						<label class="pill role-pill">
@@ -316,15 +316,15 @@
 	</div>
 
 	<fieldset>
-		<legend>Ce qui m'intéresse sur ce perso</legend>
-		<p class="muted small">Modifiable à tout moment, selon tes envies du moment.</p>
+		<legend>Was mich mit diesem Charakter interessiert</legend>
+		<p class="muted small">Jederzeit änderbar, ganz nach deiner aktuellen Lust.</p>
 		<div class="interests">
 			{#each INTEREST_AXES as axis (axis)}
 				<div class="axis" role="radiogroup" aria-label={AXIS_LABELS[axis]}>
 					<span class="axis-name">{AXIS_LABELS[axis]}</span>
 					<label class="pill">
 						<input type="radio" name={axis} value="" checked={!initial[axis]} />
-						<span>Pas intéressé</span>
+						<span>Kein Interesse</span>
 					</label>
 					{#each INTEREST_LEVELS as level (level)}
 						<label class="pill {level}">
@@ -338,9 +338,9 @@
 	</fieldset>
 
 	<fieldset>
-		<legend>Métiers</legend>
+		<legend>Berufe</legend>
 		<p class="muted small">
-			{MAX_PRIMARY_PROFESSIONS} métiers principaux au maximum. Niveau de 1 à {MAX_PROFESSION_LEVEL}, 1 par défaut.
+			Höchstens {MAX_PRIMARY_PROFESSIONS} Hauptberufe. Stufe 1 bis {MAX_PROFESSION_LEVEL}, standardmäßig 1.
 		</p>
 		{#each [false, true] as secondary (secondary)}
 			<div class="professions">
@@ -364,8 +364,8 @@
 								name="level-{p.id}"
 								min="1"
 								max={MAX_PROFESSION_LEVEL}
-								placeholder="Niv."
-								aria-label="Niveau en {p.name}"
+								placeholder="St."
+								aria-label="Stufe in {p.name}"
 								bind:value={professionLevels[p.id]}
 							/>
 						{/if}
@@ -375,21 +375,21 @@
 		{/each}
 		{#if errors.professions}<p class="error">{errors.professions}</p>{/if}
 		<div>
-			<label for="recipes">Recettes ou spécialités notables</label>
-			<input id="recipes" name="recipes" maxlength="500" placeholder="Flacons, Ingénierie gobeline, cape Onyxia…" value={initial.recipes ?? ''} />
+			<label for="recipes">Besondere Rezepte oder Spezialisierungen</label>
+			<input id="recipes" name="recipes" maxlength="500" placeholder="Fläschchen, Gnomeningenieurskunst, Onyxia-Umhang…" value={initial.recipes ?? ''} />
 		</div>
 	</fieldset>
 
 	<fieldset>
-		<legend>Notes</legend>
-		<textarea id="notes" name="notes" rows="3" maxlength="500" aria-label="Notes">{initial.notes ?? ''}</textarea>
+		<legend>Notizen</legend>
+		<textarea id="notes" name="notes" rows="3" maxlength="500" aria-label="Notizen">{initial.notes ?? ''}</textarea>
 	</fieldset>
 
 	{@render extra?.()}
 
 	<div class="row">
 		<button>{submitLabel}</button>
-		{#if cancelHref}<a class="button secondary" href={cancelHref}>Annuler</a>{/if}
+		{#if cancelHref}<a class="button secondary" href={cancelHref}>Abbrechen</a>{/if}
 	</div>
 </form>
 

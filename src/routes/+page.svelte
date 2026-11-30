@@ -19,7 +19,7 @@
 	const member = $derived(data.user);
 	const next = $derived(data.nextOuting);
 	const nextDate = $derived(
-		new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: data.timezone })
+		new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: data.timezone })
 	);
 </script>
 
@@ -29,28 +29,28 @@
 		{#if member}
 			<div class="greet">
 				<p class="eyebrow">{guild.name}</p>
-				<h1>Bon retour, {member.displayName}.</h1>
-				<p class="tagline">Tiens ta fiche à jour pour aider les officiers à préparer les sorties.</p>
+				<h1>Willkommen zurück, {member.displayName}.</h1>
+				<p class="tagline">Halte deinen Eintrag aktuell, damit die Offiziere die Termine besser planen können.</p>
 				<div class="cta">
-					<a class="button" href="/persos">Mes persos</a>
+					<a class="button" href="/persos">Meine Charaktere</a>
 					<a class="button secondary" href="/roster">Roster</a>
 				</div>
 			</div>
 			{#if next}
 				<a class="card next" href="/sorties/{next.id}">
-					<span class="eyebrow">Prochaine sortie · <span class="date">{nextDate.format(next.startTime * 1000)}</span></span>
+					<span class="eyebrow">Nächster Termin · <span class="date">{nextDate.format(next.startTime * 1000)}</span></span>
 					<span class="next-head">
 						<OutingIcon activity={next.type?.activity} size={44} />
 						<span class="serif next-title">{next.title}</span>
 					</span>
-					{#if next.signUpCount !== null}<span class="muted small">{next.signUpCount} inscrit{next.signUpCount > 1 ? 's' : ''}{#if next.leaderName}{' · '}organisé par {next.leaderName}{/if}</span>{/if}
-					<span class="next-go">Voir la composition <Glyph name="arrow-right" size={16} /></span>
+					{#if next.signUpCount !== null}<span class="muted small">{next.signUpCount} {next.signUpCount > 1 ? 'Anmeldungen' : 'Anmeldung'}{#if next.leaderName}{' · '}organisiert von {next.leaderName}{/if}</span>{/if}
+					<span class="next-go">Aufstellung ansehen <Glyph name="arrow-right" size={16} /></span>
 				</a>
 			{:else}
 				<a class="card next" href="/sorties">
-					<span class="eyebrow">Sorties</span>
-					<span class="serif next-title">Rien de prévu pour l'instant</span>
-					<span class="next-go">Voir les sorties <Glyph name="arrow-right" size={16} /></span>
+					<span class="eyebrow">Termine</span>
+					<span class="serif next-title">Zurzeit nichts geplant</span>
+					<span class="next-go">Termine ansehen <Glyph name="arrow-right" size={16} /></span>
 				</a>
 			{/if}
 		{:else}
@@ -64,12 +64,12 @@
 				{#if guild.tagline && guild.bannerTitle}<p class="tagline">{guild.tagline}</p>{/if}
 				<div class="cta">
 					{#if data.candidate}
-						<a class="button" href="/candidature">Ma candidature</a>
+						<a class="button" href="/candidature">Meine Bewerbung</a>
 					{:else if recruitment?.open}
-						<a class="button" href="/postuler">Postuler</a>
+						<a class="button" href="/postuler">Bewerben</a>
 					{/if}
 					{#if profile?.discordInvite}
-						<a class="button secondary" href={profile.discordInvite} target="_blank" rel="noopener"><Glyph name="message" size={17} /> Rejoindre le Discord</a>
+						<a class="button secondary" href={profile.discordInvite} target="_blank" rel="noopener"><Glyph name="message" size={17} /> Dem Discord beitreten</a>
 					{/if}
 				</div>
 			</div>
@@ -79,22 +79,22 @@
 
 <div class="wrap">
 	{#if recruitment}
-		<section class="recruit" aria-label="Recrutement">
+		<section class="recruit" aria-label="Rekrutierung">
 			<div>
 				{#if recruitment.open}
-					<span class="badge good"><Glyph name="check" size={14} /> Recrutement ouvert</span>
+					<span class="badge good"><Glyph name="check" size={14} /> Rekrutierung offen</span>
 				{:else}
-					<span class="badge plain">Recrutement fermé pour le moment</span>
+					<span class="badge plain">Rekrutierung derzeit geschlossen</span>
 				{/if}
 				{#if recruitment.open && recruitment.text}
 					<div class="prose recruit-text">{@html richText(recruitment.text)}</div>
 				{:else if !recruitment.open}
-					<p class="recruit-text muted">Tu peux quand même passer nous voir sur Discord.</p>
+					<p class="recruit-text muted">Du kannst trotzdem auf Discord vorbeischauen.</p>
 				{/if}
 			</div>
 			{#if recruitment.open && recruitment.roles.length}
 				<div>
-					<p class="muted small">Rôles recherchés</p>
+					<p class="muted small">Gesuchte Rollen</p>
 					<div class="chips">
 						{#each recruitment.roles as r (r)}
 							<span class="badge plain"><span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={14} /></span>{ROLE_LABELS[r]}</span>
@@ -104,7 +104,7 @@
 			{/if}
 			{#if recruitment.open && recruitment.classes.length}
 				<div>
-					<p class="muted small">Classes recherchées</p>
+					<p class="muted small">Gesuchte Klassen</p>
 					<div class="chips">
 						{#each recruitment.classes as id (id)}
 							{@const c = classById(id)}
@@ -120,17 +120,17 @@
 		<section class="story">
 			{#if profile?.description}
 				<div class="prose lead">
-					<h2>Qui sommes-nous ?</h2>
+					<h2>Wer sind wir?</h2>
 					{@html richText(profile.description)}
 				</div>
 			{/if}
 			<aside class="facts">
 				{#if profile?.schedule}
-					<h3>Horaires et rythme</h3>
+					<h3>Spielzeiten und Rhythmus</h3>
 					<div class="prose">{@html richText(profile.schedule)}</div>
 				{/if}
 				{#if profile?.ambitions.length}
-					<h3>Ce qui nous anime</h3>
+					<h3>Was uns antreibt</h3>
 					<ul>
 						{#each profile.ambitions as a (a)}
 							<li><span class="ic"><Glyph name={AMBITION_ICONS[a]} size={18} /></span>{AMBITION_LABELS[a]}</li>
@@ -143,13 +143,13 @@
 
 	{#if data.stats}
 		<section class="figures">
-			<h2>La guilde en chiffres</h2>
+			<h2>Die Gilde in Zahlen</h2>
 			<div class="figures-grid">
-				<div class="big"><strong class="serif num">{data.stats.players}</strong><span class="muted">joueurs inscrits</span></div>
-				<div class="big"><strong class="serif num">{data.stats.characters}</strong><span class="muted">personnages</span></div>
+				<div class="big"><strong class="serif num">{data.stats.players}</strong><span class="muted">registrierte Spieler</span></div>
+				<div class="big"><strong class="serif num">{data.stats.characters}</strong><span class="muted">Charaktere</span></div>
 				{#if data.stats.mains}
 					<div class="roles">
-						<p class="muted small">Rôles des mains</p>
+						<p class="muted small">Rollen der Mains</p>
 						<RoleBar counts={data.stats.byRole} />
 					</div>
 				{/if}

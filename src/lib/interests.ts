@@ -7,4 +7,4 @@ export const INTEREST_LEVELS = ['casual', 'competitive'] as const;
 export type InterestLevel = (typeof INTEREST_LEVELS)[number];
 
 export const AXIS_LABELS: Record<InterestAxis, string> = { pve: 'PvE', pvp: 'PvP' };
-export const LEVEL_LABELS: Record<InterestLevel, string> = { casual: 'Détente', competitive: 'Compétitif' };
+export const LEVEL_LABELS: Record<InterestLevel, string> = { casual: 'Entspannt', competitive: 'Kompetitiv' };

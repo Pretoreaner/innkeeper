@@ -73,7 +73,7 @@ export async function detectDepartures(seen: Set<number>, rosterSize: number, lo
 			if (u.leftAt && u.leftBy === 'Battle.net') {
 				reinstate(u.discordId, null);
 				report.returned.push(u.displayName);
-				await announce(`De retour dans la guilde : ${u.displayName}`, `Un de ses persos est revenu dans le registre de la guilde en jeu. Sa fiche est de nouveau visible ; pense à lui rendre ses rôles sur Discord.`);
+				await announce(`Zurück in der Gilde: ${u.displayName}`, `Einer der Charaktere ist wieder im Gildenverzeichnis im Spiel. Der Eintrag ist wieder sichtbar; denk daran, die Discord-Rollen zurückzugeben.`);
 			} else if (u.absentSince) {
 				db().update(users).set({ absentSince: null }).where(eq(users.discordId, u.discordId)).run();
 			}
@@ -135,8 +135,8 @@ export async function markLeft(userId: string, locals: App.Locals | null, opts: 
 		.run();
 
 	audit(locals ?? SYSTEM, 'member.left', target(u), { par: opts.by, guilde: opts.forGuild ?? undefined, discord: discord ?? undefined });
-	const where = opts.forGuild ? `a rejoint la guilde « ${opts.forGuild} »` : manual ? `départ noté par ${opts.by}` : 'a quitté la guilde en jeu (sans nouvelle guilde)';
-	await announce(`Départ de la guilde : ${u.displayName}`, [`${u.displayName} ${where}.`, discord, opts.comment?.trim() ? `Commentaire : ${opts.comment.trim()}` : ''].filter(Boolean).join('\n'));
+	const where = opts.forGuild ? `ist der Gilde „${opts.forGuild}“ beigetreten` : manual ? `Austritt vermerkt von ${opts.by}` : 'hat die Gilde im Spiel verlassen (ohne neue Gilde)';
+	await announce(`Gildenaustritt: ${u.displayName}`, [`${u.displayName} ${where}.`, discord, opts.comment?.trim() ? `Kommentar: ${opts.comment.trim()}` : ''].filter(Boolean).join('\n'));
 	return u;
 }
 
@@ -213,11 +213,11 @@ export function listDepartures() {
 async function demote(userId: string): Promise<string | null> {
 	const settings = getRecruitment();
 	if (!settings.demoteFormer) return null;
-	if (!botReady()) return 'Rôles Discord non modifiés : le bot n’est pas configuré.';
-	const reason = 'A quitté la guilde (Innkeeper)';
+	if (!botReady()) return 'Discord-Rollen nicht geändert: Der Bot ist nicht konfiguriert.';
+	const reason = 'Hat die Gilde verlassen (Innkeeper)';
 	try {
 		const member = await guildMember(userId);
-		if (!member) return 'N’est plus sur le serveur Discord : aucun rôle à retirer.';
+		if (!member) return 'Nicht mehr auf dem Discord-Server: keine Rolle zu entfernen.';
 		const known = db().select().from(schema.discordRoles).all();
 		const label = (id: string) => {
 			const r = known.find((k) => k.id === id);
@@ -240,17 +240,17 @@ async function demote(userId: string): Promise<string | null> {
 				await addRole(userId, settings.formerRoleId, reason);
 				given = label(settings.formerRoleId);
 			} catch {
-				failed.push(`ajout de ${label(settings.formerRoleId)}`);
+				failed.push(`Hinzufügen von ${label(settings.formerRoleId)}`);
 			}
 		}
 		const lines = [
-			done.length ? `Rôles retirés par le bot : ${done.join(', ')}.` : 'Aucun rôle de membre à retirer.',
-			given ? `Rôle donné : ${given}.` : '',
-			failed.length ? `Échec : ${failed.join(', ')} (le rôle du bot doit être placé au-dessus sur Discord).` : ''
+			done.length ? `Vom Bot entfernte Rollen: ${done.join(', ')}.` : 'Keine Mitgliederrolle zu entfernen.',
+			given ? `Vergebene Rolle: ${given}.` : '',
+			failed.length ? `Fehlgeschlagen: ${failed.join(', ')} (die Bot-Rolle muss auf Discord darüber stehen).` : ''
 		];
 		return lines.filter(Boolean).join(' ');
 	} catch (e) {
-		return `Rôles Discord non modifiés : ${e instanceof BotError ? e.message : 'Discord ne répond pas.'}`;
+		return `Discord-Rollen nicht geändert: ${e instanceof BotError ? e.message : 'Discord antwortet nicht.'}`;
 	}
 }
 
@@ -262,6 +262,6 @@ async function announce(title: string, description: string) {
 		const color = parseInt((getGuild()?.accentColor ?? '#b3261e').slice(1), 16);
 		await postMessage(notifyChannelId, { embeds: [{ title, url: `${env.ORIGIN ?? ''}/admin/anciens`, color, description }] });
 	} catch (e) {
-		console.error('Annonce de départ impossible :', e instanceof Error ? e.message : e);
+		console.error('Austrittsmeldung nicht möglich:', e instanceof Error ? e.message : e);
 	}
 }

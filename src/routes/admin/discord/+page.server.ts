@@ -33,8 +33,8 @@ export const actions: Actions = {
 		audit(locals, 'discord.update', undefined, {
 			application: before?.clientId !== parsed.data.clientId ? parsed.data.clientId : undefined,
 			serveur: before?.guildId !== parsed.data.guildId ? parsed.data.guildId : undefined,
-			cleSecrete: before?.clientSecret !== parsed.data.clientSecret ? 'changée' : undefined,
-			bot: before?.botToken !== parsed.data.botToken ? (parsed.data.botToken ? 'jeton changé' : 'retiré') : undefined
+			cleSecrete: before?.clientSecret !== parsed.data.clientSecret ? 'geändert' : undefined,
+			bot: before?.botToken !== parsed.data.botToken ? (parsed.data.botToken ? 'Token geändert' : 'entfernt') : undefined
 		});
 
 		// Avec un bot déjà présent sur le serveur, les rôles sont récupérés dans la foulée.

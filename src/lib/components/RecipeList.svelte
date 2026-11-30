@@ -10,7 +10,7 @@
 	const orderHref = (id: number) => (orderFrom ? `/commandes/nouvelle?recette=${id}&artisan=${orderFrom.id}` : null);
 
 	const FILTER_FROM = 20;
-	const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe').toLocaleLowerCase('fr');
+	const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe').toLocaleLowerCase('de');
 	let filter = $state('');
 	const groups = $derived.by(() => {
 		const q = fold(filter.trim());
@@ -19,9 +19,9 @@
 </script>
 
 <div class="recipe-list">
-	{#if orderFrom}<p class="muted hint">Clique sur une recette pour la commander à {orderFrom.name}.</p>{/if}
+	{#if orderFrom}<p class="muted hint">Klicke auf ein Rezept, um es bei {orderFrom.name} zu bestellen.</p>{/if}
 	{#if recipes.length >= FILTER_FROM}
-		<input type="search" class="filter" bind:value={filter} placeholder="Filtrer ces recettes…" aria-label="Filtrer ces recettes" />
+		<input type="search" class="filter" bind:value={filter} placeholder="Diese Rezepte filtern…" aria-label="Diese Rezepte filtern" />
 	{/if}
 	{#each groups as g (g.category)}
 		<section>
@@ -33,7 +33,7 @@
 			</ul>
 		</section>
 	{:else}
-		<p class="muted">Aucune recette ne contient « {filter.trim()} ».</p>
+		<p class="muted">Kein Rezept enthält „{filter.trim()}“.</p>
 	{/each}
 </div>
 

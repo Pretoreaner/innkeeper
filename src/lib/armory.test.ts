@@ -4,7 +4,7 @@ import { armoryHref, armoryUrl, characterSlug } from './armory';
 describe('liens vers l’Armurerie', () => {
 	it('construit l’adresse du perso, accents et caractères spéciaux compris', () => {
 		expect(characterSlug('Vinshal', 'Haal')).toBe('vinshal-haal');
-		expect(armoryUrl('eu', 'Arthurø', 'Bragaa')).toBe('https://worldofwarcraft.blizzard.com/fr-fr/forever/eu/armory/character/arthur%C3%B8-bragaa');
+		expect(armoryUrl('eu', 'Arthurø', 'Bragaa')).toBe('https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/character/arthur%C3%B8-bragaa');
 	});
 
 	it('seulement pour un perso trouvé, avec Battle.net connecté', () => {

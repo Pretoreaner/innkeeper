@@ -23,10 +23,10 @@ export async function parseDiscordForm(form: FormData, current: DiscordSettings 
 		return { errors, values } as const;
 	}
 
-	const appError = await verifyApp(result.data.clientId, result.data.clientSecret).catch(() => 'Discord est injoignable.');
+	const appError = await verifyApp(result.data.clientId, result.data.clientSecret).catch(() => 'Discord ist nicht erreichbar.');
 	if (appError) return { errors: { clientSecret: appError }, values } as const;
 	if (result.data.botToken) {
-		const botError = await verifyBot(result.data.botToken).catch(() => 'Discord est injoignable.');
+		const botError = await verifyBot(result.data.botToken).catch(() => 'Discord ist nicht erreichbar.');
 		if (botError) return { errors: { botToken: botError }, values } as const;
 	}
 	return { data: result.data } as const;

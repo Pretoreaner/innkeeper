@@ -15,9 +15,9 @@ export const load: PageServerLoad = ({ locals, url }) => {
 
 const orderSchema = z.object({
 	recipeId: z.coerce.number().int().positive(),
-	quantity: z.coerce.number({ message: 'Quantité invalide' }).int('Quantité invalide').min(1, 'Au moins 1').max(200, '200 au plus'),
+	quantity: z.coerce.number({ message: 'Ungültige Menge' }).int('Ungültige Menge').min(1, 'Mindestens 1').max(200, 'Höchstens 200'),
 	materials: z.boolean(),
-	comment: z.preprocess((v) => (typeof v === 'string' ? v.trim() || null : null), z.string().max(300, 'Commentaire trop long (300 caractères au plus)').nullable()),
+	comment: z.preprocess((v) => (typeof v === 'string' ? v.trim() || null : null), z.string().max(300, 'Kommentar zu lang (höchstens 300 Zeichen)').nullable()),
 	artisanId: z.preprocess((v) => (typeof v === 'string' && v ? v : null), z.string().regex(/^\d{17,20}$/).nullable())
 });
 

@@ -3,64 +3,64 @@
 	import RichText from '$lib/components/RichText.svelte';
 
 	let { data, form } = $props();
-	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 </script>
 
 <div class="page-head">
 	<div>
-		<p class="eyebrow">Candidature</p>
-		<h1>Rejoindre {data.config.guild.name}</h1>
+		<p class="eyebrow">Bewerbung</p>
+		<h1>{data.config.guild.name} beitreten</h1>
 	</div>
 </div>
 
 {#if data.state === 'member'}
-	<p class="card">Tu fais déjà partie de la guilde. <a href="/persos">Gère tes persos</a>.</p>
+	<p class="card">Du gehörst bereits zur Gilde. <a href="/persos">Verwalte deine Charaktere</a>.</p>
 {:else if data.state === 'anonymous'}
 	<section class="card intro">
 		{#if !data.open}
-			<p>Le recrutement est fermé pour le moment. Repasse plus tard !</p>
+			<p>Die Rekrutierung ist derzeit geschlossen. Schau später wieder vorbei!</p>
 		{:else}
 			<p>
-				Pour postuler, connecte-toi avec ton compte Discord : pas besoin d'être déjà sur notre serveur. Tu
-				présenteras le perso que tu comptes jouer et tu répondras à quelques questions. Les officiers examinent
-				chaque candidature, et tu peux suivre la tienne ici.
+				Um dich zu bewerben, melde dich mit deinem Discord-Konto an: Du musst noch nicht auf unserem Server sein. Du
+				stellst den Charakter vor, den du spielen willst, und beantwortest ein paar Fragen. Die Offiziere prüfen
+				jede Bewerbung, und du kannst deine hier verfolgen.
 			</p>
 			{#if data.config.hasCharter}
-				<p>Avant de postuler, prends le temps de lire <a href="/charte">la charte de la guilde</a> : il faudra l'accepter.</p>
+				<p>Bevor du dich bewirbst, nimm dir Zeit für <a href="/charte">die Gildenregeln</a>: Du musst sie akzeptieren.</p>
 			{/if}
 			{#if data.discordReady}
 				<form method="POST" action="/connexion">
 					<input type="hidden" name="providerId" value="discord" />
 					<input type="hidden" name="redirectTo" value="/postuler" />
-					<button>Se connecter avec Discord pour postuler</button>
+					<button>Mit Discord anmelden und bewerben</button>
 				</form>
 			{:else}
-				<p class="error">La connexion Discord n'est pas encore configurée.</p>
+				<p class="error">Die Discord-Anmeldung ist noch nicht eingerichtet.</p>
 			{/if}
 		{/if}
 	</section>
 {:else if data.state === 'closed'}
-	<p class="card">Le recrutement est fermé pour le moment. Repasse plus tard !</p>
+	<p class="card">Die Rekrutierung ist derzeit geschlossen. Schau später wieder vorbei!</p>
 {:else if data.state === 'cooldown'}
 	<p class="card">
-		Ta dernière candidature n'a pas été retenue. Tu pourras en déposer une nouvelle à partir du
+		Deine letzte Bewerbung wurde nicht angenommen. Du kannst ab folgendem Datum eine neue einreichen:
 		<strong>{dateFormat.format(data.until)}</strong>.
 	</p>
 {:else}
 	<p class="muted lead">
-		Présente le perso que tu comptes jouer avec nous, puis réponds aux questions. Tu pourras suivre ta candidature
-		juste après.
+		Stelle den Charakter vor, den du bei uns spielen willst, und beantworte dann die Fragen. Du kannst deine Bewerbung
+		direkt danach verfolgen.
 	</p>
 	<CharacterForm
 		config={data.config}
 		values={form?.values ?? undefined}
 		errors={form?.errors}
-		submitLabel="Envoyer ma candidature"
+		submitLabel="Bewerbung abschicken"
 		cancelHref={null}
 	>
 		{#snippet extra()}
 			<fieldset class="questions">
-				<legend>Quelques questions</legend>
+				<legend>Ein paar Fragen</legend>
 				{#each data.questions as question, i (i)}
 					<div>
 						<label for="answer-{i}">{question} *</label>
@@ -71,16 +71,16 @@
 			</fieldset>
 			{#if data.charter}
 				<fieldset class="questions charter">
-					<legend>Charte et règlement</legend>
-					<p class="muted">Lis la charte de la guilde : tu t'engages à la respecter en rejoignant la guilde.</p>
+					<legend>Gildenregeln und Satzung</legend>
+					<p class="muted">Lies die Gildenregeln: Mit dem Beitritt verpflichtest du dich, sie einzuhalten.</p>
 					<!-- Zone qui défile : focusable pour la lire au clavier. -->
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-					<div class="charter-text" tabindex="0" role="region" aria-label="Charte et règlement">
+					<div class="charter-text" tabindex="0" role="region" aria-label="Gildenregeln und Satzung">
 						<RichText text={data.charter.text} document />
 					</div>
 					<label class="accept">
 						<input type="checkbox" name="charter" required checked={form?.charter ?? false} />
-						J'ai lu la charte et je m'engage à la respecter *
+						Ich habe die Gildenregeln gelesen und verpflichte mich, sie einzuhalten *
 					</label>
 					{#if form?.errors?.charter}<p class="error">{form.errors.charter}</p>{/if}
 				</fieldset>

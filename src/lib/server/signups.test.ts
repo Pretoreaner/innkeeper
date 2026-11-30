@@ -12,7 +12,7 @@ describe('correspondance avec le modèle wowforever', () => {
 		expect(toRaidHelper('shaman', 'restoration', 'healer')).toEqual({ className: 'Healer', specName: 'Restoration1' });
 		expect(toRaidHelper('druid', 'restoration', 'healer')).toEqual({ className: 'Healer', specName: 'Restoration' });
 		expect(toRaidHelper('paladin', 'protection', 'tank')).toEqual({ className: 'Tank', specName: 'Protection1' });
-		expect(toRaidHelper('warrior', 'protection', 'tank')).toEqual({ className: 'Tank', specName: 'Protection' });
+		expect(toRaidHelper('warrior', 'protection', 'tank')).toEqual({ className: 'Tank', specName: 'Schutz' });
 		expect(toRaidHelper('hunter', 'beast-mastery', 'ranged')).toEqual({ className: 'Ranged', specName: 'Beastmastery' });
 	});
 
@@ -22,7 +22,7 @@ describe('correspondance avec le modèle wowforever', () => {
 	});
 
 	it('sans spé renseignée : première spé de la classe pour ce rôle', () => {
-		expect(toRaidHelper('warrior', null, 'tank').specName).toBe('Protection');
+		expect(toRaidHelper('warrior', null, 'tank').specName).toBe('Schutz');
 	});
 });
 
@@ -35,7 +35,7 @@ describe('inscription depuis le site', () => {
 	});
 
 	it('remplaçant : catégorie Bench, avec la spé choisie', () => {
-		expect(signupPayload(shaman, 'second', 'Bench')).toEqual({ className: 'Bench', specName: 'Enhancement', name: 'Drektar' });
+		expect(signupPayload(shaman, 'second', 'Ersatzbank')).toEqual({ className: 'Ersatzbank', specName: 'Enhancement', name: 'Drektar' });
 	});
 
 	it('groupe complet : Raid-Helper met l’inscrit sur le banc, ce n’est pas une erreur', async () => {
@@ -45,14 +45,14 @@ describe('inscription depuis le site', () => {
 		vi.stubGlobal('fetch', async (_url: string, init: RequestInit = {}) => {
 			if ((init.method ?? 'GET') === 'GET') return Response.json({ id: '900', serverId: '1', title: 'MC', startTime: 0, signUps });
 			const body = JSON.parse(init.body as string);
-			signUps.push({ id: 7, ...body, className: 'Bench' });
+			signUps.push({ id: 7, ...body, className: 'Ersatzbank' });
 			return Response.json({ status: 'Event was edited', event: {} });
 		});
 		expect(await saveSignup(event(), 'cle', 's9', { characterId: c.id, slot: 'main', status: 'present' })).toBeNull();
 	});
 
 	it('autres statuts : catégorie Raid-Helper, sans spé', () => {
-		expect(signupPayload(shaman, 'main', 'Tentative')).toEqual({ className: 'Tentative', name: 'Drektar' });
+		expect(signupPayload(shaman, 'main', 'Versuch')).toEqual({ className: 'Versuch', name: 'Drektar' });
 	});
 
 	afterEach(() => vi.unstubAllGlobals());
@@ -107,8 +107,8 @@ describe('inscription depuis le site', () => {
 		const c = createCharacter('s1', { name: 'Voljin', surname: 'Haal', race: 'troll', class: 'shaman', spec: 'restoration', role: 'healer', spec2: null, role2: null, level: 60, professions: [], recipes: null, pve: null, pvp: null, notes: null, isMain: false });
 		const calls = fakeRaidHelper([{ id: 42, userId: 's1' }]);
 		const past = Math.floor(Date.now() / 1000) - 3600;
-		expect(await saveSignup(event([], past), 'cle', 's1', { characterId: c.id, slot: 'main', status: 'present' })).toMatch(/commencé/);
-		expect(await cancelSignup(event([{ id: 42, userId: 's1' }], past), 'cle', 's1')).toMatch(/commencé/);
+		expect(await saveSignup(event([], past), 'cle', 's1', { characterId: c.id, slot: 'main', status: 'present' })).toMatch(/begonnen/);
+		expect(await cancelSignup(event([{ id: 42, userId: 's1' }], past), 'cle', 's1')).toMatch(/begonnen/);
 		expect(calls).toHaveLength(0);
 	});
 

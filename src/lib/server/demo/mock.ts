@@ -51,7 +51,7 @@ export function installDemoFetch(channels: { id: string; name: string }[], guild
 		if (url.hostname === 'raid-helper.dev') return raidHelper(url.pathname.replace(/^\/api\/v4/, ''), method, body);
 		// Le site lui-même (en local) peut s'appeler ; rien d'autre ne sort.
 		if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return realFetch(input, init);
-		return json({ error: 'Mode démo : appel extérieur bloqué' }, 503);
+		return json({ error: 'Demo-Modus: externer Aufruf blockiert' }, 503);
 	};
 }
 
@@ -95,7 +95,7 @@ function discord(path: string, method: string, body: Record<string, unknown>, ch
 
 const events = () => getDemoEvents<DemoEvent>();
 const save = (list: DemoEvent[]) => setDemoEvents(list);
-const leaderName = (id: string) => db().select().from(schema.users).where(eq(schema.users.discordId, id)).get()?.displayName ?? 'Inconnu';
+const leaderName = (id: string) => db().select().from(schema.users).where(eq(schema.users.discordId, id)).get()?.displayName ?? 'Unbekannt';
 
 function raidHelper(path: string, method: string, body: Record<string, unknown>) {
 	let m: RegExpMatchArray | null;
@@ -107,7 +107,7 @@ function raidHelper(path: string, method: string, body: Record<string, unknown>)
 		const event: DemoEvent = {
 			id: String(920000000000000000n + BigInt(Date.now())),
 			serverId: m[1],
-			title: String(body.title ?? 'Sans titre'),
+			title: String(body.title ?? 'Ohne Titel'),
 			description: String(body.description ?? ''),
 			leaderId: String(body.leaderId ?? ''),
 			leaderName: leaderName(String(body.leaderId ?? '')),
@@ -165,7 +165,7 @@ const CLASS_IDS: Record<string, number> = { warrior: 1, paladin: 2, hunter: 3, r
 const RACE_NUMS: Record<string, number> = { human: 1, orc: 2, dwarf: 3, 'night-elf': 4, undead: 5, tauren: 6, gnome: 7, troll: 8, 'skyborne-alliance': 95, 'skyborne-horde': 96 };
 // Hors de la guilde : le perso d'Aelith (candidate) existe déjà en jeu ; celui de Gorvan, non.
 const OUTSIDE = [{ id: -1, name: 'Aelith', surname: 'Chantorée', race: 'night-elf', class: 'priest', level: 23, professions: [{ id: 'first-aid', level: 90 }] }];
-const slug = (c: { name: string; surname: string | null }) => [c.name, c.surname].filter(Boolean).join('-').toLocaleLowerCase('fr').replace(/\s+/g, '-');
+const slug = (c: { name: string; surname: string | null }) => [c.name, c.surname].filter(Boolean).join('-').toLocaleLowerCase('de').replace(/\s+/g, '-');
 
 function battlenet(path: string) {
 	const chars = db()
@@ -194,7 +194,7 @@ function battlenet(path: string) {
 			level: c.level,
 			character_class: { id: CLASS_IDS[c.class] ?? 1 },
 			race: { id: RACE_NUMS[c.race ?? ''] ?? 1 },
-			...(inGuild && { guild: { name: 'Les Gardiens de l’Aube' } }),
+			...(inGuild && { guild: { name: 'Die Hüter der Morgenröte' } }),
 			last_login_timestamp: Date.now() - (Math.abs(c.id) % 5) * 7 * 3_600_000
 		});
 	const list = c.professions.map((p) => ({ profession: { id: PROFESSIONS.find((x) => x.id === p.id)?.skillLine ?? 0 }, tiers: [{ skill_points: (p.level ?? 1) + 3 }] }));

@@ -17,8 +17,8 @@ describe('membres Discord sans compte sur le site', () => {
 		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: 'b' });
 		setAccess({ mode: 'mapped-roles' });
 		recordSeenRoles([OFFICER, MEMBER, SCOUT]);
-		updateRole(OFFICER, { label: 'Officier', permission: 'officer' });
-		updateRole(MEMBER, { label: 'Recrue', permission: 'member' });
+		updateRole(OFFICER, { label: 'Offizier', permission: 'officer' });
+		updateRole(MEMBER, { label: 'Neuling', permission: 'member' });
 		updateRole(SCOUT, { label: 'Éclaireur', permission: 'none' });
 		createUser('deja', [MEMBER]);
 
@@ -41,8 +41,8 @@ describe('membres Discord sans compte sur le site', () => {
 
 		const missing = await membersWithoutAccount();
 		expect(missing.map((m) => [m.name, m.permission, m.topRole])).toEqual([
-			['Varok', 'officer', 'Officier'],
-			['Zoe', 'member', 'Recrue']
+			['Varok', 'officer', 'Offizier'],
+			['Zoe', 'member', 'Neuling']
 		]);
 	});
 });

@@ -15,7 +15,7 @@ export function audit(locals: App.Locals, action: AuditAction, target?: Target, 
 		? { actorType: 'local-admin' as const, actorId: String(locals.admin.id), actorName: locals.admin.username }
 		: locals.user
 			? { actorType: 'discord' as const, actorId: locals.user.id, actorName: locals.user.displayName }
-			: { actorType: 'system' as const, actorId: null, actorName: 'Système' };
+			: { actorType: 'system' as const, actorId: null, actorName: 'System' };
 	write({ ...actor, action, target, details });
 }
 

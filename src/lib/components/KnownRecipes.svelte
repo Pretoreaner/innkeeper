@@ -30,7 +30,7 @@
 	{@const anchor = recipesAnchor(characterId, k.profession)}
 	<details class="known" id={anchor} open={hash === anchor}>
 		<summary>
-			{professionNames(cfg, [{ id: k.profession, level: k.skill }]) || k.profession} · {k.recipes.length} recette{k.recipes.length > 1 ? 's' : ''} connue{k.recipes.length > 1 ? 's' : ''}
+			{professionNames(cfg, [{ id: k.profession, level: k.skill }]) || k.profession} · {k.recipes.length} {k.recipes.length > 1 ? 'Rezepte' : 'Rezept'} bekannt
 		</summary>
 		<RecipeList recipes={k.recipes} {orderFrom} />
 	</details>

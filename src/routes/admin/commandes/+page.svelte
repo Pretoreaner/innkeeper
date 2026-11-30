@@ -3,49 +3,49 @@
 	import { keepValues } from '$lib/forms';
 
 	let { data, form } = $props();
-	const when = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+	const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 	// Liste des HV groupée par type de règles (JcE, JcJ…).
 	const rulesets = $derived([...new Set(data.houses.map((h) => h.rulesetName))]);
 	const prices = $derived(form && 'prices' in form ? form.prices : null);
 </script>
 
-<h1>Commandes de craft</h1>
+<h1>Handwerksaufträge</h1>
 <p class="muted intro">
-	Les membres commandent une recette depuis la page <a href="/artisans">Artisans</a> et suivent leurs commandes dans
-	<a href="/commandes">Commandes</a>. Le bot annonce chaque commande dans le salon choisi, puis met son message à jour quand elle est prise,
-	livrée ou annulée.
+	Die Mitglieder bestellen ein Rezept über die Seite <a href="/artisans">Handwerker</a> und verfolgen ihre Aufträge unter
+	<a href="/commandes">Aufträge</a>. Der Bot kündigt jeden Auftrag im gewählten Kanal an und aktualisiert seine Nachricht, wenn er angenommen,
+	geliefert oder storniert wird.
 </p>
 
-{#if form && 'saved' in form && form.saved}<p class="notice ok">Réglages enregistrés.</p>{/if}
+{#if form && 'saved' in form && form.saved}<p class="notice ok">Einstellungen gespeichert.</p>{/if}
 {#if prices}<p class="notice {prices.ok ? 'ok' : 'bad'}">{prices.message}</p>{/if}
 {#if form && 'error' in form && form.error}<p class="notice bad">{form.error}</p>{/if}
 {#if data.channelsError}<p class="notice warn">{data.channelsError}</p>{/if}
 
 <form method="POST" action="?/save" use:enhance={keepValues} class="card form">
 	<div>
-		<label for="channelId">Salon des commandes</label>
+		<label for="channelId">Kanal für Aufträge</label>
 		<select id="channelId" name="channelId" value={data.channelId ?? ''}>
-			<option value="">— Aucun : les commandes restent sur le site —</option>
+			<option value="">— Keiner: Die Aufträge bleiben auf der Seite —</option>
 			{#each data.channels as ch (ch.id)}<option value={ch.id}># {ch.name}</option>{/each}
-			{#if data.channelId && !data.channels.some((ch) => ch.id === data.channelId)}<option value={data.channelId}>Salon {data.channelId}</option>{/if}
+			{#if data.channelId && !data.channels.some((ch) => ch.id === data.channelId)}<option value={data.channelId}>Kanal {data.channelId}</option>{/if}
 		</select>
 		<p class="hint muted">
-			Conseillé : un salon où seul le bot écrit ; les membres discutent d'une commande dans un fil sous son annonce. Le bot doit
-			pouvoir y voir le salon, envoyer des messages, intégrer des liens et lire l'historique.
+			Empfohlen: ein Kanal, in dem nur der Bot schreibt; die Mitglieder besprechen einen Auftrag in einem Thread unter der Ankündigung. Der Bot muss
+			den Kanal sehen, Nachrichten senden, Links einbetten und den Verlauf lesen können.
 		</p>
 	</div>
 
 	<div>
-		<label for="auction">Hôtel des ventes (prix des composants)</label>
+		<label for="auction">Auktionshaus (Materialpreise)</label>
 		{#if !data.battlenet}
-			<p class="muted">Connecte d'abord Battle.net dans <a href="/admin/import">Import du jeu</a> : c'est lui qui donne les prix.</p>
+			<p class="muted">Verbinde zuerst Battle.net unter <a href="/admin/import">Spielimport</a>: Es liefert die Preise.</p>
 			<input type="hidden" name="auction" value={data.auction} />
 		{:else if data.housesError}
 			<p class="notice warn">{data.housesError}</p>
 			<input type="hidden" name="auction" value={data.auction} />
 		{:else}
 			<select id="auction" name="auction" value={data.auction}>
-				<option value="">— Aucun : pas d'estimation de prix —</option>
+				<option value="">— Keines: keine Preisschätzung —</option>
 				{#each rulesets as name (name)}
 					<optgroup label={name}>
 						{#each data.houses.filter((h) => h.rulesetName === name) as h (`${h.ruleset}:${h.house}`)}
@@ -55,28 +55,28 @@
 				{/each}
 			</select>
 			<p class="hint muted">
-				Forever a plusieurs hôtels des ventes par faction ; choisis celui de la guilde. Pour le reconnaître, compare le prix d'un objet
-				rare en jeu avec celui que le site affiche après l'enregistrement. Les prix sont relus toutes les heures ; pour chaque composant,
-				le site prend la moyenne des 20 moins chers en vente.
+				Forever hat mehrere Auktionshäuser pro Fraktion; wähle das der Gilde. Um es zu erkennen, vergleiche den Preis eines seltenen
+				Gegenstands im Spiel mit dem, den die Seite nach dem Speichern anzeigt. Die Preise werden stündlich neu gelesen; für jedes Material
+				nimmt die Seite den Durchschnitt der 20 günstigsten Angebote.
 			</p>
 		{/if}
 	</div>
-	<div class="row"><button>Enregistrer</button></div>
+	<div class="row"><button>Speichern</button></div>
 </form>
 
 {#if data.auction}
 	<section class="card status">
-		<h2>Prix de l'hôtel des ventes</h2>
+		<h2>Auktionshauspreise</h2>
 		{#if data.auctionStatus}
 			<p class:bad={!data.auctionStatus.ok}>
-				Dernière lecture le {when.format(data.auctionStatus.at)} : {data.auctionStatus.message}
+				Zuletzt gelesen am {when.format(data.auctionStatus.at)}: {data.auctionStatus.message}
 			</p>
 		{:else}
-			<p class="muted">Pas encore lus.</p>
+			<p class="muted">Noch nicht gelesen.</p>
 		{/if}
-		<p class="muted small">{data.pricedItems} objets ont un prix connu.</p>
+		<p class="muted small">{data.pricedItems} Gegenstände haben einen bekannten Preis.</p>
 		<form method="POST" action="?/prices" use:enhance>
-			<button class="secondary small">Relire les prix maintenant</button>
+			<button class="secondary small">Preise jetzt neu lesen</button>
 		</form>
 	</section>
 {/if}

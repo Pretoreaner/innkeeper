@@ -45,9 +45,9 @@ describe('prix de l’hôtel des ventes', () => {
 		expect(await listAuctionHouses(fetchFn)).toEqual([{ ruleset: 2, rulesetName: 'Normal', house: 113, name: 'Hôtel des ventes de la Horde' }]);
 		expect(seen[0]).toBe('/data/wow/ruleset/index?dynamic-forever-eu');
 
-		expect(await refreshPrices(fetchFn)).toEqual({ ok: false, message: 'Aucun hôtel des ventes choisi.' });
+		expect(await refreshPrices(fetchFn)).toEqual({ ok: false, message: 'Kein Auktionshaus ausgewählt.' });
 		setCrafts(craftSchema.parse({ auctionRuleset: 2, auctionHouse: 113 }));
-		expect(await refreshPrices(fetchFn)).toEqual({ ok: true, message: '3 objets à l’hôtel des ventes.' });
+		expect(await refreshPrices(fetchFn)).toEqual({ ok: true, message: '3 Gegenstände im Auktionshaus.' });
 		expect(seen).toContain('/data/wow/item/3371?static-forever-eu');
 		expect(getAuctionStatus()?.ok).toBe(true);
 
@@ -56,8 +56,8 @@ describe('prix de l’hôtel des ventes', () => {
 		expect(prices[159]).toBe(5);
 		expect(at).not.toBeNull();
 		const reagents = [
-			{ id: 765, name: 'Feuillargent', count: 1 },
-			{ id: 3371, name: 'Fiole vide', count: 1 }
+			{ id: 765, name: 'Silberblatt', count: 1 },
+			{ id: 3371, name: 'Leeres Fläschchen', count: 1 }
 		];
 		expect(reagentCost(reagents, 1, prices)).toEqual({ total: 15, missing: [] });
 		expect(reagentCost([...reagents, { id: 999, name: 'Poussière étrange', count: 2 }], 3, prices)).toEqual({ total: 45, missing: ['Poussière étrange'] });
@@ -78,9 +78,9 @@ describe('prix de l’hôtel des ventes', () => {
 	});
 
 	it('nomme les composants exportés sans nom', () => {
-		const known = [{ profession: 'cooking', skill: 80, recipes: [{ id: 6499, name: 'Palourdes bouillies', reagents: [{ id: 5503, count: 1 }, { id: 159, name: 'Eau de source', count: 1 }] }] }];
+		const known = [{ profession: 'cooking', skill: 80, recipes: [{ id: 6499, name: 'Palourdes bouillies', reagents: [{ id: 5503, count: 1 }, { id: 159, name: 'Erfrischendes Quellwasser', count: 1 }] }] }];
 		const named = nameReagents(known, { 5503: 'Viande de palourde', 159: 'Autre nom' });
-		expect(named[0].recipes[0].reagents).toEqual([{ id: 5503, name: 'Viande de palourde', count: 1 }, { id: 159, name: 'Eau de source', count: 1 }]);
+		expect(named[0].recipes[0].reagents).toEqual([{ id: 5503, name: 'Viande de palourde', count: 1 }, { id: 159, name: 'Erfrischendes Quellwasser', count: 1 }]);
 		expect(nameReagents(known, {})).toBe(known);
 	});
 });

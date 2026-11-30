@@ -19,7 +19,7 @@ export const load: PageServerLoad = ({ locals }) => {
 
 export const actions: Actions = {
 	default: async ({ request, cookies, url, getClientAddress }) => {
-		if (hasLocalAdmin()) error(409, 'Le compte admin existe déjà');
+		if (hasLocalAdmin()) error(409, 'Das Admin-Konto existiert bereits');
 		const form = await request.formData();
 		const code = String(form.get('code') ?? '');
 		const username = String(form.get('username') ?? '').trim();
@@ -28,10 +28,10 @@ export const actions: Actions = {
 		const invalid = (field: string, message: string) =>
 			fail(400, { values, errors: { [field]: message } as Record<string, string> });
 
-		if (!checkSetupCode(code)) return invalid('code', 'Code incorrect : copie-le depuis les logs du conteneur.');
+		if (!checkSetupCode(code)) return invalid('code', 'Falscher Code: Kopiere ihn aus den Logs des Containers.');
 		if (!USERNAME_PATTERN.test(username)) return invalid('username', USERNAME_HINT);
-		if (password.length < 12) return invalid('password', '12 caractères minimum.');
-		if (password !== form.get('confirm')) return invalid('confirm', 'Les deux mots de passe diffèrent.');
+		if (password.length < 12) return invalid('password', 'Mindestens 12 Zeichen.');
+		if (password !== form.get('confirm')) return invalid('confirm', 'Die beiden Passwörter stimmen nicht überein.');
 
 		const admin = createLocalAdmin(username, password);
 		auditLogin('admin.create', username, getClientAddress());

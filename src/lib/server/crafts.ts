@@ -28,7 +28,7 @@ export const RATE_DAYS = KEEP_CLOSED_DAYS;
 /** Période des « artisans les plus actifs ». */
 export const ACTIVE_DAYS = 30;
 
-export const STATUS_LABELS: Record<CraftStatus, string> = { open: 'Ouverte', quoted: 'Prix proposé', taken: 'Prise', delivered: 'Livrée', cancelled: 'Annulée' };
+export const STATUS_LABELS: Record<CraftStatus, string> = { open: 'Offen', quoted: 'Preis vorgeschlagen', taken: 'Angenommen', delivered: 'Geliefert', cancelled: 'Storniert' };
 const STATUS_COLORS: Record<CraftStatus, number> = { open: 0xd4a017, quoted: 0xe67e22, taken: 0x3b82f6, delivered: 0x22a55b, cancelled: 0x6b7280 };
 const ACTIVE: CraftStatus[] = ['open', 'quoted', 'taken'];
 
@@ -65,7 +65,7 @@ export async function expireOld(now = new Date()) {
 	const limit = new Date(now.getTime() - EXPIRE_DAYS * DAY);
 	const stale = db()
 		.update(schema.craftOrders)
-		.set({ status: 'cancelled', closedNote: `Personne ne l’a prise en ${EXPIRE_DAYS} jours.`, closedAt: now, updatedAt: now })
+		.set({ status: 'cancelled', closedNote: `Niemand hat ihn innerhalb von ${EXPIRE_DAYS} Tagen angenommen.`, closedAt: now, updatedAt: now })
 		.where(and(inArray(schema.craftOrders.status, ['open', 'quoted']), lt(schema.craftOrders.createdAt, limit)))
 		.returning()
 		.all();
@@ -85,14 +85,14 @@ export interface NewOrder {
 
 export async function createOrder(requesterId: string, input: NewOrder): Promise<CraftError | { order: CraftOrder; announced: boolean }> {
 	const recipe = recipeChoice(input.recipeId);
-	if (!recipe) return { error: 'Personne dans la guilde ne connaît cette recette (ou elle n’a pas encore été exportée).' };
-	if (input.artisanId && !recipe.artisans.some((a) => a.playerId === input.artisanId)) return { error: 'Cet artisan ne connaît pas la recette.' };
+	if (!recipe) return { error: 'Niemand in der Gilde kennt dieses Rezept (oder es wurde noch nicht exportiert).' };
+	if (input.artisanId && !recipe.artisans.some((a) => a.playerId === input.artisanId)) return { error: 'Dieser Handwerker kennt das Rezept nicht.' };
 	const active = db()
 		.select({ n: sql<number>`count(*)` })
 		.from(schema.craftOrders)
 		.where(and(eq(schema.craftOrders.requesterId, requesterId), inArray(schema.craftOrders.status, ACTIVE)))
 		.get()!.n;
-	if (active >= MAX_ACTIVE) return { error: `Tu as déjà ${MAX_ACTIVE} commandes en cours : attends qu’une soit livrée, ou annule-en une.` };
+	if (active >= MAX_ACTIVE) return { error: `Du hast bereits ${MAX_ACTIVE} offene Aufträge: Warte, bis einer geliefert ist, oder storniere einen.` };
 
 	const order = db()
 		.insert(schema.craftOrders)
@@ -118,7 +118,7 @@ function getOrder(id: number) {
 	return db().select().from(schema.craftOrders).where(eq(schema.craftOrders.id, id)).get() ?? null;
 }
 
-export const SELF_NOTE = 'Faite par le demandeur lui-même.';
+export const SELF_NOTE = 'Vom Auftraggeber selbst hergestellt.';
 
 // Changements d'état autorisés : qui peut faire quoi, depuis quel état. Composants fournis :
 // l'artisan prend la commande. Composants à trouver : il propose un prix ; dans le budget, la
@@ -162,7 +162,7 @@ function nextValues(action: CraftAction, order: CraftOrder, actor: Actor, price:
 		case 'self':
 			return { status: 'delivered', takenBy: actor.id, quotedBy: null, price: null, closedAt: now, closedNote: SELF_NOTE };
 		case 'cancel':
-			return { status: 'cancelled', closedAt: now, closedNote: order.requesterId === actor.id ? null : 'Fermée par un officier.' };
+			return { status: 'cancelled', closedAt: now, closedNote: order.requesterId === actor.id ? null : 'Von einem Offizier geschlossen.' };
 	}
 }
 
@@ -172,10 +172,10 @@ function nextValues(action: CraftAction, order: CraftOrder, actor: Actor, price:
  */
 export async function act(action: CraftAction, orderId: number, actor: Actor, locals: App.Locals | null = null, price: number | null = null): Promise<CraftError | { order: CraftOrder }> {
 	const order = getOrder(orderId);
-	if (!order) return { error: 'Cette commande n’existe plus.' };
-	if (!canDo(action, order, actor)) return { error: 'Cette commande a changé entre-temps, ou ce n’est pas à toi de le faire.' };
-	if (action === 'quote' && !price) return { error: 'Indique ton prix (composants et commission compris).' };
-	if (action === 'accept' && !order.quotedBy) return { error: 'L’artisan qui avait proposé ce prix n’est plus là.' };
+	if (!order) return { error: 'Diesen Auftrag gibt es nicht mehr.' };
+	if (!canDo(action, order, actor)) return { error: 'Dieser Auftrag hat sich inzwischen geändert, oder er ist nicht deine Aufgabe.' };
+	if (action === 'quote' && !price) return { error: 'Gib deinen Preis an (Materialien und Provision inklusive).' };
+	if (action === 'accept' && !order.quotedBy) return { error: 'Der Handwerker, der diesen Preis vorgeschlagen hat, ist nicht mehr da.' };
 	const now = new Date();
 	// L'état est revérifié dans la requête : deux artisans qui cliquent en même temps ne la prennent pas tous les deux.
 	const updated = db()
@@ -184,7 +184,7 @@ export async function act(action: CraftAction, orderId: number, actor: Actor, lo
 		.where(and(eq(schema.craftOrders.id, orderId), eq(schema.craftOrders.status, order.status)))
 		.returning()
 		.get();
-	if (!updated) return { error: 'Cette commande a changé entre-temps : recharge la page.' };
+	if (!updated) return { error: 'Dieser Auftrag hat sich inzwischen geändert: Lade die Seite neu.' };
 	if (action === 'cancel' && order.requesterId !== actor.id && locals) audit(locals, 'craft.close', { label: `${order.quantity} × ${order.recipeName}`, url: '/commandes' });
 	await refreshAnnouncement(updated);
 	// Un prix attend sa réponse : le demandeur est mentionné, sous l'annonce.
@@ -208,11 +208,11 @@ export function canRate(order: CraftOrder, actor: Actor, now = new Date()) {
 /** 👍 ou 👎 (avec un mot d'explication) ; modifiable tant que canRate. */
 export async function rateOrder(orderId: number, actor: Actor, rating: CraftRating, note: string | null, now = new Date()): Promise<CraftError | { order: CraftOrder }> {
 	const order = getOrder(orderId);
-	if (!order) return { error: 'Cette commande n’existe plus.' };
-	if (!canRate(order, actor, now)) return { error: 'Tu ne peux plus donner ton avis sur cette commande.' };
+	if (!order) return { error: 'Diesen Auftrag gibt es nicht mehr.' };
+	if (!canRate(order, actor, now)) return { error: 'Du kannst diesen Auftrag nicht mehr bewerten.' };
 	const text = note?.trim() || null;
-	if (rating === 'down' && !text) return { error: 'Explique en quelques mots ce qui ne s’est pas bien passé.' };
-	if (text && text.length > 200) return { error: 'Explication trop longue (200 caractères au plus).' };
+	if (rating === 'down' && !text) return { error: 'Erkläre in wenigen Worten, was nicht gut gelaufen ist.' };
+	if (text && text.length > 200) return { error: 'Erklärung zu lang (höchstens 200 Zeichen).' };
 	const updated = db()
 		.update(schema.craftOrders)
 		.set({ rating, ratingNote: rating === 'down' ? text : null, ratedAt: now, updatedAt: now })
@@ -263,7 +263,7 @@ export function artisanStats(now = new Date()): ArtisanStats[] {
 		if (r.rating === 'down') s.down++;
 		stats.set(r.takenBy, s);
 	}
-	return [...stats.values()].sort((a, b) => b.recent - a.recent || b.delivered - a.delivered || a.name.localeCompare(b.name, 'fr'));
+	return [...stats.values()].sort((a, b) => b.recent - a.recent || b.delivered - a.delivered || a.name.localeCompare(b.name, 'de'));
 }
 
 // ── Liste ─────────────────────────────────────────────────────────────────────
@@ -304,10 +304,10 @@ export async function listOrders(now = new Date()) {
 		...o,
 		professionName: professionName(o.profession),
 		icon: iconOf.get(o.recipeId) ?? null,
-		requester: names.get(o.requesterId) ?? 'Ancien membre',
-		taker: o.takenBy ? (names.get(o.takenBy) ?? 'Ancien membre') : null,
+		requester: names.get(o.requesterId) ?? 'Ehemaliges Mitglied',
+		taker: o.takenBy ? (names.get(o.takenBy) ?? 'Ehemaliges Mitglied') : null,
 		artisan: o.artisanId ? (names.get(o.artisanId) ?? null) : null,
-		quoter: o.quotedBy ? (names.get(o.quotedBy) ?? 'Ancien membre') : null,
+		quoter: o.quotedBy ? (names.get(o.quotedBy) ?? 'Ehemaliges Mitglied') : null,
 		artisans: (knowers.get(o.recipeId) ?? []).map((a) => ({ playerId: a.playerId, name: a.name, player: a.player })),
 		...components(reagentsOf.get(o.recipeId), o.quantity, prices),
 		pricesAt
@@ -353,34 +353,34 @@ function embed(
 	recipe: { reagents: Reagent[] | null; made: number | null } | null = null
 ): Embed {
 	const parts = recipe?.reagents?.length ? components({ reagents: recipe.reagents, made: recipe.made }, order.quantity, priceTable(recipe.reagents.map((r) => r.id)).prices) : null;
-	const cost = parts?.cost ? `≈ ${formatMoney(parts.cost.total)} à l’hôtel des ventes${parts.cost.missing.length ? ` (sans ${parts.cost.missing.join(', ')})` : ''}` : null;
+	const cost = parts?.cost ? `≈ ${formatMoney(parts.cost.total)} im Auktionshaus${parts.cost.missing.length ? ` (ohne ${parts.cost.missing.join(', ')})` : ''}` : null;
 	const state =
 		order.status === 'taken' && people.taker
-			? `Prise par ${people.taker}${order.price ? ` pour ${formatMoney(order.price)}` : ''}`
+			? `Angenommen von ${people.taker}${order.price ? ` für ${formatMoney(order.price)}` : ''}`
 			: order.status === 'quoted' && people.quoter
-				? `${people.quoter} propose ${formatMoney(order.price)} : en attente du demandeur`
+				? `${people.quoter} schlägt ${formatMoney(order.price)} vor: wartet auf den Auftraggeber`
 			: order.status === 'cancelled' && order.closedNote
-				? `Annulée : ${order.closedNote}`
+				? `Storniert: ${order.closedNote}`
 				: order.status === 'delivered' && order.closedNote
-					? `${STATUS_LABELS.delivered} : ${order.closedNote.replace(/\.$/, '').toLocaleLowerCase('fr')}`
+					? `${STATUS_LABELS.delivered} : ${order.closedNote.replace(/\.$/, '').toLocaleLowerCase('de')}`
 				: order.status === 'delivered' && order.rating === 'up'
-					? `${STATUS_LABELS.delivered} · 👍 bien reçue`
+					? `${STATUS_LABELS.delivered} · 👍 gut angekommen`
 					: STATUS_LABELS[order.status];
 	const done = order.status === 'delivered' || order.status === 'cancelled';
 	return {
 		title: `${done ? '~~' : ''}${order.quantity} × ${order.recipeName}${done ? '~~' : ''}`,
 		url: `${env.ORIGIN ?? ''}/commandes#commande-${order.id}`,
 		color: STATUS_COLORS[order.status],
-		description: [order.comment ? `« ${order.comment} »` : null, `[Voir la recette sur Wowhead](${recipeUrl(order.recipeId)})`].filter(Boolean).join('\n'),
+		description: [order.comment ? `« ${order.comment} »` : null, `[Rezept auf Wowhead ansehen](${recipeUrl(order.recipeId)})`].filter(Boolean).join('\n'),
 		fields: [
-			{ name: 'État', value: state, inline: true },
-			{ name: 'Demandée par', value: people.requester, inline: true },
-			{ name: 'Composants', value: order.materials ? 'Fournis par le demandeur' : 'À trouver par l’artisan', inline: true },
-			...(parts?.reagents && !done ? [{ name: 'À réunir', value: [parts.reagents, cost].filter(Boolean).join('\n') }] : []),
-			...(order.commission ? [{ name: 'Commission offerte', value: formatMoney(order.commission), inline: true }] : []),
-			...(order.budget && order.status === 'open' ? [{ name: 'Budget maximum', value: formatMoney(order.budget), inline: true }] : []),
-			...(people.artisan ? [{ name: 'Artisan souhaité', value: people.artisan, inline: true }] : []),
-			...(!done && people.artisans.length ? [{ name: `${professionName(order.profession)} : la connaissent`, value: people.artisans.slice(0, 15).join(', ') }] : [])
+			{ name: 'Status', value: state, inline: true },
+			{ name: 'Angefragt von', value: people.requester, inline: true },
+			{ name: 'Materialien', value: order.materials ? 'Vom Auftraggeber gestellt' : 'Vom Handwerker zu besorgen', inline: true },
+			...(parts?.reagents && !done ? [{ name: 'Zu besorgen', value: [parts.reagents, cost].filter(Boolean).join('\n') }] : []),
+			...(order.commission ? [{ name: 'Angebotene Provision', value: formatMoney(order.commission), inline: true }] : []),
+			...(order.budget && order.status === 'open' ? [{ name: 'Maximales Budget', value: formatMoney(order.budget), inline: true }] : []),
+			...(people.artisan ? [{ name: 'Gewünschter Handwerker', value: people.artisan, inline: true }] : []),
+			...(!done && people.artisans.length ? [{ name: `${professionName(order.profession)}: kennen es`, value: people.artisans.slice(0, 15).join(', ') }] : [])
 		]
 	};
 }
@@ -396,7 +396,7 @@ function peopleOf(order: CraftOrder) {
 			.map((u) => [u.id, u.name])
 	);
 	return {
-		requester: names.get(order.requesterId) ?? 'Ancien membre',
+		requester: names.get(order.requesterId) ?? 'Ehemaliges Mitglied',
 		taker: order.takenBy ? (names.get(order.takenBy) ?? null) : null,
 		artisan: order.artisanId ? (names.get(order.artisanId) ?? null) : null,
 		quoter: order.quotedBy ? (names.get(order.quotedBy) ?? null) : null
@@ -424,7 +424,7 @@ async function announce(order: CraftOrder, recipe: RecipeChoice) {
 		const messageId = await postMessage(
 			channelId,
 			{
-				content: mention.length ? `Nouvelle commande pour ${mention.map((id) => `<@${id}>`).join(' ')}` : undefined,
+				content: mention.length ? `Neuer Auftrag für ${mention.map((id) => `<@${id}>`).join(' ')}` : undefined,
 				embeds: [embed(order, { ...peopleOf(order), artisans: recipe.artisans.map((a) => a.name) }, recipe)]
 			},
 			mention
@@ -432,7 +432,7 @@ async function announce(order: CraftOrder, recipe: RecipeChoice) {
 		db().update(schema.craftOrders).set({ discordChannelId: channelId, discordMessageId: messageId }).where(eq(schema.craftOrders.id, order.id)).run();
 		return true;
 	} catch (e) {
-		console.error('Annonce de la commande impossible :', e instanceof BotError || e instanceof Error ? e.message : e);
+		console.error('Auftrag konnte nicht angekündigt werden:', e instanceof BotError || e instanceof Error ? e.message : e);
 		return false;
 	}
 }
@@ -444,7 +444,7 @@ async function refreshAnnouncement(order: CraftOrder) {
 	try {
 		await editMessage(order.discordChannelId, order.discordMessageId, { embeds: [embed(order, { ...peopleOf(order), artisans: recipe?.artisans.map((a) => a.name) ?? [] }, recipe)] });
 	} catch (e) {
-		console.error('Mise à jour de l’annonce de commande impossible :', e instanceof Error ? e.message : e);
+		console.error('Auftragsankündigung konnte nicht aktualisiert werden:', e instanceof Error ? e.message : e);
 	}
 }
 
@@ -456,12 +456,12 @@ async function notifyQuote(order: CraftOrder) {
 		await postMessage(
 			order.discordChannelId,
 			{
-				content: `<@${order.requesterId}> ${quoter ?? 'Un artisan'} propose ${formatMoney(order.price)} pour ${order.quantity} × ${order.recipeName} (composants compris). Accepte ou refuse sur ${env.ORIGIN ?? ''}/commandes#commande-${order.id}`,
+				content: `<@${order.requesterId}> ${quoter ?? 'Ein Handwerker'} schlägt ${formatMoney(order.price)} für ${order.quantity} × ${order.recipeName} vor (Materialien inklusive). Annehmen oder ablehnen auf ${env.ORIGIN ?? ''}/commandes#commande-${order.id}`,
 				replyTo: order.discordMessageId
 			},
 			[order.requesterId]
 		);
 	} catch (e) {
-		console.error('Message de prix proposé impossible :', e instanceof Error ? e.message : e);
+		console.error('Nachricht zum Preisvorschlag nicht möglich:', e instanceof Error ? e.message : e);
 	}
 }

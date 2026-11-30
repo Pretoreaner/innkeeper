@@ -41,9 +41,9 @@ export const actions: Actions = {
 		const userId = String(form.get('userId') ?? '');
 		const raw = String(form.get('date') ?? '');
 		const target = memberTarget(userId);
-		if (!target || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return fail(400, { error: 'Date invalide.' });
+		if (!target || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return fail(400, { error: 'Ungültiges Datum.' });
 		const date = new Date(`${raw}T12:00:00`);
-		if (date.getTime() > Date.now()) return fail(400, { error: 'La date d’arrivée ne peut pas être dans le futur.' });
+		if (date.getTime() > Date.now()) return fail(400, { error: 'Das Beitrittsdatum kann nicht in der Zukunft liegen.' });
 		setJoinedAt(userId, date);
 		audit(locals, 'member.joined', target, { date: raw });
 	}

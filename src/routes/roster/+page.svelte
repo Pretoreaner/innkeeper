@@ -21,13 +21,13 @@
 	// Colonnes triables : valeur comparée et sens du premier clic (les nombres commencent par le plus grand).
 	const interestScore = (v: string | null) => (v === 'competitive' ? 2 : v === 'casual' ? 1 : 0);
 	const COLUMNS: { key: string; label: string; value: (c: Row) => SortValue; first?: SortDir }[] = [
-		{ key: 'perso', label: 'Perso', value: (c) => c.name },
-		{ key: 'joueur', label: 'Joueur', value: (c) => c.player },
-		{ key: 'spe', label: 'Spé', value: (c) => specRole(cfg, c.class, c.spec, c.role) },
-		{ key: 'niveau', label: 'Niv.', value: (c) => c.level, first: 'desc' },
-		{ key: 'race', label: 'Race', value: (c) => raceName(cfg, c.race) },
-		{ key: 'interets', label: 'Intérêts', value: (c) => interestScore(c.pve) + interestScore(c.pvp) || null, first: 'desc' },
-		{ key: 'metiers', label: 'Métiers', value: (c) => professionNames(cfg, c.professions) }
+		{ key: 'perso', label: 'Charakter', value: (c) => c.name },
+		{ key: 'joueur', label: 'Spieler', value: (c) => c.player },
+		{ key: 'spe', label: 'Spez.', value: (c) => specRole(cfg, c.class, c.spec, c.role) },
+		{ key: 'niveau', label: 'St.', value: (c) => c.level, first: 'desc' },
+		{ key: 'race', label: 'Volk', value: (c) => raceName(cfg, c.race) },
+		{ key: 'interets', label: 'Interessen', value: (c) => interestScore(c.pve) + interestScore(c.pvp) || null, first: 'desc' },
+		{ key: 'metiers', label: 'Berufe', value: (c) => professionNames(cfg, c.professions) }
 	];
 
 	// Tri dans le navigateur ; il est conservé quand on change de filtre. Sans tri : l'ordre du serveur (classe, main, nom).
@@ -71,16 +71,16 @@
 <div class="page-head">
 	<div>
 		<h1>Roster</h1>
-		<nav class="seg tabs" aria-label="Rosters">
-			<a href="/roster" aria-current={!data.roster ? 'page' : undefined}>Toute la guilde</a>
+		<nav class="seg tabs" aria-label="Roster">
+			<a href="/roster" aria-current={!data.roster ? 'page' : undefined}>Die ganze Gilde</a>
 			{#each data.rosters as r (r.id)}
 				<a href="/roster?equipe={r.id}" aria-current={data.roster?.id === r.id ? 'page' : undefined}>
-					{r.name}{#if r.visibility === 'officers'}<span class="private" title="Réservé aux officiers"><Glyph name="lock" size={13} /></span>{/if}
+					{r.name}{#if r.visibility === 'officers'}<span class="private" title="Nur für Offiziere"><Glyph name="lock" size={13} /></span>{/if}
 				</a>
 			{/each}
 		</nav>
 	</div>
-	{#if data.officer}<a href="/admin/rosters">Gérer les rosters</a>{/if}
+	{#if data.officer}<a href="/admin/rosters">Roster verwalten</a>{/if}
 </div>
 
 {#if data.roster}
@@ -92,32 +92,32 @@
 		{#if data.officer}
 			<form method="POST" action="?/add" use:enhance class="row add">
 				<input type="hidden" name="rosterId" value={data.roster.id} />
-				<select name="characterId" required aria-label="Perso à ajouter">
-					<option value="">Ajouter un perso…</option>
+				<select name="characterId" required aria-label="Hinzuzufügender Charakter">
+					<option value="">Charakter hinzufügen…</option>
 					{#each data.candidates as c (c.id)}
-						<option value={c.id}>{c.player} — {c.name} ({className(cfg, c.class)}{c.isMain ? ', main' : ''})</option>
+						<option value={c.id}>{c.player} — {c.name} ({className(cfg, c.class)}{c.isMain ? ', Main' : ''})</option>
 					{/each}
 				</select>
-				<button>Ajouter</button>
+				<button>Hinzufügen</button>
 			</form>
 		{/if}
 	</section>
 {/if}
 
-<section class="picker" aria-label="Filtrer par rôle">
+<section class="picker" aria-label="Nach Rolle filtern">
 	{#each ROLES as r (r)}
 		<a class="role" class:on={data.filters.role === r} href={toggle('role', r)} aria-current={data.filters.role === r ? 'true' : undefined} data-sveltekit-noscroll data-sveltekit-keepfocus>
 			<span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={20} /></span>
 			<span class="r-name">{ROLE_LABELS[r]}</span>
 			<span class="r-n">
 				<span class="serif num">{data.byRole[r]}</span>
-				{#if data.byRole2[r]}<span class="muted small num" title="Persos qui peuvent aussi tenir ce rôle en spé secondaire">+{data.byRole2[r]}</span>{/if}
+				{#if data.byRole2[r]}<span class="muted small num" title="Charaktere, die diese Rolle auch mit ihrer Zweitspezialisierung übernehmen können">+{data.byRole2[r]}</span>{/if}
 			</span>
 		</a>
 	{/each}
 </section>
 
-<section class="classes" aria-label="Filtrer par classe">
+<section class="classes" aria-label="Nach Klasse filtern">
 	{#each cfg.classes as c (c.id)}
 		{@const n = data.byClass[c.id] ?? 0}
 		<a class:on={data.filters.classe === c.id} class:none={!n} href={toggle('classe', c.id)} aria-current={data.filters.classe === c.id ? 'true' : undefined} data-sveltekit-noscroll data-sveltekit-keepfocus>
@@ -130,43 +130,43 @@
 	{#if data.roster}<input type="hidden" name="equipe" value={data.roster.id} />{/if}
 	{#if data.filters.classe}<input type="hidden" name="classe" value={data.filters.classe} />{/if}
 	{#if data.filters.role}<input type="hidden" name="role" value={data.filters.role} />{/if}
-	<select name="type" value={data.filters.type} onchange={submit} aria-label="Type de perso">
-		<option value="tous">Mains et rerolls</option>
+	<select name="type" value={data.filters.type} onchange={submit} aria-label="Charaktertyp">
+		<option value="tous">Mains und Twinks</option>
 		<option value="main">Mains</option>
-		<option value="reroll">Rerolls</option>
+		<option value="reroll">Twinks</option>
 	</select>
 	{#each INTEREST_AXES as axis (axis)}
 		<select name={axis} value={data.filters[axis]} onchange={submit} aria-label={AXIS_LABELS[axis]}>
-			<option value="">{AXIS_LABELS[axis]} : indifférent</option>
+			<option value="">{AXIS_LABELS[axis]}: egal</option>
 			{#each INTEREST_LEVELS as level (level)}<option value={level}>{AXIS_LABELS[axis]} : {LEVEL_LABELS[level].toLowerCase()}</option>{/each}
 		</select>
 	{/each}
-	<select name="metier" value={data.filters.metier} onchange={submit} aria-label="Métier">
-		<option value="">Tous les métiers</option>
+	<select name="metier" value={data.filters.metier} onchange={submit} aria-label="Beruf">
+		<option value="">Alle Berufe</option>
 		{#each cfg.professions as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
 	</select>
 	{#if data.filters.metier}
-		<input class="level" type="number" name="niveau" min="1" max="300" value={data.filters.niveau} onchange={submit} aria-label="Niveau de métier minimum" placeholder="Niv. min." />
+		<input class="level" type="number" name="niveau" min="1" max="300" value={data.filters.niveau} onchange={submit} aria-label="Mindeststufe im Beruf" placeholder="Min.-St." />
 	{/if}
 	{#if cfg.guild.faction === 'both'}
-		<select name="faction" value={data.filters.faction} onchange={submit} aria-label="Faction">
-			<option value="">Les deux factions</option>
+		<select name="faction" value={data.filters.faction} onchange={submit} aria-label="Fraktion">
+			<option value="">Beide Fraktionen</option>
 			{#each FACTIONS as f (f)}<option value={f}>{FACTION_LABELS[f]}</option>{/each}
 		</select>
 	{/if}
 	<label class="check">
 		<input type="checkbox" name="secondaire" value="1" checked={data.filters.secondaire} onchange={submit} />
-		Rôle en spé secondaire aussi
+		Rolle auch per Zweitspezialisierung
 	</label>
-	<noscript><button>Filtrer</button></noscript>
-	{#if active}<a href={data.roster ? `/roster?equipe=${data.roster.id}` : '/roster'}>Réinitialiser</a>{/if}
+	<noscript><button>Filtern</button></noscript>
+	{#if active}<a href={data.roster ? `/roster?equipe=${data.roster.id}` : '/roster'}>Zurücksetzen</a>{/if}
 </form>
 
-<p class="list-head muted" aria-live="polite"><strong class="num">{total}</strong> perso{total > 1 ? 's' : ''}</p>
+<p class="list-head muted" aria-live="polite"><strong class="num">{total}</strong> {total > 1 ? 'Charaktere' : 'Charakter'}</p>
 
 {#if total === 0}
 	<p class="empty">
-		{data.roster && data.officer && !active ? 'Ce roster est vide : ajoute des persos avec le menu ci-dessus.' : 'Aucun perso ne correspond à ces filtres.'}
+		{data.roster && data.officer && !active ? 'Dieser Roster ist leer: Füge über das Menü oben Charaktere hinzu.' : 'Kein Charakter passt zu diesen Filtern.'}
 	</p>
 {:else}
 	<div class="card table-wrap">
@@ -175,12 +175,12 @@
 				<tr>
 					{#each COLUMNS as col (col.key)}
 						<th aria-sort={ariaSort(col.key)}>
-							<button type="button" class="sort" onclick={() => sortBy(col)} title="Trier par {col.label.toLowerCase()}">
+							<button type="button" class="sort" onclick={() => sortBy(col)} title="Sortieren nach {col.label.toLowerCase()}">
 								{col.label}<span class="arrow" aria-hidden="true">{sort?.key === col.key ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}</span>
 							</button>
 						</th>
 					{/each}
-					{#if data.roster && data.officer}<th><span class="visually-hidden">Actions</span></th>{/if}
+					{#if data.roster && data.officer}<th><span class="visually-hidden">Aktionen</span></th>{/if}
 				</tr>
 			</thead>
 			<tbody>
@@ -191,7 +191,7 @@
 								<ClassEmblem {cfg} classId={c.class} role={c.role} size={38} />
 								<span class="name"><strong class="class-ink" style:--c={classColor(cfg, c.class)}>{c.name}</strong>{#if c.surname}{' '}<span class="muted">{c.surname}</span>{/if}<ArmoryLink href={armoryHref(cfg, c)} name={c.name} /></span>
 								<span class="tags">
-									{#if c.isMain}<span class="badge main">Main</span>{:else}<span class="muted small">reroll de {c.mainName ?? '?'}</span>{/if}
+									{#if c.isMain}<span class="badge main">Main</span>{:else}<span class="muted small">Twink von {c.mainName ?? '?'}</span>{/if}
 									<GameBadge character={c} importAt={data.gameImportAt} />
 								</span>
 							</div>
@@ -202,7 +202,7 @@
 								<span class="mark" style:color="var(--r-{c.role})" title={ROLE_LABELS[c.role]}><Glyph name={ROLE_ICONS[c.role]} size={15} /></span>
 								{specRole(cfg, c.class, c.spec, c.role)}
 							</span>
-							{#if c.spec2 || c.role2}<span class="muted small second">aussi {specRole(cfg, c.class, c.spec2, c.role2)}</span>{/if}
+							{#if c.spec2 || c.role2}<span class="muted small second">auch {specRole(cfg, c.class, c.spec2, c.role2)}</span>{/if}
 						</td>
 						<td class="num">{c.level}</td>
 						<td>{raceName(cfg, c.race)}</td>
@@ -211,7 +211,7 @@
 							{#each primaryProfessions(c) as p (p.id)}<span>{professionNames(cfg, [p])}</span>{/each}
 							{#if secondaryProfessions(c).length}
 								{@const sec = secondaryProfessions(c)}
-								<span class="secondary" title={professionNames(cfg, sec)}>+ {sec.length} secondaire{sec.length > 1 ? 's' : ''}</span>
+								<span class="secondary" title={professionNames(cfg, sec)}>+ {sec.length} Nebenberuf{sec.length > 1 ? 'e' : ''}</span>
 							{/if}
 						</td>
 						{#if data.roster && data.officer}
@@ -219,7 +219,7 @@
 								<form method="POST" action="?/remove" use:enhance>
 									<input type="hidden" name="rosterId" value={data.roster.id} />
 									<input type="hidden" name="characterId" value={c.id} />
-									<button class="secondary small" title="Retirer de {data.roster.name}">Retirer</button>
+									<button class="secondary small" title="Aus {data.roster.name} entfernen">Entfernen</button>
 								</form>
 							</td>
 						{/if}
@@ -232,9 +232,9 @@
 	<!-- Téléphone : une carte par perso, plus lisible qu'un tableau à faire défiler. -->
 	<div class="mobile">
 		<label class="mobile-sort">
-			Trier par
+			Sortieren nach
 			<select value={sort?.key ?? ''} onchange={(e) => sortByKey(e.currentTarget.value)}>
-				<option value="">Classe</option>
+				<option value="">Klasse</option>
 				{#each COLUMNS.filter((k) => k.key !== 'classe') as col (col.key)}<option value={col.key}>{col.label}</option>{/each}
 			</select>
 		</label>
@@ -247,22 +247,22 @@
 							<span class="name"><strong class="class-ink" style:--c={classColor(cfg, c.class)}>{c.name}</strong>{#if c.surname}{' '}<span class="muted">{c.surname}</span>{/if}<ArmoryLink href={armoryHref(cfg, c)} name={c.name} /></span>
 							<span class="muted small">{className(cfg, c.class)} · {specRole(cfg, c.class, c.spec, c.role)}</span>
 						</div>
-						<span class="muted small num">niv. {c.level}</span>
+						<span class="muted small num">St. {c.level}</span>
 					</div>
 					<div class="tags">
-						{#if c.isMain}<span class="badge main">Main</span>{:else}<span class="muted small">reroll de {c.mainName ?? '?'}</span>{/if}
+						{#if c.isMain}<span class="badge main">Main</span>{:else}<span class="muted small">Twink von {c.mainName ?? '?'}</span>{/if}
 						<GameBadge character={c} importAt={data.gameImportAt} />
 						<InterestBadges pve={c.pve} pvp={c.pvp} compact />
 					</div>
 					<p class="muted small">
-						<a class="player" href="/joueurs/{c.playerId}">{c.player}</a>{#if c.race}{' · '}{raceName(cfg, c.race)}{/if}{#if c.spec2 || c.role2}{' · '}aussi {specRole(cfg, c.class, c.spec2, c.role2)}{/if}
+						<a class="player" href="/joueurs/{c.playerId}">{c.player}</a>{#if c.race}{' · '}{raceName(cfg, c.race)}{/if}{#if c.spec2 || c.role2}{' · '}auch {specRole(cfg, c.class, c.spec2, c.role2)}{/if}
 					</p>
 					{#if c.professions.length}<p class="small">{professionNames(cfg, c.professions)}</p>{/if}
 					{#if data.roster && data.officer}
 						<form method="POST" action="?/remove" use:enhance>
 							<input type="hidden" name="rosterId" value={data.roster.id} />
 							<input type="hidden" name="characterId" value={c.id} />
-							<button class="secondary small">Retirer de {data.roster.name}</button>
+							<button class="secondary small">Aus {data.roster.name} entfernen</button>
 						</form>
 					{/if}
 				</li>

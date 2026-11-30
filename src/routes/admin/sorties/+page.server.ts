@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		try {
 			channels = (await textChannels()).map((c) => ({ id: c.id, name: c.name }));
 		} catch (e) {
-			channelsError = e instanceof BotError ? e.message : 'Discord ne répond pas.';
+			channelsError = e instanceof BotError ? e.message : 'Discord antwortet nicht.';
 		}
 	}
 	const settings = getRaidHelper();
@@ -63,7 +63,7 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const current = getRaidHelper();
 		const newKey = String(form.get('apiKey') ?? '').trim();
-		if ((newKey || form.has('removeKey')) && !isInstanceAdmin(locals)) return fail(403, { error: 'Seul l’admin d’instance peut changer la clé API.' });
+		if ((newKey || form.has('removeKey')) && !isInstanceAdmin(locals)) return fail(403, { error: 'Nur der Instanz-Admin kann den API-Schlüssel ändern.' });
 		const parsed = raidHelperSchema.safeParse({
 			apiKey: form.has('removeKey') ? null : newKey || current.apiKey,
 			defaultChannelId: form.get('defaultChannelId') ?? '',
@@ -73,13 +73,13 @@ export const actions: Actions = {
 		if (!parsed.success) return fail(400, { error: parsed.error.issues[0].message });
 		if (newKey) {
 			const guildId = getDiscord()?.guildId;
-			if (!guildId) return fail(400, { error: 'Configure d’abord la connexion Discord.' });
+			if (!guildId) return fail(400, { error: 'Richte zuerst die Discord-Verbindung ein.' });
 			const problem = await verifyApiKey(guildId, newKey);
 			if (problem) return fail(400, { error: problem });
 		}
 		setRaidHelper(parsed.data);
 		audit(locals, 'raidhelper.update', { label: 'Raid-Helper', url: '/admin/sorties' }, {
-			cle: newKey ? 'changée' : form.has('removeKey') ? 'retirée' : undefined,
+			cle: newKey ? 'geändert' : form.has('removeKey') ? 'entfernt' : undefined,
 			...diff(current, parsed.data, ['defaultChannelId', 'memberChannelId', 'discordEvents'])
 		});
 		return { saved: true };
@@ -99,7 +99,7 @@ export const actions: Actions = {
 		if (!parsed.success) return fail(400, { error: parsed.error.issues[0].message });
 		const id = Number(form.get('id'));
 		const before = getTemplate(id);
-		if (!before) return fail(404, { error: 'Modèle introuvable.' });
+		if (!before) return fail(404, { error: 'Vorlage nicht gefunden.' });
 		updateTemplate(id, parsed.data);
 		audit(locals, 'outing-template.update', { label: parsed.data.name, url: '/admin/sorties' }, diff(before, parsed.data, TEMPLATE_FIELDS));
 		return { saved: true };
@@ -112,17 +112,17 @@ export const actions: Actions = {
 		if (form.has('remove')) {
 			removeActivityImage(key);
 		} else {
-			if (!(file instanceof File) || file.size === 0) return fail(400, { imageError: 'Choisis une image.', imageKey: key });
+			if (!(file instanceof File) || file.size === 0) return fail(400, { imageError: 'Wähle ein Bild.', imageKey: key });
 			const problem = await saveActivityImage(key, file);
 			if (problem) return fail(400, { imageError: problem, imageKey: key });
 		}
-		audit(locals, 'outing-image.update', { label: key, url: '/admin/sorties' }, { action: form.has('remove') ? 'retirée' : 'envoyée' });
+		audit(locals, 'outing-image.update', { label: key, url: '/admin/sorties' }, { action: form.has('remove') ? 'entfernt' : 'hochgeladen' });
 		return { imageSaved: key };
 	},
 	delete: async ({ locals, request }) => {
 		requireOfficer(locals);
 		const template = getTemplate(Number((await request.formData()).get('id')));
-		if (!template) return fail(404, { error: 'Modèle introuvable.' });
+		if (!template) return fail(404, { error: 'Vorlage nicht gefunden.' });
 		deleteTemplate(template.id);
 		audit(locals, 'outing-template.delete', { label: template.name });
 		return { deleted: true };

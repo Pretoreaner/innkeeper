@@ -86,10 +86,10 @@ async function accessToken(s: BattlenetSettings, fetchFn: Fetch) {
 		body: 'grant_type=client_credentials',
 		signal: AbortSignal.timeout(10_000)
 	});
-	if (res.status === 401 || res.status === 400) throw new BattlenetError('Battle.net refuse le Client ID ou la clé secrète : vérifie-les sur develop.battle.net.');
-	if (!res.ok) throw new BattlenetError(`Battle.net ne répond pas (connexion : erreur ${res.status}).`);
+	if (res.status === 401 || res.status === 400) throw new BattlenetError('Battle.net lehnt die Client-ID oder das Client-Secret ab: Prüfe sie auf develop.battle.net.');
+	if (!res.ok) throw new BattlenetError(`Battle.net antwortet nicht (Verbindung: Fehler ${res.status}).`);
 	const body = (await res.json()) as { access_token?: string; expires_in?: number };
-	if (!body.access_token) throw new BattlenetError('Battle.net n’a pas donné de jeton d’accès.');
+	if (!body.access_token) throw new BattlenetError('Battle.net hat kein Zugriffstoken geliefert.');
 	token = { key, value: body.access_token, expires: Date.now() + (body.expires_in ?? 3600) * 1000 };
 	return token.value;
 }
@@ -101,30 +101,30 @@ async function accessToken(s: BattlenetSettings, fetchFn: Fetch) {
 async function get(s: BattlenetSettings, path: string, fetchFn: Fetch, kind: 'profile' | 'dynamic' | 'static' = 'profile'): Promise<unknown | null> {
 	const dynamic = kind === 'dynamic';
 	const namespace = kind === 'profile' ? NAMESPACE(s.region) : `${kind}-forever-${s.region}`;
-	const url = `https://${s.region}.api.blizzard.com${path}?namespace=${namespace}&locale=fr_FR`;
+	const url = `https://${s.region}.api.blizzard.com${path}?namespace=${namespace}&locale=de_DE`;
 	// Un hôtel des ventes pèse plusieurs Mo : plus de temps.
 	const res = await fetchFn(url, { headers: { Authorization: `Bearer ${await accessToken(s, fetchFn)}` }, signal: AbortSignal.timeout(dynamic ? 60_000 : 15_000) });
 	if (res.status === 404) return null;
-	if (!res.ok) throw new BattlenetError(`Battle.net : erreur ${res.status} sur ${path.split('/').slice(0, 5).join('/')}.`);
+	if (!res.ok) throw new BattlenetError(`Battle.net: Fehler ${res.status} bei ${path.split('/').slice(0, 5).join('/')}.`);
 	return res.json();
 }
 
 const slugOf = (m: { name: string; surname?: string | null; slug?: string | null }) =>
-	m.slug ?? [m.name, m.surname].filter(Boolean).join('-').toLocaleLowerCase('fr').replace(/\s+/g, '-');
+	m.slug ?? [m.name, m.surname].filter(Boolean).join('-').toLocaleLowerCase('de').replace(/\s+/g, '-');
 
 /** Export équivalent à celui de l'addon, construit avec l'API, et noms dont les métiers sont complets. */
 export async function buildExport(s: BattlenetSettings, fetchFn: Fetch = fetch, now = Date.now()) {
 	const raw = await get(s, `/data/wow/guild/${encodeURIComponent(s.guildSlug)}/roster`, fetchFn);
-	if (raw === null) throw new BattlenetError(`Guilde « ${s.guildSlug} » introuvable sur Battle.net (${s.region.toUpperCase()}) : vérifie son nom dans l'adresse de l'Armurerie.`);
+	if (raw === null) throw new BattlenetError(`Gilde „${s.guildSlug}“ auf Battle.net (${s.region.toUpperCase()}) nicht gefunden: Prüfe ihren Namen in der Arsenal-Adresse.`);
 	const parsed = rosterSchema.safeParse(raw);
-	if (!parsed.success) throw new BattlenetError('Registre de guilde inattendu dans la réponse de Battle.net.');
+	if (!parsed.success) throw new BattlenetError('Unerwartetes Gildenverzeichnis in der Antwort von Battle.net.');
 	const ranks = getGameRanks();
 	const members = parsed.data.members.map(({ character: c, rank }) => ({
 		name: [c.name, c.surname].filter(Boolean).join(' '),
 		slug: slugOf(c),
 		level: Math.min(Math.max(c.level, 1), 100),
 		class: c.playable_class ? (CLASS_FILES[c.playable_class.id] ?? null) : null,
-		rank: rank == null ? null : (ranks[String(rank)] ?? (rank === 0 ? 'Chef de guilde' : `Rang ${rank}`))
+		rank: rank == null ? null : (ranks[String(rank)] ?? (rank === 0 ? 'Gildenmeister' : `Rang ${rank}`))
 	}));
 
 	// Fiche et métiers de chaque membre (deux appels par perso, quelques-uns à la fois).
@@ -169,7 +169,7 @@ export function syncBattlenet(by: App.Locals | null = null, fetchFn: Fetch = fet
 
 async function run(by: App.Locals | null, fetchFn: Fetch) {
 	const s = getBattlenet();
-	if (!isConfigured(s)) return { ok: false, message: 'Battle.net n’est pas configuré.' };
+	if (!isConfigured(s)) return { ok: false, message: 'Battle.net ist nicht konfiguriert.' };
 	try {
 		const { data, complete, dataAt } = await buildExport(s, fetchFn);
 		const plan = planImport(data, { completeProfessions: complete, dataAt });
@@ -178,10 +178,10 @@ async function run(by: App.Locals | null, fetchFn: Fetch) {
 		const outside = await refreshOutsideGuild(new Set(plan.updates.map((u) => u.characterId)), fetchFn);
 		const departures = await detectDepartures(new Set(plan.updates.map((u) => u.characterId)), plan.rosterSize, (name, surname) => lookupCharacter(name, surname, fetchFn));
 		const message = [
-			`${plan.rosterSize} membres en jeu, ${plan.updates.length} persos reconnus, ${changed} fiche${changed > 1 ? 's' : ''} mise${changed > 1 ? 's' : ''} à jour.`,
-			outside ? `Hors de la guilde : ${outside} fiche${outside > 1 ? 's' : ''} mise${outside > 1 ? 's' : ''} à jour.` : '',
-			departures.left.length ? `Départ de la guilde : ${departures.left.join(', ')}.` : '',
-			departures.returned.length ? `De retour : ${departures.returned.join(', ')}.` : ''
+			`${plan.rosterSize} Mitglieder im Spiel, ${plan.updates.length} Charaktere erkannt, ${changed} ${changed === 1 ? 'Eintrag' : 'Einträge'} aktualisiert.`,
+			outside ? `Außerhalb der Gilde: ${outside} ${outside === 1 ? 'Eintrag' : 'Einträge'} aktualisiert.` : '',
+			departures.left.length ? `Gildenaustritt: ${departures.left.join(', ')}.` : '',
+			departures.returned.length ? `Zurück: ${departures.returned.join(', ')}.` : ''
 		]
 			.filter(Boolean)
 			.join(' ');
@@ -192,7 +192,7 @@ async function run(by: App.Locals | null, fetchFn: Fetch) {
 		}
 		return { ok: true, message };
 	} catch (e) {
-		const message = e instanceof BattlenetError ? e.message : `Battle.net injoignable (${e instanceof Error ? e.message : e}).`;
+		const message = e instanceof BattlenetError ? e.message : `Battle.net nicht erreichbar (${e instanceof Error ? e.message : e}).`;
 		setBattlenetStatus({ at: Date.now(), ok: false, message });
 		return { ok: false, message };
 	}
@@ -202,7 +202,7 @@ async function run(by: App.Locals | null, fetchFn: Fetch) {
 export function startBattlenetSchedule() {
 	if (process.env.VITEST) return;
 	const tick = () => {
-		if (isConfigured()) syncBattlenet().catch((e) => console.warn('Battle.net :', e));
+		if (isConfigured()) syncBattlenet().catch((e) => console.warn('Battle.net:', e));
 	};
 	setTimeout(tick, 60_000).unref();
 	setInterval(tick, SYNC_EVERY_MS).unref();
@@ -390,6 +390,6 @@ export const resetArmoryCache = () => lookups.clear();
 /** Données « dynamiques » (hôtels des ventes) ou « statiques » (objets) de Forever, avec la connexion Battle.net de la guilde. */
 export function getDynamic(path: string, fetchFn: Fetch = fetch, kind: 'dynamic' | 'static' = 'dynamic') {
 	const s = getBattlenet();
-	if (!s.clientId || !s.clientSecret) throw new BattlenetError('Battle.net n’est pas connecté (Admin → Import du jeu).');
+	if (!s.clientId || !s.clientSecret) throw new BattlenetError('Battle.net ist nicht verbunden (Admin → Spielimport).');
 	return get(s, path, fetchFn, kind);
 }

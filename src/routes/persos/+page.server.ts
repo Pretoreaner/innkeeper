@@ -13,7 +13,7 @@ export const load: PageServerLoad = ({ locals }) => {
 
 async function editableFromForm(locals: App.Locals, request: Request) {
 	const character = getCharacter(Number((await request.formData()).get('id')));
-	if (!character) error(404, 'Perso introuvable');
+	if (!character) error(404, 'Charakter nicht gefunden');
 	if (!canEdit(locals, character)) error(403);
 	return character;
 }

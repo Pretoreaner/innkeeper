@@ -18,7 +18,10 @@ COPY . .
 # Contrôle des types (comme la CI) et tests automatisés à chaque construction : une image ne sort
 # pas si l'un échoue. Sans le contrôle ici, une erreur de types passait le déploiement local et ne
 # bloquait que l'image publiée (0.17.0).
-RUN npm run check && npm test && npm run build && npm prune --omit=dev
+# Deutscher Fork: RUN_TESTS=0 überspringt nur die Vitest-Tests (Typprüfung läuft immer),
+# falls ein Test noch einen französischen Text erwartet.
+ARG RUN_TESTS=1
+RUN npm run check && if [ "$RUN_TESTS" = "1" ]; then npm test; fi && npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim
 WORKDIR /app

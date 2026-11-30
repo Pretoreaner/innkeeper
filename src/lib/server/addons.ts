@@ -40,15 +40,15 @@ const link = (hosts: string[] | null, label: string) =>
 		}, label);
 
 export const addonSchema = z.object({
-	name: z.string().trim().min(2, 'Nom trop court').max(60),
-	importance: z.enum(ADDON_IMPORTANCES, 'Importance inconnue'),
-	usage: z.enum(ADDON_USAGES, 'Usage inconnu'),
-	classes: z.array(z.string().refine((c) => CLASSES.some((k) => k.id === c), 'Classe inconnue')),
+	name: z.string().trim().min(2, 'Name zu kurz').max(60),
+	importance: z.enum(ADDON_IMPORTANCES, 'Unbekannte Wichtigkeit'),
+	usage: z.enum(ADDON_USAGES, 'Unbekannter Einsatzbereich'),
+	classes: z.array(z.string().refine((c) => CLASSES.some((k) => k.id === c), 'Unbekannte Klasse')),
 	roles: z.array(z.enum(ROLES)),
 	description: text(500),
-	curseforgeUrl: link(['curseforge.com'], 'Lien CurseForge attendu (https://www.curseforge.com/…)'),
-	wagoUrl: link(['wago.io'], 'Lien Wago attendu (https://addons.wago.io/…)'),
-	otherUrl: link(null, 'Lien attendu en https:// (ou une page du site, /…)')
+	curseforgeUrl: link(['curseforge.com'], 'CurseForge-Link erwartet (https://www.curseforge.com/…)'),
+	wagoUrl: link(['wago.io'], 'Wago-Link erwartet (https://addons.wago.io/…)'),
+	otherUrl: link(null, 'Link mit https:// erwartet (oder eine Seite dieser Website, /…)')
 });
 export type AddonInput = z.output<typeof addonSchema>;
 
@@ -73,7 +73,7 @@ export function listAddons(): Addon[] {
 		.select()
 		.from(addons)
 		.all()
-		.sort((a, b) => rank(a) - rank(b) || a.position - b.position || a.name.localeCompare(b.name, 'fr'));
+		.sort((a, b) => rank(a) - rank(b) || a.position - b.position || a.name.localeCompare(b.name, 'de'));
 }
 
 export const getAddon = (id: number) => db().select().from(addons).where(eq(addons.id, id)).get();
@@ -126,7 +126,7 @@ export const INNKEEPER_SYNC: AddonInput = {
 	classes: [],
 	roles: [],
 	description:
-		'Évite de tout saisir à la main sur le site : l’addon relève ton niveau, tes métiers et tes recettes, ainsi que le registre de la guilde. Couplé à l’application InnkeeperSync pour Windows (Mes persos → Synchronisation automatique), tout se met à jour tout seul à chaque déconnexion. Sans l’application : /innkeeper puis /reload, et un officier dépose le fichier.',
+		'Erspart dir das Eintippen auf der Seite: Das Addon erfasst deine Stufe, deine Berufe und Rezepte sowie das Gildenverzeichnis. Zusammen mit der App InnkeeperSync für Windows (Meine Charaktere → Automatische Synchronisierung) aktualisiert sich alles bei jedem Ausloggen von selbst. Ohne die App: /innkeeper, dann /reload, und ein Offizier lädt die Datei hoch.',
 	curseforgeUrl: 'https://www.curseforge.com/projects/1777916',
 	wagoUrl: null,
 	otherUrl: '/addon/InnkeeperSync.zip'

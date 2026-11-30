@@ -56,8 +56,8 @@ function fakeBattlenet(opts: { token?: number; guild?: boolean } = {}) {
 		if (path === '/profile/wow/character/vinshal-haal') return profile('Vinshal', 'Haal', 11, 7, 6, NOW - 5 * 3_600_000, 'Le Pacte des Anciens');
 		if (path === '/profile/wow/character/vinshal-haal/professions')
 			return json({
-				primaries: [{ profession: { id: 182, name: 'Herboristerie' }, tiers: [{ skill_points: 31 }] }],
-				secondaries: [{ profession: { id: 129, name: 'Secourisme' }, tiers: [{ skill_points: 47 }] }]
+				primaries: [{ profession: { id: 182, name: 'Kräuterkunde' }, tiers: [{ skill_points: 31 }] }],
+				secondaries: [{ profession: { id: 129, name: 'Erste Hilfe' }, tiers: [{ skill_points: 47 }] }]
 			});
 		if (path === '/profile/wow/character/dayce-lumen') return profile('Dayce', 'Lumen', 9, 8, 8, NOW - 26 * 3_600_000, 'Le Pacte des Anciens');
 		// Hors de la guilde : une recrue qui a déjà son perso, et un perso saisi avec la mauvaise classe.
@@ -96,7 +96,7 @@ describe('synchronisation Battle.net', () => {
 
 		const result = await syncBattlenet(null, fetchFn);
 		expect(result.ok).toBe(true);
-		expect(result.message).toContain('3 membres en jeu, 2 persos reconnus');
+		expect(result.message).toContain('3 Mitglieder im Spiel, 2 Charaktere erkannt');
 
 		const v = character(vinshal.id);
 		expect(v.level).toBe(11);
@@ -123,7 +123,7 @@ describe('synchronisation Battle.net', () => {
 
 	it("ne revient pas en arrière sur un export de l'addon fait depuis la dernière déconnexion", async () => {
 		// Vinshal a joué après sa dernière déconnexion (il y a 5 h) : l'addon l'a vu niveau 14 il y a 1 h.
-		applyImport(planImport({ format: 1, exportedAt: Math.floor(NOW / 1000) - 3600, roster: [{ name: 'Vinshal Haal', level: 14, rank: 'Officier' }] }));
+		applyImport(planImport({ format: 1, exportedAt: Math.floor(NOW / 1000) - 3600, roster: [{ name: 'Vinshal Haal', level: 14, rank: 'Offizier' }] }));
 		const id = db().select().from(schema.characters).where(eq(schema.characters.name, 'Vinshal')).get()!.id;
 		expect(character(id).level).toBe(14);
 		await syncBattlenet(null, fakeBattlenet().fetchFn);
@@ -146,25 +146,25 @@ describe('synchronisation Battle.net', () => {
 				format: 1,
 				exportedAt: Math.floor(NOW / 1000) - 3600,
 				roster: [
-					{ name: 'Vinshal Haal', level: 10, rank: 'Officier', rankIndex: 1 },
-					{ name: 'Dayce Lumen', level: 9, rank: 'Membre', rankIndex: 3 }
+					{ name: 'Vinshal Haal', level: 10, rank: 'Offizier', rankIndex: 1 },
+					{ name: 'Dayce Lumen', level: 9, rank: 'Mitglied', rankIndex: 3 }
 				]
 			})
 		);
-		expect(getGameRanks()).toEqual({ '1': 'Officier', '3': 'Membre' });
+		expect(getGameRanks()).toEqual({ '1': 'Offizier', '3': 'Mitglied' });
 		await syncBattlenet(null, fakeBattlenet().fetchFn);
-		expect(getGameRoster()!.roster.map((m) => m.rank)).toEqual(['Officier', 'Membre', 'Membre']);
+		expect(getGameRoster()!.roster.map((m) => m.rank)).toEqual(['Offizier', 'Mitglied', 'Mitglied']);
 	});
 
 	it('explique une clé refusée ou une guilde introuvable', async () => {
 		configure();
 		const refused = await syncBattlenet(null, fakeBattlenet({ token: 401 }).fetchFn);
-		expect(refused).toEqual({ ok: false, message: expect.stringContaining('refuse le Client ID') });
+		expect(refused).toEqual({ ok: false, message: expect.stringContaining('lehnt die Client-ID') });
 		expect(getBattlenetStatus()).toMatchObject({ ok: false });
 
 		resetBattlenetToken();
 		const missing = await syncBattlenet(null, fakeBattlenet({ guild: false }).fetchFn);
-		expect(missing.message).toContain('Guilde « le-pacte-des-anciens » introuvable');
+		expect(missing.message).toContain('Gilde „le-pacte-des-anciens“ auf Battle.net');
 	});
 
 
@@ -185,7 +185,7 @@ describe('synchronisation Battle.net', () => {
 		const asked = calls.length;
 		await lookupCharacter('nova', 'ETOILE', fetchFn);
 		expect(calls).toHaveLength(asked);
-		expect(await lookupCharacter('Ghost', 'Inconnu', fetchFn)).toEqual({ status: 'missing' });
+		expect(await lookupCharacter('Ghost', 'Unbekannt', fetchFn)).toEqual({ status: 'missing' });
 		expect(await lookupCharacter('Lin', 'Dorya', fetchFn)).toMatchObject({ status: 'found', classId: 'druid', raceId: 'skyborne-horde' });
 		// Battle.net en panne : « indisponible », jamais « introuvable ».
 		resetArmoryCache();
@@ -222,7 +222,7 @@ describe('synchronisation Battle.net', () => {
 		expect(await verifyCharacter(nova.id, fetchFn)).toBe('found');
 
 		createUser('g');
-		const ghost = createCharacter('g', { ...druid, name: 'Ghost', surname: 'Inconnu', declaredNew: true });
+		const ghost = createCharacter('g', { ...druid, name: 'Ghost', surname: 'Unbekannt', declaredNew: true });
 		expect(await verifyCharacter(ghost.id, fetchFn)).toBe('missing');
 		expect(character(ghost.id).declaredNew).toBe(true);
 	});
@@ -248,7 +248,7 @@ describe('synchronisation Battle.net', () => {
 		const nova = db().select().from(schema.characters).where(eq(schema.characters.name, 'Nova')).get()!;
 		db().update(schema.characters).set({ level: 5, professions: [], gameExportedAt: null, lastOnlineAt: null }).where(eq(schema.characters.id, nova.id)).run();
 		const result = await syncBattlenet(null, fakeBattlenet().fetchFn);
-		expect(result.message).toContain('Hors de la guilde : 1 fiche mise à jour.');
+		expect(result.message).toContain('Außerhalb der Gilde: 1 Eintrag aktualisiert.');
 		const n = character(nova.id);
 		expect(n.level).toBe(24);
 		expect(n.professions).toEqual([{ id: 'herbalism', level: 120 }]);
@@ -257,7 +257,7 @@ describe('synchronisation Battle.net', () => {
 
 		// Rien de neuf depuis sa dernière déconnexion : la fiche ne bouge plus.
 		resetArmoryCache();
-		expect((await syncBattlenet(null, fakeBattlenet().fetchFn)).message).not.toContain('Hors de la guilde');
+		expect((await syncBattlenet(null, fakeBattlenet().fetchFn)).message).not.toContain('Außerhalb der Gilde');
 
 		// Un export de l'addon plus récent que la dernière déconnexion reste prioritaire.
 		db().update(schema.characters).set({ level: 26, gameExportedAt: new Date(NOW) }).where(eq(schema.characters.id, nova.id)).run();
