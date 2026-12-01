@@ -71,7 +71,7 @@ describe('clés de synchronisation', () => {
 
 	it('refusent une clé absente, inconnue, ou d’un compte qui n’a plus accès', () => {
 		expect(() => identify(null)).toThrow(SyncError);
-		expect(() => identify('Bearer iks_inventee')).toThrow(/inconnue/);
+		expect(() => identify('Bearer iks_inventee')).toThrow(/Unbekannter/);
 		const token = createSyncToken('parti', 'Vieux PC');
 		expect(() => identify(`Bearer ${token}`)).toThrow(expect.objectContaining({ status: 403 }));
 		// Même en mode « tout membre du serveur » : un compte qui n'est plus sur le serveur est refusé.
@@ -83,7 +83,7 @@ describe('clés de synchronisation', () => {
 
 	it(`sont limitées à ${MAX_TOKENS} par joueur`, () => {
 		for (let i = 0; i < MAX_TOKENS; i++) createSyncToken('krenna', `PC ${i}`);
-		expect(() => createSyncToken('krenna', 'Un de trop')).toThrow(/au plus/);
+		expect(() => createSyncToken('krenna', 'Un de trop')).toThrow(/Höchstens/);
 		for (const t of listSyncTokens('krenna')) revokeSyncToken('krenna', t.id);
 	});
 });
@@ -122,7 +122,7 @@ describe('envoi du fichier par le programme', () => {
 	it('répond par un message clair à une clé refusée ou un fichier illisible', async () => {
 		const bad = await call(POST, 'iks_inventee', fixture);
 		expect(bad.status).toBe(401);
-		expect((await bad.json()).error).toMatch(/inconnue/);
+		expect((await bad.json()).error).toMatch(/Unbekannter/);
 		const garbage = await call(POST, createSyncToken('drektar', 'PC 2'), 'pas du Lua');
 		expect(garbage.status).toBe(400);
 	});

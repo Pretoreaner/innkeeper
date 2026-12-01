@@ -8,7 +8,7 @@ const base = { name: 'Le Pacte de Test', faction: 'horde', accentColor: '#b3261e
 describe('profil de guilde : type de serveur', () => {
 	it('est demandé dans le formulaire', async () => {
 		const parsed = await parseGuildForm(formData(base), null);
-		expect(parsed.errors?.serverType).toMatch(/type de serveur/);
+		expect(parsed.errors?.serverType).toMatch(/Servertyp/);
 	});
 
 	it('est enregistré quand il est choisi', async () => {

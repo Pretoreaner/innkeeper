@@ -5,8 +5,13 @@ import { describe, expect, it } from 'vitest';
 describe('version', () => {
 	const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
-	it.each(['docker-compose.yml', 'docker-compose.traefik.yml'])('%s utilise l’image de la version courante', (file) => {
-		expect(readFileSync(file, 'utf8')).toContain(`image: ghcr.io/fmplaw/innkeeper:${version}\n`);
+	it('docker-compose.traefik.yml utilise l’image de la version courante', () => {
+		expect(readFileSync('docker-compose.traefik.yml', 'utf8')).toContain(`image: ghcr.io/fmplaw/innkeeper:${version}\n`);
+	});
+
+	// Deutscher Fork: docker-compose.yml baut das Image aus dem Quellcode.
+	it('docker-compose.yml baut das Image der deutschen Fassung zur aktuellen Version', () => {
+		expect(readFileSync('docker-compose.yml', 'utf8')).toContain(`image: innkeeper-de:${version}-de\n`);
 	});
 
 	it('le CHANGELOG a une section pour la version courante', () => {

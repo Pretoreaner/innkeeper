@@ -70,7 +70,7 @@ describe('candidatures', () => {
 		const app = listApplications(['pending']).find((a) => a.app.userId === 'c1')!.app;
 		// Sans bot, l'arrivée sur Discord ne peut pas se faire : la décision est quand même enregistrée.
 		const arrival = await acceptApplication(app, officer, 'Bienvenue !');
-		expect(arrival?.arrivalError).toMatch(/bot/);
+		expect(arrival?.arrivalError).toMatch(/Bot/);
 		const saved = getApplication(app.id)!;
 		expect(saved.status).toBe('accepted');
 		expect(saved.decidedBy).toBe('Drektar');
@@ -184,7 +184,7 @@ describe('entrée directe sur le serveur par le bot', () => {
 		vi.stubGlobal('fetch', async (url: string) =>
 			url.endsWith('/invites') ? Response.json({ code: 'secours' }) : new Response(null, { status: 403 })
 		);
-		expect(await joinWithToken(app, 'jeton')).toMatch(/permission/);
+		expect(await joinWithToken(app, 'jeton')).toMatch(/Berechtigung/);
 		const saved = getApplication(app.id)!;
 		expect(saved.roleAssignedAt).toBeNull();
 		expect(saved.inviteUrl).toBe('https://discord.gg/secours');

@@ -22,9 +22,9 @@ describe('icônes de classe', () => {
 	});
 
 	it('refuse classe inconnue, format et taille, et ne sert que les fichiers enregistrés', async () => {
-		expect(await saveClassIcon('deathknight', png())).toMatch(/inconnue/);
+		expect(await saveClassIcon('deathknight', png())).toMatch(/Unbekannte/);
 		expect(await saveClassIcon('mage', new File(['x'], 'a.gif', { type: 'image/gif' }))).toMatch(/Format/);
-		expect(await saveClassIcon('mage', png(600 * 1024))).toMatch(/lourde/);
+		expect(await saveClassIcon('mage', png(600 * 1024))).toMatch(/zu groß/);
 		// Type annoncé par le navigateur, mais contenu d'un autre genre (page HTML renommée…).
 		expect(await saveClassIcon('mage', new File(['<html><script>alert(1)</script>'], 'a.png', { type: 'image/png' }))).toMatch(/Format/);
 		expect(publishedClassIcon('../guilde.db')).toBeUndefined();

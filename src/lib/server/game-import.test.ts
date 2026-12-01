@@ -48,7 +48,7 @@ describe('lecture des SavedVariables', () => {
 	it('refuse ce qui n’est pas des données (aucune exécution)', () => {
 		expect(() => parseSavedVariables('A = os.execute("rm -rf /")')).toThrow();
 		expect(() => readExport('Autre = {}')).toThrow(ImportError);
-		expect(() => readExport('InnkeeperSyncDB = {}')).toThrow(/vide/);
+		expect(() => readExport('InnkeeperSyncDB = {}')).toThrow(/leer/);
 		// Ancien nom de l'addon, encore accepté.
 		expect(readExport(fixture.replace('InnkeeperSyncDB', 'GuildSiteSyncDB')).player?.name).toBe('Drektar');
 	});
@@ -91,7 +91,7 @@ describe('import des données du jeu', () => {
 		expect(p.lastOnlineAt?.getTime()).toBe((1793500000 - (3 * 24 + 5) * 3600) * 1000);
 		expect(p.recipes).toBeUndefined();
 
-		expect(plan.withoutSheet).toEqual([{ name: 'Unbekannt', level: 9, class: 'Hexenmeister', rank: 'Neuling' }]);
+		expect(plan.withoutSheet).toEqual([{ name: 'Inconnu', level: 9, class: 'Hexenmeister', rank: 'Recrue' }]);
 
 		expect(applyImport(plan)).toBe(2);
 		const saved = getCharacter(drektar.id)!;

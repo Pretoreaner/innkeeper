@@ -109,7 +109,7 @@ describe('commandes de craft', () => {
 			.set({ createdAt: new Date(Date.now() - (EXPIRE_DAYS + 1) * 86_400_000) })
 			.run();
 		const listed = await listOrders();
-		expect(listed.every((o) => o.status === 'cancelled' && o.closedNote?.includes('14 jours'))).toBe(true);
+		expect(listed.every((o) => o.status === 'cancelled' && o.closedNote?.includes('14 Tagen'))).toBe(true);
 		expect(await order()).toHaveProperty('order');
 	});
 
@@ -132,7 +132,7 @@ describe('commandes de craft', () => {
 		await act('take', r.order.id, me(ARTISAN));
 		expect(calls[1]).toMatchObject({ method: 'PATCH', url: '/channels/333333333333333333/messages/444444444444444444' });
 		const embed = (calls[1].body.embeds as { fields: { name: string; value: string }[] }[])[0];
-		expect(embed.fields.find((f) => f.name === 'Status')?.value).toBe(`Prise par Joueur ${ARTISAN}`);
+		expect(embed.fields.find((f) => f.name === 'Status')?.value).toBe(`Angenommen von Joueur ${ARTISAN}`);
 		expect(calls[1].body.allowed_mentions).toEqual({ parse: [] });
 	});
 

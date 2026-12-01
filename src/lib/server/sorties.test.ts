@@ -87,7 +87,7 @@ describe('composition d’une sortie', () => {
 				expect.objectContaining({ name: 'Vol', status: 'Verspätet' })
 			])
 		);
-		expect(cmp.outsiders.map((o) => o.name).sort()).toEqual(['Unbekannt', 'Rexxar', 'Tirion']);
+		expect(cmp.outsiders.map((o) => o.name).sort()).toEqual(['Rexxar', 'Tirion', 'Unbekannt']);
 		expect(cmp.target).toEqual({ tank: 1, healer: 2, melee: 0, ranged: 0 });
 		expect(cmp.signed).toEqual({ tank: 0, healer: 1, melee: 0, ranged: 0 });
 	});

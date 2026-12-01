@@ -93,7 +93,7 @@ describe('création dans Raid-Helper', () => {
 
 	it('clé refusée : message clair', async () => {
 		vi.stubGlobal('fetch', async () => new Response(null, { status: 401 }));
-		await expect(createEvent('666666666666666666', 'cle', event)).rejects.toThrow(/Clé API/);
+		await expect(createEvent('666666666666666666', 'cle', event)).rejects.toThrow(/API-Schlüssel/);
 	});
 });
 
@@ -192,9 +192,9 @@ describe('images des sorties', () => {
 	});
 
 	it('refuse clé inconnue, format et taille, et ne sert que les fichiers enregistrés', async () => {
-		expect(await saveActivityImage('instance:inconnue', png())).toMatch(/inconnue/);
+		expect(await saveActivityImage('instance:inconnue', png())).toMatch(/Unbekannte/);
 		expect(await saveActivityImage('activity:pvp', new File(['x'], 'a.gif', { type: 'image/gif' }))).toMatch(/Format/);
-		expect(await saveActivityImage('activity:pvp', png(3 * 1024 * 1024))).toMatch(/lourde/);
+		expect(await saveActivityImage('activity:pvp', png(3 * 1024 * 1024))).toMatch(/zu groß/);
 		// Type annoncé par le navigateur, mais contenu d'un autre genre (page HTML renommée…).
 		expect(await saveActivityImage('activity:pvp', new File(['<html><script>alert(1)</script>'], 'a.png', { type: 'image/png' }))).toMatch(/Format/);
 		expect(await saveActivityImage('activity:pvp', new File([new Uint8Array(10)], 'a.webp', { type: 'image/webp' }))).toMatch(/Format/);
@@ -310,7 +310,7 @@ describe('refus de Raid-Helper', () => {
 		vi.stubGlobal('fetch', async () => Response.json({ error: 'missing permissions' }, { status: 403 }));
 		await expect(deleteEvent('881', 'cle')).rejects.toThrow(/„missing permissions“/);
 		vi.stubGlobal('fetch', async () => Response.json({ error: 'invalid api key' }, { status: 401 }));
-		await expect(deleteEvent('881', 'cle')).rejects.toThrow(/Clé API/);
+		await expect(deleteEvent('881', 'cle')).rejects.toThrow(/API-Schlüssel/);
 	});
 });
 

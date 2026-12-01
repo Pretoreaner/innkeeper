@@ -25,7 +25,7 @@ beforeAll(() => horde());
 
 describe('validation d’un perso', () => {
 	it('exige un nom de famille, obligatoire dans Forever', () => {
-		expect(parse(shaman({ surname: '' })).errors?.surname).toMatch(/Nom de famille requis/);
+		expect(parse(shaman({ surname: '' })).errors?.surname).toMatch(/Nachname erforderlich/);
 		expect(valid().surname).toBe('Fils-de-durotan');
 	});
 
@@ -61,7 +61,7 @@ describe('validation d’un perso', () => {
 	});
 
 	it('refuse un rôle incompatible avec la spé', () => {
-		expect(parse(shaman({ role: 'tank' })).errors?.role).toMatch(/Restauration/);
+		expect(parse(shaman({ role: 'tank' })).errors?.role).toMatch(/Wiederherstellung/);
 	});
 
 	it('n’ouvre la double spé qu’à partir du niveau 40', () => {

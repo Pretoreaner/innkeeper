@@ -12,7 +12,7 @@ describe('correspondance avec le modèle wowforever', () => {
 		expect(toRaidHelper('shaman', 'restoration', 'healer')).toEqual({ className: 'Healer', specName: 'Restoration1' });
 		expect(toRaidHelper('druid', 'restoration', 'healer')).toEqual({ className: 'Healer', specName: 'Restoration' });
 		expect(toRaidHelper('paladin', 'protection', 'tank')).toEqual({ className: 'Tank', specName: 'Protection1' });
-		expect(toRaidHelper('warrior', 'protection', 'tank')).toEqual({ className: 'Tank', specName: 'Schutz' });
+		expect(toRaidHelper('warrior', 'protection', 'tank')).toEqual({ className: 'Tank', specName: 'Protection' });
 		expect(toRaidHelper('hunter', 'beast-mastery', 'ranged')).toEqual({ className: 'Ranged', specName: 'Beastmastery' });
 	});
 
@@ -22,7 +22,7 @@ describe('correspondance avec le modèle wowforever', () => {
 	});
 
 	it('sans spé renseignée : première spé de la classe pour ce rôle', () => {
-		expect(toRaidHelper('warrior', null, 'tank').specName).toBe('Schutz');
+		expect(toRaidHelper('warrior', null, 'tank').specName).toBe('Protection');
 	});
 });
 
@@ -116,7 +116,7 @@ describe('inscription depuis le site', () => {
 		createUser('s2');
 		const other = createCharacter('s2', { name: 'Garrosh', surname: 'Haal', race: 'orc', class: 'warrior', spec: 'protection', role: 'tank', spec2: null, role2: null, level: 60, professions: [], recipes: null, pve: null, pvp: null, notes: null, isMain: true });
 		vi.stubGlobal('fetch', async () => Response.json({ status: 'success' }));
-		expect(await saveSignup(event(), 'cle', 's1', { characterId: other.id, slot: 'main', status: 'present' })).toMatch(/appartient/);
+		expect(await saveSignup(event(), 'cle', 's1', { characterId: other.id, slot: 'main', status: 'present' })).toMatch(/gehört dir nicht/);
 	});
 
 	it('rien enregistré chez Raid-Helper : erreur, avec son message', async () => {

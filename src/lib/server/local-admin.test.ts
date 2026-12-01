@@ -45,14 +45,14 @@ describe('lokaler Admin', () => {
 
 	it('bloque une adresse après 10 échecs, même avec le bon mot de passe ensuite', () => {
 		for (let i = 0; i < 10; i++) login('aubergiste', 'faux', '10.0.0.2');
-		expect(login('aubergiste', 'motdepasse-solide', '10.0.0.2').error).toMatch(/Trop de tentatives/);
+		expect(login('aubergiste', 'motdepasse-solide', '10.0.0.2').error).toMatch(/Zu viele Versuche/);
 		// Une autre adresse n'est pas concernée.
 		expect(login('aubergiste', 'motdepasse-solide', '10.0.0.3').admin).toBeDefined();
 	});
 
 	it('un admin en ajoute un autre, avec un mot de passe provisoire à changer', () => {
 		const first = login('aubergiste', 'motdepasse-solide', '10.0.0.4').admin!;
-		expect(addLocalAdmin('x', 'aubergiste')).toEqual({ error: expect.stringMatching(/3 à 32/) });
+		expect(addLocalAdmin('x', 'aubergiste')).toEqual({ error: expect.stringMatching(/3 bis 32/) });
 		expect(addLocalAdmin('aubergiste', 'aubergiste')).toEqual({ error: 'Dieser Benutzername ist bereits vergeben.' });
 
 		const added = addLocalAdmin('tavernier', 'aubergiste');

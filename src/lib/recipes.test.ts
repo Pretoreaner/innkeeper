@@ -10,7 +10,7 @@ describe('recettes rangées comme en jeu', () => {
 			{ id: 4, name: 'Trousse de premiers soins' }
 		]);
 		expect(groups.map((g) => g.category)).toEqual(['Verbände', 'Heilmittel', 'Sonstige']);
-		expect(groups[0].recipes.map((r) => r.id)).toEqual([3, 1]);
+		expect(groups[0].recipes.map((r) => r.id)).toEqual([1, 3]);
 	});
 
 	it('ancien export sans sous-section : un seul groupe, sans titre', () => {

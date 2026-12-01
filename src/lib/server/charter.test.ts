@@ -40,7 +40,7 @@ describe('charte et règlement', () => {
 		setCharter(charterSchema.parse({ text: '# Règlement\n- Respect', updatedAt: Date.now(), updatedBy: 'Vinshal' }));
 		const refused = (await apply('distrait')) as { status: number; data: { errors: Record<string, string> } };
 		expect(refused.status).toBe(400);
-		expect(refused.data.errors.charter).toMatch(/charte/);
+		expect(refused.data.errors.charter).toMatch(/Gildenregeln/);
 		expect(latestApplication('distrait')).toBeUndefined();
 
 		expect(await apply('lecteur', { charter: 'on' })).toBeNull();
