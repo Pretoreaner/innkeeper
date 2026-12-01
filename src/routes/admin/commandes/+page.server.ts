@@ -4,7 +4,8 @@ import { audit, diff } from '$lib/server/audit';
 import { BattlenetError, isConfigured } from '$lib/server/battlenet';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { requireOfficer } from '$lib/server/guards';
-import { craftSchema, getAuctionStatus, getCrafts, setCrafts } from '$lib/server/settings';
+import { refreshGateway } from '$lib/server/gateway';
+import { craftSchema, getAuctionStatus, getCrafts, getPriceChannel, setCrafts, setPriceChannel } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -40,6 +41,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		houses,
 		housesError,
 		auctionStatus: getAuctionStatus(),
+		priceChannel: getPriceChannel() ?? '',
 		pricedItems: pricedItems()
 	};
 };
@@ -58,6 +60,17 @@ export const actions: Actions = {
 		// Nouvel HV : ses prix tout de suite, sans attendre l'heure suivante.
 		const changed = parsed.data.auctionHouse && (parsed.data.auctionHouse !== current.auctionHouse || parsed.data.auctionRuleset !== current.auctionRuleset);
 		return { saved: true, prices: changed ? await refreshPrices() : null };
+	},
+	priceChannel: async ({ locals, request }) => {
+		requireOfficer(locals);
+		const value = String((await request.formData()).get('priceChannel') ?? '');
+		if (value && !/^\d{17,20}$/.test(value)) return fail(400, { error: 'Ungültiger Kanal' });
+		const before = getPriceChannel();
+		setPriceChannel(value || null);
+		if (before !== (value || null)) audit(locals, 'crafts.update', { label: 'Preisabfrage', url: '/admin/commandes' }, { preiskanal: `${before ?? '—'} → ${value || '—'}` });
+		// Nachrichten empfangen (oder nicht mehr): Gateway mit passenden Intents neu verbinden.
+		refreshGateway();
+		return { priceChannelSaved: true };
 	},
 	prices: async ({ locals }) => {
 		requireOfficer(locals);

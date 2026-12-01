@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { VENDOR_REAGENTS } from '$lib/game/vendor-reagents';
 import { BattlenetError, getDynamic, isConfigured } from './battlenet';
 import { db, schema } from './db';
+import { fillAuctionNames, recordAuction } from './price-check';
 import type { KnownRecipes } from './db/schema';
 import { getCrafts, getItemNames, getVendorPrices, setAuctionStatus, setItemNames, setVendorPrices } from './settings';
 
@@ -153,12 +154,15 @@ export async function refreshPrices(fetchFn: Fetch = fetch) {
 		const data = commoditiesSchema.parse((await getDynamic(`/data/wow/ruleset/${auctionRuleset}/auctions/${auctionHouse}/commodities`, fetchFn)) ?? {});
 		if (!data.auctions.length) throw new BattlenetError('Battle.net liefert keine Preise für dieses Auktionshaus.');
 		const prices = withVendorPrices(summarize(data.auctions), await vendorPrices(fetchFn));
+		// Preisabfrage im Discord: aktuelle Werte und Verlauf, dazu die Namen der Gegenstände.
+		recordAuction(data.auctions);
 		const now = new Date();
 		db().transaction((tx) => {
 			tx.delete(schema.auctionPrices).run();
 			for (let i = 0; i < prices.length; i += 500) tx.insert(schema.auctionPrices).values(prices.slice(i, i + 500).map((p) => ({ ...p, updatedAt: now }))).run();
 		});
 		await fillReagentNames(fetchFn);
+		await fillAuctionNames(fetchFn);
 		const message = `${prices.length} Gegenstände im Auktionshaus.`;
 		setAuctionStatus({ at: now.getTime(), ok: true, message });
 		return { ok: true, message };

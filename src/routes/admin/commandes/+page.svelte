@@ -65,6 +65,30 @@
 	<div class="row"><button>Speichern</button></div>
 </form>
 
+<section class="card status">
+	<h2>Preisabfrage im Discord</h2>
+	{#if form && 'priceChannelSaved' in form && form.priceChannelSaved}<p class="notice ok">Gespeichert.</p>{/if}
+	<p class="muted">
+		Wer in diesen Kanal den Namen eines Gegenstands schreibt (z. B. „Seidenstoff“ oder „[Silberblatt]“), bekommt vom Bot die
+		Preise im gewählten Auktionshaus: Tiefstpreis, Marktpreis, Durchschnitt und Höchstpreis, dazu den Verlauf der letzten 7 Tage.
+		Am besten ein eigener Kanal, etwa #auktionshaus. Nur stapelbare Waren (Materialien, Tränke, Essen …), denn Battle.net
+		liefert für Forever nur diese.
+	</p>
+	<p class="muted small">
+		Voraussetzungen: Battle.net verbunden und Auktionshaus gewählt (oben), und im
+		<a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Entwicklerportal</a> im Tab
+		<strong>Bot</strong> den <strong>Message Content Intent</strong> einschalten, damit der Bot die Nachrichten lesen darf.
+		Der Bot braucht im Kanal die Rechte „Nachrichten senden“ und „Links einbetten“.
+	</p>
+	<form method="POST" action="?/priceChannel" use:enhance class="row">
+		<select name="priceChannel" value={data.priceChannel} aria-label="Kanal für die Preisabfrage">
+			<option value="">— aus —</option>
+			{#each data.channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}
+		</select>
+		<button class="secondary">Speichern</button>
+	</form>
+</section>
+
 {#if data.auction}
 	<section class="card status">
 		<h2>Auktionshauspreise</h2>

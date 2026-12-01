@@ -1740,7 +1740,9 @@
 			"Discord-Gateway nicht erreichbar, neuer Versuch in Kürze.": "Passerelle Discord injoignable, nouvel essai sous peu.",
 			"Discord-Gateway: ${lastError}": "Passerelle Discord : ${lastError}",
 			"Gildenportal": "Portail de guilde",
-			"Verbindung getrennt (Code ${event.code}), neuer Versuch in Kürze.": "Connexion interrompue (code ${event.code}), nouvel essai sous peu."
+			"Verbindung getrennt (Code ${event.code}), neuer Versuch in Kürze.": "Connexion interrompue (code ${event.code}), nouvel essai sous peu.",
+			"Preisabfrage aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ einschalten.": "Prix désactivés : active « Message Content Intent » dans le portail développeur (onglet Bot).",
+			"Preisabfrage:": "Prix :"
 		},
 		"src/lib/server/rank-roles.ts": {
 			"${result.changed.length} Spieler angepasst: ${result.changed.map((c) => `${c.player} → ${c.rank}`).join(', ')}.": "${result.changed.length} joueur(s) ajusté(s) : ${result.changed.map((c) => `${c.player} → ${c.rank}`).join(', ')}.",
@@ -1933,6 +1935,35 @@
 		"src/routes/admin/charte/+page.svelte": {
 			"# Überschrift": "# Titre",
 			"## Unterüberschrift": "## Sous-titre"
+		},
+		"src/lib/server/price-check.ts": {
+			"Tiefstpreis": "Prix le plus bas",
+			"Marktpreis (Ø ${CHEAPEST_UNITS} günstigste)": "Prix du marché (moy. des ${CHEAPEST_UNITS} moins chers)",
+			"Höchstpreis": "Prix le plus haut",
+			"Ø aller Angebote": "Moyenne de toutes les offres",
+			"Im Angebot": "En vente",
+			"${quantity.toLocaleString(LOCALE.bcp47)} Stück": "${quantity.toLocaleString(LOCALE.bcp47)} unités",
+			"Letzte ${week.length === 1 ? 'Stunden' : `${week.length} Tage`}": "${week.length === 1 ? 'Dernières heures' : `${week.length} derniers jours`}",
+			"Ø Marktpreis ${formatMoney(weekMarket)} · tiefster ${formatMoney(Math.min(...week.map((w) => w[0])))} · höchster ${formatMoney(Math.max(...week.map((w) => w[3])))}": "Prix du marché moyen ${formatMoney(weekMarket)} · plus bas ${formatMoney(Math.min(...week.map((w) => w[0])))} · plus haut ${formatMoney(Math.max(...week.map((w) => w[3])))}",
+			"Beim Händler": "Chez le marchand",
+			"Auktionshaus, Stand ${at}": "Hôtel des ventes, relevé du ${at}",
+			"Keine aktuellen Auktionshauspreise: Ist Battle.net verbunden und ein Auktionshaus gewählt (Admin → Handwerksaufträge)?": "Pas de prix récents de l’hôtel des ventes : Battle.net est-il connecté et un hôtel des ventes choisi (Admin → Commandes de craft) ?",
+			"Mehrere Treffer für „${shown}“: ${suggestions.join(', ')}. Schreib den genauen Namen.": "Plusieurs résultats pour « ${shown} » : ${suggestions.join(', ')}. Écris le nom exact.",
+			"Kein Angebot für „${shown}“ im Auktionshaus gefunden (nur stapelbare Waren wie Materialien, Tränke oder Essen).": "Aucune offre pour « ${shown} » à l’hôtel des ventes (seulement les objets empilables : composants, potions, nourriture)."
+		},
+		"src/routes/admin/commandes/+page.server.ts": {
+			"Preisabfrage": "Prix"
+		},
+		"src/routes/admin/commandes/+page.svelte": {
+			"Preisabfrage im Discord": "Prix sur Discord",
+			"Wer in diesen Kanal den Namen eines Gegenstands schreibt (z. B. „Seidenstoff“ oder „[Silberblatt]“), bekommt vom Bot die\n\t\tPreise im gewählten Auktionshaus: Tiefstpreis, Marktpreis, Durchschnitt und Höchstpreis, dazu den Verlauf der letzten 7 Tage.\n\t\tAm besten ein eigener Kanal, etwa #auktionshaus. Nur stapelbare Waren (Materialien, Tränke, Essen …), denn Battle.net\n\t\tliefert für Forever nur diese.": "Quand quelqu’un écrit le nom d’un objet dans ce salon (par ex. « Étoffe de soie » ou « [Feuillargent] »), le bot répond avec\n\t\tses prix à l’hôtel des ventes choisi : plus bas, prix du marché, moyenne et plus haut, plus l’évolution des 7 derniers jours.\n\t\tIdéalement un salon dédié, comme #hotel-des-ventes. Seulement les objets empilables (composants, potions, nourriture…) :\n\t\tBattle.net ne donne que ceux-là pour Forever.",
+			"Voraussetzungen: Battle.net verbunden und Auktionshaus gewählt (oben), und im": "Prérequis : Battle.net connecté et hôtel des ventes choisi (ci-dessus), et dans le",
+			"im Tab": ", onglet",
+			"den": ", active le",
+			"einschalten, damit der Bot die Nachrichten lesen darf.\n\t\tDer Bot braucht im Kanal die Rechte „Nachrichten senden“ und „Links einbetten“.": "pour que le bot puisse lire les messages.\n\t\tLe bot a besoin dans le salon des droits « Envoyer des messages » et « Intégrer des liens ».",
+			"Kanal für die Preisabfrage": "Salon pour les prix",
+			"— aus —": "— désactivé —",
+			"Gespeichert.": "Enregistré."
 		}
 	}
 }

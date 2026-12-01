@@ -71,3 +71,7 @@ Unter **Admin → Discord-Rollen → Gildenrang → Discord-Rolle** lässt sich 
 ## Mehrsprachigkeit
 
 Die Sprache wird je Installation beim Bauen gewählt: `INNKEEPER_LANG=fr` in `.env`, dann `docker compose build && docker compose up -d`. Ohne Angabe: Deutsch. Mitgeliefert sind Deutsch (Quelltext) und Französisch (`src/i18n/fr.json`). Wie man eine weitere Sprache hinzufügt, steht in [src/i18n/README.md](src/i18n/README.md).
+
+## Zusatz im Fork: Preisabfrage im Discord
+
+Unter **Admin → Handwerksaufträge → Preisabfrage im Discord** einen Kanal wählen. Wer dort den Namen eines Gegenstands schreibt, bekommt vom Bot Tiefstpreis, Marktpreis (Ø der 20 günstigsten), Durchschnitt aller Angebote, Höchstpreis, Menge und den Verlauf der letzten 7 Tage im gewählten Auktionshaus. Voraussetzung: Battle.net verbunden, Auktionshaus gewählt, im Discord-Entwicklerportal (Tab Bot) „Message Content Intent“ eingeschaltet. Nur stapelbare Waren (Battle.net liefert für Forever nur diese).

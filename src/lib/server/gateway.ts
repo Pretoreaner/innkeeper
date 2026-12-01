@@ -1,15 +1,21 @@
 import { env } from '$env/dynamic/private';
-import { getDiscord, getGuild } from './settings';
+import { handlePriceMessage, type DiscordMessage } from './price-check';
+import { getDiscord, getGuild, getPriceChannel } from './settings';
 
 // Präsenz des Bots: Discord zeigt einen Bot nur als „online“, solange er mit dem Gateway
-// (WebSocket) verbunden ist. Der Rest der Seite nutzt weiter nur die REST-API; diese Verbindung
-// empfängt keine Ereignisse (Intents 0), sie hält nur den Status „online“ und einen Statustext.
+// (WebSocket) verbunden ist. Der Rest der Seite nutzt weiter nur die REST-API. Ist ein Preiskanal
+// eingerichtet (price-check.ts), empfängt die Verbindung auch Nachrichten (Intents GUILD_MESSAGES
+// und MESSAGE_CONTENT); sonst keine Ereignisse.
 // WebSocket ist in Node 22 eingebaut: keine zusätzliche Abhängigkeit.
 
 const GATEWAY = 'wss://gateway.discord.gg/?v=10&encoding=json';
 const CHECK_EVERY_MS = 60_000;
 // Schließcodes, bei denen ein neuer Versuch mit demselben Token sinnlos ist (Token ungültig…).
-const FATAL = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
+const FATAL = new Set([4004, 4010, 4011, 4012, 4013]);
+// 4014: Intents nicht erlaubt (Message Content Intent im Entwicklerportal nicht aktiviert).
+const DISALLOWED_INTENTS = 4014;
+const GUILD_MESSAGES = 1 << 9;
+const MESSAGE_CONTENT = 1 << 15;
 
 type State = 'offline' | 'connecting' | 'online';
 let ws: WebSocket | null = null;
@@ -20,6 +26,12 @@ let failedToken: string | null = null;
 let heartbeat: NodeJS.Timeout | null = null;
 let seq: number | null = null;
 let acked = true;
+let currentIntents = 0;
+// Discord hat die Nachrichten-Intents abgelehnt: ohne sie weiter verbinden, bis sich etwas ändert.
+let intentsDenied = false;
+
+/** Intents für die aktuelle Konfiguration: Nachrichten nur mit Preiskanal. */
+const wantedIntents = () => (getPriceChannel() && !intentsDenied ? GUILD_MESSAGES | MESSAGE_CONTENT : 0);
 
 export const gatewayStatus = () => ({ state, error: lastError });
 
@@ -48,6 +60,8 @@ function send(payload: unknown) {
 
 function connect(token: string) {
 	currentToken = token;
+	const intents = wantedIntents();
+	currentIntents = intents;
 	state = 'connecting';
 	const socket = new WebSocket(GATEWAY);
 	ws = socket;
@@ -76,7 +90,7 @@ function connect(token: string) {
 					op: 2,
 					d: {
 						token,
-						intents: 0,
+						intents,
 						properties: { os: 'linux', browser: 'innkeeper', device: 'innkeeper' },
 						presence: { status: 'online', since: null, afk: false, activities: [{ name: 'Gildenportal', type: 4, state: statusText() }] }
 					}
@@ -92,8 +106,9 @@ function connect(token: string) {
 			case 0:
 				if (msg.t === 'READY') {
 					state = 'online';
-					lastError = null;
-				}
+					lastError = intentsDenied ? 'Preisabfrage aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ einschalten.' : null;
+				} else if (msg.t === 'MESSAGE_CREATE')
+					handlePriceMessage(msg.d as DiscordMessage).catch((e) => console.warn('Preisabfrage:', e instanceof Error ? e.message : e));
 				break;
 			case 7: // Discord verlangt eine neue Verbindung.
 			case 9: // Sitzung ungültig.
@@ -103,7 +118,11 @@ function connect(token: string) {
 	};
 	socket.onclose = (event) => {
 		if (socket !== ws) return;
-		if (FATAL.has(event.code)) {
+		if (event.code === DISALLOWED_INTENTS) {
+			intentsDenied = true;
+			lastError = 'Preisabfrage aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ einschalten.';
+			console.warn(`Discord-Gateway: ${lastError}`);
+		} else if (FATAL.has(event.code)) {
 			failedToken = token;
 			lastError = event.code === 4004 ? 'Discord lehnt das Bot-Token ab.' : `Discord hat die Verbindung abgelehnt (Code ${event.code}).`;
 			console.warn(`Discord-Gateway: ${lastError}`);
@@ -118,8 +137,8 @@ function connect(token: string) {
 /** Prüft regelmäßig: Token vorhanden → verbunden bleiben; Token geändert → neu verbinden. */
 function check() {
 	const token = getDiscord()?.botToken ?? null;
-	if (ws && token !== currentToken) {
-		ws.close(1000, 'token changed');
+	if (ws && (token !== currentToken || wantedIntents() !== currentIntents)) {
+		ws.close(1000, 'reconfigured');
 		cleanup();
 	}
 	if (!token) {
@@ -144,5 +163,6 @@ export function startGateway() {
 export function refreshGateway() {
 	if (process.env.VITEST) return;
 	failedToken = null;
+	intentsDenied = false;
 	check();
 }

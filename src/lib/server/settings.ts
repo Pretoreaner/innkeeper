@@ -192,6 +192,19 @@ export const setVendorPrices = (prices: Record<number, number>) => write('vendor
 export const getItemNames = () => read<Record<number, string>>('itemNames') ?? {};
 export const setItemNames = (names: Record<number, string>) => write('itemNames', names);
 
+// Preisabfrage im Discord (price-check.ts): Kanal und Preisverlauf des Auktionshauses.
+export const getPriceChannel = () => read<string>('priceChannel') ?? null;
+export const setPriceChannel = (channelId: string | null) => write('priceChannel', channelId);
+export interface AuctionStats {
+	at: number;
+	/** Je Gegenstand: [Tiefstpreis, Marktpreis, Ø aller Einheiten, Höchstpreis, Menge]. */
+	current: Record<number, [number, number, number, number, number]>;
+	/** Je Tag (UTC): [Tiefstpreis, Summe der Marktpreise, Anzahl Lesungen, Höchstpreis]. */
+	days: { day: number; items: Record<number, [number, number, number, number]> }[];
+}
+export const getAuctionStats = () => read<AuctionStats>('auctionStats') ?? null;
+export const setAuctionStats = (stats: AuctionStats) => write('auctionStats', stats);
+
 // Charte et règlement de la guilde : page publique /charte, à accepter pour postuler.
 export const charterSchema = z.object({
 	text: z.string().trim().max(20_000, 'Gildenregeln zu lang (höchstens 20.000 Zeichen)'),
