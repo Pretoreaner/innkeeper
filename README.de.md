@@ -66,4 +66,4 @@ Unter **Admin → Discord-Rollen → Gildenrang → Discord-Rolle** lässt sich 
 ## Zusatz im Fork: Bot online und Newsfeeds
 
 - **Bot online:** Ist ein Bot-Token hinterlegt, hält die Seite eine Gateway-Verbindung zu Discord. Der Bot erscheint dadurch als „online“ und zeigt die Adresse der Seite als Status. Der Verbindungsstatus steht unter Admin → Discord-Verbindung.
-- **Newsfeeds:** Unter Admin → Newsfeeds lassen sich bis zu 5 RSS- oder Atom-Feeds (z. B. `https://www.wowhead.com/news/rss/all`) einem Discord-Kanal zuordnen. Neue Artikel postet der Bot alle 15 Minuten; beim ersten Abruf wird nichts gepostet.
+- **Newsfeeds:** Unter Admin → Newsfeeds lassen sich bis zu 5 Feeds einem Discord-Kanal zuordnen: ein Wowhead-Thema (z. B. WoW: Forever) mit Sprache oder eine beliebige RSS-/Atom-Adresse. Neue Artikel postet der Bot alle 15 Minuten; beim ersten Abruf wird nichts gepostet.

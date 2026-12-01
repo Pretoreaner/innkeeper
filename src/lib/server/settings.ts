@@ -315,7 +315,9 @@ export const feedEntrySchema = z.object({
 	url: z.string().trim().max(500),
 	channelId: z.string().regex(/^\d{17,20}$/, 'Kanal wählen'),
 	label: z.string().trim().max(60).default(''),
-	enabled: z.boolean().default(true)
+	enabled: z.boolean().default(true),
+	// Feed aus der Wowhead-Auswahl (Thema + Sprache); null: frei eingegebene Adresse.
+	wowhead: z.object({ topic: z.string(), lang: z.string() }).nullable().default(null)
 });
 export type FeedEntry = z.output<typeof feedEntrySchema>;
 export const getFeeds = () => read<{ feeds: FeedEntry[] }>('feeds') ?? { feeds: [] };

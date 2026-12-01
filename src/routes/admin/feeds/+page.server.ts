@@ -4,6 +4,7 @@ import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { checkAllFeeds, feedUrl, fetchFeed, postLatest } from '$lib/server/feeds';
 import { requireOfficer } from '$lib/server/guards';
 import { feedEntrySchema, getFeeds, getFeedStatuses, setFeeds, type FeedEntry } from '$lib/server/settings';
+import { isWowheadLang, isWowheadTopic, WOWHEAD_LANGS, WOWHEAD_TOPICS, wowheadFeedUrl } from '$lib/wowhead-feeds';
 import type { Actions, PageServerLoad } from './$types';
 
 const MAX_FEEDS = 5;
@@ -20,18 +21,32 @@ export const load: PageServerLoad = async ({ locals }) => {
 		}
 	} else channelsError = 'Der Bot ist nicht konfiguriert (Admin → Discord-Verbindung): Ohne Bot werden keine Feeds gepostet.';
 	const feeds = getFeeds().feeds;
-	return { feeds, max: MAX_FEEDS, channels, channelsError, statuses: getFeedStatuses() };
+	return { feeds, max: MAX_FEEDS, channels, channelsError, statuses: getFeedStatuses(), topics: WOWHEAD_TOPICS, langs: WOWHEAD_LANGS };
 };
 
-/** Zeilen des Formulars (url-0, channel-0, label-0, enabled-0 …); leere Zeilen fallen weg. */
+/**
+ * Zeilen des Formulars: source-0 („custom“ oder ein Wowhead-Thema), lang-0, url-0, channel-0,
+ * label-0, enabled-0 … Zeilen ohne Quelle bzw. ohne Adresse fallen weg.
+ */
 function readRows(form: FormData): { feeds: FeedEntry[] } | { error: string } {
 	const feeds: FeedEntry[] = [];
 	for (let i = 0; i < MAX_FEEDS; i++) {
-		const url = String(form.get(`url-${i}`) ?? '').trim();
-		if (!url) continue;
-		const checkedUrl = feedUrl.safeParse(url);
-		if (!checkedUrl.success) return { error: `Feed ${i + 1}: ${checkedUrl.error.issues[0].message}` };
-		const entry = feedEntrySchema.safeParse({ url: checkedUrl.data, channelId: String(form.get(`channel-${i}`) ?? ''), label: String(form.get(`label-${i}`) ?? ''), enabled: form.get(`enabled-${i}`) === 'on' });
+		const source = String(form.get(`source-${i}`) ?? '');
+		let url: string;
+		let wowhead: FeedEntry['wowhead'] = null;
+		if (isWowheadTopic(source)) {
+			const lang = String(form.get(`lang-${i}`) ?? 'de');
+			if (!isWowheadLang(lang)) return { error: `Feed ${i + 1}: Unbekannte Sprache` };
+			wowhead = { topic: source, lang };
+			url = wowheadFeedUrl(source, lang);
+		} else {
+			url = String(form.get(`url-${i}`) ?? '').trim();
+			if (!url) continue;
+			const checkedUrl = feedUrl.safeParse(url);
+			if (!checkedUrl.success) return { error: `Feed ${i + 1}: ${checkedUrl.error.issues[0].message}` };
+			url = checkedUrl.data;
+		}
+		const entry = feedEntrySchema.safeParse({ url, wowhead, channelId: String(form.get(`channel-${i}`) ?? ''), label: String(form.get(`label-${i}`) ?? ''), enabled: form.get(`enabled-${i}`) === 'on' });
 		if (!entry.success) return { error: `Feed ${i + 1}: ${entry.error.issues[0].message}` };
 		feeds.push(entry.data);
 	}

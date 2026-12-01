@@ -28,7 +28,7 @@ describe('Newsfeeds', () => {
 
 	it('erster Abruf postet nichts; danach nur neue Artikel, älteste zuerst', async () => {
 		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: 'b' });
-		const feed = { url: 'https://www.wowhead.com/news/rss/all', channelId: '333333333333333333', label: 'Wowhead', enabled: true };
+		const feed = { url: 'https://www.wowhead.com/news/rss/all', channelId: '333333333333333333', label: 'Wowhead', enabled: true, wowhead: null };
 		const posted: string[] = [];
 		vi.stubGlobal('fetch', async (_url: string, init: RequestInit = {}) => {
 			posted.push(JSON.parse(String(init.body)).embeds[0].title);
