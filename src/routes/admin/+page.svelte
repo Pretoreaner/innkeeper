@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import GameBadge from '$lib/components/GameBadge.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import HomonymWarning from '$lib/components/HomonymWarning.svelte';
@@ -9,8 +10,8 @@
 	const withoutCharacter = $derived(data.players.filter((p) => p.characters.length === 0).length);
 
 	const PERMISSION_LABELS = { officer: 'Offizier', member: 'Mitglied' } as const;
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' });
-	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' });
+	const dayFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 	let copied = $state(false);
 
 	// Mentions Discord (<@id>) à coller dans un message pour relancer tout le monde d'un coup.

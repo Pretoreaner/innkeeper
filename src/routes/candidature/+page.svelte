@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import CharacterTitle from '$lib/components/CharacterTitle.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import InterestBadges from '$lib/components/InterestBadges.svelte';
@@ -9,7 +10,7 @@
 	const cfg = $derived(data.config);
 	const app = $derived(data.app);
 	const c = $derived(app.character);
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'long' });
 
 	const STATUS = {
 		pending: { label: 'Wird geprüft', text: 'Die Offiziere prüfen deine Bewerbung. Die Antwort erscheint auf dieser Seite; wenn du schon auf unserem Discord-Server bist, schickt der Bot sie dir auch per Privatnachricht.' },

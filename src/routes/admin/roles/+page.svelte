@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { keepValues } from '$lib/forms';
 
@@ -6,7 +7,7 @@
 
 	const PERMISSION_LABELS = { officer: 'Offizier', member: 'Mitglied', none: 'Keine' } as const;
 	const roleName = (r: { id: string; name: string | null; label: string | null }) => r.name ?? r.label ?? r.id;
-	const when = (at: number) => new Date(at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+	const when = (at: number) => new Date(at).toLocaleString(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' });
 </script>
 
 <h1>Discord-Rollen</h1>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { keepValues } from '$lib/forms';
 
@@ -10,7 +11,7 @@
 		return f ? (f.wowhead?.topic ?? 'custom') : '';
 	});
 	let sources = $state(initial());
-	const when = (at: number) => new Date(at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+	const when = (at: number) => new Date(at).toLocaleString(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' });
 </script>
 
 <h1>Newsfeeds</h1>

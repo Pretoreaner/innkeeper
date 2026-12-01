@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { keepValues } from '$lib/forms';
 	import { armoryUrl } from '$lib/armory';
@@ -14,7 +15,7 @@
 	const c = $derived(app.character);
 	const up = $derived(data.votes.filter((v) => v.value > 0));
 	const down = $derived(data.votes.filter((v) => v.value < 0));
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
 
 	let voteValue = $state<'1' | '-1'>('1');
 	const STATUS = { pending: 'Ausstehend', accepted: 'Angenommen', refused: 'Abgelehnt', withdrawn: 'Vom Bewerber zurückgezogen' };

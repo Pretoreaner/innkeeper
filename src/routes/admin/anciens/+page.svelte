@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { keepValues } from '$lib/forms';
 	import { classColor, className } from '$lib/labels';
 
 	let { data, form } = $props();
 	const cfg = $derived(data.config);
-	const day = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
-	const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+	const day = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
+	const when = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
 
 	type Person = (typeof data.former)[number];
 

@@ -3,6 +3,7 @@ import { audit } from '$lib/server/audit';
 import { requireUser } from '$lib/server/guards';
 import { createSyncToken, listSyncTokens, MAX_TOKENS, revokeSyncToken, SyncError } from '$lib/server/sync';
 import type { Actions, PageServerLoad } from './$types';
+import { LOCALE } from '$lib/lang';
 
 export const load: PageServerLoad = ({ locals, url }) => {
 	const user = requireUser(locals);
@@ -26,7 +27,7 @@ export const actions: Actions = {
 	// innkeeper://, qui demande confirmation avant de l'utiliser.
 	connect: async ({ locals, url }) => {
 		const user = requireUser(locals);
-		const label = `InnkeeperSync vom ${new Date().toLocaleDateString('de-DE')}`;
+		const label = `InnkeeperSync vom ${new Date().toLocaleDateString(LOCALE.bcp47)}`;
 		try {
 			const token = createSyncToken(user.id, label);
 			audit(locals, 'sync-token.create', { label, url: '/persos/synchro' });

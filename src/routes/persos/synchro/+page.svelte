@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { APP_RELEASES_URL } from '$lib/project';
 
 	let { data, form } = $props();
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
 	const DOWNLOAD = `${APP_RELEASES_URL}/latest/download/InnkeeperSync-Setup.exe`;
 	let copied = $state(false);
 

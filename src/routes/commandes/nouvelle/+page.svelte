@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import MoneyInput from '$lib/components/MoneyInput.svelte';
 	import { keepValues } from '$lib/forms';
@@ -13,7 +14,7 @@
 	let quantity = $state(1);
 	const crafts = $derived(craftsFor(Math.max(1, Number(quantity) || 1), data.recipe?.made));
 	const cost = $derived(data.recipe?.reagents ? reagentCost(data.recipe.reagents, crafts, data.prices) : null);
-	const when = new Intl.DateTimeFormat('de-DE', { timeStyle: 'short' });
+	const when = new Intl.DateTimeFormat(LOCALE.bcp47, { timeStyle: 'short' });
 	// Un joueur peut avoir plusieurs persos qui connaissent la recette : un seul choix par joueur.
 	const players = $derived([...new Map((data.recipe?.artisans ?? []).map((a) => [a.playerId, a])).values()]);
 </script>

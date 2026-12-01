@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import RichText from '$lib/components/RichText.svelte';
 
 	let { data } = $props();
-	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
+	const dayFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'long' });
 </script>
 
 <svelte:head><title>Gildenregeln und Satzung · {data.config.guild.name}</title></svelte:head>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import Crest from '$lib/components/Crest.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import OutingIcon from '$lib/components/OutingIcon.svelte';
@@ -19,7 +20,7 @@
 	const member = $derived(data.user);
 	const next = $derived(data.nextOuting);
 	const nextDate = $derived(
-		new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: data.timezone })
+		new Intl.DateTimeFormat(LOCALE.bcp47, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: data.timezone })
 	);
 </script>
 

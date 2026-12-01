@@ -1,4 +1,5 @@
 import { INSTANCES, type Instance } from '$lib/game/forever';
+import { LOCALE } from '$lib/lang';
 
 // Types de sortie proposés à la création, partagés entre serveur et navigateur.
 // Chaque type fixe des réglages Raid-Helper par défaut (places, durée).
@@ -29,7 +30,7 @@ export const getInstance = (id: string | null | undefined) => INSTANCES.find((i)
 /** Instances proposées pour une activité (donjons ou raids). */
 export const instancesFor = (activity: Activity | undefined) => (activity?.instances ? INSTANCES.filter((i) => i.kind === activity.instances) : []);
 
-const OPENS = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const OPENS = new Intl.DateTimeFormat(LOCALE.bcp47, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 /** Libellé de liste : nom, niveaux, nouveauté de Forever et date d'ouverture. */
 export const instanceLabel = (i: Instance) =>

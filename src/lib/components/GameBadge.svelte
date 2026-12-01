@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { gameStatus } from '$lib/game-status';
 
 	// Présence en jeu d'un perso : registre de la guilde (addon ou Battle.net) et Armurerie de Blizzard.
@@ -15,7 +16,7 @@
 	} = $props();
 
 	const status = $derived(gameStatus(character, importAt));
-	const day = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const day = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 
 	type Badge = { kind: 'seen' | 'exists' | 'missing' | 'pending'; icon: string; label: string; tip: string };
 	const badge = $derived.by((): Badge | null => {

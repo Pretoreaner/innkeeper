@@ -5,6 +5,8 @@ services:
       context: .
       args:
         RUN_TESTS: "1"
+        # Sprache der Seite (de, fr …, siehe src/i18n/README.md): in .env INNKEEPER_LANG=fr setzen, dann neu bauen.
+        INNKEEPER_LANG: ${INNKEEPER_LANG:-de}
     image: innkeeper-de:0.17.1-de
     env_file: .env
     ports:

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import Donut from '$lib/components/Donut.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import RoleBar from '$lib/components/RoleBar.svelte';
@@ -11,7 +12,7 @@
 	const s = $derived(data.stats);
 
 	const roleCounts = $derived(Object.fromEntries(ROLES.map((r) => [r, s.roles.find((x) => x.role === r)?.mains ?? 0])) as Record<Role, number>);
-	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const dayFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 	const pct = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 
 	// Classes triées de la plus jouée à la moins jouée : les manques finissent en bas.

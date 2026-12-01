@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import InterestBadges from '$lib/components/InterestBadges.svelte';
 	import { className, classColor, specRole } from '$lib/labels';
 
 	let { data } = $props();
 	const cfg = $derived(data.config);
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 
 	const TABS = [
 		{ id: 'pending', label: 'Ausstehend' },

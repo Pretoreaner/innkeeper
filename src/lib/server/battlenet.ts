@@ -8,6 +8,7 @@ import { db, schema } from './db';
 import type { ArmoryStatus, ProfessionEntry } from './db/schema';
 import { applyImport, nameKey, planImport, type GameExport } from './game-import';
 import { getBattlenet, getGameRanks, setBattlenetStatus, type BattlenetSettings } from './settings';
+import { LOCALE } from '$lib/lang';
 
 // Synchronisation par l'API officielle de Blizzard (Battle.net) : registre de la guilde avec les
 // noms complets, niveaux, métiers et dernière connexion de chaque perso, sans addon. Les données
@@ -101,7 +102,7 @@ async function accessToken(s: BattlenetSettings, fetchFn: Fetch) {
 async function get(s: BattlenetSettings, path: string, fetchFn: Fetch, kind: 'profile' | 'dynamic' | 'static' = 'profile'): Promise<unknown | null> {
 	const dynamic = kind === 'dynamic';
 	const namespace = kind === 'profile' ? NAMESPACE(s.region) : `${kind}-forever-${s.region}`;
-	const url = `https://${s.region}.api.blizzard.com${path}?namespace=${namespace}&locale=de_DE`;
+	const url = `https://${s.region}.api.blizzard.com${path}?namespace=${namespace}&locale=${LOCALE.battlenet}`;
 	// Un hôtel des ventes pèse plusieurs Mo : plus de temps.
 	const res = await fetchFn(url, { headers: { Authorization: `Bearer ${await accessToken(s, fetchFn)}` }, signal: AbortSignal.timeout(dynamic ? 60_000 : 15_000) });
 	if (res.status === 404) return null;

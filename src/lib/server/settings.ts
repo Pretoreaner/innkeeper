@@ -6,6 +6,7 @@ import { ROLES } from '$lib/roles';
 import { CLASSES, SERVER_TYPES } from '$lib/game/forever';
 import { AMBITIONS } from '$lib/guild';
 import { db, schema } from './db';
+import { LOCALE } from '$lib/lang';
 
 // Réglages de l'instance stockés en base (table `settings`), modifiables depuis
 // l'interface. Un seul processus Node : un cache mémoire invalidé à l'écriture suffit.
@@ -14,7 +15,7 @@ export { DEFAULT_ACCENTS } from '$lib/guild';
 
 const isTimeZone = (tz: string) => {
 	try {
-		new Intl.DateTimeFormat('de-DE', { timeZone: tz });
+		new Intl.DateTimeFormat(LOCALE.bcp47, { timeZone: tz });
 		return true;
 	} catch {
 		return false;

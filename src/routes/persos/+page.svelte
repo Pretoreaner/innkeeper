@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { armoryHref } from '$lib/armory';
 	import CharacterTitle from '$lib/components/CharacterTitle.svelte';
 	import GameBadge from '$lib/components/GameBadge.svelte';
@@ -9,7 +10,7 @@
 	import KnownRecipes from '$lib/components/KnownRecipes.svelte';
 	import { professionNames, specRole } from '$lib/labels';
 
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 
 	let { data, form } = $props();
 	const cfg = $derived(data.config);

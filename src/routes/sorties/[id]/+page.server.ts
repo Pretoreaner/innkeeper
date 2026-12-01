@@ -9,6 +9,7 @@ import { getRoster, isOfficer, listRosters } from '$lib/server/rosters';
 import { buildComposition, compareWithRoster } from '$lib/server/sorties';
 import { cancelSignup, mySignup, saveSignup, signupSchema, SIGNUP_STATUSES } from '$lib/server/signups';
 import type { Actions, PageServerLoad } from './$types';
+import { LOCALE } from '$lib/lang';
 
 async function loadEvent(param: string, fresh = false) {
 	const id = parseEventId(param);
@@ -32,7 +33,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	// « Actualiser » (?actualiser) : relecture immédiate, sans attendre la fin du cache d'une minute.
 	const event = await loadEvent(params.id, url.searchParams.has('actualiser'));
 
-	const when = new Intl.DateTimeFormat('de-DE', {
+	const when = new Intl.DateTimeFormat(LOCALE.bcp47, {
 		dateStyle: 'full',
 		timeStyle: 'short',
 		timeZone: getGuild()?.timezone ?? 'Europe/Berlin'

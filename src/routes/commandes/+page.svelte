@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import MoneyInput from '$lib/components/MoneyInput.svelte';
@@ -18,7 +19,7 @@
 	const placed = $derived(page.url.searchParams.get('passee'));
 	const discordFailed = $derived(page.url.searchParams.get('discord') === '0');
 
-	const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+	const when = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
 	// Mes commandes dont un prix attend ma réponse : tout en haut.
 	const toAnswer = $derived(data.orders.filter((o) => o.can.accept));
 	const DONE_LABELS: Record<string, string> = {

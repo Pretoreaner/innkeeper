@@ -67,3 +67,7 @@ Unter **Admin → Discord-Rollen → Gildenrang → Discord-Rolle** lässt sich 
 
 - **Bot online:** Ist ein Bot-Token hinterlegt, hält die Seite eine Gateway-Verbindung zu Discord. Der Bot erscheint dadurch als „online“ und zeigt die Adresse der Seite als Status. Der Verbindungsstatus steht unter Admin → Discord-Verbindung.
 - **Newsfeeds:** Unter Admin → Newsfeeds lassen sich bis zu 5 Feeds einem Discord-Kanal zuordnen: ein Wowhead-Thema (z. B. WoW: Forever) mit Sprache oder eine beliebige RSS-/Atom-Adresse. Neue Artikel postet der Bot alle 15 Minuten; beim ersten Abruf wird nichts gepostet.
+
+## Mehrsprachigkeit
+
+Die Sprache wird je Installation beim Bauen gewählt: `INNKEEPER_LANG=fr` in `.env`, dann `docker compose build && docker compose up -d`. Ohne Angabe: Deutsch. Mitgeliefert sind Deutsch (Quelltext) und Französisch (`src/i18n/fr.json`). Wie man eine weitere Sprache hinzufügt, steht in [src/i18n/README.md](src/i18n/README.md).

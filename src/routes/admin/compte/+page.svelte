@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 
 	let { data, form } = $props();
-	const day = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const day = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 	const discordAdmins = $derived(data.discordAccounts.filter((a) => a.instanceAdmin));
 	const others = $derived(data.discordAccounts.filter((a) => !a.instanceAdmin));
 </script>

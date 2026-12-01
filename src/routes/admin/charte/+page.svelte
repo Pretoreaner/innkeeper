@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import RichText from '$lib/components/RichText.svelte';
 
@@ -6,7 +7,7 @@
 	// svelte-ignore state_referenced_locally
 	let text = $state(form?.text ?? data.charter?.text ?? '');
 	let saving = $state(false);
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeStyle: 'short' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'long', timeStyle: 'short' });
 </script>
 
 <h1>Gildenregeln und Satzung</h1>

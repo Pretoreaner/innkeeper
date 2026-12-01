@@ -21,6 +21,9 @@ COPY . .
 # Deutscher Fork: RUN_TESTS=0 überspringt nur die Vitest-Tests (Typprüfung läuft immer),
 # falls ein Test noch einen französischen Text erwartet.
 ARG RUN_TESTS=1
+# Sprache der Seite: übersetzt die Texte beim Bauen (src/i18n/README.md).
+ARG INNKEEPER_LANG=de
+ENV INNKEEPER_LANG=$INNKEEPER_LANG
 RUN npm run check && if [ "$RUN_TESTS" = "1" ]; then npm test; fi && npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim

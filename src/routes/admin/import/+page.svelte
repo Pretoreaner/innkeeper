@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { professionNames } from '$lib/labels';
 
@@ -7,8 +8,8 @@
 	const cfg = $derived(data.config);
 	const plan = $derived(form && 'plan' in form ? form.plan : null);
 	const changes = $derived(plan?.updates.filter((u) => u.level || u.professions || u.recipes) ?? []);
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-	const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
+	const dayFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 	let sending = $state(false);
 	let syncing = $state(false);
 	const bnet = $derived(data.battlenet);

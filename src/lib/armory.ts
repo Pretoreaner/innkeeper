@@ -1,3 +1,5 @@
+import { LOCALE } from './lang';
+
 // Armurerie de Blizzard (WoW Forever) : adresse de la page d'un perso. Partagé entre serveur et navigateur.
 
 /** Identifiant d'un perso dans l'Armurerie : « Vinshal Haal » → « vinshal-haal ». */
@@ -10,7 +12,7 @@ export const characterSlug = (name: string, surname: string | null | undefined) 
 		.replace(/\s+/g, '-');
 
 export const armoryUrl = (region: string, name: string, surname: string | null | undefined) =>
-	`https://worldofwarcraft.blizzard.com/de-de/forever/${region}/armory/character/${encodeURIComponent(characterSlug(name, surname))}`;
+	`https://worldofwarcraft.blizzard.com/${LOCALE.armory}/forever/${region}/armory/character/${encodeURIComponent(characterSlug(name, surname))}`;
 
 /**
  * Lien vers la page du perso dans l'Armurerie, seulement s'il y a été trouvé (sinon la page de

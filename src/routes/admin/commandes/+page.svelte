@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { keepValues } from '$lib/forms';
 
 	let { data, form } = $props();
-	const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+	const when = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
 	// Liste des HV groupée par type de règles (JcE, JcJ…).
 	const rulesets = $derived([...new Set(data.houses.map((h) => h.rulesetName))]);
 	const prices = $derived(form && 'prices' in form ? form.prices : null);

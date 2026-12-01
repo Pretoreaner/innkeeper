@@ -4,6 +4,7 @@ import { db, schema } from '$lib/server/db';
 import { requireInstanceAdmin } from '$lib/server/guards';
 import { getGuild } from '$lib/server/settings';
 import type { PageServerLoad } from './$types';
+import { LOCALE } from '$lib/lang';
 
 const { auditLog } = schema;
 const PAGE_SIZE = 100;
@@ -47,7 +48,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		.all()
 		.map((r) => r.name);
 
-	const format = new Intl.DateTimeFormat('de-DE', {
+	const format = new Intl.DateTimeFormat(LOCALE.bcp47, {
 		dateStyle: 'short',
 		timeStyle: 'medium',
 		timeZone: getGuild()?.timezone ?? 'Europe/Berlin'

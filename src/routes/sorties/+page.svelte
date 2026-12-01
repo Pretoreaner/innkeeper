@@ -1,16 +1,17 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import OutingIcon from '$lib/components/OutingIcon.svelte';
 
 	let { data } = $props();
-	const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('de-DE', { ...options, timeZone: data.timezone });
+	const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE.bcp47, { ...options, timeZone: data.timezone });
 	const dayNum = $derived(fmt({ day: 'numeric' }));
 	const weekday = $derived(fmt({ weekday: 'long' }));
 	const hour = $derived(fmt({ hour: '2-digit', minute: '2-digit' }));
 	const month = $derived(fmt({ month: 'long', year: 'numeric' }));
 	const all = $derived([...(data.official ?? []), ...(data.member ?? [])]);
 	const next = $derived(all.toSorted((a, b) => a.startTime - b.startTime)[0]);
-	const relative = new Intl.RelativeTimeFormat('de-DE', { numeric: 'auto' });
+	const relative = new Intl.RelativeTimeFormat(LOCALE.bcp47, { numeric: 'auto' });
 	const fromNow = (t: number) => {
 		const days = Math.round((t * 1000 - Date.now()) / 86_400_000);
 		return days < 1 ? "heute" : relative.format(days, 'day');

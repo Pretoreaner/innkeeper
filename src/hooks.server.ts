@@ -10,6 +10,7 @@ import { startAuctionSchedule } from '$lib/server/auction';
 import { startBattlenetSchedule } from '$lib/server/battlenet';
 import { startFeedSchedule } from '$lib/server/feeds';
 import { startGateway } from '$lib/server/gateway';
+import { LANG } from '$lib/lang';
 import { demoEnabled, demoSessionUser, initDemo } from '$lib/server/demo';
 import { hasLocalAdmin, mustChangePasswordFirst, sessionAdmin, setupCode } from '$lib/server/local-admin';
 import { refreshMembership, sitePermission } from '$lib/server/permissions';
@@ -40,7 +41,7 @@ export const init: ServerInit = () => {
 // Derrière un reverse proxy, adapter-node construit event.url à partir d'ORIGIN : son protocole
 // est celui que voit le visiteur.
 const securityHeaders: Handle = async ({ event, resolve }) =>
-	withSecurityHeaders(await resolve(event), { https: event.url.protocol === 'https:' });
+	withSecurityHeaders(await resolve(event, { transformPageChunk: ({ html }) => html.replace('%innkeeper.lang%', LANG) }), { https: event.url.protocol === 'https:' });
 
 const ALWAYS_OPEN = ['/installation', '/healthz', '/logo', '/banniere', '/admin/connexion'];
 

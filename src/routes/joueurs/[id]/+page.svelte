@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import KnownRecipes from '$lib/components/KnownRecipes.svelte';
 	import { armoryHref } from '$lib/armory';
 	import CharacterTitle from '$lib/components/CharacterTitle.svelte';
@@ -9,7 +10,7 @@
 	let { data } = $props();
 	const cfg = $derived(data.config);
 	const p = $derived(data.player);
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 </script>
 
 <header class="head">

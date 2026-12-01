@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { LOCALE } from '$lib/lang';
 	import CharacterForm from '$lib/components/CharacterForm.svelte';
 	import RichText from '$lib/components/RichText.svelte';
 
 	let { data, form } = $props();
-	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
+	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'long' });
 </script>
 
 <div class="page-head">

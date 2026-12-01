@@ -1,6 +1,7 @@
 import { eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { db, schema } from './db';
 import type { KnownRecipes } from './db/schema';
+import { LANG, LOCALE } from '$lib/lang';
 
 // Noms français des recettes. L'addon exporte les noms dans la langue du jeu : un membre qui
 // joue en anglais remplirait le site de « Enchant Bracer - Minor Stamina ». On garde donc un
@@ -9,12 +10,12 @@ import type { KnownRecipes } from './db/schema';
 // chaque recette, gardée ici et recopiée dans les fiches comme les noms.
 
 const WOWHEAD_TOOLTIP = 'https://nether.wowhead.com/tooltip/spell';
-// dataEnv 16 : WoW Forever (CLASSICPLUS) ; locale 3 : Deutsch (deutsche Fassung dieses Forks).
-const WOWHEAD_QUERY = 'dataEnv=16&locale=3';
+// dataEnv 16 : WoW Forever (CLASSICPLUS) ; locale : Sprache der Installation (lang.ts).
+const WOWHEAD_QUERY = `dataEnv=16&locale=${LOCALE.wowheadLocale}`;
 const PARALLEL = 4;
 
-// Deutscher Fork: Rezeptnamen werden auf Deutsch gehalten (Export aus einem deutschen Client = deDE).
-export const isFrench = (locale: string | null | undefined) => !!locale && /^de/i.test(locale);
+// Rezeptnamen in der Sprache der Installation: nur Exporte eines Clients in dieser Sprache zählen.
+export const isFrench = (locale: string | null | undefined) => !!locale && locale.toLowerCase().startsWith(LANG);
 
 /** Retient les noms d'un export fait avec un jeu en français. */
 export function learnFrenchNames(known: KnownRecipes[]) {
