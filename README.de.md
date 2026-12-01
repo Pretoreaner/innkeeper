@@ -58,3 +58,7 @@ git fetch upstream
 git merge upstream/main   # Konflikte in übersetzten Texten von Hand lösen
 docker compose build && docker compose up -d
 ```
+
+## Zusatz im Fork: Discord-Rollen nach Gildenrang
+
+Unter **Admin → Discord-Rollen → Gildenrang → Discord-Rolle** lässt sich jedem Rang im Spiel eine Discord-Rolle zuordnen. Nach jeder Synchronisierung mit dem Spiel (InnkeeperSync, Battle.net alle 3 Stunden, Import von Hand) passt der Bot die Rollen an: Wer im Spiel befördert oder herabgestuft wird, bekommt die passende Rolle, die anderen zugeordneten Rangrollen werden entfernt. Maßgeblich ist der Rang des Mains (sonst der höchste Rang seiner Charaktere). Alle übrigen Rollen bleiben unberührt. Voraussetzung: Bot mit „Rollen verwalten“, Bot-Rolle in Discord oberhalb der Rangrollen.

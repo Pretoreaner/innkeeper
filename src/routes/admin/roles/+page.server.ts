@@ -3,7 +3,8 @@ import { PERMISSIONS } from '$lib/server/db/schema';
 import { audit } from '$lib/server/audit';
 import { requireInstanceAdmin } from '$lib/server/guards';
 import { listRoles, syncRolesFromBot, updateRole } from '$lib/server/permissions';
-import { accessSchema, getAccess, getDiscord, setAccess } from '$lib/server/settings';
+import { syncRankRolesNow } from '$lib/server/rank-roles';
+import { accessSchema, getAccess, getDiscord, getGameRanks, getRankRoles, getRankRolesStatus, setAccess, setRankRoles } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 // Réservé aux admins de l'instance : les permissions décident qui est officier et qui entre sur
@@ -11,7 +12,19 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ locals }) => {
 	requireInstanceAdmin(locals);
 	const discord = getDiscord();
-	return { roles: listRoles(), access: getAccess(), discordReady: Boolean(discord), hasBot: Boolean(discord?.botToken) };
+	// Gildenränge: Namen aus dem Spiel (0 = Gildenmeister), mindestens die bekannten und bis Rang 9.
+	const names = getGameRanks();
+	const highest = Math.max(9, ...Object.keys(names).map(Number));
+	const ranks = Array.from({ length: highest + 1 }, (_, i) => ({ index: i, name: names[String(i)] ?? (i === 0 ? 'Gildenmeister' : null) }));
+	return {
+		roles: listRoles(),
+		access: getAccess(),
+		discordReady: Boolean(discord),
+		hasBot: Boolean(discord?.botToken),
+		ranks,
+		rankRoles: getRankRoles(),
+		rankStatus: getRankRolesStatus()
+	};
 };
 
 export const actions: Actions = {
@@ -38,6 +51,37 @@ export const actions: Actions = {
 		}
 		if (Object.keys(changes).length) audit(locals, 'roles.update', undefined, changes);
 		return { saved: true };
+	},
+	ranks: async ({ locals, request }) => {
+		requireInstanceAdmin(locals);
+		const form = await request.formData();
+		const known = new Set(listRoles().map((r) => r.id));
+		const before = getRankRoles();
+		const map: Record<string, string> = {};
+		for (let i = 0; i <= 20; i++) {
+			const role = String(form.get(`rank-${i}`) ?? '');
+			if (role && known.has(role)) map[String(i)] = role;
+		}
+		setRankRoles(map);
+		const names = getGameRanks();
+		const roleName = (id?: string) => (id ? (listRoles().find((r) => r.id === id)?.name ?? id) : '—');
+		const changes = Object.fromEntries(
+			[...new Set([...Object.keys(before), ...Object.keys(map)])]
+				.filter((k) => before[k] !== map[k])
+				.map((k) => [names[k] ?? `Rang ${k}`, `${roleName(before[k])} → ${roleName(map[k])}`])
+		);
+		if (Object.keys(changes).length) audit(locals, 'roles.ranks', undefined, changes);
+		return { ranksSaved: true };
+	},
+	rankSync: async ({ locals }) => {
+		requireInstanceAdmin(locals);
+		try {
+			const result = await syncRankRolesNow(locals);
+			if (!result) return fail(400, { error: 'Nichts abzugleichen: Ordne zuerst mindestens einem Rang eine Rolle zu (Bot erforderlich).' });
+			return { rankSynced: result.changed.length, rankErrors: result.errors };
+		} catch (e) {
+			return fail(400, { error: e instanceof Error ? e.message : 'Abgleich nicht möglich' });
+		}
 	},
 	sync: async ({ locals }) => {
 		requireInstanceAdmin(locals);

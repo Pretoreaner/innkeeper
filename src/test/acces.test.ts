@@ -75,7 +75,7 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/admin/progression': { load: 'officier', review: 'officier', joined: 'officier' },
 	'/admin/anciens': { load: 'officier', leave: 'officier', comment: 'officier', seen: 'officier', reinstate: 'officier' },
 	'/admin/recrutement': { load: 'officier', save: 'officier', test: 'officier' },
-	'/admin/roles': { load: 'adminInstance', save: 'adminInstance', sync: 'adminInstance' },
+	'/admin/roles': { load: 'adminInstance', save: 'adminInstance', sync: 'adminInstance', ranks: 'adminInstance', rankSync: 'adminInstance' },
 	'/admin/rosters': { load: 'officier', create: 'officier', update: 'officier', delete: 'officier' },
 	'/admin/commandes': { load: 'officier', save: 'officier', prices: 'officier' },
 	'/admin/sorties': { load: 'officier', connection: 'officier', create: 'officier', update: 'officier', image: 'officier', delete: 'officier' },

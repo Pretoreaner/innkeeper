@@ -4,6 +4,7 @@ import { CLASSES, MAX_PRIMARY_PROFESSIONS, MAX_PROFESSION_LEVEL, PROFESSIONS } f
 import { db, schema } from './db';
 import type { Character, KnownRecipes, ProfessionEntry } from './db/schema';
 import { parseSavedVariables, toPlain } from './lua-saved-variables';
+import { syncRankRoles } from './rank-roles';
 import { isFrench, learnFrenchNames, scheduleTranslation, translateRecipes } from './recipe-names';
 import { getGameImport, getGameRanks, getGameRoster, setGameImport, setGameRanks, setGameRoster, type GameRosterInfo } from './settings';
 
@@ -147,6 +148,8 @@ export interface CharacterUpdate {
 	outdated?: true;
 	/** Date des données de ce perso, quand elle diffère de celle de l'export (Battle.net). */
 	dataAt?: Date;
+	/** Gildenrang im Spiel (0 = Gildenmeister), laut Verzeichnis des Exports. */
+	rankIndex?: number;
 }
 
 export interface ImportPlan {
@@ -256,7 +259,7 @@ export function planImport(data: GameExport, options: PlanOptions = {}): ImportP
 	const ownIds = (data.professions ?? []).map((p) => professionBySkillLine(p.skillLine, p.name)?.id).filter((id) => id !== undefined);
 	const ownProfessions = exporter && ownIds.length ? new Set<string>([...ownIds, ...recipes.map((r) => r.profession)]) : null;
 
-	const plan: ImportPlan = { exportedAt: new Date(data.exportedAt * 1000), guild: data.player?.guild ?? null, updates: [], withoutSheet: [], ambiguous: [], outdated: [], notFound: [], rosterSize: data.roster?.length ?? 0, roster: (data.roster ?? []).map((m) => ({ name: m.name, level: m.level, class: m.class ?? null, rank: m.rank ?? null })), frenchRecipes: isFrench(data.locale) ? recipes : [], rankNames: Object.fromEntries((data.roster ?? []).filter((m) => m.rank && m.rankIndex != null).map((m) => [String(m.rankIndex), m.rank!])) };
+	const plan: ImportPlan = { exportedAt: new Date(data.exportedAt * 1000), guild: data.player?.guild ?? null, updates: [], withoutSheet: [], ambiguous: [], outdated: [], notFound: [], rosterSize: data.roster?.length ?? 0, roster: (data.roster ?? []).map((m) => ({ name: m.name, level: m.level, class: m.class ?? null, rank: m.rank ?? null, ...(m.rankIndex != null && { rankIndex: m.rankIndex }) })), frenchRecipes: isFrench(data.locale) ? recipes : [], rankNames: Object.fromEntries((data.roster ?? []).filter((m) => m.rank && m.rankIndex != null).map((m) => [String(m.rankIndex), m.rank!])) };
 
 	// Chaque nom du jeu une seule fois : registre, onglet des métiers, perso qui exporte.
 	const people = new Map<string, { name: string; member?: NonNullable<GameExport['roster']>[number] }>();
@@ -282,7 +285,7 @@ export function planImport(data: GameExport, options: PlanOptions = {}): ImportP
 			continue;
 		}
 		const { c, player } = matches[0];
-		const update: CharacterUpdate = { characterId: c.id, name: c.name, gameName: who, player };
+		const update: CharacterUpdate = { characterId: c.id, name: c.name, gameName: who, player, ...(member?.rankIndex != null && { rankIndex: member.rankIndex }) };
 		// Fichier renvoyé après coup (autre compte WoW du même PC, export d'un autre joueur…) :
 		// les données de la fiche sont plus récentes, on ne revient pas en arrière. Seules ses
 		// recettes encore inconnues s'ajoutent : la fiche a pu être mise à jour par un registre
@@ -395,6 +398,9 @@ export function applyImport(plan: ImportPlan, by: Pick<GameRosterInfo, 'by' | 'v
 		setGameImport({ ...dates, rosterSize: plan.rosterSize });
 		setGameRoster({ ...dates, ...by, roster: plan.roster });
 	}
+	// Discord-Rollen nach Gildenrang: nur mit einem aktuellen Verzeichnis (ein älteres würde
+	// eine Beförderung zurückdrehen). Läuft im Hintergrund, der Import wartet nicht auf Discord.
+	if (plan.rosterSize > 0 && !older) void syncRankRoles(plan).catch((e) => console.warn('Rang-Rollen:', e));
 	// Noms des rangs : même d'un registre plus ancien (une synchro Battle.net a pu passer entre-temps).
 	if (Object.keys(plan.rankNames).length) setGameRanks({ ...getGameRanks(), ...plan.rankNames });
 	// Noms français manquants (jeu en anglais…) : demandés à Wowhead en arrière-plan.

@@ -5,6 +5,8 @@
 	let { data, form } = $props();
 
 	const PERMISSION_LABELS = { officer: 'Offizier', member: 'Mitglied', none: 'Keine' } as const;
+	const roleName = (r: { id: string; name: string | null; label: string | null }) => r.name ?? r.label ?? r.id;
+	const when = (at: number) => new Date(at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
 </script>
 
 <h1>Discord-Rollen</h1>
@@ -74,6 +76,61 @@
 	<div class="row"><button>Speichern</button></div>
 </form>
 
+<h2 id="raenge">Gildenrang → Discord-Rolle</h2>
+
+{#if form?.ranksSaved}<p class="notice ok">Zuordnung gespeichert. Sie wird beim nächsten Abgleich mit dem Spiel angewendet.</p>{/if}
+{#if form?.rankSynced !== undefined}
+	<p class="notice ok">
+		Abgleich ausgeführt: {form.rankSynced} Spieler angepasst.
+		{#if form.rankErrors?.length}<br />Fehler: {form.rankErrors.join(' · ')}{/if}
+	</p>
+{/if}
+
+<form method="POST" action="?/ranks" use:enhance={keepValues} class="card form">
+	<p class="muted">
+		Wird jemand im Spiel befördert oder herabgestuft, passt der Bot seine Discord-Rolle an: nach jeder Synchronisierung
+		über InnkeeperSync, Battle.net (alle 3 Stunden) oder einen Import von Hand. Maßgeblich ist der Rang des Mains, sonst
+		der höchste Rang seiner Charaktere. Der Bot vergibt die Rolle des Rangs und entfernt die anderen hier zugeordneten
+		Rollen; alle übrigen Rollen eines Mitglieds bleiben unberührt. Die zugeordneten Rollen müssen in Discord
+		<strong>unterhalb der Bot-Rolle</strong> stehen, und der Bot braucht die Berechtigung „Rollen verwalten“.
+	</p>
+	{#if !data.hasBot}
+		<p class="notice warn">Dafür ist ein Bot nötig (Admin → Discord-Verbindung).</p>
+	{/if}
+	<div class="table-wrap">
+		<table>
+			<thead><tr><th>Rang im Spiel</th><th>Discord-Rolle</th></tr></thead>
+			<tbody>
+				{#each data.ranks as rank (rank.index)}
+					<tr>
+						<td>
+							<strong>{rank.name ?? `Rang ${rank.index}`}</strong>
+							<span class="muted">· Nr. {rank.index}</span>
+						</td>
+						<td>
+							<select name="rank-{rank.index}" value={data.rankRoles[String(rank.index)] ?? ''}>
+								<option value="">— keine —</option>
+								{#each data.roles as r (r.id)}<option value={r.id}>{roleName(r)}</option>{/each}
+							</select>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+	<p class="muted">
+		Rangnamen ohne Eintrag kennt die Seite erst nach einer Synchronisierung über InnkeeperSync (Battle.net liefert nur
+		die Nummern). Nr. 0 ist immer der Gildenmeister.
+	</p>
+	{#if data.rankStatus}
+		<p class={data.rankStatus.ok ? 'muted' : 'notice bad'}>Letzter Abgleich ({when(data.rankStatus.at)}): {data.rankStatus.message}</p>
+	{/if}
+	<div class="row">
+		<button>Speichern</button>
+		{#if data.hasBot}<button class="secondary" formaction="?/rankSync" formnovalidate>Jetzt abgleichen</button>{/if}
+	</div>
+</form>
+
 <style>
 	.form {
 		display: grid;
@@ -115,6 +172,9 @@
 	td input,
 	td select {
 		min-width: 9rem;
+	}
+	h2 {
+		margin-top: 2rem;
 	}
 	.ok,
 	.warn {

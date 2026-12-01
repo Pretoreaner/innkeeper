@@ -1,0 +1,99 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createUser } from '../../test/helpers';
+import { createCharacter } from './characters';
+import { planImport } from './game-import';
+import { syncRankRoles } from './rank-roles';
+import { getRankRolesStatus, setDiscord, setRankRoles } from './settings';
+
+const OFFIZIER = '900000000000000101';
+const MITGLIED = '900000000000000102';
+const ANDERE = '900000000000000199';
+
+const sheet = (userId: string, name: string, isMain = true) =>
+	createCharacter(userId, {
+		name,
+		surname: 'Rang',
+		race: 'troll',
+		class: 'shaman',
+		spec: 'restoration',
+		role: 'healer',
+		spec2: null,
+		role2: null,
+		level: 1,
+		professions: [],
+		recipes: null,
+		pve: null,
+		pvp: null,
+		notes: null,
+		isMain
+	});
+
+/** Discord simuliert: Mitgliederliste und Rollenänderungen. */
+function fakeDiscord(members: Record<string, string[]>) {
+	const calls: string[] = [];
+	vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+		const method = init.method ?? 'GET';
+		if (method === 'GET' && url.includes('/members?'))
+			return Response.json(Object.entries(members).map(([id, roles]) => ({ user: { id, username: id }, nick: null, roles, joined_at: '2026-01-01' })));
+		const m = url.match(/members\/(\d+)\/roles\/(\d+)$/);
+		if (m) {
+			calls.push(`${method} ${m[1]} ${m[2]}`);
+			return new Response(null, { status: 204 });
+		}
+		return new Response('{}', { status: 404 });
+	});
+	return calls;
+}
+
+const roster = (entries: [string, number][]) =>
+	planImport({ format: 1, exportedAt: 1793600000, roster: entries.map(([name, rankIndex]) => ({ name, level: 10, class: 'SHAMAN', rank: `Rang ${rankIndex}`, rankIndex })) });
+
+describe('Discord-Rollen nach Gildenrang', () => {
+	beforeEach(() => {
+		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: 'b' });
+		setRankRoles({ '1': OFFIZIER, '3': MITGLIED });
+	});
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('befördert: neue Rangrolle dazu, alte Rangrolle weg, andere Rollen bleiben', async () => {
+		createUser('700000000000000001');
+		sheet('700000000000000001', 'Befoerdert');
+		const calls = fakeDiscord({ '700000000000000001': [MITGLIED, ANDERE] });
+		const result = await syncRankRoles(roster([['Befoerdert Rang', 1]]));
+		expect(calls).toEqual([`PUT 700000000000000001 ${OFFIZIER}`, `DELETE 700000000000000001 ${MITGLIED}`]);
+		expect(result?.changed).toHaveLength(1);
+		expect(getRankRolesStatus()).toMatchObject({ ok: true });
+	});
+
+	it('nichts zu tun, wenn die Rolle schon passt; Rang ohne Zuordnung entfernt die Rangrollen', async () => {
+		createUser('700000000000000002');
+		sheet('700000000000000002', 'Passend');
+		createUser('700000000000000003');
+		sheet('700000000000000003', 'Ohnerolle');
+		const calls = fakeDiscord({ '700000000000000002': [MITGLIED], '700000000000000003': [OFFIZIER, ANDERE] });
+		await syncRankRoles(roster([['Passend Rang', 3], ['Ohnerolle Rang', 5]]));
+		expect(calls).toEqual([`DELETE 700000000000000003 ${OFFIZIER}`]);
+	});
+
+	it('der Rang des Mains zählt vor dem eines Twinks', async () => {
+		createUser('700000000000000004');
+		sheet('700000000000000004', 'Hauptchar');
+		sheet('700000000000000004', 'Twink', false);
+		const calls = fakeDiscord({ '700000000000000004': [] });
+		await syncRankRoles(roster([['Hauptchar Rang', 3], ['Twink Rang', 1]]));
+		expect(calls).toEqual([`PUT 700000000000000004 ${MITGLIED}`]);
+	});
+
+	it('ohne Zuordnung oder ohne Bot: kein Aufruf an Discord', async () => {
+		createUser('700000000000000005');
+		sheet('700000000000000005', 'Ruhig');
+		const fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+		setRankRoles({});
+		expect(await syncRankRoles(roster([['Ruhig Rang', 1]]))).toBeNull();
+		setRankRoles({ '1': OFFIZIER });
+		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: null });
+		expect(await syncRankRoles(roster([['Ruhig Rang', 1]]))).toBeNull();
+		expect(fetch).not.toHaveBeenCalled();
+	});
+});

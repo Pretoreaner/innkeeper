@@ -229,7 +229,7 @@ export interface GameRosterInfo {
 	exportedAt: number;
 	by: string | null;
 	via: 'sync' | 'manual' | 'battlenet';
-	roster: { name: string; level: number; class: string | null; rank: string | null }[];
+	roster: { name: string; level: number; class: string | null; rank: string | null; rankIndex?: number | null }[];
 }
 // Bulles Wowhead au survol des recettes : script de Wowhead chargé chez chaque visiteur, donc
 // désactivé tant que la guilde ne le choisit pas (Admin → Guilde, mention dans Confidentialité).
@@ -243,6 +243,17 @@ export const setGameRoster = (info: GameRosterInfo) => write('gameRoster', info)
 // Battle.net ne donne que le numéro.
 export const getGameRanks = () => read<Record<string, string>>('gameRanks') ?? {};
 export const setGameRanks = (ranks: Record<string, string>) => write('gameRanks', ranks);
+
+// Discord-Rolle je Gildenrang (Rangnummer → Rollen-ID): der Bot vergibt sie nach jedem Abgleich.
+export const getRankRoles = () => read<Record<string, string>>('rankRoles') ?? {};
+export const setRankRoles = (map: Record<string, string>) => write('rankRoles', map);
+export interface RankRolesStatus {
+	at: number;
+	ok: boolean;
+	message: string;
+}
+export const getRankRolesStatus = () => read<RankRolesStatus>('rankRolesStatus') ?? null;
+export const setRankRolesStatus = (status: RankRolesStatus) => write('rankRolesStatus', status);
 
 // API Battle.net : registre de guilde, niveaux, métiers et dernière connexion, sans addon.
 // Client créé par la guilde sur develop.battle.net ; la clé secrète n'est jamais renvoyée au navigateur.

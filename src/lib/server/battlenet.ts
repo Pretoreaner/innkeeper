@@ -124,7 +124,8 @@ export async function buildExport(s: BattlenetSettings, fetchFn: Fetch = fetch, 
 		slug: slugOf(c),
 		level: Math.min(Math.max(c.level, 1), 100),
 		class: c.playable_class ? (CLASS_FILES[c.playable_class.id] ?? null) : null,
-		rank: rank == null ? null : (ranks[String(rank)] ?? (rank === 0 ? 'Gildenmeister' : `Rang ${rank}`))
+		rank: rank == null ? null : (ranks[String(rank)] ?? (rank === 0 ? 'Gildenmeister' : `Rang ${rank}`)),
+		rankIndex: rank ?? null
 	}));
 
 	// Fiche et métiers de chaque membre (deux appels par perso, quelques-uns à la fois).
@@ -141,7 +142,7 @@ export async function buildExport(s: BattlenetSettings, fetchFn: Fetch = fetch, 
 				const last = profileSchema.safeParse(profile ?? {}).data?.last_login_timestamp;
 				dataAt[nameKey(m.name)] = last ?? 0;
 				const hours = last ? Math.min(Math.max(0, Math.floor((now - last) / 3_600_000)), 10_000) : null;
-				roster[i + n] = { name: m.name, level: m.level, class: m.class, rank: m.rank, ...(hours !== null && { offline: { hours } }) };
+				roster[i + n] = { name: m.name, level: m.level, class: m.class, rank: m.rank, rankIndex: m.rankIndex, ...(hours !== null && { offline: { hours } }) };
 				// Métiers inconnus (404, erreur) : on ne touche pas à ceux de la fiche.
 				if (!professions) return;
 				const p = professionsSchema.safeParse(professions ?? {});
