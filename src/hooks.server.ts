@@ -8,6 +8,8 @@ import { purgeAuditLog } from '$lib/server/audit';
 import { scheduleTranslation } from '$lib/server/recipe-names';
 import { startAuctionSchedule } from '$lib/server/auction';
 import { startBattlenetSchedule } from '$lib/server/battlenet';
+import { startFeedSchedule } from '$lib/server/feeds';
+import { startGateway } from '$lib/server/gateway';
 import { demoEnabled, demoSessionUser, initDemo } from '$lib/server/demo';
 import { hasLocalAdmin, mustChangePasswordFirst, sessionAdmin, setupCode } from '$lib/server/local-admin';
 import { refreshMembership, sitePermission } from '$lib/server/permissions';
@@ -22,6 +24,9 @@ export const init: ServerInit = () => {
 	if (!demoEnabled()) startBattlenetSchedule();
 	// Prix de l'hôtel des ventes (commandes de craft), toutes les heures.
 	if (!demoEnabled()) startAuctionSchedule();
+	// Bot als „online“ anzeigen (Gateway-Verbindung) und Newsfeeds alle 15 Minuten.
+	if (!demoEnabled()) startGateway();
+	if (!demoEnabled()) startFeedSchedule();
 	// Journal d'audit : purge des entrées de plus de 12 mois, au démarrage puis chaque jour.
 	purgeAuditLog();
 	setInterval(purgeAuditLog, 86_400_000).unref();

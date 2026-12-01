@@ -28,6 +28,15 @@
 				<span class="status off">Nicht eingerichtet</span>
 			{/if}
 		</div>
+		{#if bot.configured}
+			<p class="muted">
+				Status in Discord:
+				{#if bot.presence.state === 'online'}<strong>online</strong>
+				{:else if bot.presence.state === 'connecting'}verbindet …
+				{:else}offline{/if}
+				{#if bot.presence.error}· {bot.presence.error}{/if}
+			</p>
+		{/if}
 		<p class="muted">
 			Der Bot übernimmt die echten Rollennamen, holt angenommene Bewerber auf den Server, meldet den
 			Offizieren Bewerbungen und erkennt Raid-Helper-Termine in den Kanälen (er liest nur die ID der Nachrichten, nie ihren

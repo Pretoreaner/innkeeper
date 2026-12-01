@@ -146,6 +146,9 @@ export interface Embed {
 	url?: string;
 	color?: number;
 	fields?: { name: string; value: string; inline?: boolean }[];
+	image?: { url: string };
+	footer?: { text: string };
+	timestamp?: string;
 }
 
 /**

@@ -62,3 +62,8 @@ docker compose build && docker compose up -d
 ## Zusatz im Fork: Discord-Rollen nach Gildenrang
 
 Unter **Admin → Discord-Rollen → Gildenrang → Discord-Rolle** lässt sich jedem Rang im Spiel eine Discord-Rolle zuordnen. Nach jeder Synchronisierung mit dem Spiel (InnkeeperSync, Battle.net alle 3 Stunden, Import von Hand) passt der Bot die Rollen an: Wer im Spiel befördert oder herabgestuft wird, bekommt die passende Rolle, die anderen zugeordneten Rangrollen werden entfernt. Maßgeblich ist der Rang des Mains (sonst der höchste Rang seiner Charaktere). Alle übrigen Rollen bleiben unberührt. Voraussetzung: Bot mit „Rollen verwalten“, Bot-Rolle in Discord oberhalb der Rangrollen.
+
+## Zusatz im Fork: Bot online und Newsfeeds
+
+- **Bot online:** Ist ein Bot-Token hinterlegt, hält die Seite eine Gateway-Verbindung zu Discord. Der Bot erscheint dadurch als „online“ und zeigt die Adresse der Seite als Status. Der Verbindungsstatus steht unter Admin → Discord-Verbindung.
+- **Newsfeeds:** Unter Admin → Newsfeeds lassen sich bis zu 5 RSS- oder Atom-Feeds (z. B. `https://www.wowhead.com/news/rss/all`) einem Discord-Kanal zuordnen. Neue Artikel postet der Bot alle 15 Minuten; beim ersten Abruf wird nichts gepostet.

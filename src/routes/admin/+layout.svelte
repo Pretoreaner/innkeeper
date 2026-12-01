@@ -33,7 +33,8 @@
 				{ href: '/admin/guilde', label: 'Gilde', icon: 'palette' },
 				{ href: '/admin/recrutement', label: 'Rekrutierung', icon: 'user-plus' },
 				{ href: '/admin/charte', label: 'Gildenregeln', icon: 'scroll' },
-				{ href: '/admin/addons', label: 'Addons', icon: 'puzzle' }
+				{ href: '/admin/addons', label: 'Addons', icon: 'puzzle' },
+				{ href: '/admin/feeds', label: 'Newsfeeds', icon: 'rss' }
 			]
 		},
 		...(data.instanceAdmin || data.admin

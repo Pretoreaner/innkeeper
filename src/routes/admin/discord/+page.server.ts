@@ -3,6 +3,7 @@ import { botGuild, botInviteUrl } from '$lib/server/discord';
 import { discordFormValues, parseDiscordForm } from '$lib/server/discord-form';
 import { audit } from '$lib/server/audit';
 import { requireInstanceAdmin } from '$lib/server/guards';
+import { gatewayStatus, refreshGateway } from '$lib/server/gateway';
 import { syncRolesFromBot } from '$lib/server/permissions';
 import { getDiscord, getGuild, setDiscord } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
@@ -17,6 +18,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		bot: discord && {
 			inviteUrl: botInviteUrl(discord.clientId, discord.guildId),
 			configured: Boolean(discord.botToken),
+			// Verbindung zum Gateway: zeigt den Bot in Discord als „online“.
+			presence: gatewayStatus(),
 			// Nom du serveur si le bot y est bien, null sinon.
 			guildName: discord.botToken ? await botGuild(discord.botToken, discord.guildId).catch(() => null) : null
 		}
@@ -30,6 +33,7 @@ export const actions: Actions = {
 		const parsed = await parseDiscordForm(await request.formData(), before);
 		if (!parsed.data) return fail(400, { errors: parsed.errors, values: parsed.values });
 		setDiscord(parsed.data);
+		refreshGateway();
 		audit(locals, 'discord.update', undefined, {
 			application: before?.clientId !== parsed.data.clientId ? parsed.data.clientId : undefined,
 			serveur: before?.guildId !== parsed.data.guildId ? parsed.data.guildId : undefined,

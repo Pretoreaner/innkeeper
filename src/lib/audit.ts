@@ -47,6 +47,7 @@ export const AUDIT_ACTIONS = {
 	'addon.create': { group: 'Konfiguration', label: 'hat ein empfohlenes Addon hinzugefügt' },
 	'addon.update': { group: 'Konfiguration', label: 'hat ein empfohlenes Addon geändert' },
 	'addon.delete': { group: 'Konfiguration', label: 'hat ein empfohlenes Addon entfernt' },
+	'feeds.update': { group: 'Konfiguration', label: 'hat die Newsfeeds geändert' },
 	'discord.update': { group: 'Konfiguration', label: 'hat die Discord-Verbindung geändert' },
 	'admin.create': { group: 'Lokaler Admin', label: 'hat das lokale Admin-Konto erstellt' },
 	'admin.login': { group: 'Lokaler Admin', label: "hat sich als lokaler Admin angemeldet" },

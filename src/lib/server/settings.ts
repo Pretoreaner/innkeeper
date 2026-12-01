@@ -309,3 +309,24 @@ export function getAuthSecret(): string {
 	}
 	return secret;
 }
+
+// Newsfeeds (RSS/Atom) → Discord-Kanal, siehe feeds.ts.
+export const feedEntrySchema = z.object({
+	url: z.string().trim().max(500),
+	channelId: z.string().regex(/^\d{17,20}$/, 'Kanal wählen'),
+	label: z.string().trim().max(60).default(''),
+	enabled: z.boolean().default(true)
+});
+export type FeedEntry = z.output<typeof feedEntrySchema>;
+export const getFeeds = () => read<{ feeds: FeedEntry[] }>('feeds') ?? { feeds: [] };
+export const setFeeds = (value: { feeds: FeedEntry[] }) => write('feeds', value);
+/** Bereits gesehene Artikel je Feed-Adresse (neueste zuerst). */
+export const getFeedSeen = () => read<Record<string, string[]>>('feedSeen') ?? {};
+export const setFeedSeen = (value: Record<string, string[]>) => write('feedSeen', value);
+export interface FeedStatus {
+	at: number;
+	ok: boolean;
+	message: string;
+}
+export const getFeedStatuses = () => read<Record<string, FeedStatus>>('feedStatus') ?? {};
+export const setFeedStatus = (url: string, status: FeedStatus) => write('feedStatus', { ...getFeedStatuses(), [url]: status });
