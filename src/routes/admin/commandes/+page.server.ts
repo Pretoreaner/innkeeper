@@ -5,7 +5,8 @@ import { BattlenetError, isConfigured } from '$lib/server/battlenet';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { requireOfficer } from '$lib/server/guards';
 import { refreshGateway } from '$lib/server/gateway';
-import { craftSchema, getAuctionStatus, getCrafts, getPriceChannel, setCrafts, setPriceChannel } from '$lib/server/settings';
+import { craftSchema, getAuctionStatus, getCrafts, getGuild, getPriceChannel, setCrafts, setPriceChannel } from '$lib/server/settings';
+import { SERVER_TYPE_INFO } from '$lib/game/forever';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -41,6 +42,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 		houses,
 		housesError,
 		auctionStatus: getAuctionStatus(),
+		// Vorauswahl der Auktionshäuser nach dem Gildenprofil.
+		guildFilter: (() => {
+			const g = getGuild();
+			return { serverType: g?.serverType ?? null, serverLabel: g?.serverType ? SERVER_TYPE_INFO[g.serverType].label : null, faction: g?.faction ?? null };
+		})(),
 		priceChannel: getPriceChannel() ?? '',
 		pricedItems: pricedItems()
 	};

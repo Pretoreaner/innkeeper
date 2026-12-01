@@ -1963,7 +1963,13 @@
 			"einschalten, damit der Bot die Nachrichten lesen darf.\n\t\tDer Bot braucht im Kanal die Rechte „Nachrichten senden“ und „Links einbetten“.": "pour que le bot puisse lire les messages.\n\t\tLe bot a besoin dans le salon des droits « Envoyer des messages » et « Intégrer des liens ».",
 			"Kanal für die Preisabfrage": "Salon pour les prix",
 			"— aus —": "— désactivé —",
-			"Gespeichert.": "Enregistré."
+			"Gespeichert.": "Enregistré.",
+			"beide Fraktionen": "les deux factions",
+			"Alle Auktionshäuser anzeigen": "Afficher tous les hôtels des ventes",
+			"(gezeigt: {suitable.length} von {data.houses.length}, passend zum Gildenprofil: {filterLabel})": "(affichés : {suitable.length} sur {data.houses.length}, selon le profil de la guilde : {filterLabel})",
+			"(keines passt erkennbar zum Gildenprofil: {filterLabel})": "(aucun ne correspond clairement au profil de la guilde : {filterLabel})",
+			"Tipp: Mit Servertyp und Fraktion im": "Astuce : avec le type de serveur et la faction dans le",
+			"zeigt die Liste nur die passenden Auktionshäuser.": ", la liste n’affiche que les hôtels des ventes correspondants."
 		}
 	}
 }

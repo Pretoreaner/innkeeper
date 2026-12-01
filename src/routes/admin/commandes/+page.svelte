@@ -2,11 +2,22 @@
 	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
 	import { keepValues } from '$lib/forms';
+	import { housesForGuild } from '$lib/auction-houses';
 
 	let { data, form } = $props();
 	const when = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
+	// Vorauswahl nach dem Gildenprofil (Servertyp, Fraktion); „alle anzeigen“ hebt sie auf.
+	// Das gewählte Haus bleibt immer in der Liste.
+	let showAll = $state(false);
+	const suitable = $derived(housesForGuild(data.houses, data.guildFilter));
+	const filtered = $derived(!showAll && suitable.length > 0);
+	const shown = $derived(filtered ? data.houses.filter((h) => suitable.includes(h) || `${h.ruleset}:${h.house}` === data.auction) : data.houses);
+	const FACTION_LABELS = { alliance: 'Allianz', horde: 'Horde', both: 'beide Fraktionen' } as const;
+	const filterLabel = $derived(
+		[data.guildFilter.serverLabel, data.guildFilter.faction ? FACTION_LABELS[data.guildFilter.faction] : null].filter(Boolean).join(', ')
+	);
 	// Liste des HV groupée par type de règles (JcE, JcJ…).
-	const rulesets = $derived([...new Set(data.houses.map((h) => h.rulesetName))]);
+	const rulesets = $derived([...new Set(shown.map((h) => h.rulesetName))]);
 	const prices = $derived(form && 'prices' in form ? form.prices : null);
 </script>
 
@@ -49,12 +60,21 @@
 				<option value="">— Keines: keine Preisschätzung —</option>
 				{#each rulesets as name (name)}
 					<optgroup label={name}>
-						{#each data.houses.filter((h) => h.rulesetName === name) as h (`${h.ruleset}:${h.house}`)}
+						{#each shown.filter((h) => h.rulesetName === name) as h (`${h.ruleset}:${h.house}`)}
 							<option value="{h.ruleset}:{h.house}">{h.name} (n° {h.house})</option>
 						{/each}
 					</optgroup>
 				{/each}
 			</select>
+			{#if filterLabel}
+				<label class="check muted small">
+					<input type="checkbox" bind:checked={showAll} />
+					Alle Auktionshäuser anzeigen
+					{#if filtered}(gezeigt: {suitable.length} von {data.houses.length}, passend zum Gildenprofil: {filterLabel}){:else if suitable.length === 0}(keines passt erkennbar zum Gildenprofil: {filterLabel}){/if}
+				</label>
+			{:else}
+				<p class="hint muted">Tipp: Mit Servertyp und Fraktion im <a href="/admin/guilde">Gildenprofil</a> zeigt die Liste nur die passenden Auktionshäuser.</p>
+			{/if}
 			<p class="hint muted">
 				Forever hat mehrere Auktionshäuser pro Fraktion; wähle das der Gilde. Um es zu erkennen, vergleiche den Preis eines seltenen
 				Gegenstands im Spiel mit dem, den die Seite nach dem Speichern anzeigt. Die Preise werden stündlich neu gelesen; für jedes Material
@@ -124,5 +144,11 @@
 	}
 	.small {
 		font-size: 0.875rem;
+	}
+	.check {
+		display: flex;
+		gap: 0.4rem;
+		align-items: baseline;
+		margin-top: 0.4rem;
 	}
 </style>
