@@ -33,7 +33,7 @@ describe('moteur de synchronisation', () => {
 		await engine.tick();
 		expect(send).toHaveBeenCalledTimes(1);
 		expect(engine.state).toMatchObject({ status: 'synced', files: [FILE] });
-		expect(engine.state.events[0]).toMatchObject({ account: 'COMPTE1', message: '3 persos mis à jour (guilde)', ok: true });
+		expect(engine.state.events[0]).toMatchObject({ account: 'COMPTE1', message: '3 Charaktere aktualisiert (Gilde)', ok: true });
 		expect(synced).toHaveBeenCalledWith(ok, 'COMPTE1');
 		write();
 		advance(5000);
@@ -44,12 +44,12 @@ describe('moteur de synchronisation', () => {
 
 	it('s’arrête sur une clé refusée', async () => {
 		const send = vi.fn(async () => {
-			throw new ApiError('Clé inconnue ou révoquée.', 401);
+			throw new ApiError('Unbekannter oder widerrufener Schlüssel.', 401);
 		});
 		const { engine, write } = setup(send);
 		await engine.tick();
 		await engine.tick();
-		expect(engine.state).toMatchObject({ status: 'refused', detail: 'Clé inconnue ou révoquée.' });
+		expect(engine.state).toMatchObject({ status: 'refused', detail: 'Unbekannter oder widerrufener Schlüssel.' });
 		write();
 		await engine.tick();
 		await engine.tick();
@@ -59,7 +59,7 @@ describe('moteur de synchronisation', () => {
 	it('réessaie de plus en plus tard quand le site ne répond pas', async () => {
 		let fail = true;
 		const send = vi.fn(async () => {
-			if (fail) throw new ApiError('Site injoignable.', 0);
+			if (fail) throw new ApiError('Seite nicht erreichbar.', 0);
 			return ok;
 		});
 		const { engine, advance } = setup(send);
@@ -108,7 +108,7 @@ describe('moteur de synchronisation', () => {
 	it('nomme le compte et résume le résultat', () => {
 		expect(accountOf(FILE)).toBe('COMPTE1');
 		expect(accountOf('/jeu/WTF/Account/MOI/SavedVariables/InnkeeperSync.lua')).toBe('MOI');
-		expect(describeResult({ scope: 'own', unchanged: false, changed: 1, synced: 1 })).toBe('1 perso mis à jour (tes persos)');
-		expect(describeResult({ ...ok, unchanged: true })).toBe('déjà à jour');
+		expect(describeResult({ scope: 'own', unchanged: false, changed: 1, synced: 1 })).toBe('1 Charakter aktualisiert (deine Charaktere)');
+		expect(describeResult({ ...ok, unchanged: true })).toBe('bereits aktuell');
 	});
 });

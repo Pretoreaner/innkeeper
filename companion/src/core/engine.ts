@@ -49,9 +49,9 @@ const MAX_EVENTS = 8;
 export const accountOf = (path: string) => path.split(/[\\/]/).at(-3) ?? path;
 
 export function describeResult(r: SyncResult) {
-	if (r.unchanged) return 'déjà à jour';
-	const who = r.scope === 'guild' ? 'guilde' : 'tes persos';
-	return r.changed ? `${r.changed} perso${r.changed > 1 ? 's' : ''} mis à jour (${who})` : `rien de nouveau (${who})`;
+	if (r.unchanged) return 'bereits aktuell';
+	const who = r.scope === 'guild' ? 'Gilde' : 'deine Charaktere';
+	return r.changed ? `${r.changed} ${r.changed > 1 ? 'Charaktere' : 'Charakter'} aktualisiert (${who})` : `nichts Neues (${who})`;
 }
 
 export class SyncEngine {
@@ -114,7 +114,7 @@ export class SyncEngine {
 			file = await this.deps.read(path);
 		} catch (e) {
 			// Fichier encore tenu par le jeu, antivirus… : on le relira plus tard, sans bloquer les autres comptes.
-			return this.later(path, account, `Fichier illisible pour l’instant (${e instanceof Error ? e.message : e}).`, wait);
+			return this.later(path, account, `Datei gerade nicht lesbar (${e instanceof Error ? e.message : e}).`, wait);
 		}
 		try {
 			const result = await this.deps.send(c.siteUrl, c.token, file);
@@ -138,7 +138,7 @@ export class SyncEngine {
 	private later(path: string, account: string, message: string, wait?: { delay: number }) {
 		const delay = Math.min((wait?.delay ?? RETRY_MIN_MS / 2) * 2, RETRY_MAX_MS);
 		this.retry.set(path, { at: this.deps.now() + delay, delay });
-		this.log(account, `${message} Nouvel essai dans ${Math.round(delay / 1000)} s.`, false, { status: 'retrying', detail: message });
+		this.log(account, `${message} Neuer Versuch in ${Math.round(delay / 1000)} s.`, false, { status: 'retrying', detail: message });
 	}
 
 	private log(account: string, message: string, ok: boolean, patch: Partial<EngineState>) {

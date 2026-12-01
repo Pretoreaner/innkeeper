@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { SOURCE_URL } from '$lib/project';
+	import { APP_RELEASES_URL } from '$lib/project';
 
 	let { data, form } = $props();
 	const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-	const DOWNLOAD = `${SOURCE_URL}/releases/latest/download/InnkeeperSync-Setup.exe`;
+	const DOWNLOAD = `${APP_RELEASES_URL}/latest/download/InnkeeperSync-Setup.exe`;
 	let copied = $state(false);
 
 	// Clé créée par « Connecter InnkeeperSync » : on l'envoie à l'application par son lien.
@@ -48,7 +48,7 @@
 		<li>
 			<a href={DOWNLOAD}>Lade InnkeeperSync für Windows herunter</a> und starte die Installation. Falls Windows eine
 			Warnung anzeigt: „Weitere Informationen“, dann „Trotzdem ausführen“.
-			<span class="muted small">(Linux: <a href="{SOURCE_URL}/releases/latest" rel="noopener">AppImage-Version</a>.)</span>
+			<span class="muted small">(Linux: <a href="{APP_RELEASES_URL}/latest" rel="noopener">AppImage-Version</a>.)</span>
 		</li>
 		<li>
 			Klicke auf den Button unten: Die App öffnet sich und bittet dich um Bestätigung.
@@ -64,7 +64,7 @@
 	<section class="card new-token">
 		{#if form.link}
 			<h2>InnkeeperSync sollte sich öffnen</h2>
-			<p class="muted">Es öffnet sich nichts? Installiere zuerst die App, oder füge diesen Schlüssel bei „J'ai une clé à coller“ ein:</p>
+			<p class="muted">Es öffnet sich nichts? Installiere zuerst die App, oder füge diesen Schlüssel bei „Ich habe einen Schlüssel zum Einfügen“ ein:</p>
 		{:else}
 			<h2>Dein neuer Schlüssel</h2>
 			<p class="muted">Kopiere ihn jetzt in die App: Er wird nie wieder angezeigt.</p>

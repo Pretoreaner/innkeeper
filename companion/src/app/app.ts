@@ -59,7 +59,7 @@ interface Pending extends Whoami {
 function showFatal(e: unknown) {
 	const p = document.createElement('p');
 	p.className = 'error';
-	p.textContent = `InnkeeperSync n'a pas pu démarrer : ${e instanceof Error ? e.message : String(e)}`;
+	p.textContent = `InnkeeperSync konnte nicht starten: ${e instanceof Error ? e.message : String(e)}`;
 	document.getElementById('view')?.replaceChildren(p);
 }
 window.addEventListener('error', (e) => showFatal(e.error ?? e.message));
@@ -80,14 +80,14 @@ const version = await getVersion().catch(() => '');
 function refresh() {
 	const state: View = { connected: config, pending, error, engine: engine.state, autostart, canAutostart: os !== 'linux', version, updates };
 	render(state, actions);
-	const label = !config ? 'à connecter' : engine.state.status === 'refused' ? 'clé refusée' : engine.state.status === 'synced' ? 'synchronisé' : 'en attente du jeu';
-	void tray?.setTooltip(`InnkeeperSync : ${label}`);
+	const label = !config ? 'nicht verbunden' : engine.state.status === 'refused' ? 'Schlüssel abgelehnt' : engine.state.status === 'synced' ? 'synchronisiert' : 'wartet auf das Spiel';
+	void tray?.setTooltip(`InnkeeperSync: ${label}`);
 }
 engine.onState(refresh);
 engine.onSynced(async (result, account) => {
 	if (!config?.notify || !result.changed) return;
 	if (!(await isPermissionGranted()) && (await requestPermission()) !== 'granted') return;
-	sendNotification({ title: 'InnkeeperSync', body: `Compte ${account} : ${describeResult(result)}.` });
+	sendNotification({ title: 'InnkeeperSync', body: `Konto ${account}: ${describeResult(result)}.` });
 });
 
 async function save(next: Config | null) {
@@ -112,7 +112,7 @@ async function handleLink(link: string | undefined) {
 	await show();
 	const parsed = parseConnectLink(link);
 	if (!parsed) {
-		error = 'Lien de connexion invalide : recommence depuis le site de ta guilde.';
+		error = 'Ungültiger Verbindungslink: Starte noch einmal von der Seite deiner Gilde aus.';
 		return refresh();
 	}
 	try {
@@ -145,16 +145,16 @@ const actions = {
 			const siteUrl = normalizeSiteUrl(site);
 			await connect({ siteUrl, token: token.trim(), ...(await whoami(platform, siteUrl, token.trim())) });
 		} catch (e) {
-			error = e instanceof TypeError ? 'Adresse du site invalide, par exemple : https://ma-guilde.fr' : e instanceof Error ? e.message : String(e);
+			error = e instanceof TypeError ? 'Ungültige Adresse der Seite, zum Beispiel: https://meine-gilde.de' : e instanceof Error ? e.message : String(e);
 			refresh();
 		}
 	},
 	chooseFolder: async () => {
 		if (!config) return;
-		const dir = await openDialog({ directory: true, title: 'Dossier de World of Warcraft', defaultPath: config.gameDir || undefined });
+		const dir = await openDialog({ directory: true, title: 'Ordner von World of Warcraft', defaultPath: config.gameDir || undefined });
 		if (typeof dir !== 'string') return;
 		if (!(await looksLikeGameDir(platform, dir))) {
-			error = 'Ce dossier ne contient pas WoW (aucun dossier WTF). Choisis le dossier « World of Warcraft ».';
+			error = 'Dieser Ordner enthält kein WoW (kein Ordner WTF). Wähle den Ordner „World of Warcraft“.';
 			return refresh();
 		}
 		error = null;
@@ -188,10 +188,10 @@ try {
 		showMenuOnLeftClick: false,
 		menu: await Menu.new({
 			items: [
-				{ id: 'open', text: 'Ouvrir InnkeeperSync', action: () => void show() },
-				{ id: 'site', text: 'Ouvrir le site de la guilde', action: () => void actions.openSite() },
+				{ id: 'open', text: 'InnkeeperSync öffnen', action: () => void show() },
+				{ id: 'site', text: 'Seite der Gilde öffnen', action: () => void actions.openSite() },
 				{ item: 'Separator' },
-				{ id: 'quit', text: 'Quitter InnkeeperSync', action: () => void exit(0) }
+				{ id: 'quit', text: 'InnkeeperSync beenden', action: () => void exit(0) }
 			]
 		}),
 		action: (e) => {
@@ -199,7 +199,7 @@ try {
 		}
 	});
 } catch (e) {
-	console.error('Icône près de l’horloge indisponible', e);
+	console.error('Symbol neben der Uhr nicht verfügbar', e);
 }
 
 // Dossier du jeu pas encore connu (première installation, jeu déplacé) : on le cherche.
@@ -226,8 +226,8 @@ async function checkForUpdate(manual = false) {
 		available = await checkUpdate();
 		updates = { ...updates, checking: false, version: available?.version ?? null, upToDate: manual && !available, error: null };
 	} catch (e) {
-		console.error('Vérification des mises à jour impossible', e);
-		updates = { ...updates, checking: false, error: manual ? 'Impossible de vérifier les mises à jour pour l’instant.' : null };
+		console.error('Suche nach Updates nicht möglich', e);
+		updates = { ...updates, checking: false, error: manual ? 'Updates können gerade nicht gesucht werden.' : null };
 	}
 	refresh();
 }
@@ -240,12 +240,12 @@ async function installUpdate() {
 		await available.downloadAndInstall((ev) => {
 			if (ev.event === 'Started') total = ev.data.contentLength ?? 0;
 			else if (ev.event === 'Progress') received += ev.data.chunkLength;
-			updates = { ...updates, progress: ev.event === 'Finished' ? 'Installation…' : total ? `Téléchargement… ${Math.round((received / total) * 100)} %` : 'Téléchargement…' };
+			updates = { ...updates, progress: ev.event === 'Finished' ? 'Installation…' : total ? `Download… ${Math.round((received / total) * 100)} %` : 'Download…' };
 			refresh();
 		});
 		await relaunch();
 	} catch (e) {
-		updates = { ...updates, progress: null, error: `La mise à jour a échoué : ${e instanceof Error ? e.message : e}` };
+		updates = { ...updates, progress: null, error: `Das Update ist fehlgeschlagen: ${e instanceof Error ? e.message : e}` };
 		refresh();
 	}
 }

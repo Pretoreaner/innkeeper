@@ -46,10 +46,10 @@ async function request<T>(p: Platform, siteUrl: string, token: string, init: Req
 			signal: AbortSignal.timeout(TIMEOUT_MS)
 		});
 	} catch (e) {
-		throw new ApiError(`Site injoignable (${e instanceof Error ? e.message : e}).`, 0);
+		throw new ApiError(`Seite nicht erreichbar (${e instanceof Error ? e.message : e}).`, 0);
 	}
 	const body = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
-	if (!res.ok || !body) throw new ApiError(body?.error ?? `Le site a répondu ${res.status}.`, res.status);
+	if (!res.ok || !body) throw new ApiError(body?.error ?? `Die Seite antwortete ${res.status}.`, res.status);
 	return body;
 }
 

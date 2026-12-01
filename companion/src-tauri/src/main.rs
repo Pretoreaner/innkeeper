@@ -40,5 +40,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("InnkeeperSync n'a pas pu démarrer");
+        .expect("InnkeeperSync konnte nicht starten");
 }

@@ -14,8 +14,11 @@ Spieldaten (Klassen, Völker, Berufe, Instanzen) sind auf Deutsch.
 - Footer-Link „Betrieben mit Innkeeper“ zeigt auf `PUBLIC_SOURCE_URL` (AGPL, siehe unten).
 - `docker-compose.yml` baut das Image aus diesem Quellcode statt das Original-Image zu laden.
 
-Nicht übersetzt: Code-Kommentare, die URL-Pfade (`/sorties`, `/persos` …), die Begleit-App
-InnkeeperSync für Windows und das Ingame-Addon (beide kommen weiter vom Original-Projekt).
+Auch die Begleit-App InnkeeperSync ist übersetzt. Sie wird über GitHub Actions in diesem Fork gebaut
+(eigener Signaturschlüssel, Updates aus den Releases dieses Forks); die Seite verlinkt sie dort.
+
+Nicht übersetzt: Code-Kommentare, die URL-Pfade (`/sorties`, `/persos` …) und das Ingame-Addon
+(kommt weiter vom Original-Projekt).
 
 ## Installation
 
