@@ -8,9 +8,9 @@ const formData = (values: Record<string, string>) => {
 };
 
 describe('pièces du jeu', () => {
-	it('affiche po, pa, pc', () => {
-		expect(formatMoney(15_035)).toBe('1 po 50 pa 35 pc');
-		expect(formatMoney(1000)).toBe('10 pa');
+	it('zeigt Gold, Silber, Kupfer', () => {
+		expect(formatMoney(15_035)).toBe('1 Gold 50 Silber 35 Kupfer');
+		expect(formatMoney(1000)).toBe('10 Silber');
 		expect(formatMoney(null)).toBe('');
 	});
 

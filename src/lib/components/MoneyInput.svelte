@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Trois petites cases po / pa / pc, lues côté serveur par readMoney(form, name).
+	// Drei kleine Felder G / S / K, lues côté serveur par readMoney(form, name).
 	let { name, label, hint = '' }: { name: string; label: string; hint?: string } = $props();
 </script>
 
