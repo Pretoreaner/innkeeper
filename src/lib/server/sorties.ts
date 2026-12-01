@@ -102,7 +102,7 @@ export function buildComposition(event: RaidHelperEvent) {
 
 	// Banc : inscrits disponibles si besoin (groupe complet ou choix du joueur), rangés par
 	// le rôle de leur spé ; ceux sans spé restent dans les statuts.
-	const benched = views.filter((v) => v.category === 'Ersatzbank');
+	const benched = views.filter((v) => v.category === 'Bench');
 	const bench = Object.fromEntries(ROLES.map((r) => [r, benched.filter((v) => roleOfRaidHelperSpec(v.rhSpec) === r)])) as Record<Role, SignupView[]>;
 	const benchedWithRole = new Set(ROLES.flatMap((r) => bench[r]));
 
@@ -111,7 +111,7 @@ export function buildComposition(event: RaidHelperEvent) {
 		.filter((g) => g.signups.length);
 	const unknown = views.filter((v) => !v.role && !(v.category in rh.statuses));
 	// Peut-être et en retard : qui pourrait encore venir, et pour quel rôle.
-	const pending = views.filter((v) => (v.category === 'Versuch' || v.category === 'Late') && v.likelyRole);
+	const pending = views.filter((v) => (v.category === 'Tentative' || v.category === 'Late') && v.likelyRole);
 
 	return {
 		byRole,

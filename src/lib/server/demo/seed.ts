@@ -331,7 +331,7 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 				userId: c.userId,
 				name: c.name,
 				className: status ?? RH_ROLE[c.role],
-				specName: status && status !== 'Ersatzbank' ? undefined : SPECS[`${c.class}:${c.spec}`],
+				specName: status && status !== 'Bench' ? undefined : SPECS[`${c.class}:${c.spec}`],
 				status: 'primary',
 				position: k + 1,
 				entryTime: Math.floor(now / 1000) - (20 - k) * 3600
@@ -363,8 +363,8 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 			['Thorgrim'],
 			['Lysandre'],
 			['Eodric'],
-			['Dorna', 'Ersatzbank'],
-			['Pipwick', 'Versuch']
+			['Dorna', 'Bench'],
+			['Pipwick', 'Tentative']
 		]),
 		event('910000000000000002', 'Raid: Tiefengrabhügel (Eröffnung)', true, 'Ysolde', at(41, 21), 'Erster Abend im neuen Raid. Aufstellung vorläufig, wir passen sie an die Anwesenden an.', 'raid', 'barrow-deeps', 10, [
 			['Aldren'],
@@ -377,7 +377,7 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 			['Lysandre'],
 			['Pipwick'],
 			['Dorna'],
-			['Fennick', 'Ersatzbank'],
+			['Fennick', 'Bench'],
 			['Kerrin', 'Late'],
 			['Tamsin', 'Absence']
 		]),

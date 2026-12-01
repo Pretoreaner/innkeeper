@@ -103,9 +103,9 @@ describe('banc', () => {
 			startTime: 0,
 			signUps: [
 				{ id: 1, userId: 'a', name: 'Tanky', className: 'Tank', specName: 'Schutz', status: 'primary', position: 1, entryTime: 0 },
-				{ id: 2, userId: 'b', name: 'Soins', className: 'Ersatzbank', specName: 'Restoration1', status: 'primary', position: 2, entryTime: 0 },
-				{ id: 3, userId: 'c', name: 'Ours', className: 'Ersatzbank', specName: 'Guardian', status: 'primary', position: 3, entryTime: 0 },
-				{ id: 4, userId: 'd', name: 'SansSpe', className: 'Ersatzbank', status: 'primary', position: 4, entryTime: 0 }
+				{ id: 2, userId: 'b', name: 'Soins', className: 'Bench', specName: 'Restoration1', status: 'primary', position: 2, entryTime: 0 },
+				{ id: 3, userId: 'c', name: 'Ours', className: 'Bench', specName: 'Guardian', status: 'primary', position: 3, entryTime: 0 },
+				{ id: 4, userId: 'd', name: 'SansSpe', className: 'Bench', status: 'primary', position: 4, entryTime: 0 }
 			]
 		};
 		const comp = buildComposition(event);
@@ -114,7 +114,7 @@ describe('banc', () => {
 		expect(comp.bench.tank.map((s) => s.name)).toEqual(['Ours']);
 		expect(comp.benchCount).toBe(3);
 		// Sans spé, le remplaçant reste visible dans les statuts.
-		expect(comp.statuses.find((g) => g.key === 'Ersatzbank')?.signups.map((s) => s.name)).toEqual(['SansSpe']);
+		expect(comp.statuses.find((g) => g.key === 'Bench')?.signups.map((s) => s.name)).toEqual(['SansSpe']);
 	});
 });
 
@@ -127,9 +127,9 @@ describe('peut-être, en retard, absents', () => {
 			startTime: 0,
 			signUps: [
 				signup('u-retard', 'Vol', 'Late'),
-				signup('u-shaman', 'Thrall', 'Versuch', 'Restoration1'),
+				signup('u-shaman', 'Thrall', 'Tentative', 'Restoration1'),
 				signup('u-absent', 'Saurfang', 'Absence'),
-				signup('u-sans-compte', 'Savi', 'Versuch')
+				signup('u-sans-compte', 'Savi', 'Tentative')
 			]
 		});
 		const all = comp.statuses.flatMap((g) => g.signups);

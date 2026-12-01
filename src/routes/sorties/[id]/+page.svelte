@@ -335,7 +335,7 @@
 									{#each Object.entries(su.statuses) as [key, label] (key)}<option value={key}>{label}</option>{/each}
 								</select>
 							</div>
-							{#if chosen && chosen.role2 && (status === 'present' || status === 'Ersatzbank')}
+							{#if chosen && chosen.role2 && (status === 'present' || status === 'Bench')}
 								<div>
 									<label for="slot">Spez.</label>
 									<select id="slot" name="slot">

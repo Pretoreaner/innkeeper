@@ -22,10 +22,10 @@ export const signupSchema = z.object({
 
 /** Ce qu'on envoie à Raid-Helper pour un perso, une spé (principale ou secondaire) et un statut. */
 export function signupPayload(c: Pick<Character, 'name' | 'class' | 'spec' | 'role' | 'spec2' | 'role2'>, slot: 'main' | 'second', status: SignupStatus): SignUpInput {
-	if (status !== 'present' && status !== 'Ersatzbank') return { className: status, name: c.name };
+	if (status !== 'present' && status !== 'Bench') return { className: status, name: c.name };
 	const second = slot === 'second' && c.role2;
 	const rh = second ? toRaidHelper(c.class, c.spec2, c.role2!) : toRaidHelper(c.class, c.spec, c.role);
-	return { className: status === 'Ersatzbank' ? 'Ersatzbank' : rh.className, ...(rh.specName ? { specName: rh.specName } : {}), name: c.name };
+	return { className: status === 'Bench' ? 'Bench' : rh.className, ...(rh.specName ? { specName: rh.specName } : {}), name: c.name };
 }
 
 /** Inscription actuelle du membre (une seule par événement), ou null. */
@@ -56,7 +56,7 @@ export async function saveSignup(event: RaidHelperEvent, apiKey: string, userId:
 		// Hors « présent », Raid-Helper garde l'ancienne spé : on ne la compare pas.
 		const specOk = !payload.specName || saved?.specName === payload.specName;
 		// Groupe complet : Raid-Helper place lui-même l'inscrit sur le banc (bench_overflow).
-		const overflow = saved?.className === 'Ersatzbank' && RAID_HELPER.roles[payload.className];
+		const overflow = saved?.className === 'Bench' && RAID_HELPER.roles[payload.className];
 		if (saved && (saved.className === payload.className || overflow) && saved.name === payload.name && specOk) return null;
 		return `Raid-Helper hat die Anmeldung nicht gespeichert${answer ? `: ${answer}` : ''}.`;
 	} catch (e) {

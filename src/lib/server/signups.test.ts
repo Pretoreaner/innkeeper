@@ -35,7 +35,7 @@ describe('inscription depuis le site', () => {
 	});
 
 	it('remplaçant : catégorie Bench, avec la spé choisie', () => {
-		expect(signupPayload(shaman, 'second', 'Ersatzbank')).toEqual({ className: 'Ersatzbank', specName: 'Enhancement', name: 'Drektar' });
+		expect(signupPayload(shaman, 'second', 'Bench')).toEqual({ className: 'Bench', specName: 'Enhancement', name: 'Drektar' });
 	});
 
 	it('groupe complet : Raid-Helper met l’inscrit sur le banc, ce n’est pas une erreur', async () => {
@@ -45,14 +45,14 @@ describe('inscription depuis le site', () => {
 		vi.stubGlobal('fetch', async (_url: string, init: RequestInit = {}) => {
 			if ((init.method ?? 'GET') === 'GET') return Response.json({ id: '900', serverId: '1', title: 'MC', startTime: 0, signUps });
 			const body = JSON.parse(init.body as string);
-			signUps.push({ id: 7, ...body, className: 'Ersatzbank' });
+			signUps.push({ id: 7, ...body, className: 'Bench' });
 			return Response.json({ status: 'Event was edited', event: {} });
 		});
 		expect(await saveSignup(event(), 'cle', 's9', { characterId: c.id, slot: 'main', status: 'present' })).toBeNull();
 	});
 
 	it('autres statuts : catégorie Raid-Helper, sans spé', () => {
-		expect(signupPayload(shaman, 'main', 'Versuch')).toEqual({ className: 'Versuch', name: 'Drektar' });
+		expect(signupPayload(shaman, 'main', 'Tentative')).toEqual({ className: 'Tentative', name: 'Drektar' });
 	});
 
 	afterEach(() => vi.unstubAllGlobals());
