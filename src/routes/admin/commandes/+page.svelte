@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { LOCALE } from '$lib/lang';
+	import { formatMoney } from '$lib/money';
 	import { enhance } from '$app/forms';
 	import { keepValues } from '$lib/forms';
 	import { housesForGuild } from '$lib/auction-houses';
@@ -19,6 +20,7 @@
 	// Liste des HV groupée par type de règles (JcE, JcJ…).
 	const rulesets = $derived([...new Set(shown.map((h) => h.rulesetName))]);
 	const prices = $derived(form && 'prices' in form ? form.prices : null);
+	const comparison = $derived(form && 'comparison' in form ? form.comparison : null);
 </script>
 
 <h1>Handwerksaufträge</h1>
@@ -82,8 +84,52 @@
 			</p>
 		{/if}
 	</div>
-	<div class="row"><button>Speichern</button></div>
+	<div class="row">
+		<button>Speichern</button>
+		{#if data.battlenet && !data.housesError}
+			<button class="secondary" formaction="?/compare" formnovalidate>Vergleichsgegenstände vorschlagen</button>
+		{/if}
+	</div>
 </form>
+
+{#if comparison}
+	<section class="card status">
+		<h2>Welches Auktionshaus ist eures?</h2>
+		<p class="muted">
+			Such im Spiel im Auktionshaus nach einem dieser Gegenstände und vergleiche den günstigsten Preis: Das Haus mit demselben Preis
+			ist eures. Die Preise sind von gerade eben; ein neues Angebot kann sie ändern.
+		</p>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Auktionshaus</th>
+						{#each comparison.items as item (item.id)}<th>{item.name}</th>{/each}
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each comparison.houses as h (h.key)}
+						<tr>
+							<td>{h.name} <span class="muted small">({h.rulesetName})</span></td>
+							{#each comparison.items as item (item.id)}
+								{@const p = item.prices[h.key]}
+								<td>{#if p}{formatMoney(p.min)} <span class="muted small">({p.quantity}×)</span>{:else}<span class="muted">nicht im Angebot</span>{/if}</td>
+							{/each}
+							<td>
+								<form method="POST" action="?/save" use:enhance>
+									<input type="hidden" name="channelId" value={data.channelId ?? ''} />
+									<input type="hidden" name="auction" value={h.key} />
+									<button class="secondary small">{h.key === data.auction ? 'Gewählt' : 'Übernehmen'}</button>
+								</form>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</section>
+{/if}
 
 <section class="card status">
 	<h2>Preisabfrage im Discord</h2>

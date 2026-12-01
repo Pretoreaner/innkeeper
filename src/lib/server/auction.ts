@@ -200,3 +200,70 @@ export function priceTable(itemIds: number[], now = Date.now()): { prices: Recor
 
 /** Pour les tests et Admin : nombre d'objets dont le prix est connu. */
 export const pricedItems = () => db().select({ n: sql<number>`count(*)` }).from(schema.auctionPrices).get()?.n ?? 0;
+
+// ── Vergleich der Auktionshäuser ──────────────────────────────────────────────
+
+export interface ComparisonItem {
+	id: number;
+	name: string;
+	/** Je Haus (Schlüssel „Regeltyp:Haus“): günstigster Preis und Menge, null wenn nicht im Angebot. */
+	prices: Record<string, { min: number; quantity: number } | null>;
+}
+
+/**
+ * Hilft, das Auktionshaus der Gilde zu erkennen: liest die Angebote der Kandidaten und schlägt
+ * seltene Gegenstände vor, deren günstigster Preis in jedem Haus ein anderer ist. Im Spiel nach
+ * einem davon suchen: Das Haus mit demselben Preis ist das der Gilde.
+ */
+export async function compareHouses(houses: { ruleset: number; house: number }[], fetchFn: Fetch = fetch, count = 3) {
+	const keyOf = (h: { ruleset: number; house: number }) => `${h.ruleset}:${h.house}`;
+	const offers = new Map<string, Map<number, { min: number; quantity: number }>>();
+	for (let i = 0; i < houses.length; i += 3) {
+		await Promise.all(
+			houses.slice(i, i + 3).map(async (h) => {
+				const data = commoditiesSchema.parse((await getDynamic(`/data/wow/ruleset/${h.ruleset}/auctions/${h.house}/commodities`, fetchFn)) ?? {});
+				const byItem = new Map<number, { min: number; quantity: number }>();
+				for (const lot of data.auctions) {
+					const o = byItem.get(lot.item.id);
+					byItem.set(lot.item.id, o ? { min: Math.min(o.min, lot.unit_price), quantity: o.quantity + lot.quantity } : { min: lot.unit_price, quantity: lot.quantity });
+				}
+				offers.set(keyOf(h), byItem);
+			})
+		);
+	}
+	const keys = houses.map(keyOf);
+	const read = keys.filter((k) => offers.get(k)!.size > 0);
+	if (read.length < 2) return { items: [] as ComparisonItem[], read: read.length };
+
+	// Kandidaten: in (fast) allen Häusern im Angebot, selten, mit lauter verschiedenen Tiefstpreisen.
+	const all = new Set(read.flatMap((k) => [...offers.get(k)!.keys()]));
+	const scored: { id: number; score: number }[] = [];
+	for (const id of all) {
+		const present = read.map((k) => offers.get(k)!.get(id)).filter((o) => o !== undefined);
+		if (present.length < Math.max(2, read.length - 1)) continue;
+		if (present.some((o) => o.quantity > 50)) continue;
+		if (new Set(present.map((o) => o.min)).size !== present.length) continue;
+		const total = present.reduce((n, o) => n + o.quantity, 0);
+		scored.push({ id, score: present.length * 10 - Math.log(total + 1) });
+	}
+	scored.sort((a, b) => b.score - a.score);
+	const chosen = scored.slice(0, count).map((s) => s.id);
+
+	// Namen: bekannte, sonst einmal bei Battle.net nachfragen.
+	const names = { ...getItemNames() };
+	const unnamed = chosen.filter((id) => !names[id]);
+	for (const id of unnamed) {
+		try {
+			names[id] = itemSchema.parse((await getDynamic(`/data/wow/item/${id}`, fetchFn, 'static')) ?? {}).name ?? '';
+		} catch {
+			// Ohne Namen: die Nummer wird gezeigt.
+		}
+	}
+	if (unnamed.length) setItemNames(names);
+	const items: ComparisonItem[] = chosen.map((id) => ({
+		id,
+		name: names[id] || `Gegenstand ${id}`,
+		prices: Object.fromEntries(keys.map((k) => [k, offers.get(k)?.get(id) ?? null]))
+	}));
+	return { items, read: read.length };
+}

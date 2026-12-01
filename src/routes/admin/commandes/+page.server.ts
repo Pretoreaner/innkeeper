@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
-import { listAuctionHouses, pricedItems, refreshPrices, type AuctionHouseChoice } from '$lib/server/auction';
+import { compareHouses, listAuctionHouses, pricedItems, refreshPrices, type AuctionHouseChoice } from '$lib/server/auction';
+import { housesForGuild } from '$lib/auction-houses';
 import { audit, diff } from '$lib/server/audit';
 import { BattlenetError, isConfigured } from '$lib/server/battlenet';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
@@ -77,6 +78,21 @@ export const actions: Actions = {
 		// Nachrichten empfangen (oder nicht mehr): Gateway mit passenden Intents neu verbinden.
 		refreshGateway();
 		return { priceChannelSaved: true };
+	},
+	compare: async ({ locals }) => {
+		requireOfficer(locals);
+		try {
+			const all = await listAuctionHouses();
+			const suitable = housesForGuild(all, getGuild());
+			// Höchstens 8 Häuser: jede Abfrage liest das ganze Angebot eines Hauses.
+			const candidates = (suitable.length ? suitable : all).slice(0, 8);
+			if (candidates.length < 2) return fail(400, { error: 'Es gibt nur ein passendes Auktionshaus: Ein Vergleich ist nicht nötig.' });
+			const { items, read } = await compareHouses(candidates);
+			if (!items.length) return fail(400, { error: `Kein geeigneter Gegenstand gefunden (${read} Häuser gelesen). Später noch einmal versuchen.` });
+			return { comparison: { houses: candidates.map((h) => ({ key: `${h.ruleset}:${h.house}`, name: h.name, rulesetName: h.rulesetName })), items } };
+		} catch (e) {
+			return fail(400, { error: e instanceof BattlenetError ? e.message : 'Battle.net antwortet nicht.' });
+		}
 	},
 	prices: async ({ locals }) => {
 		requireOfficer(locals);

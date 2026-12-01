@@ -1952,7 +1952,10 @@
 			"Kein Angebot für „${shown}“ im Auktionshaus gefunden (nur stapelbare Waren wie Materialien, Tränke oder Essen).": "Aucune offre pour « ${shown} » à l’hôtel des ventes (seulement les objets empilables : composants, potions, nourriture)."
 		},
 		"src/routes/admin/commandes/+page.server.ts": {
-			"Preisabfrage": "Prix"
+			"Preisabfrage": "Prix",
+			"Es gibt nur ein passendes Auktionshaus: Ein Vergleich ist nicht nötig.": "Un seul hôtel des ventes correspond : pas besoin de comparer.",
+			"Kein geeigneter Gegenstand gefunden (${read} Häuser gelesen). Später noch einmal versuchen.": "Aucun objet adapté trouvé (${read} hôtels lus). Réessaie plus tard.",
+			"Battle.net antwortet nicht.": "Battle.net ne répond pas."
 		},
 		"src/routes/admin/commandes/+page.svelte": {
 			"Preisabfrage im Discord": "Prix sur Discord",
@@ -1969,7 +1972,17 @@
 			"(gezeigt: {suitable.length} von {data.houses.length}, passend zum Gildenprofil: {filterLabel})": "(affichés : {suitable.length} sur {data.houses.length}, selon le profil de la guilde : {filterLabel})",
 			"(keines passt erkennbar zum Gildenprofil: {filterLabel})": "(aucun ne correspond clairement au profil de la guilde : {filterLabel})",
 			"Tipp: Mit Servertyp und Fraktion im": "Astuce : avec le type de serveur et la faction dans le",
-			"zeigt die Liste nur die passenden Auktionshäuser.": ", la liste n’affiche que les hôtels des ventes correspondants."
+			"zeigt die Liste nur die passenden Auktionshäuser.": ", la liste n’affiche que les hôtels des ventes correspondants.",
+			"Vergleichsgegenstände vorschlagen": "Proposer des objets de comparaison",
+			"Welches Auktionshaus ist eures?": "Quel hôtel des ventes est le vôtre ?",
+			"Such im Spiel im Auktionshaus nach einem dieser Gegenstände und vergleiche den günstigsten Preis: Das Haus mit demselben Preis\n\t\t\tist eures. Die Preise sind von gerade eben; ein neues Angebot kann sie ändern.": "Cherche en jeu l’un de ces objets à l’hôtel des ventes et compare le prix le plus bas : l’hôtel avec le même prix\n\t\t\test le vôtre. Les prix viennent d’être lus ; une nouvelle offre peut les changer.",
+			"Auktionshaus": "Hôtel des ventes",
+			"nicht im Angebot": "pas en vente",
+			"Gewählt": "Choisi",
+			"Übernehmen": "Choisir"
+		},
+		"src/lib/server/auction.ts": {
+			"Gegenstand ${id}": "Objet ${id}"
 		}
 	}
 }
