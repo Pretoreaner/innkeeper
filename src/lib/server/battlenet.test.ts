@@ -166,8 +166,8 @@ describe('synchronisation Battle.net', () => {
 			achievements: null,
 			lastLogin: NOW - 5 * 3_600_000,
 			professions: [
-				{ name: 'Kräuterkunde', skill: 31, secondary: false },
-				{ name: 'Erste Hilfe', skill: 47, secondary: true }
+				{ name: 'Kräuterkunde', skillLine: 182, skill: 31, secondary: false },
+				{ name: 'Erste Hilfe', skillLine: 129, skill: 47, secondary: true }
 			]
 		});
 	});

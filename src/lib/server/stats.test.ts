@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createUser, horde } from '../../test/helpers';
 import { db, schema } from './db';
 import { updateRole, recordSeenRoles } from './permissions';
-import { getGuild, setAccess, setGuild } from './settings';
+import { getGuild, setAccess, setArmoryInfo, setGameRoster, setGuild } from './settings';
 import { officerStats } from './stats';
 
 const MEMBRE = '900000000000000004';
@@ -33,7 +33,7 @@ describe('statistiques des officiers', () => {
 	const s = officerStats();
 
 	it('ne compte que les membres qui ont encore accès', () => {
-		expect(s.totals).toEqual({ members: 3, withCharacters: 3, characters: 4, mains: 3, maxLevel: 1 });
+		expect(s.totals).toEqual({ members: 3, withCharacters: 3, characters: 4, mains: 3, maxLevel: 1, arsenal: 0, arsenalMaxLevel: 0 });
 		expect(s.classes.find((c) => c.id === 'mage')?.mains).toBe(0);
 		expect(s.professions.find((p) => p.id === 'tailoring')?.count).toBe(0);
 	});
@@ -72,5 +72,42 @@ describe('statistiques des officiers', () => {
 		expect(s.incomplete).toEqual([
 			{ id: 'absent', displayName: 'Joueur absent', missing: ['Nachname', 'Spezialisierung des Mains', 'Berufe des Mains', 'Interessen des Mains'] }
 		]);
+	});
+
+	it('zählt Gildenmitglieder ohne Eintrag mit den Angaben aus dem Arsenal', () => {
+		const now = Math.floor(Date.now() / 1000);
+		setGameRoster({
+			appliedAt: now,
+			exportedAt: now,
+			by: null,
+			via: 'battlenet',
+			roster: [
+				{ name: 'Thrall Name', level: 60, class: 'SHAMAN', rank: 'Offizier', rankIndex: 1 },
+				{ name: 'Voljin Arsenal', level: 60, class: 'PRIEST', rank: 'Mitglied', rankIndex: 3 }
+			]
+		});
+		setArmoryInfo({
+			at: Date.now(),
+			members: {
+				'thrall name': { race: 'Orc', spec: 'Wiederherstellung', itemLevel: 60, achievements: 0, lastLogin: Date.now() - 86_400_000 },
+				'voljin arsenal': {
+					race: 'Troll',
+					spec: 'Heilig',
+					itemLevel: 55,
+					achievements: 0,
+					lastLogin: Date.now() - 20 * 86_400_000,
+					professions: [{ name: 'Alchimie', skillLine: 171, skill: 300, secondary: false }]
+				}
+			}
+		});
+		const s = officerStats();
+		expect(s.totals).toMatchObject({ arsenal: 1, arsenalMaxLevel: 1 });
+		expect(s.classes.find((c) => c.id === 'priest')).toMatchObject({ arsenal: 1, arsenalByRole: { healer: 1 } });
+		expect(s.roles.find((r) => r.role === 'healer')).toMatchObject({ arsenal: 1 });
+		expect(s.levels.map((l) => l.arsenal)).toEqual([0, 0, 0, 1]);
+		const alchemy = s.professions.find((p) => p.id === 'alchemy')!;
+		expect(alchemy).toMatchObject({ count: 3, arsenal: 1, best: 300 });
+		expect(alchemy.top[0]).toMatchObject({ name: 'Voljin Arsenal', userId: null });
+		expect(s.activity.game).toEqual({ week: 1, month: 1, older: 0 });
 	});
 });

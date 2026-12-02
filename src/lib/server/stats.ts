@@ -5,6 +5,7 @@ import { ROLES, type Role } from '$lib/roles';
 import { db, schema } from './db';
 import { permissionFor } from './permissions';
 import { getGameImport, getGuild } from './settings';
+import { arsenalOnlyMembers, lastLoginsInGame } from './arsenal';
 
 /** Chiffres anonymes de la guilde pour l'accueil public : aucun nom, seulement des comptes. */
 export function publicStats() {
@@ -65,6 +66,9 @@ export function officerStats(now = new Date()) {
 	const mains = chars.filter((c) => c.isMain);
 	const faction = getGuild()?.faction ?? 'both';
 	const recruitment: { open: boolean; classes: string[]; roles: Role[] } = getGuild()?.recruitment ?? { open: false, classes: [], roles: [] };
+	// Gildenmitglieder im Spiel ohne Eintrag auf der Seite: Angaben aus dem Arsenal, getrennt gezählt
+	// (ob Main oder Twink, ist unbekannt).
+	const arsenal = arsenalOnlyMembers();
 
 	// Composition : classes jouables dans la faction, mains par rôle, rerolls et spés secondaires à part.
 	const playable = new Set(racesFor(faction).flatMap((r) => r.classes));
@@ -72,11 +76,16 @@ export function officerStats(now = new Date()) {
 		const ofClass = chars.filter((k) => k.class === c.id);
 		const byRole = zero();
 		for (const m of ofClass.filter((k) => k.isMain)) byRole[m.role]++;
+		const fromArsenal = arsenal.filter((a) => a.classId === c.id);
+		const arsenalByRole = zero();
+		for (const a of fromArsenal) if (a.role) arsenalByRole[a.role]++;
 		return {
 			id: c.id,
 			mains: ofClass.filter((k) => k.isMain).length,
 			rerolls: ofClass.filter((k) => !k.isMain).length,
+			arsenal: fromArsenal.length,
 			byRole,
+			arsenalByRole,
 			wanted: recruitment.classes.includes(c.id)
 		};
 	});
@@ -87,18 +96,33 @@ export function officerStats(now = new Date()) {
 		// Mains capables de passer à ce rôle avec leur spé secondaire.
 		offspec: mains.filter((m) => m.role !== r && m.role2 === r).length,
 		rerolls: chars.filter((k) => !k.isMain && (k.role === r || k.role2 === r)).length,
+		arsenal: arsenal.filter((a) => a.role === r).length,
 		wanted: recruitment.roles.includes(r)
 	}));
 
 	// Métiers : tous les persos comptent (un reroll artisan sert autant qu'un main).
 	const professions = PROFESSIONS.map((p) => {
-		const holders = chars
-			.flatMap((k) => k.professions.filter((e) => e.id === p.id).map((e) => ({ id: k.id, userId: k.userId, name: k.name, level: e.level })))
-			.sort((a, b) => (b.level ?? 0) - (a.level ?? 0) || a.name.localeCompare(b.name));
-		return { id: p.id, secondary: p.secondary, count: holders.length, best: holders[0]?.level ?? null, top: holders.slice(0, 3) };
+		const holders = [
+			...chars.flatMap((k) =>
+				k.professions.filter((e) => e.id === p.id).map((e) => ({ key: `c${k.id}`, userId: k.userId as string | null, name: k.name, level: e.level }))
+			),
+			...arsenal.flatMap((a) => a.professions.filter((e) => e.id === p.id).map((e) => ({ key: `a${a.name}`, userId: null, name: a.name, level: e.skill })))
+		].sort((a, b) => (b.level ?? 0) - (a.level ?? 0) || a.name.localeCompare(b.name));
+		return {
+			id: p.id,
+			secondary: p.secondary,
+			count: holders.length,
+			arsenal: holders.filter((h) => !h.userId).length,
+			best: holders[0]?.level ?? null,
+			top: holders.slice(0, 3)
+		};
 	});
 
-	const levels = LEVEL_BANDS.map((b) => ({ label: b.label, mains: mains.filter((m) => m.level >= b.min && m.level <= b.max).length }));
+	const levels = LEVEL_BANDS.map((b) => ({
+		label: b.label,
+		mains: mains.filter((m) => m.level >= b.min && m.level <= b.max).length,
+		arsenal: arsenal.filter((a) => a.level >= b.min && a.level <= b.max).length
+	}));
 
 	const interests = (['pve', 'pvp'] as const).map((axis) => ({
 		axis,
@@ -116,6 +140,17 @@ export function officerStats(now = new Date()) {
 		month: members.filter((u) => since(u.lastLogin) > 7 && since(u.lastLogin) <= 30).length,
 		older: members.filter((u) => since(u.lastLogin) > 30).length,
 		seenInGame: lastImportAt ? mains.filter((m) => gameStatus(m, lastImportAt) === 'seen').length : null,
+		// Im Spiel, laut Arsenal: alle Gildenmitglieder, mit oder ohne Eintrag auf der Seite.
+		game: (() => {
+			const logins = lastLoginsInGame();
+			if (!logins.length) return null;
+			const days = (t: number | null) => (t ? (now.getTime() - t) / DAY : Infinity);
+			return {
+				week: logins.filter((t) => days(t) <= 7).length,
+				month: logins.filter((t) => days(t) > 7 && days(t) <= 30).length,
+				older: logins.filter((t) => days(t) > 30).length
+			};
+		})(),
 		inactive: members
 			.filter((u) => since(u.lastLogin) > 30)
 			.map((u) => ({ id: u.discordId, displayName: u.displayName, lastLogin: u.lastLogin }))
@@ -146,7 +181,9 @@ export function officerStats(now = new Date()) {
 			withCharacters: new Set(chars.map((k) => k.userId)).size,
 			characters: chars.length,
 			mains: mains.length,
-			maxLevel: mains.filter((m) => m.level === MAX_LEVEL).length
+			maxLevel: mains.filter((m) => m.level === MAX_LEVEL).length,
+			arsenal: arsenal.length,
+			arsenalMaxLevel: arsenal.filter((a) => a.level === MAX_LEVEL).length
 		},
 		recruitmentOpen: recruitment.open,
 		classes,

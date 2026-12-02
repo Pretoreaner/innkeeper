@@ -361,7 +361,7 @@ export interface ArmoryInfo {
 			achievements: number | null;
 			lastLogin: number | null;
 			/** Berufe laut Battle.net (ohne Rezepte), Namen in der Sprache der Installation. */
-			professions?: { name: string; skill: number | null; secondary: boolean }[];
+			professions?: { name: string; skillLine?: number; skill: number | null; secondary: boolean }[];
 		}
 	>;
 }

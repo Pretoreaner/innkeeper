@@ -17,11 +17,12 @@
 
 	// Classes triées de la plus jouée à la moins jouée : les manques finissent en bas.
 	const classes = $derived([...s.classes].sort((a, b) => b.mains - a.mains || b.rerolls - a.rerolls));
-	const maxClass = $derived(Math.max(1, ...s.classes.map((c) => c.mains + c.rerolls)));
+	const maxClass = $derived(Math.max(1, ...s.classes.map((c) => c.mains + c.rerolls + c.arsenal)));
+	const hasArsenal = $derived(s.totals.arsenal > 0);
 	const canPlay = (classId: string, role: string) =>
 		cfg.classes.find((c) => c.id === classId)?.specs.some((sp) => (sp.roles as readonly string[]).includes(role)) ?? false;
 	const professionName = (id: string) => cfg.professions.find((p) => p.id === id)?.name ?? id;
-	const maxLevelBand = $derived(Math.max(1, ...s.levels.map((l) => l.mains)));
+	const maxLevelBand = $derived(Math.max(1, ...s.levels.map((l) => l.mains + l.arsenal)));
 
 	let copied = $state(false);
 	async function copyMentions() {
@@ -36,7 +37,8 @@
 		<h1>Statistiken</h1>
 		<p class="sub">
 			Die Mains zählen für die Aufstellung, alle Charaktere für die Berufe. Nur Spieler, die noch Zugriff auf die
-			Seite haben, werden gezählt.
+			Seite haben, werden gezählt. <span class="ars">✖</span> Gildenmitglieder ohne Eintrag auf der Seite zählen mit
+			den Angaben aus dem Arsenal, getrennt ausgewiesen.
 		</p>
 	</div>
 </div>
@@ -46,6 +48,11 @@
 	<div><strong class="serif num">{s.totals.withCharacters}</strong><span>mit mindestens einem Charakter</span></div>
 	<div><strong class="serif num">{s.totals.characters}</strong><span>Charaktere, davon {s.totals.mains} Mains</span></div>
 	<div><strong class="serif num">{s.totals.maxLevel}</strong><span>Mains auf Stufe {cfg.maxLevel}</span></div>
+	{#if hasArsenal}
+		<div>
+			<strong class="serif num ars">{s.totals.arsenal}</strong><span>nur im Arsenal (noch ohne Eintrag), davon {s.totals.arsenalMaxLevel} auf Stufe {cfg.maxLevel}</span>
+		</div>
+	{/if}
 </section>
 
 <!-- Page longue : accès direct aux sections. -->
@@ -63,7 +70,7 @@
 		<div class="table-wrap">
 			<table class="compact">
 				<thead>
-					<tr><th>Rolle</th><th class="num">Mains</th><th class="num" title="Mains, die mit ihrer Zweitspezialisierung in diese Rolle wechseln können">+ Zweitspezialisierung</th><th class="num">Twinks</th></tr>
+					<tr><th>Rolle</th><th class="num">Mains</th><th class="num" title="Mains, die mit ihrer Zweitspezialisierung in diese Rolle wechseln können">+ Zweitspezialisierung</th><th class="num">Twinks</th>{#if hasArsenal}<th class="num ars" title="Gildenmitglieder ohne Eintrag, Rolle nach ihrer Spezialisierung im Arsenal">✖ Arsenal</th>{/if}</tr>
 				</thead>
 				<tbody>
 					{#each s.roles as r (r.role)}
@@ -72,6 +79,7 @@
 							<td class="num">{r.mains}</td>
 							<td class="num">{r.offspec || '·'}</td>
 							<td class="num">{r.rerolls || '·'}</td>
+							{#if hasArsenal}<td class="num ars">{r.arsenal || '·'}</td>{/if}
 						</tr>
 					{/each}
 				</tbody>
@@ -84,8 +92,10 @@
 		{#each s.levels as l (l.label)}
 			<div class="bar">
 				<span>{l.label}</span>
-				<span class="track"><span class="fill" style:width="{(l.mains / maxLevelBand) * 100}%"></span></span>
-				<span class="count">{l.mains}</span>
+				<span class="track"
+					><span class="fill" style:width="{(l.mains / maxLevelBand) * 100}%"></span><span class="fill ars-fill" style:width="{(l.arsenal / maxLevelBand) * 100}%"></span></span
+				>
+				<span class="count">{l.mains}{#if l.arsenal}{' '}<span class="ars">+{l.arsenal}</span>{/if}</span>
 			</div>
 		{/each}
 		<h2 class="spaced">Interessen der Mains</h2>
@@ -107,7 +117,7 @@
 	<h2>Klassen</h2>
 	<p class="muted small">
 		Mains pro Rolle; ein Strich zeigt eine Rolle, die die Klasse nicht übernehmen kann. Voller Balken: Mains, heller Balken:
-		Twinks.
+		Twinks, gestreifter Balken: <span class="ars">✖</span> nur im Arsenal.
 	</p>
 	<div class="table-wrap">
 		<table>
@@ -126,15 +136,20 @@
 							{#if c.wanted}{' '}<span class="badge wanted">gesucht</span>{/if}
 						</td>
 						{#each ROLES as r (r)}
-							<td class="num">{canPlay(c.id, r) ? c.byRole[r] || '·' : '–'}</td>
+							<td class="num">
+								{canPlay(c.id, r) ? c.byRole[r] || '·' : '–'}{#if c.arsenalByRole[r]}{' '}<span class="ars small">+{c.arsenalByRole[r]}</span>{/if}
+							</td>
 						{/each}
 						<td class="wide">
 							<div class="class-bar">
 								<span class="track">
 									<span class="fill" style:width="{(c.mains / maxClass) * 100}%" style:background={classColor(cfg, c.id)}></span>
 									<span class="fill alt" style:width="{(c.rerolls / maxClass) * 100}%" style:background={classColor(cfg, c.id)}></span>
+									<span class="fill ars-fill" style:width="{(c.arsenal / maxClass) * 100}%" style:--c={classColor(cfg, c.id)}></span>
 								</span>
-								<span class="count">{c.mains}{#if c.rerolls}{' '}<span class="muted">+{c.rerolls}</span>{/if}</span>
+								<span class="count"
+									>{c.mains}{#if c.rerolls}{' '}<span class="muted">+{c.rerolls}</span>{/if}{#if c.arsenal}{' '}<span class="ars">+{c.arsenal}</span>{/if}</span
+								>
 							</div>
 						</td>
 					</tr>
@@ -142,11 +157,11 @@
 			</tbody>
 		</table>
 	</div>
-	{#if classes.some((c) => !c.mains)}
+	{#if classes.some((c) => !c.mains && !c.arsenal)}
 		<p class="warn small">
 			Kein Main:
 			{classes
-				.filter((c) => !c.mains)
+				.filter((c) => !c.mains && !c.arsenal)
 				.map((c) => className(cfg, c.id))
 				.join(', ')}.
 		</p>
@@ -155,7 +170,10 @@
 
 <section class="card" id="metiers">
 	<h2>Berufe</h2>
-	<p class="muted small">Alle Charaktere, Twinks inklusive. Die Stufe ist nur bekannt, wenn sie im Eintrag steht oder aus dem Spiel importiert wurde.</p>
+	<p class="muted small">
+		Alle Charaktere, Twinks inklusive. Die Stufe ist nur bekannt, wenn sie im Eintrag steht oder aus dem Spiel importiert wurde.
+		{#if hasArsenal}<span class="ars">✖</span> Mitglieder ohne Eintrag mit ihren Berufen laut Battle.net.{/if}
+	</p>
 	<div class="table-wrap">
 		<table>
 			<thead>
@@ -165,10 +183,12 @@
 				{#each s.professions as p (p.id)}
 					<tr class:secondary-start={p.secondary && !s.professions[s.professions.indexOf(p) - 1]?.secondary}>
 						<td>{professionName(p.id)}{#if p.secondary}{' '}<span class="muted small">Nebenberuf</span>{/if}</td>
-						<td class="num">{#if p.count}{p.count}{:else}<span class="warn">niemand</span>{/if}</td>
+						<td class="num">
+							{#if p.count}{p.count - p.arsenal}{#if p.arsenal}{' '}<span class="ars">+{p.arsenal}</span>{/if}{:else}<span class="warn">niemand</span>{/if}
+						</td>
 						<td class="num">{p.best ?? '·'}</td>
 						<td class="holders">
-							{#each p.top as h, i (h.id)}{#if i}{', '}{/if}<a href="/joueurs/{h.userId}">{h.name}</a>{#if h.level}{' '}<span class="muted">{h.level}</span>{/if}{/each}
+							{#each p.top as h, i (h.key)}{#if i}{', '}{/if}{#if h.userId}<a href="/joueurs/{h.userId}">{h.name}</a>{:else}<span class="ars" title="nur im Arsenal">{h.name}</span>{/if}{#if h.level}{' '}<span class="muted">{h.level}</span>{/if}{/each}
 						</td>
 					</tr>
 				{/each}
@@ -206,6 +226,21 @@
 		{/if}
 	</section>
 
+	{#if s.activity.game}
+		<section class="card">
+			<h2>Aktivität im Spiel</h2>
+			<Donut
+				label="Zuletzt online (Arsenal)"
+				parts={[
+					{ label: 'Diese Woche', value: s.activity.game.week, color: 'var(--good)' },
+					{ label: 'Diesen Monat', value: s.activity.game.month, color: 'var(--warn)' },
+					{ label: 'Über 30 Tage oder unbekannt', value: s.activity.game.older, color: 'color-mix(in srgb, var(--muted) 55%, var(--bg))' }
+				]}
+			/>
+			<p class="muted small">Alle Gildenmitglieder im Spiel, mit oder ohne Eintrag auf der Seite; laut Arsenal, alle 3 Stunden über Battle.net.</p>
+		</section>
+	{/if}
+
 	<section class="card">
 		<h2>Zu vervollständigende Einträge</h2>
 		{#if s.incomplete.length}
@@ -228,6 +263,13 @@
 </div>
 
 <style>
+	.ars {
+		color: var(--danger);
+	}
+	.fill.ars-fill {
+		background: repeating-linear-gradient(135deg, var(--c, var(--danger)) 0 4px, transparent 4px 7px);
+		opacity: 0.7;
+	}
 	h2 {
 		margin: 0 0 0.75rem;
 		font-size: 1.25rem;

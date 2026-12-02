@@ -1901,7 +1901,20 @@
 			"Neuer Termin": "nouvelle sortie"
 		},
 		"src/routes/admin/statistiques/+page.svelte": {
-			"Charaktere": "Persos"
+			"Charaktere": "Persos",
+			"Gildenmitglieder ohne Eintrag auf der Seite zählen mit\n\t\t\tden Angaben aus dem Arsenal, getrennt ausgewiesen.": "Les membres de la guilde sans fiche sur le site comptent avec\n\t\t\tles infos de l’Armurerie, indiqués à part.",
+			"nur im Arsenal (noch ohne Eintrag), davon {s.totals.arsenalMaxLevel} auf Stufe {cfg.maxLevel}": "seulement dans l’Armurerie (pas encore de fiche), dont {s.totals.arsenalMaxLevel} au niveau {cfg.maxLevel}",
+			"Gildenmitglieder ohne Eintrag, Rolle nach ihrer Spezialisierung im Arsenal": "Membres sans fiche, rôle selon leur spécialisation dans l’Armurerie",
+			"✖ Arsenal": "✖ Armurerie",
+			"Mains pro Rolle; ein Strich zeigt eine Rolle, die die Klasse nicht übernehmen kann. Voller Balken: Mains, heller Balken:\n\t\tTwinks, gestreifter Balken:": "Mains par rôle ; un tiret indique un rôle que la classe ne peut pas tenir. Barre pleine : mains, barre claire :\n\t\trerolls, barre hachurée :",
+			"nur im Arsenal.": "seulement dans l’Armurerie.",
+			"Kein Main:\n\t\t\t{classes\n\t\t\t\t.filter((c) => !c.mains && !c.arsenal)\n\t\t\t\t.map((c) => className(cfg, c.id))\n\t\t\t\t.join(', ')}.": "Aucun main :\n\t\t\t{classes\n\t\t\t\t.filter((c) => !c.mains && !c.arsenal)\n\t\t\t\t.map((c) => className(cfg, c.id))\n\t\t\t\t.join(', ')}.",
+			"Mitglieder ohne Eintrag mit ihren Berufen laut Battle.net.": "Membres sans fiche avec leurs métiers selon Battle.net.",
+			"nur im Arsenal": "seulement dans l’Armurerie",
+			"Aktivität im Spiel": "Activité en jeu",
+			"Zuletzt online (Arsenal)": "Dernière connexion (Armurerie)",
+			"Über 30 Tage oder unbekannt": "Plus de 30 jours ou inconnue",
+			"Alle Gildenmitglieder im Spiel, mit oder ohne Eintrag auf der Seite; laut Arsenal, alle 3 Stunden über Battle.net.": "Tous les membres de la guilde en jeu, avec ou sans fiche sur le site ; selon l’Armurerie, toutes les 3 heures via Battle.net."
 		},
 		"src/routes/artisans/+page.svelte": {
 			"Rezept": "recette",
