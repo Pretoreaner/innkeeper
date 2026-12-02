@@ -4,7 +4,7 @@ import { artisansByProfession } from './artisans';
 import { createCharacter } from './characters';
 import { db, schema } from './db';
 import { eq } from 'drizzle-orm';
-import { getWowheadTooltips, setWowheadTooltips } from './settings';
+import { getWowheadTooltips, setArmoryInfo, setGameRoster, setWowheadTooltips } from './settings';
 
 horde();
 
@@ -62,5 +62,26 @@ describe('artisans', () => {
 		expect(getWowheadTooltips()).toBe(false);
 		setWowheadTooltips(true);
 		expect(getWowheadTooltips()).toBe(true);
+	});
+
+	it('zeigt Gildenmitglieder ohne Eintrag mit Beruf und Stufe aus dem Arsenal', () => {
+		const now = Math.floor(Date.now() / 1000);
+		setGameRoster({ appliedAt: now, exportedAt: now, by: null, via: 'battlenet', roster: [{ name: 'Zuljin Arsenal', level: 40, class: 'HUNTER', rank: 'Mitglied', rankIndex: 3 }] });
+		setArmoryInfo({
+			at: Date.now(),
+			members: {
+				'zuljin arsenal': {
+					race: 'Troll',
+					spec: null,
+					itemLevel: null,
+					achievements: null,
+					lastLogin: null,
+					professions: [{ name: 'Lederverarbeitung', skillLine: 165, skill: 225, secondary: false }]
+				}
+			}
+		});
+		const leather = artisansByProfession().find((p) => p.id === 'leatherworking')!;
+		expect(leather.artisans.find((a) => a.name === 'Zuljin Arsenal')).toMatchObject({ class: 'hunter', skill: 225, recipes: [], armoryOnly: true, player: 'Mitglied' });
+		setGameRoster({ appliedAt: now, exportedAt: now, by: null, via: 'battlenet', roster: [] });
 	});
 });

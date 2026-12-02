@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { armoryHref } from '$lib/armory';
+	import { armoryHref, armoryUrl } from '$lib/armory';
 	import ArmoryLink from '$lib/components/ArmoryLink.svelte';
 	import ClassEmblem from '$lib/components/ClassEmblem.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
@@ -47,7 +47,17 @@
 {#snippet who(a: (typeof data.professions)[number]['artisans'][number], profession: string, showRecipes: boolean)}
 	{@const href = `/joueurs/${a.playerId}${a.recipes.length ? `#${recipesAnchor(a.characterId, profession)}` : ''}`}
 	<li class="artisan">
-		<ClassEmblem {cfg} classId={a.class} role={a.role as Role} size={30} />
+		{#if a.class}<ClassEmblem {cfg} classId={a.class} role={(a.role || null) as Role | null} size={30} />{:else}<span></span>{/if}
+		{#if a.armoryOnly}
+			<span class="ident">
+				<span class="name class-ink" style:--c={a.class ? classColor(cfg, a.class) : null}>{a.name}</span
+				>{#if cfg.armoryRegion}<ArmoryLink href={armoryUrl(cfg.armoryRegion, a.name, null)} name={a.name} />{/if}
+				<span class="muted small"
+					><span class="ars" title="In der Gilde im Spiel, aber noch ohne Eintrag auf der Seite: Beruf und Stufe aus dem Arsenal, ohne Rezepte.">✖ im Arsenal</span
+					>{a.player ? ` · ${a.player}` : ''}</span
+				>
+			</span>
+		{:else}
 		<span class="ident">
 			<a class="name class-ink" style:--c={classColor(cfg, a.class)} {href}>{a.name}</a><ArmoryLink href={armoryHref(cfg, a)} name={a.name} />
 			<span class="muted small"
@@ -56,6 +66,7 @@
 					>{/if}</span
 			>
 		</span>
+		{/if}
 		<span class="skill num" title="Berufsstufe">{a.skill ?? '—'}</span>
 		{#if showRecipes && a.recipes.length}
 			<a class="recipes" {href}>{a.recipes.length} {a.recipes.length > 1 ? 'Rezepte' : 'Rezept'} →</a>
@@ -117,6 +128,9 @@
 {/if}
 
 <style>
+	.ars {
+		color: var(--danger);
+	}
 	.search {
 		display: flex;
 		align-items: center;

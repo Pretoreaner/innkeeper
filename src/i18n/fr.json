@@ -1918,7 +1918,9 @@
 		},
 		"src/routes/artisans/+page.svelte": {
 			"Rezept": "recette",
-			"Rezepte": "recettes"
+			"Rezepte": "recettes",
+			"In der Gilde im Spiel, aber noch ohne Eintrag auf der Seite: Beruf und Stufe aus dem Arsenal, ohne Rezepte.": "Dans la guilde en jeu, mais pas encore de fiche sur le site : métier et niveau de l’Armurerie, sans recettes.",
+			"✖ im Arsenal": "✖ dans l’Armurerie"
 		},
 		"src/routes/candidature/+page.svelte": {
 			"Zurückgezogen": "Retirée"

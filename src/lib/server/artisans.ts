@@ -1,5 +1,6 @@
 import { eq, isNull } from 'drizzle-orm';
 import { PROFESSIONS } from '$lib/game/forever';
+import { arsenalOnlyMembers } from './arsenal';
 import { db, schema } from './db';
 import type { ArmoryStatus, Recipe } from './db/schema';
 
@@ -20,6 +21,8 @@ export interface Artisan {
 	armoryStatus: ArmoryStatus | null;
 	skill: number | null;
 	recipes: Recipe[];
+	/** Gildenmitglied ohne Eintrag auf der Seite: Beruf und Stufe aus dem Arsenal, ohne Rezepte. */
+	armoryOnly?: boolean;
 }
 
 export function artisansByProfession() {
@@ -54,6 +57,29 @@ export function artisansByProfession() {
 			byProfession.set(id, list);
 		}
 	}
+	// Gildenmitglieder ohne Eintrag: Berufe und Stufen aus dem Arsenal (Battle.net), ohne Rezepte.
+	// Eigene, negative Nummern: Sie sind keine Charaktere der Seite.
+	arsenalOnlyMembers().forEach((m, i) => {
+		for (const p of m.professions) {
+			if (!p.id) continue;
+			const list = byProfession.get(p.id) ?? [];
+			list.push({
+				characterId: -(i + 1),
+				name: m.name,
+				surname: null,
+				class: m.classId ?? '',
+				role: m.role ?? '',
+				isMain: true,
+				player: m.rank ?? '',
+				playerId: '',
+				armoryStatus: null,
+				skill: p.skill,
+				recipes: [],
+				armoryOnly: true
+			});
+			byProfession.set(p.id, list);
+		}
+	});
 	// Métiers dans l'ordre du jeu ; artisans du plus haut niveau au plus bas.
 	return PROFESSIONS.filter((p) => byProfession.has(p.id)).map((p) => ({
 		id: p.id,
