@@ -193,8 +193,8 @@ export const getItemNames = () => read<Record<number, string>>('itemNames') ?? {
 export const setItemNames = (names: Record<number, string>) => write('itemNames', names);
 
 // Preisabfrage im Discord (price-check.ts): Kanal und Preisverlauf des Auktionshauses.
-export const getPriceChannel = () => read<string>('priceChannel') ?? null;
-export const setPriceChannel = (channelId: string | null) => write('priceChannel', channelId);
+export const getPriceChannel = () => read<string>('priceChannel') || null;
+export const setPriceChannel = (channelId: string | null) => write('priceChannel', channelId ?? '');
 export interface AuctionStats {
 	at: number;
 	/** Je Gegenstand: [Tiefstpreis, Marktpreis, Ø aller Einheiten, Höchstpreis, Menge]. */
@@ -262,8 +262,9 @@ export const setGameRanks = (ranks: Record<string, string>) => write('gameRanks'
 export const getRankRoles = () => read<Record<string, string>>('rankRoles') ?? {};
 export const setRankRoles = (map: Record<string, string>) => write('rankRoles', map);
 // Rolle für verknüpfte Konten, deren Charaktere nicht (mehr) in der Gilde im Spiel sind (z. B. „Gast“).
-export const getGuestRole = () => read<string>('guestRole') ?? null;
-export const setGuestRole = (roleId: string | null) => write('guestRole', roleId);
+// Leerer Text statt null: Die Spalte „value“ erlaubt kein NULL.
+export const getGuestRole = () => read<string>('guestRole') || null;
+export const setGuestRole = (roleId: string | null) => write('guestRole', roleId ?? '');
 export interface RankRolesStatus {
 	at: number;
 	ok: boolean;
