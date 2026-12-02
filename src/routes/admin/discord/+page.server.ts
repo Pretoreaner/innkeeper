@@ -5,7 +5,7 @@ import { audit } from '$lib/server/audit';
 import { requireInstanceAdmin } from '$lib/server/guards';
 import { gatewayStatus, refreshGateway } from '$lib/server/gateway';
 import { syncRolesFromBot } from '$lib/server/permissions';
-import { getDiscord, getGuild, setDiscord } from '$lib/server/settings';
+import { getSlashCommands, getDiscord, getGuild, setDiscord } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -20,6 +20,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			configured: Boolean(discord.botToken),
 			// Verbindung zum Gateway: zeigt den Bot in Discord als „online“.
 			presence: gatewayStatus(),
+			slash: getSlashCommands(),
 			// Nom du serveur si le bot y est bien, null sinon.
 			guildName: discord.botToken ? await botGuild(discord.botToken, discord.guildId).catch(() => null) : null
 		}

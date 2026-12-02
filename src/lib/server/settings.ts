@@ -268,6 +268,15 @@ export const setGuestRole = (roleId: string | null) => write('guestRole', roleId
 // Rolle für jeden, der dem Discord-Server beitritt (auch ohne Anmeldung auf der Seite).
 export const getJoinRole = () => read<string>('joinRole') || null;
 export const setJoinRole = (roleId: string | null) => write('joinRole', roleId ?? '');
+// Zuletzt registrierte Slash-Befehle (slash-commands.ts): nur bei Änderungen neu registrieren.
+export interface SlashCommandsState {
+	fingerprint: string;
+	ok: boolean;
+	message: string | null;
+	at: number;
+}
+export const getSlashCommands = () => read<SlashCommandsState>('slashCommands') ?? null;
+export const setSlashCommands = (state: SlashCommandsState) => write('slashCommands', state);
 export interface RankRolesStatus {
 	at: number;
 	ok: boolean;

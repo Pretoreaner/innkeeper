@@ -159,20 +159,34 @@ export async function handlePriceMessage(message: DiscordMessage, now = Date.now
 	if (now - (lastAsk.get(message.author.id) ?? 0) < COOLDOWN_MS) return null;
 	lastAsk.set(message.author.id, now);
 
+	const answer = priceAnswer(query, now);
+	await postMessage(channel, { ...answer.message, replyTo: message.id });
+	return answer.kind;
+}
+
+/** Antwort auf eine Preisfrage (Preiskanal oder Slash-Befehl /preis). */
+export function priceAnswer(query: string, now = Date.now()): { kind: 'no-data' | 'found' | 'ambiguous' | 'missing'; message: { content?: string; embeds?: Embed[] } } {
 	const stats = getAuctionStats();
-	if (!stats || now - stats.at > 2 * DAY_MS) {
-		await postMessage(channel, { content: 'Keine aktuellen Auktionshauspreise: Ist Battle.net verbunden und ein Auktionshaus gewählt (Admin → Handwerksaufträge)?', replyTo: message.id });
-		return 'no-data';
-	}
+	if (!stats || now - stats.at > 2 * DAY_MS)
+		return { kind: 'no-data', message: { content: 'Keine aktuellen Auktionshauspreise: Ist Battle.net verbunden und ein Auktionshaus gewählt (Admin → Handwerksaufträge)?' } };
 	const { item, suggestions } = findItem(query, stats);
-	if (item) {
-		await postMessage(channel, { embeds: [priceEmbed(item, stats)], replyTo: message.id });
-		return 'found';
-	}
+	if (item) return { kind: 'found', message: { embeds: [priceEmbed(item, stats)] } };
 	const shown = query.replace(/@/g, '@\u200b');
 	const content = suggestions.length
 		? `Mehrere Treffer für „${shown}“: ${suggestions.join(', ')}. Schreib den genauen Namen.`
 		: `Kein Angebot für „${shown}“ im Auktionshaus gefunden (nur stapelbare Waren wie Materialien, Tränke oder Essen).`;
-	await postMessage(channel, { content, replyTo: message.id });
-	return suggestions.length ? 'ambiguous' : 'missing';
+	return { kind: suggestions.length ? 'ambiguous' : 'missing', message: { content } };
+}
+
+/** Namen angebotener Gegenstände, die zur Eingabe passen (Autovervollständigung von /preis). */
+export function priceSuggestions(query: string, limit = 25) {
+	const stats = getAuctionStats();
+	if (!stats) return [];
+	const names = getItemNames();
+	const q = fold(query);
+	return Object.keys(stats.current)
+		.map((id) => names[Number(id)])
+		.filter((n): n is string => !!n && (!q || fold(n).includes(q)))
+		.sort((a, b) => Number(!fold(a).startsWith(q)) - Number(!fold(b).startsWith(q)) || a.length - b.length || a.localeCompare(b))
+		.slice(0, limit);
 }

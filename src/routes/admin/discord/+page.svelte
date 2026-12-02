@@ -36,6 +36,12 @@
 				{:else}offline{/if}
 				{#if bot.presence.error}· {bot.presence.error}{/if}
 			</p>
+			{#if bot.slash}
+				<p class="muted">
+					Slash-Befehle (/wowhead, /preis, /hilfe):
+					{#if bot.slash.ok}<strong>registriert</strong>{:else}nicht registriert · {bot.slash.message}{/if}
+				</p>
+			{/if}
 		{/if}
 		<p class="muted">
 			Der Bot übernimmt die echten Rollennamen, holt angenommene Bewerber auf den Server, meldet den

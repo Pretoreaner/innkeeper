@@ -70,7 +70,8 @@ const BOT_PERMISSIONS = 1 + 1024 + 2048 + 16384 + 65536 + 268435456;
 export function botInviteUrl(clientId: string, guildId: string) {
 	const params = new URLSearchParams({
 		client_id: clientId,
-		scope: 'bot',
+		// applications.commands: Slash-Befehle (/wowhead, /preis, /hilfe).
+		scope: 'bot applications.commands',
 		permissions: String(BOT_PERMISSIONS),
 		guild_id: guildId,
 		disable_guild_select: 'true'

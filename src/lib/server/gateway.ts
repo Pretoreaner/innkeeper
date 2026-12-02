@@ -1,6 +1,7 @@
 import { env } from '$env/dynamic/private';
 import { handlePriceMessage, type DiscordMessage } from './price-check';
 import { handleMemberJoin, type MemberJoin } from './rank-roles';
+import { handleInteraction, registerCommands, type Interaction } from './slash-commands';
 import { getDiscord, getGuild, getJoinRole, getPriceChannel } from './settings';
 
 // Präsenz des Bots: Discord zeigt einen Bot nur als „online“, solange er mit dem Gateway
@@ -112,7 +113,10 @@ function connect(token: string) {
 				if (msg.t === 'READY') {
 					state = 'online';
 					lastError = intentsDenied ? DENIED_TEXT : null;
-				} else if (msg.t === 'GUILD_MEMBER_ADD')
+					registerCommands().catch((e) => console.warn('Slash-Befehle:', e instanceof Error ? e.message : e));
+				} else if (msg.t === 'INTERACTION_CREATE')
+					handleInteraction(msg.d as Interaction).catch((e) => console.warn('Slash-Befehl:', e instanceof Error ? e.message : e));
+				else if (msg.t === 'GUILD_MEMBER_ADD')
 					handleMemberJoin(msg.d as MemberJoin).catch((e) => console.warn('Beitrittsrolle:', e instanceof Error ? e.message : e));
 				else if (msg.t === 'MESSAGE_CREATE')
 					handlePriceMessage(msg.d as DiscordMessage).catch((e) => console.warn('Preisabfrage:', e instanceof Error ? e.message : e));

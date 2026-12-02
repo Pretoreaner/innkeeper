@@ -1819,7 +1819,10 @@
 			"Status in Discord:": "Statut dans Discord :",
 			"offline": "hors ligne",
 			"online": "en ligne",
-			"verbindet …": "connexion …"
+			"verbindet …": "connexion …",
+			"Slash-Befehle (/wowhead, /preis, /hilfe):": "Commandes slash (/wowhead, /preis, /hilfe) :",
+			"registriert": "enregistrées",
+			"nicht registriert · {bot.slash.message}": "non enregistrées · {bot.slash.message}"
 		},
 		"src/routes/admin/feeds/+page.server.ts": {
 			"Der Bot ist nicht konfiguriert (Admin → Discord-Verbindung): Ohne Bot werden keine Feeds gepostet.": "Le bot n’est pas configuré (Admin → Connexion Discord) : sans bot, aucun flux n’est publié.",
@@ -2049,6 +2052,28 @@
 		"src/routes/persos/synchro/+page.server.ts": {
 			"Wähle die Datei InnkeeperSync.lua aus.": "Choisis le fichier InnkeeperSync.lua.",
 			"Datei zu groß: Ist das wirklich InnkeeperSync.lua?": "Fichier trop gros : est-ce bien InnkeeperSync.lua ?"
+		},
+		"src/lib/server/bot.ts": {
+			"Slash-Befehle nicht registriert (Discord antwortete ${res.status}).": "Commandes slash non enregistrées (Discord a répondu ${res.status}).",
+			"Antwort an Discord fehlgeschlagen (${res.status}).": "Échec de la réponse à Discord (${res.status}).",
+			"Antwort konnte nicht geändert werden (Discord antwortete ${res.status}).": "Impossible de modifier la réponse (Discord a répondu ${res.status})."
+		},
+		"src/lib/server/slash-commands.ts": {
+			"Sucht in der Wowhead-Datenbank (WoW: Forever): Gegenstände, Zauber, Quests, NPCs …": "Cherche dans la base de Wowhead (WoW : Forever) : objets, sorts, quêtes, PNJ…",
+			"Name oder Teil des Namens": "Nom ou partie du nom",
+			"Preise im Auktionshaus der Gilde: aktuell und die letzten 7 Tage": "Prix à l’hôtel des ventes de la guilde : actuels et 7 derniers jours",
+			"Name des Gegenstands": "Nom de l’objet",
+			"Was der Bot kann": "Ce que sait faire le bot",
+			"${e instanceof Error ? e.message : e} Den Bot mit dem Einladungslink unter Admin → Discord-Verbindung neu einladen (Recht „Befehle erstellen“).": "${e instanceof Error ? e.message : e} Réinvite le bot avec le lien d’Admin → Connexion Discord (droit « Créer des commandes »).",
+			"Wowhead antwortete ${res.status}.": "Wowhead a répondu ${res.status}.",
+			"Sucht in der Wowhead-Datenbank für WoW: Forever (Gegenstände, Zauber, Quests, NPCs, Erfolge) und zeigt den Tooltip mit Link.": "Cherche dans la base de Wowhead pour WoW : Forever (objets, sorts, quêtes, PNJ, hauts faits) et affiche l’infobulle avec le lien.",
+			"Preise im Auktionshaus der Gilde: Tiefst-, Markt-, Durchschnitts- und Höchstpreis, dazu die letzten 7 Tage.": "Prix à l’hôtel des ventes de la guilde : plus bas, marché, moyenne et plus haut, plus les 7 derniers jours.",
+			"Preiskanal": "Salon des prix",
+			"In <#${channel}> genügt der Name eines Gegenstands.": "Dans <#${channel}>, le nom d’un objet suffit.",
+			"Gildenportal": "Portail de guilde",
+			"Nichts gefunden für „${query.replace(/@/g, '@​')}“.": "Rien trouvé pour « ${query.replace(/@/g, '@​')} ».",
+			"Weitere Treffer": "Autres résultats",
+			"Wowhead ist gerade nicht erreichbar (${e instanceof Error ? e.message : e}).": "Wowhead est injoignable pour le moment (${e instanceof Error ? e.message : e})."
 		}
 	}
 }

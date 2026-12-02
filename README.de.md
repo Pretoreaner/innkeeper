@@ -82,3 +82,7 @@ Unter Admin → Handwerksaufträge zeigt die Auswahl des Auktionshauses nur die 
 
 - **Gastrolle:** Unter Admin → Discord-Rollen → „Nicht in der Gilde“ eine Rolle wählen. Der Bot gibt sie jedem verknüpften Konto, dessen Charaktere nicht im Gildenverzeichnis stehen, und nimmt sie wieder weg, sobald ein Charakter in der Gilde ist (nach jeder Synchronisierung oder mit „Jetzt abgleichen“).
 - **Ohne App:** Unter Meine Charaktere → Synchronisierung lässt sich die Datei `WTF\Account\<Konto>\SavedVariables\InnkeeperSync.lua` von Hand hochladen.
+
+## Zusatz im Fork: Slash-Befehle (wie der Wowhead-Bot)
+
+Der Bot registriert auf dem Server der Gilde `/wowhead suche` (Wowhead-Datenbank für WoW: Forever mit Tooltip, Symbol und Link, in der Sprache der Installation), `/preis gegenstand` (Auktionshaus, mit Autovervollständigung) und `/hilfe`. Bots, die vor diesem Update eingeladen wurden, brauchen eventuell eine neue Einladung über Admin → Discord-Verbindung (Recht „Befehle erstellen“).

@@ -147,6 +147,7 @@ export interface Embed {
 	color?: number;
 	fields?: { name: string; value: string; inline?: boolean }[];
 	image?: { url: string };
+	thumbnail?: { url: string };
 	footer?: { text: string };
 	timestamp?: string;
 }
@@ -189,4 +190,27 @@ export async function sendDirectMessage(userId: string, message: { content?: str
 	if (!res.ok) throw new BotError(`Privatnachricht konnte nicht geöffnet werden (Discord antwortete ${res.status}).`);
 	const channel = (await res.json()) as { id: string };
 	await postMessage(channel.id, message);
+}
+
+// ── Slash-Befehle (slash-commands.ts) ─────────────────────────────────────────
+
+/** Ersetzt die Slash-Befehle des Bots auf dem Server der Gilde (sofort sichtbar, anders als globale). */
+export async function putGuildCommands(appId: string, commands: unknown[]) {
+	const res = await call(`/applications/${appId}/guilds/${config().guildId}/commands`, { method: 'PUT', body: JSON.stringify(commands) });
+	if (!res.ok) throw new BotError(`Slash-Befehle nicht registriert (Discord antwortete ${res.status}).`);
+}
+
+/** Antwort auf eine Interaktion (Befehl, Autovervollständigung). */
+export async function interactionCallback(id: string, token: string, body: unknown) {
+	const res = await call(`/interactions/${id}/${token}/callback`, { method: 'POST', body: JSON.stringify(body) });
+	if (!res.ok && res.status !== 204) throw new BotError(`Antwort an Discord fehlgeschlagen (${res.status}).`);
+}
+
+/** Ersetzt die vorläufige Antwort („denkt nach …“) einer Interaktion. */
+export async function editInteractionResponse(appId: string, token: string, message: { content?: string; embeds?: Embed[] }) {
+	const res = await call(`/webhooks/${appId}/${token}/messages/@original`, {
+		method: 'PATCH',
+		body: JSON.stringify({ ...message, allowed_mentions: { parse: [] } })
+	});
+	if (!res.ok) throw new BotError(`Antwort konnte nicht geändert werden (Discord antwortete ${res.status}).`);
 }
