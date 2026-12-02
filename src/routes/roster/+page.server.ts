@@ -156,17 +156,19 @@ function pendingMembers(classe: string) {
 	const armory = getArmoryInfo()?.members ?? {};
 	const rankIndex = new Map(stored.roster.map((m) => [nameKey(m.name), m.rankIndex ?? 99]));
 	return plan.withoutSheet
-		.map((m) => ({
-			...m,
-			classId: m.class ? m.class.toLowerCase() : null,
-			rankIndex: rankIndex.get(nameKey(m.name)) ?? 99,
-			race: null as string | null,
-			spec: null as string | null,
-			itemLevel: null as number | null,
-			lastLogin: null as number | null,
-			professions: [] as { name: string; skill: number | null; secondary: boolean }[],
-			...armory[nameKey(m.name)]
-		}))
+		.map((m) => {
+			const a = armory[nameKey(m.name)];
+			return {
+				...m,
+				classId: m.class ? m.class.toLowerCase() : null,
+				rankIndex: rankIndex.get(nameKey(m.name)) ?? 99,
+				race: a?.race ?? null,
+				spec: a?.spec ?? null,
+				itemLevel: a?.itemLevel ?? null,
+				lastLogin: a?.lastLogin ?? null,
+				professions: a?.professions ?? []
+			};
+		})
 		.filter((m) => !classe || m.classId === classe)
 		.sort((a, b) => a.rankIndex - b.rankIndex || b.level - a.level || a.name.localeCompare(b.name));
 }
