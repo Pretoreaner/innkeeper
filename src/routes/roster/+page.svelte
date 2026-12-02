@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { armoryHref } from '$lib/armory';
+	import { armoryHref, armoryUrl } from '$lib/armory';
 	import ArmoryLink from '$lib/components/ArmoryLink.svelte';
 	import ClassEmblem from '$lib/components/ClassEmblem.svelte';
 	import GameBadge from '$lib/components/GameBadge.svelte';
@@ -15,6 +15,12 @@
 
 	let { data } = $props();
 	const cfg = $derived(data.config);
+	// Mitglieder ohne Eintrag: „vor 3 Tagen“ statt eines Datums.
+	const since = (ts: number | null) => {
+		if (!ts) return '—';
+		const days = Math.floor((Date.now() - ts) / 86_400_000);
+		return days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${days} Tagen`;
+	};
 	const total = $derived(data.rows.length);
 
 	type Row = (typeof data.rows)[number];
@@ -271,7 +277,56 @@
 	</div>
 {/if}
 
+
+{#if data.pending.length}
+	<section class="pending">
+		<h2>Noch ohne Eintrag auf der Seite <span class="muted">({data.pending.length})</span></h2>
+		<p class="muted small">
+			Gildenmitglieder im Spiel, die sich noch nicht auf der Seite eingetragen oder noch nicht mit InnkeeperSync synchronisiert
+			haben. Angaben aus dem Arsenal, alle 3 Stunden über Battle.net aktualisiert. Sobald ein Eintrag existiert, erscheint das
+			Mitglied oben mit seinen eigenen Angaben.
+		</p>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr><th>Charakter</th><th>Stufe</th><th>Volk</th><th>Spezialisierung</th><th>Gegenstandsstufe</th><th>Rang</th><th>Zuletzt online</th></tr>
+				</thead>
+				<tbody>
+					{#each data.pending as m (m.name)}
+						<tr>
+							<td class="who">
+								{#if m.classId}<ClassEmblem {cfg} classId={m.classId} size={28} />{/if}
+								<span class="class-ink" style:--c={m.classId ? classColor(cfg, m.classId) : null}>{m.name}</span>
+								{#if cfg.armoryRegion}<ArmoryLink href={armoryUrl(cfg.armoryRegion, m.name, null)} name={m.name} />{/if}
+								{#if m.classId}<span class="muted small">{className(cfg, m.classId)}</span>{/if}
+							</td>
+							<td class="num">{m.level}</td>
+							<td>{m.race ?? '—'}</td>
+							<td>{m.spec ?? '—'}</td>
+							<td class="num">{m.itemLevel ?? '—'}</td>
+							<td>{m.rank ?? '—'}</td>
+							<td class="muted">{since(m.lastLogin)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		{#if data.pending.some((m) => m.itemLevel != null)}
+			<p class="muted small">Gegenstandsstufe: angelegte Ausrüstung laut Arsenal.</p>
+		{/if}
+	</section>
+{/if}
+
 <style>
+	.pending {
+		margin-top: 2.5rem;
+	}
+	.pending .who {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
 	.tabs {
 		margin-top: 1.25rem;
 	}

@@ -5,7 +5,7 @@ import { lookupCharacter, resetArmoryCache, resetBattlenetToken, syncBattlenet, 
 import { createCharacter, updateCharacter } from './characters';
 import { db, schema } from './db';
 import { applyImport, planImport } from './game-import';
-import { getBattlenetStatus, getGameRanks, getGameRoster, setBattlenet } from './settings';
+import { getArmoryInfo, getBattlenetStatus, getGameRanks, getGameRoster, setBattlenet } from './settings';
 
 horde();
 
@@ -154,6 +154,12 @@ describe('synchronisation Battle.net', () => {
 		expect(getGameRanks()).toEqual({ '1': 'Offizier', '3': 'Mitglied' });
 		await syncBattlenet(null, fakeBattlenet().fetchFn);
 		expect(getGameRoster()!.roster.map((m) => m.rank)).toEqual(['Offizier', 'Mitglied', 'Mitglied']);
+	});
+
+	it('merkt sich die Angaben aus dem Arsenal für das Roster', async () => {
+		configure();
+		await syncBattlenet(null, fakeBattlenet().fetchFn);
+		expect(getArmoryInfo()?.members['vinshal haal']).toEqual({ race: null, spec: null, itemLevel: null, achievements: null, lastLogin: NOW - 5 * 3_600_000 });
 	});
 
 	it('explique une clé refusée ou une guilde introuvable', async () => {

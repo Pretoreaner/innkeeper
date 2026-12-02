@@ -16,6 +16,8 @@ import {
 import { ROLES, type Role } from '$lib/roles';
 import { FACTIONS, PROFESSIONS, RACES, type Faction } from '$lib/game/forever';
 import { INTEREST_LEVELS, type InterestLevel } from '$lib/interests';
+import { nameKey, planImport } from '$lib/server/game-import';
+import { getArmoryInfo, getGameRoster } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 const { characters, users } = schema;
@@ -127,8 +129,34 @@ export const load: PageServerLoad = ({ locals, url }) => {
 					.filter((c) => !memberIds.includes(c.id))
 			: [];
 
-	return { filters, rosters, roster, officer, rows, byClass, byRole, byRole2, candidates };
+	return { filters, rosters, roster, officer, rows, byClass, byRole, byRole2, candidates, pending: roster ? [] : pendingMembers(filters.classe) };
 };
+
+/**
+ * Mitglieder der Gilde im Spiel ohne Eintrag auf der Seite (noch nicht registriert oder noch nie
+ * mit InnkeeperSync synchronisiert), mit den Angaben aus dem Arsenal. Sobald es einen Eintrag
+ * gibt, erscheint das Mitglied oben mit seinen eigenen Angaben.
+ */
+function pendingMembers(classe: string) {
+	const stored = getGameRoster();
+	if (!stored?.roster.length) return [];
+	const plan = planImport({
+		format: 1,
+		exportedAt: stored.exportedAt,
+		roster: stored.roster.map((m) => ({ name: m.name, level: m.level, class: m.class, rank: m.rank, rankIndex: m.rankIndex ?? null }))
+	});
+	const armory = getArmoryInfo()?.members ?? {};
+	const rankIndex = new Map(stored.roster.map((m) => [nameKey(m.name), m.rankIndex ?? 99]));
+	return plan.withoutSheet
+		.map((m) => ({
+			...m,
+			classId: m.class ? m.class.toLowerCase() : null,
+			rankIndex: rankIndex.get(nameKey(m.name)) ?? 99,
+			...(armory[nameKey(m.name)] ?? { race: null, spec: null, itemLevel: null, achievements: null, lastLogin: null })
+		}))
+		.filter((m) => !classe || m.classId === classe)
+		.sort((a, b) => a.rankIndex - b.rankIndex || b.level - a.level || a.name.localeCompare(b.name));
+}
 
 async function rosterAction(locals: App.Locals, request: Request) {
 	requireOfficer(locals);

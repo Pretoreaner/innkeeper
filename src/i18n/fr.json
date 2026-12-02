@@ -1917,7 +1917,19 @@
 			"Charakter": "Perso",
 			"Roster": "Roster",
 			"Spieler": "Joueur",
-			"St. {c.level}": "niv. {c.level}"
+			"St. {c.level}": "niv. {c.level}",
+			"vor ${days} Tagen": "il y a ${days} jours",
+			"heute": "aujourd’hui",
+			"gestern": "hier",
+			"Noch ohne Eintrag auf der Seite": "Pas encore inscrits sur le site",
+			"Gildenmitglieder im Spiel, die sich noch nicht auf der Seite eingetragen oder noch nicht mit InnkeeperSync synchronisiert\n\t\t\thaben. Angaben aus dem Arsenal, alle 3 Stunden über Battle.net aktualisiert. Sobald ein Eintrag existiert, erscheint das\n\t\t\tMitglied oben mit seinen eigenen Angaben.": "Membres de la guilde en jeu qui ne se sont pas encore inscrits sur le site ou pas encore synchronisés avec InnkeeperSync.\n\t\t\tInfos de l’Armurerie, mises à jour toutes les 3 heures via Battle.net. Dès qu’une fiche existe, le membre apparaît\n\t\t\tci-dessus avec ses propres infos.",
+			"Stufe": "Niveau",
+			"Volk": "Race",
+			"Spezialisierung": "Spécialisation",
+			"Gegenstandsstufe": "Niveau d’objet",
+			"Rang": "Rang",
+			"Zuletzt online": "Dernière connexion",
+			"Gegenstandsstufe: angelegte Ausrüstung laut Arsenal.": "Niveau d’objet : équipement porté selon l’Armurerie."
 		},
 		"src/routes/sorties/[id]/+page.server.ts": {
 			"Raidleiter": "chef de raid"

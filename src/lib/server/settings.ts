@@ -346,3 +346,13 @@ export interface FeedStatus {
 }
 export const getFeedStatuses = () => read<Record<string, FeedStatus>>('feedStatus') ?? {};
 export const setFeedStatus = (url: string, status: FeedStatus) => write('feedStatus', { ...getFeedStatuses(), [url]: status });
+
+// Angaben aus dem Arsenal je Gildenmitglied (Battle.net-Synchronisierung), für das Roster:
+// Mitglieder ohne Eintrag auf der Seite erscheinen dort mit diesen Angaben.
+export interface ArmoryInfo {
+	at: number;
+	/** Schlüssel: Name im Spiel (nameKey). */
+	members: Record<string, { race: string | null; spec: string | null; itemLevel: number | null; achievements: number | null; lastLogin: number | null }>;
+}
+export const getArmoryInfo = () => read<ArmoryInfo>('armoryInfo') ?? null;
+export const setArmoryInfo = (info: ArmoryInfo) => write('armoryInfo', info);

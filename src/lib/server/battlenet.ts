@@ -7,7 +7,7 @@ import { detectDepartures } from './departures';
 import { db, schema } from './db';
 import type { ArmoryStatus, ProfessionEntry } from './db/schema';
 import { applyImport, nameKey, planImport, type GameExport } from './game-import';
-import { getBattlenet, getGameRanks, setBattlenetStatus, type BattlenetSettings } from './settings';
+import { getBattlenet, getGameRanks, setArmoryInfo, setBattlenetStatus, type ArmoryInfo, type BattlenetSettings } from './settings';
 import { LOCALE } from '$lib/lang';
 
 // Synchronisation par l'API officielle de Blizzard (Battle.net) : registre de la guilde avec les
@@ -43,7 +43,15 @@ const rosterSchema = z.object({
 		})
 	)
 });
-const profileSchema = z.object({ last_login_timestamp: z.number().nullish() });
+const profileSchema = z.object({
+	last_login_timestamp: z.number().nullish(),
+	// Für das Roster (Mitglieder ohne Eintrag auf der Seite): Angaben aus dem Arsenal.
+	race: z.object({ name: z.string().nullish() }).nullish(),
+	active_spec: z.object({ name: z.string().nullish() }).nullish(),
+	equipped_item_level: z.number().nullish(),
+	average_item_level: z.number().nullish(),
+	achievement_points: z.number().nullish()
+});
 const characterSchema = z.object({
 	name: z.string(),
 	surname: z.string().nullish(),
@@ -135,12 +143,22 @@ export async function buildExport(s: BattlenetSettings, fetchFn: Fetch = fetch, 
 	const byProfession = new Map<number, { skillLine: number; name: string | null; members: { name: string; skill: number | null }[] }>();
 	const complete: string[] = [];
 	const dataAt: Record<string, number> = {};
+	const armory: ArmoryInfo['members'] = {};
 	for (let i = 0; i < members.length; i += PARALLEL) {
 		await Promise.all(
 			members.slice(i, i + PARALLEL).map(async (m, n) => {
 				const base = `/profile/wow/character/${encodeURIComponent(m.slug)}`;
 				const [profile, professions] = await Promise.all([get(s, base, fetchFn).catch(() => null), get(s, `${base}/professions`, fetchFn).catch(() => null)]);
-				const last = profileSchema.safeParse(profile ?? {}).data?.last_login_timestamp;
+				const info = profileSchema.safeParse(profile ?? {}).data;
+				const last = info?.last_login_timestamp;
+				if (info)
+					armory[nameKey(m.name)] = {
+						race: info.race?.name ?? null,
+						spec: info.active_spec?.name ?? null,
+						itemLevel: info.equipped_item_level ?? info.average_item_level ?? null,
+						achievements: info.achievement_points ?? null,
+						lastLogin: last ?? null
+					};
 				dataAt[nameKey(m.name)] = last ?? 0;
 				const hours = last ? Math.min(Math.max(0, Math.floor((now - last) / 3_600_000)), 10_000) : null;
 				roster[i + n] = { name: m.name, level: m.level, class: m.class, rank: m.rank, rankIndex: m.rankIndex, ...(hours !== null && { offline: { hours } }) };
@@ -158,7 +176,7 @@ export async function buildExport(s: BattlenetSettings, fetchFn: Fetch = fetch, 
 		);
 	}
 	const data: GameExport = { format: 1, exportedAt: Math.floor(now / 1000), roster, guildProfessions: [...byProfession.values()] };
-	return { data, complete, dataAt };
+	return { data, complete, dataAt, armory };
 }
 
 let running: Promise<{ ok: boolean; message: string }> | null = null;
@@ -173,7 +191,8 @@ async function run(by: App.Locals | null, fetchFn: Fetch) {
 	const s = getBattlenet();
 	if (!isConfigured(s)) return { ok: false, message: 'Battle.net ist nicht konfiguriert.' };
 	try {
-		const { data, complete, dataAt } = await buildExport(s, fetchFn);
+		const { data, complete, dataAt, armory } = await buildExport(s, fetchFn);
+		setArmoryInfo({ at: Date.now(), members: armory });
 		const plan = planImport(data, { completeProfessions: complete, dataAt });
 		const changed = applyImport(plan, { by: 'Battle.net', via: 'battlenet' });
 		await markVerified(data.roster ?? [], plan.updates, fetchFn);
