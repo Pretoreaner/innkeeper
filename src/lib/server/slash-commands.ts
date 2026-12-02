@@ -25,6 +25,12 @@ export const COMMANDS = [
 		options: [{ type: STRING, name: 'suche', description: 'Name oder Teil des Namens', required: true, autocomplete: true, max_length: 100 }]
 	},
 	{
+		// Kurzform von /wowhead, wie /search beim Wowhead-Bot.
+		name: 'suche',
+		description: 'Kurzform von /wowhead: sucht in der Wowhead-Datenbank (WoW: Forever)',
+		options: [{ type: STRING, name: 'begriff', description: 'Name oder Teil des Namens', required: true, autocomplete: true, max_length: 100 }]
+	},
+	{
 		name: 'preis',
 		description: 'Preise im Auktionshaus der Gilde: aktuell und die letzten 7 Tage',
 		options: [{ type: STRING, name: 'gegenstand', description: 'Name des Gegenstands', required: true, autocomplete: true, max_length: 100 }]
@@ -145,7 +151,7 @@ function helpEmbed(): Embed {
 		title: 'Was der Bot kann',
 		color: 0xffd100,
 		fields: [
-			{ name: '/wowhead suche', value: 'Sucht in der Wowhead-Datenbank für WoW: Forever (Gegenstände, Zauber, Quests, NPCs, Erfolge) und zeigt den Tooltip mit Link.' },
+			{ name: '/wowhead suche · /suche begriff', value: 'Sucht in der Wowhead-Datenbank für WoW: Forever (Gegenstände, Zauber, Quests, NPCs, Erfolge) und zeigt den Tooltip mit Link.' },
 			{ name: '/preis gegenstand', value: 'Preise im Auktionshaus der Gilde: Tiefst-, Markt-, Durchschnitts- und Höchstpreis, dazu die letzten 7 Tage.' },
 			...(channel ? [{ name: 'Preiskanal', value: `In <#${channel}> genügt der Name eines Gegenstands.` }] : []),
 			...(site ? [{ name: 'Gildenportal', value: site }] : [])
@@ -163,7 +169,7 @@ export async function handleInteraction(i: Interaction, fetchFn: typeof fetch = 
 		const q = String(focused?.value ?? '').trim();
 		let choices: string[] = [];
 		if (name === 'preis') choices = priceSuggestions(q);
-		else if (name === 'wowhead' && q.length >= 2) choices = (await searchWowhead(q, fetchFn).catch(() => [])).map((r) => r.name);
+		else if ((name === 'wowhead' || name === 'suche') && q.length >= 2) choices = (await searchWowhead(q, fetchFn).catch(() => [])).map((r) => r.name);
 		const unique = [...new Set(choices)].slice(0, 25).map((c) => ({ name: clip(c), value: clip(c) }));
 		await interactionCallback(i.id, i.token, { type: AUTOCOMPLETE_RESULT, data: { choices: unique } });
 		return 'autocomplete';
@@ -179,8 +185,8 @@ export async function handleInteraction(i: Interaction, fetchFn: typeof fetch = 
 		await interactionCallback(i.id, i.token, { type: RESPOND, data: { ...answer.message, allowed_mentions: { parse: [] }, ...(answer.kind !== 'found' && { flags: EPHEMERAL }) } });
 		return 'preis';
 	}
-	if (name === 'wowhead') {
-		const query = option(i, 'suche');
+	if (name === 'wowhead' || name === 'suche') {
+		const query = option(i, name === 'suche' ? 'begriff' : 'suche');
 		await interactionCallback(i.id, i.token, { type: DEFER });
 		try {
 			const results = await searchWowhead(query, fetchFn);

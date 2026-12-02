@@ -59,4 +59,11 @@ describe('Slash-Befehle', () => {
 		expect(sent[1].body).toMatchObject({ type: 4, data: { embeds: [{ title: 'Silberblatt' }] } });
 		expect(await handleInteraction({ ...base, guild_id: '999999999999999999', type: 2, data: { name: 'hilfe' } })).toBeNull();
 	});
+
+	it('/suche ist die Kurzform von /wowhead', async () => {
+		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: GUILD, botToken: 'b' });
+		const sent = discord();
+		expect(await handleInteraction({ ...base, type: 2, data: { name: 'suche', options: [{ name: 'begriff', value: 'seidenstoff' }] } }, wowhead)).toBe('wowhead');
+		expect((sent[1].body.embeds as Record<string, unknown>[])[0]).toMatchObject({ title: 'Seidenstoff' });
+	});
 });

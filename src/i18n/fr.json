@@ -1820,9 +1820,9 @@
 			"offline": "hors ligne",
 			"online": "en ligne",
 			"verbindet …": "connexion …",
-			"Slash-Befehle (/wowhead, /preis, /hilfe):": "Commandes slash (/wowhead, /preis, /hilfe) :",
 			"registriert": "enregistrées",
-			"nicht registriert · {bot.slash.message}": "non enregistrées · {bot.slash.message}"
+			"nicht registriert · {bot.slash.message}": "non enregistrées · {bot.slash.message}",
+			"Slash-Befehle (/wowhead, /suche, /preis, /hilfe):": "Commandes slash (/wowhead, /suche, /preis, /hilfe) :"
 		},
 		"src/routes/admin/feeds/+page.server.ts": {
 			"Der Bot ist nicht konfiguriert (Admin → Discord-Verbindung): Ohne Bot werden keine Feeds gepostet.": "Le bot n’est pas configuré (Admin → Connexion Discord) : sans bot, aucun flux n’est publié.",
@@ -2073,7 +2073,8 @@
 			"Gildenportal": "Portail de guilde",
 			"Nichts gefunden für „${query.replace(/@/g, '@​')}“.": "Rien trouvé pour « ${query.replace(/@/g, '@​')} ».",
 			"Weitere Treffer": "Autres résultats",
-			"Wowhead ist gerade nicht erreichbar (${e instanceof Error ? e.message : e}).": "Wowhead est injoignable pour le moment (${e instanceof Error ? e.message : e})."
+			"Wowhead ist gerade nicht erreichbar (${e instanceof Error ? e.message : e}).": "Wowhead est injoignable pour le moment (${e instanceof Error ? e.message : e}).",
+			"Kurzform von /wowhead: sucht in der Wowhead-Datenbank (WoW: Forever)": "Forme courte de /wowhead : cherche dans la base de Wowhead (WoW : Forever)"
 		}
 	}
 }
