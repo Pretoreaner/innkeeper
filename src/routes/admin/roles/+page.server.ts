@@ -4,7 +4,7 @@ import { audit } from '$lib/server/audit';
 import { requireInstanceAdmin } from '$lib/server/guards';
 import { listRoles, syncRolesFromBot, updateRole } from '$lib/server/permissions';
 import { syncRankRolesNow } from '$lib/server/rank-roles';
-import { accessSchema, getAccess, getDiscord, getGameRanks, getRankRoles, getRankRolesStatus, setAccess, setRankRoles } from '$lib/server/settings';
+import { accessSchema, getAccess, getDiscord, getGameRanks, getGuestRole, getRankRoles, getRankRolesStatus, setAccess, setGuestRole, setRankRoles } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 // Réservé aux admins de l'instance : les permissions décident qui est officier et qui entre sur
@@ -23,6 +23,7 @@ export const load: PageServerLoad = ({ locals }) => {
 		hasBot: Boolean(discord?.botToken),
 		ranks,
 		rankRoles: getRankRoles(),
+		guestRole: getGuestRole() ?? '',
 		rankStatus: getRankRolesStatus()
 	};
 };
@@ -63,6 +64,9 @@ export const actions: Actions = {
 			if (role && known.has(role)) map[String(i)] = role;
 		}
 		setRankRoles(map);
+		const guest = String(form.get('guestRole') ?? '');
+		const guestBefore = getGuestRole();
+		setGuestRole(guest && known.has(guest) ? guest : null);
 		const names = getGameRanks();
 		const roleName = (id?: string) => (id ? (listRoles().find((r) => r.id === id)?.name ?? id) : '—');
 		const changes = Object.fromEntries(
@@ -70,6 +74,7 @@ export const actions: Actions = {
 				.filter((k) => before[k] !== map[k])
 				.map((k) => [names[k] ?? `Rang ${k}`, `${roleName(before[k])} → ${roleName(map[k])}`])
 		);
+		if (guestBefore !== getGuestRole()) changes['Gastrolle'] = `${roleName(guestBefore ?? undefined)} → ${roleName(getGuestRole() ?? undefined)}`;
 		if (Object.keys(changes).length) audit(locals, 'roles.ranks', undefined, changes);
 		return { ranksSaved: true };
 	},

@@ -1,7 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import { audit } from '$lib/server/audit';
 import { requireUser } from '$lib/server/guards';
-import { createSyncToken, listSyncTokens, MAX_TOKENS, revokeSyncToken, SyncError } from '$lib/server/sync';
+import { ImportError } from '$lib/server/game-import';
+import { createSyncToken, importForUser, listSyncTokens, MAX_TOKENS, revokeSyncToken, SyncError } from '$lib/server/sync';
 import type { Actions, PageServerLoad } from './$types';
 import { LOCALE } from '$lib/lang';
 
@@ -10,7 +11,24 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	return { tokens: listSyncTokens(user.id), maxTokens: MAX_TOKENS, officer: user.permission === 'officer', origin: url.origin };
 };
 
+// Größte Datei, die von Hand hochgeladen wird (eine große Gilde mit Rezepten bleibt deutlich darunter).
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
 export const actions: Actions = {
+	// Ohne App: die Datei InnkeeperSync.lua aus SavedVariables von Hand hochladen.
+	upload: async ({ locals, request }) => {
+		const user = requireUser(locals);
+		const file = (await request.formData()).get('file');
+		if (!(file instanceof File) || !file.size) return fail(400, { uploadError: 'Wähle die Datei InnkeeperSync.lua aus.' });
+		if (file.size > MAX_UPLOAD_BYTES) return fail(400, { uploadError: 'Datei zu groß: Ist das wirklich InnkeeperSync.lua?' });
+		try {
+			const result = importForUser(user, await file.text(), 'manual');
+			return { uploaded: result };
+		} catch (e) {
+			if (e instanceof ImportError) return fail(400, { uploadError: e.message });
+			throw e;
+		}
+	},
 	create: async ({ locals, request }) => {
 		const user = requireUser(locals);
 		const label = String((await request.formData()).get('label') ?? '');

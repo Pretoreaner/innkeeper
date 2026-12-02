@@ -3,7 +3,7 @@ import { createUser } from '../../test/helpers';
 import { createCharacter } from './characters';
 import { planImport } from './game-import';
 import { syncRankRoles } from './rank-roles';
-import { getRankRolesStatus, setDiscord, setRankRoles } from './settings';
+import { getRankRolesStatus, setDiscord, setGuestRole, setRankRoles } from './settings';
 
 const OFFIZIER = '900000000000000101';
 const MITGLIED = '900000000000000102';
@@ -95,5 +95,20 @@ describe('Discord-Rollen nach Gildenrang', () => {
 		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: null });
 		expect(await syncRankRoles(roster([['Ruhig Rang', 1]]))).toBeNull();
 		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Gastrolle: für verknüpfte Konten ohne Charakter in der Gilde, entfernt bei Rückkehr', async () => {
+		const GAST = '900000000000000150';
+		setRankRoles({});
+		setGuestRole(GAST);
+		createUser('700000000000000006');
+		sheet('700000000000000006', 'Drinnen');
+		createUser('700000000000000007');
+		sheet('700000000000000007', 'Draussen');
+		createUser('700000000000000008');
+		const calls = fakeDiscord({ '700000000000000006': [GAST], '700000000000000007': [], '700000000000000008': [] });
+		await syncRankRoles(roster([['Drinnen Rang', 3]]));
+		expect(calls.sort()).toEqual([`DELETE 700000000000000006 ${GAST}`, `PUT 700000000000000007 ${GAST}`, `PUT 700000000000000008 ${GAST}`]);
+		setGuestRole(null);
 	});
 });

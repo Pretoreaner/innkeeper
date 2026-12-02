@@ -39,6 +39,31 @@
 	{/if}
 </section>
 
+<section class="card upload">
+	<h2>Ohne App: Datei hochladen</h2>
+	<p class="muted">
+		Du kannst die Daten des Addons auch von Hand hochladen, ohne InnkeeperSync zu installieren. Nach dem Ausloggen (oder
+		einem <code>/reload</code>) liegt die Datei hier:
+	</p>
+	<p><code class="path">C:\Program Files (x86)\World of Warcraft\_forever_\WTF\Account\&lt;KONTONAME&gt;\SavedVariables\InnkeeperSync.lua</code></p>
+	<p class="muted small">
+		Nur die Datei <code>InnkeeperSync.lua</code> wählen, nicht die <code>.bak</code>-Datei. Sie enthält nur die Daten des Addons
+		(Charaktere, Berufe, Rezepte{data.officer ? ', Gildenverzeichnis' : ''}), keine Zugangsdaten.
+	</p>
+	{#if form && 'uploaded' in form && form.uploaded}
+		<p class="notice ok">
+			Hochgeladen: {form.uploaded.synced} {form.uploaded.synced === 1 ? 'Charakter' : 'Charaktere'} erkannt,
+			{form.uploaded.changed} {form.uploaded.changed === 1 ? 'Eintrag' : 'Einträge'} aktualisiert.
+			{#if !form.uploaded.synced}Kein Charakter passt: Stimmen Name und Nachname in deinen Einträgen mit dem Spiel überein?{/if}
+		</p>
+	{/if}
+	{#if form && 'uploadError' in form && form.uploadError}<p class="notice bad">{form.uploadError}</p>{/if}
+	<form method="POST" action="?/upload" enctype="multipart/form-data" use:enhance class="row">
+		<input name="file" type="file" accept=".lua" required aria-label="Datei InnkeeperSync.lua" />
+		<button>Hochladen</button>
+	</form>
+</section>
+
 <section class="card steps">
 	<h2>Einrichtung</h2>
 	<ol>
@@ -115,6 +140,12 @@
 </section>
 
 <style>
+	.path {
+		word-break: break-all;
+	}
+	.upload {
+		margin-bottom: 1.5rem;
+	}
 	h1 {
 		margin: 0 0 0.5rem;
 	}

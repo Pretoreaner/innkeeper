@@ -77,3 +77,8 @@ Die Sprache wird je Installation beim Bauen gewählt: `INNKEEPER_LANG=fr` in `.e
 Unter **Admin → Handwerksaufträge → Preisabfrage im Discord** einen Kanal wählen. Wer dort den Namen eines Gegenstands schreibt, bekommt vom Bot Tiefstpreis, Marktpreis (Ø der 20 günstigsten), Durchschnitt aller Angebote, Höchstpreis, Menge und den Verlauf der letzten 7 Tage im gewählten Auktionshaus. Voraussetzung: Battle.net verbunden, Auktionshaus gewählt, im Discord-Entwicklerportal (Tab Bot) „Message Content Intent“ eingeschaltet. Nur stapelbare Waren (Battle.net liefert für Forever nur diese).
 
 Unter Admin → Handwerksaufträge zeigt die Auswahl des Auktionshauses nur die Häuser, die zu Servertyp und Fraktion im Gildenprofil passen („Alle Auktionshäuser anzeigen“ hebt die Vorauswahl auf). Forever hat keine Realms und mehrere Häuser je Fraktion: Das richtige wählt man weiterhin selbst.
+
+## Zusatz im Fork: Gastrolle und Hochladen ohne App
+
+- **Gastrolle:** Unter Admin → Discord-Rollen → „Nicht in der Gilde“ eine Rolle wählen. Der Bot gibt sie jedem verknüpften Konto, dessen Charaktere nicht im Gildenverzeichnis stehen, und nimmt sie wieder weg, sobald ein Charakter in der Gilde ist (nach jeder Synchronisierung oder mit „Jetzt abgleichen“).
+- **Ohne App:** Unter Meine Charaktere → Synchronisierung lässt sich die Datei `WTF\Account\<Konto>\SavedVariables\InnkeeperSync.lua` von Hand hochladen.

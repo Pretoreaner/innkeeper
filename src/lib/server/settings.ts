@@ -261,6 +261,9 @@ export const setGameRanks = (ranks: Record<string, string>) => write('gameRanks'
 // Discord-Rolle je Gildenrang (Rangnummer → Rollen-ID): der Bot vergibt sie nach jedem Abgleich.
 export const getRankRoles = () => read<Record<string, string>>('rankRoles') ?? {};
 export const setRankRoles = (map: Record<string, string>) => write('rankRoles', map);
+// Rolle für verknüpfte Konten, deren Charaktere nicht (mehr) in der Gilde im Spiel sind (z. B. „Gast“).
+export const getGuestRole = () => read<string>('guestRole') ?? null;
+export const setGuestRole = (roleId: string | null) => write('guestRole', roleId);
 export interface RankRolesStatus {
 	at: number;
 	ok: boolean;

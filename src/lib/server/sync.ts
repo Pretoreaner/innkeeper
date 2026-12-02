@@ -111,6 +111,18 @@ export function syncExport(who: SyncIdentity, source: string, now = Date.now()):
 	}
 	if (who.lastUsedAt && now - who.lastUsedAt.getTime() < MIN_INTERVAL_MS) throw new SyncError('Zu schnell hintereinander gesendet: Versuche es in ein paar Sekunden erneut.', 429);
 
+	const result = importForUser(who.user, source, 'sync');
+	touch({ lastUsedAt: new Date(now), lastFileHash: fileHash });
+	return result;
+}
+
+/**
+ * Wendet eine Datei InnkeeperSync.lua an, mit den Rechten des Spielers: Offiziere für die ganze
+ * Gilde, Mitglieder nur für ihre eigenen Charaktere. Für das Programm (Schlüssel) und für das
+ * Hochladen von Hand (Meine Charaktere → Synchronisierung).
+ */
+export function importForUser(user: { id: string; displayName: string; permission: Permission }, source: string, via: 'sync' | 'manual'): SyncResult {
+	const scope = user.permission === 'officer' ? 'guild' : 'own';
 	const plan = planImport(readExport(source));
 	if (scope === 'own') {
 		// Un membre ne met à jour que ses persos ; le registre ne sert pas de référence « vu en jeu ».
@@ -118,18 +130,17 @@ export function syncExport(who: SyncIdentity, source: string, now = Date.now()):
 			db()
 				.select({ id: characters.id })
 				.from(characters)
-				.where(eq(characters.userId, who.user.id))
+				.where(eq(characters.userId, user.id))
 				.all()
 				.map((c) => c.id)
 		);
 		plan.updates = plan.updates.filter((u) => own.has(u.characterId));
 		plan.rosterSize = 0;
 	}
-	const changed = applyImport(plan, { by: who.user.displayName, via: 'sync' });
-	touch({ lastUsedAt: new Date(now), lastFileHash: fileHash });
+	const changed = applyImport(plan, { by: user.displayName, via });
 
 	if (changed) {
-		const locals = { user: who.user, candidate: null, admin: null } as unknown as App.Locals;
+		const locals = { user, candidate: null, admin: null } as unknown as App.Locals;
 		audit(locals, 'game.sync', { label: plan.guild ?? 'Spieldaten', url: scope === 'guild' ? '/admin/import' : '/persos' }, {
 			persos: changed,
 			portee: scope === 'guild' ? 'ganze Gilde' : 'eigene Charaktere',

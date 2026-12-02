@@ -96,7 +96,7 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/persos': { load: 'joueur', setMain: 'proprietaire', delete: 'proprietaire' },
 	'/persos/[id]': { load: 'proprietaire', save: 'proprietaire', delete: 'proprietaire' },
 	'/persos/nouveau': { load: 'joueur', default: 'joueur' },
-	'/persos/synchro': { load: 'joueur', create: 'joueur', connect: 'joueur', revoke: 'joueur' },
+	'/persos/synchro': { load: 'joueur', create: 'joueur', connect: 'joueur', revoke: 'joueur', upload: 'joueur' },
 	'/postuler': { load: { exempt: 'parcours candidat' }, default: { exempt: 'parcours candidat' } },
 	'/roster': { load: 'connecte', add: 'officier', remove: 'officier' },
 	'/sorties': { load: 'connecte' },

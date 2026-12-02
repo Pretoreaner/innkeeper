@@ -1752,7 +1752,12 @@
 			"Fehler: ${result.errors.join(' · ')}": "Erreurs : ${result.errors.join(' · ')}",
 			"Gildenmeister": "Chef de guilde",
 			"Gildenrang im Spiel: ${rankLabel(rank)} (Innkeeper)": "Rang de guilde en jeu : ${rankLabel(rank)} (Innkeeper)",
-			"Noch kein Gildenverzeichnis mit Rangnummern vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.": "Pas encore de registre de guilde avec les numéros de rang : synchronise d’abord via InnkeeperSync ou Battle.net."
+			"Noch kein Gildenverzeichnis mit Rangnummern vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.": "Pas encore de registre de guilde avec les numéros de rang : synchronise d’abord via InnkeeperSync ou Battle.net.",
+			"Kein Charakter in der Gilde im Spiel (Innkeeper)": "Aucun perso dans la guilde en jeu (Innkeeper)",
+			"Charakter in der Gilde im Spiel (Innkeeper)": "Perso dans la guilde en jeu (Innkeeper)",
+			"Gastrolle": "rôle invité",
+			"ohne Gastrolle": "sans rôle invité",
+			"Noch kein Gildenverzeichnis vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.": "Pas encore de registre de guilde : synchronise d’abord via InnkeeperSync ou Battle.net."
 		},
 		"src/lib/server/settings.ts": {
 			"Kanal wählen": "Choisis un salon",
@@ -1894,7 +1899,9 @@
 			"stehen, und der Bot braucht die Berechtigung „Rollen verwalten“.": ", et le bot a besoin de la permission « Gérer les rôles ».",
 			"unterhalb der Bot-Rolle": "sous le rôle du bot",
 			"· Nr. {rank.index}": "· n° {rank.index}",
-			"— keine —": "— aucun —"
+			"— keine —": "— aucun —",
+			"Nicht in der Gilde": "Hors de la guilde",
+			"Diese Rolle (z. B. „Gast“) bekommt jedes verknüpfte Konto, also wer sich mit Discord auf der Seite angemeldet hat,\n\t\t\tdessen Charaktere nicht im Gildenverzeichnis stehen, auch ohne eingetragenen Charakter. Kommt ein Charakter in die\n\t\t\tGilde, entfernt der Bot sie wieder. Offiziere bleiben unberührt. Discord-Mitglieder, die sich nie angemeldet haben,\n\t\t\tkennt die Seite nicht.": "Ce rôle (par ex. « Invité ») est donné à chaque compte lié, c’est-à-dire à qui s’est connecté au site avec Discord,\n\t\t\tdont aucun perso n’est dans le registre de la guilde, même sans perso inscrit. Quand un perso rejoint la\n\t\t\tguilde, le bot le retire. Les officiers ne sont pas touchés. Les membres Discord qui ne se sont jamais connectés\n\t\t\tsont inconnus du site."
 		},
 		"src/routes/admin/sorties/+page.svelte": {
 			"${i.size} Spieler": "${i.size} joueurs",
@@ -1926,7 +1933,17 @@
 			"Zurückgezogen": "Retirée"
 		},
 		"src/routes/persos/synchro/+page.svelte": {
-			"Installiere das Addon": "Installe l'addon"
+			"Installiere das Addon": "Installe l'addon",
+			"Ohne App: Datei hochladen": "Sans l’application : envoyer le fichier",
+			"Du kannst die Daten des Addons auch von Hand hochladen, ohne InnkeeperSync zu installieren. Nach dem Ausloggen (oder\n\t\teinem": "Tu peux aussi envoyer les données de l’addon à la main, sans installer InnkeeperSync. Après la déconnexion (ou\n\t\tun",
+			") liegt die Datei hier:": "), le fichier se trouve ici :",
+			"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\WTF\\Account\\&lt;KONTONAME&gt;\\SavedVariables\\InnkeeperSync.lua": "C:\\Program Files (x86)\\World of Warcraft\\_forever_\\WTF\\Account\\&lt;NOMDUCOMPTE&gt;\\SavedVariables\\InnkeeperSync.lua",
+			"Nur die Datei": "Choisis seulement le fichier",
+			"wählen, nicht die": ", pas le fichier",
+			"-Datei. Sie enthält nur die Daten des Addons\n\t\t(Charaktere, Berufe, Rezepte{data.officer ? ', Gildenverzeichnis' : ''}), keine Zugangsdaten.": ". Il ne contient que les données de l’addon\n\t\t(persos, métiers, recettes{data.officer ? ', registre de guilde' : ''}), aucun identifiant.",
+			"Hochgeladen: {form.uploaded.synced} {form.uploaded.synced === 1 ? 'Charakter' : 'Charaktere'} erkannt,\n\t\t\t{form.uploaded.changed} {form.uploaded.changed === 1 ? 'Eintrag' : 'Einträge'} aktualisiert.": "Envoyé : {form.uploaded.synced} {form.uploaded.synced === 1 ? 'perso reconnu' : 'persos reconnus'},\n\t\t\t{form.uploaded.changed} {form.uploaded.changed === 1 ? 'fiche mise à jour' : 'fiches mises à jour'}.",
+			"Kein Charakter passt: Stimmen Name und Nachname in deinen Einträgen mit dem Spiel überein?": "Aucun perso ne correspond : le nom et le nom de famille de tes fiches sont-ils les mêmes qu’en jeu ?",
+			"Hochladen": "Envoyer"
 		},
 		"src/routes/roster/+page.svelte": {
 			"Roster": "Roster",
@@ -2010,6 +2027,10 @@
 		"src/lib/components/GameBadge.svelte": {
 			"im Arsenal": "dans l’Armurerie",
 			"In der Gilde im Spiel, aber noch ohne Eintrag auf der Seite (nicht registriert oder noch nicht mit InnkeeperSync synchronisiert). Angaben aus dem Blizzard-Arsenal, alle 3 Stunden aktualisiert.": "Dans la guilde en jeu, mais pas encore de fiche sur le site (pas inscrit ou pas encore synchronisé avec InnkeeperSync). Infos de l’Armurerie de Blizzard, mises à jour toutes les 3 heures."
+		},
+		"src/routes/persos/synchro/+page.server.ts": {
+			"Wähle die Datei InnkeeperSync.lua aus.": "Choisis le fichier InnkeeperSync.lua.",
+			"Datei zu groß: Ist das wirklich InnkeeperSync.lua?": "Fichier trop gros : est-ce bien InnkeeperSync.lua ?"
 		}
 	}
 }

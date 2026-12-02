@@ -3,7 +3,8 @@ import { audit } from './audit';
 import { addRole, botReady, BotError, listMembers, removeRole } from './bot';
 import { db, schema } from './db';
 import type { CharacterUpdate } from './game-import';
-import { getGameRanks, getGameRoster, getRankRoles, setRankRolesStatus } from './settings';
+import { sitePermission } from './permissions';
+import { getGameRanks, getGameRoster, getGuestRole, getRankRoles, setRankRolesStatus } from './settings';
 
 // Discord-Rollen nach Gildenrang: Nach jedem Abgleich mit dem Spiel (Programm InnkeeperSync,
 // Battle.net, Import von Hand) bekommt jeder Spieler der Seite die Rolle, die seinem Rang im
@@ -38,6 +39,29 @@ function ranksByUser(updates: Pick<CharacterUpdate, 'characterId' | 'rankIndex'>
 	return result;
 }
 
+/** Konten (Discord-IDs) mit mindestens einem Charakter im Gildenverzeichnis. */
+function guildUserIds(updates: Pick<CharacterUpdate, 'characterId'>[]) {
+	if (!updates.length) return new Set<string>();
+	return new Set(
+		db()
+			.select({ userId: schema.characters.userId })
+			.from(schema.characters)
+			.where(inArray(schema.characters.id, updates.map((u) => u.characterId)))
+			.all()
+			.map((c) => c.userId)
+	);
+}
+
+/** Verknüpfte Konten auf dem Discord-Server, ohne Offiziere und Admins der Seite. */
+function guestCandidates() {
+	return db()
+		.select()
+		.from(schema.users)
+		.all()
+		.filter((u) => u.inGuild && sitePermission({ ...u, leftAt: null }) !== 'officer')
+		.map((u) => ({ id: u.discordId, name: u.displayName }));
+}
+
 /**
  * Gleicht die Discord-Rollen an die Gildenränge an. `null`, wenn nichts zu tun ist
  * (keine Zuordnung, kein Bot, keine Ränge im Export).
@@ -45,9 +69,14 @@ function ranksByUser(updates: Pick<CharacterUpdate, 'characterId' | 'rankIndex'>
 export async function syncRankRoles(plan: { updates: Pick<CharacterUpdate, 'characterId' | 'rankIndex'>[] }, by: App.Locals | null = null): Promise<RankRolesResult | null> {
 	const mapping = getRankRoles();
 	const managed = new Set(Object.values(mapping).filter(Boolean));
-	if (!managed.size || !botReady()) return null;
-	const users = ranksByUser(plan.updates);
-	if (!users.size) return null;
+	const guest = getGuestRole();
+	if ((!managed.size && !guest) || !botReady()) return null;
+	const users: Map<string, { rank: number; player: string }> = managed.size ? ranksByUser(plan.updates) : new Map();
+	// Konten mit mindestens einem Charakter in der Gilde. Leer (kein Charakter erkannt): Das Verzeichnis
+	// taugt nicht als Grundlage, die Gastrolle bleibt dann unangetastet.
+	const inGuild = guildUserIds(plan.updates);
+	const guests = guest && inGuild.size ? guestCandidates() : [];
+	if (!users.size && !guests.length) return null;
 
 	const result: RankRolesResult = { changed: [], errors: [], skipped: 0 };
 	try {
@@ -69,6 +98,21 @@ export async function syncRankRoles(plan: { updates: Pick<CharacterUpdate, 'char
 				result.changed.push({ player, rank: rankLabel(rank), added, removed });
 			} catch (e) {
 				result.errors.push(`${player}: ${e instanceof Error ? e.message : e}`);
+			}
+		}
+		// Gastrolle: hat sie, wer keinen Charakter in der Gilde hat; wer (wieder) in der Gilde ist, verliert sie.
+		for (const u of guests) {
+			const member = members.get(u.id);
+			if (!member || !guest) continue;
+			const should = !inGuild.has(u.id);
+			const has = member.roles.includes(guest);
+			if (should === has) continue;
+			try {
+				if (should) await addRole(u.id, guest, 'Kein Charakter in der Gilde im Spiel (Innkeeper)');
+				else await removeRole(u.id, guest, 'Charakter in der Gilde im Spiel (Innkeeper)');
+				result.changed.push({ player: u.name, rank: should ? 'Gastrolle' : 'ohne Gastrolle', added: should ? [guest] : [], removed: should ? [] : [guest] });
+			} catch (e) {
+				result.errors.push(`${u.name}: ${e instanceof Error ? e.message : e}`);
 			}
 		}
 	} catch (e) {
@@ -96,8 +140,7 @@ export async function syncRankRolesNow(by: App.Locals) {
 	// Dynamisch: game-import ruft dieses Modul nach jedem Import auf.
 	const { planImport } = await import('./game-import');
 	const roster = getGameRoster();
-	if (!roster?.roster.some((m) => m.rankIndex != null))
-		throw new BotError('Noch kein Gildenverzeichnis mit Rangnummern vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.');
+	if (!roster?.roster.length) throw new BotError('Noch kein Gildenverzeichnis vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.');
 	const plan = planImport({ format: 1, exportedAt: roster.exportedAt, roster: roster.roster.map((m) => ({ name: m.name, level: m.level, class: m.class, rank: m.rank, rankIndex: m.rankIndex ?? null })) });
 	return syncRankRoles(plan, by);
 }

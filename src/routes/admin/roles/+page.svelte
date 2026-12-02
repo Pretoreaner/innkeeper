@@ -119,6 +119,19 @@
 			</tbody>
 		</table>
 	</div>
+	<div class="guest">
+		<label for="guestRole"><strong>Nicht in der Gilde</strong></label>
+		<select id="guestRole" name="guestRole" value={data.guestRole}>
+			<option value="">— keine —</option>
+			{#each data.roles as r (r.id)}<option value={r.id}>{roleName(r)}</option>{/each}
+		</select>
+		<p class="muted small">
+			Diese Rolle (z. B. „Gast“) bekommt jedes verknüpfte Konto, also wer sich mit Discord auf der Seite angemeldet hat,
+			dessen Charaktere nicht im Gildenverzeichnis stehen, auch ohne eingetragenen Charakter. Kommt ein Charakter in die
+			Gilde, entfernt der Bot sie wieder. Offiziere bleiben unberührt. Discord-Mitglieder, die sich nie angemeldet haben,
+			kennt die Seite nicht.
+		</p>
+	</div>
 	<p class="muted">
 		Rangnamen ohne Eintrag kennt die Seite erst nach einer Synchronisierung über InnkeeperSync (Battle.net liefert nur
 		die Nummern). Nr. 0 ist immer der Gildenmeister.
@@ -176,6 +189,11 @@
 	}
 	h2 {
 		margin-top: 2rem;
+	}
+	.guest {
+		display: grid;
+		gap: 0.35rem;
+		max-width: 40rem;
 	}
 	.ok,
 	.warn {
