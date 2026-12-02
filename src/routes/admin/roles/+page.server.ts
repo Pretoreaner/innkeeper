@@ -3,7 +3,7 @@ import { PERMISSIONS } from '$lib/server/db/schema';
 import { audit } from '$lib/server/audit';
 import { requireInstanceAdmin } from '$lib/server/guards';
 import { listRoles, syncRolesFromBot, updateRole } from '$lib/server/permissions';
-import { syncRankRolesNow } from '$lib/server/rank-roles';
+import { backfillJoinRole, syncRankRolesNow } from '$lib/server/rank-roles';
 import { refreshGateway } from '$lib/server/gateway';
 import { accessSchema, getAccess, getDiscord, getGameRanks, getGuestRole, getJoinRole, getRankRoles, getRankRolesStatus, setAccess, setGuestRole, setJoinRole, setRankRoles } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
@@ -85,6 +85,17 @@ export const actions: Actions = {
 		if (guestBefore !== getGuestRole()) changes['Gastrolle'] = `${roleName(guestBefore ?? undefined)} → ${roleName(getGuestRole() ?? undefined)}`;
 		if (Object.keys(changes).length) audit(locals, 'roles.ranks', undefined, changes);
 		return { ranksSaved: true };
+	},
+	joinBackfill: async ({ locals, request }) => {
+		requireInstanceAdmin(locals);
+		const mode = (await request.formData()).get('mode') === 'all' ? 'all' : 'unroled';
+		try {
+			const result = await backfillJoinRole(mode);
+			if (result.added) audit(locals, 'roles.rank-sync', { label: 'Beitrittsrolle', url: '/admin/roles' }, { nachträglich: `${result.added} Mitglieder` });
+			return { joinBackfilled: result };
+		} catch (e) {
+			return fail(400, { error: e instanceof Error ? e.message : 'Vergabe nicht möglich' });
+		}
 	},
 	rankSync: async ({ locals }) => {
 		requireInstanceAdmin(locals);

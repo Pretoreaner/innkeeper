@@ -127,9 +127,26 @@
 		</select>
 		<p class="muted small">
 			Diese Rolle (z. B. „Gast“) bekommt jeder sofort beim Beitritt zum Discord-Server, auch ohne Anmeldung auf der Seite.
-			Dafür braucht der Bot im Entwicklerportal (Tab Bot) den <strong>Server Members Intent</strong>. Wer schon vorher auf
-			dem Server war, bekommt sie nicht nachträglich.
+			Dafür braucht der Bot im Entwicklerportal (Tab Bot) den <strong>Server Members Intent</strong>. Für alle, die schon
+			vorher auf dem Server waren: die Knöpfe unten.
 		</p>
+		{#if data.joinRole && data.hasBot}
+			<div class="row">
+				<button class="secondary" formaction="?/joinBackfill" formnovalidate name="mode" value="unroled">Nachträglich: allen ohne Rolle</button>
+				<button class="secondary" formaction="?/joinBackfill" formnovalidate name="mode" value="all">Nachträglich: allen Mitgliedern</button>
+			</div>
+			<p class="muted small">
+				„Allen ohne Rolle“ betrifft nur Mitglieder, die auf dem Server noch gar keine Rolle haben. „Allen Mitgliedern“ gibt
+				die Rolle wirklich jedem, auch Gildenmitgliedern und Offizieren. Bis zu 200 je Klick.
+			</p>
+		{/if}
+		{#if form && 'joinBackfilled' in form && form.joinBackfilled}
+			<p class="notice ok">
+				{form.joinBackfilled.added} Mitgliedern die Rolle gegeben.
+				{#if form.joinBackfilled.remaining}Noch {form.joinBackfilled.remaining} übrig: bitte noch einmal klicken.{/if}
+				{#if form.joinBackfilled.errors.length}<br />Fehler: {form.joinBackfilled.errors.join(' · ')}{/if}
+			</p>
+		{/if}
 	</div>
 	<div class="guest">
 		<label for="guestRole"><strong>Nicht in der Gilde</strong></label>

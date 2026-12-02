@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUser } from '../../test/helpers';
 import { createCharacter } from './characters';
 import { planImport } from './game-import';
-import { handleMemberJoin, syncRankRoles } from './rank-roles';
+import { backfillJoinRole, handleMemberJoin, syncRankRoles } from './rank-roles';
 import { getRankRolesStatus, setDiscord, setGuestRole, setJoinRole, setRankRoles } from './settings';
 
 const OFFIZIER = '900000000000000101';
@@ -121,6 +121,18 @@ describe('Discord-Rollen nach Gildenrang', () => {
 		expect(await handleMemberJoin({ guild_id: '222222222222222222', user: { id: '700000000000000010', bot: true } })).toBe(false);
 		expect(await handleMemberJoin({ guild_id: '999999999999999999', user: { id: '700000000000000011' } })).toBe(false);
 		expect(calls).toEqual([`PUT 700000000000000009 ${NEU}`]);
+		setJoinRole(null);
+	});
+
+	it('Beitrittsrolle nachträglich: nur Mitglieder ohne Rolle, oder alle', async () => {
+		const NEU = '900000000000000170';
+		setJoinRole(NEU);
+		let calls = fakeDiscord({ '700000000000000012': [], '700000000000000013': [MITGLIED], '700000000000000014': [NEU] });
+		expect(await backfillJoinRole('unroled', 0)).toEqual({ added: 1, errors: [], remaining: 0 });
+		expect(calls).toEqual([`PUT 700000000000000012 ${NEU}`]);
+		calls = fakeDiscord({ '700000000000000012': [], '700000000000000013': [MITGLIED], '700000000000000014': [NEU] });
+		expect(await backfillJoinRole('all', 0)).toMatchObject({ added: 2 });
+		expect(calls).toEqual([`PUT 700000000000000012 ${NEU}`, `PUT 700000000000000013 ${NEU}`]);
 		setJoinRole(null);
 	});
 });

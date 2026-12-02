@@ -159,3 +159,32 @@ export async function handleMemberJoin(event: MemberJoin) {
 	await addRole(event.user.id, role, 'Beitritt zum Discord-Server (Innkeeper)');
 	return true;
 }
+
+/** Höchstens so viele Rollen je Klick (Discord begrenzt die Aufrufe; der Rest beim nächsten Klick). */
+const BACKFILL_MAX = 200;
+const BACKFILL_PAUSE_MS = 250;
+
+/**
+ * Beitrittsrolle nachträglich vergeben: an alle Mitglieder des Servers ohne irgendeine Rolle
+ * (`unroled`) oder an alle, die sie noch nicht haben (`all`). Bots nie.
+ */
+export async function backfillJoinRole(mode: 'unroled' | 'all', pauseMs = BACKFILL_PAUSE_MS) {
+	const role = getJoinRole();
+	if (!role) throw new BotError('Zuerst eine Rolle bei „Beim Beitritt zum Discord“ wählen und speichern.');
+	if (!botReady()) throw new BotError('Der Bot ist nicht eingerichtet (Admin → Discord-Verbindung).');
+	const targets = (await listMembers()).filter((m) => !m.user.bot && !m.roles.includes(role) && (mode === 'all' || m.roles.length === 0));
+	const errors: string[] = [];
+	let added = 0;
+	for (const m of targets.slice(0, BACKFILL_MAX)) {
+		try {
+			await addRole(m.user.id, role, 'Beitrittsrolle nachträglich (Innkeeper)');
+			added++;
+		} catch (e) {
+			errors.push(`${m.nick ?? m.user.global_name ?? m.user.username}: ${e instanceof Error ? e.message : e}`);
+			// Bot-Rolle zu niedrig oder Rechte fehlen: Bei jedem weiteren Mitglied wäre es dasselbe.
+			if (errors.length >= 3 && !added) break;
+		}
+		if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
+	}
+	return { added, errors, remaining: Math.max(0, targets.length - BACKFILL_MAX) };
+}

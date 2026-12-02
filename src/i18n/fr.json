@@ -1760,7 +1760,10 @@
 			"Gastrolle": "rôle invité",
 			"ohne Gastrolle": "sans rôle invité",
 			"Noch kein Gildenverzeichnis vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.": "Pas encore de registre de guilde : synchronise d’abord via InnkeeperSync ou Battle.net.",
-			"Beitritt zum Discord-Server (Innkeeper)": "Arrivée sur le serveur Discord (Innkeeper)"
+			"Beitritt zum Discord-Server (Innkeeper)": "Arrivée sur le serveur Discord (Innkeeper)",
+			"Zuerst eine Rolle bei „Beim Beitritt zum Discord“ wählen und speichern.": "Choisis et enregistre d’abord un rôle pour « À l’arrivée sur Discord ».",
+			"Der Bot ist nicht eingerichtet (Admin → Discord-Verbindung).": "Le bot n’est pas configuré (Admin → Connexion Discord).",
+			"Beitrittsrolle nachträglich (Innkeeper)": "Rôle d’arrivée après coup (Innkeeper)"
 		},
 		"src/lib/server/settings.ts": {
 			"Kanal wählen": "Choisis un salon",
@@ -1885,7 +1888,10 @@
 		},
 		"src/routes/admin/roles/+page.server.ts": {
 			"Abgleich nicht möglich": "Synchronisation impossible",
-			"Nichts abzugleichen: Ordne zuerst mindestens einem Rang eine Rolle zu (Bot erforderlich).": "Rien à synchroniser : associe d’abord un rôle à au moins un rang (bot nécessaire)."
+			"Nichts abzugleichen: Ordne zuerst mindestens einem Rang eine Rolle zu (Bot erforderlich).": "Rien à synchroniser : associe d’abord un rôle à au moins un rang (bot nécessaire).",
+			"Beitrittsrolle": "Rôle d’arrivée",
+			"${result.added} Mitglieder": "${result.added} membres",
+			"Vergabe nicht möglich": "Attribution impossible"
 		},
 		"src/routes/admin/roles/+page.svelte": {
 			"Abgleich ausgeführt: {form.rankSynced} Spieler angepasst.": "Synchronisation faite : {form.rankSynced} joueur(s) ajusté(s).",
@@ -1907,7 +1913,13 @@
 			"Diese Rolle (z. B. „Gast“) bekommt jedes verknüpfte Konto, also wer sich mit Discord auf der Seite angemeldet hat,\n\t\t\tdessen Charaktere nicht im Gildenverzeichnis stehen, auch ohne eingetragenen Charakter. Kommt ein Charakter in die\n\t\t\tGilde, entfernt der Bot sie wieder. Offiziere bleiben unberührt. Discord-Mitglieder, die sich nie angemeldet haben,\n\t\t\tkennt die Seite nicht.": "Ce rôle (par ex. « Invité ») est donné à chaque compte lié, c’est-à-dire à qui s’est connecté au site avec Discord,\n\t\t\tdont aucun perso n’est dans le registre de la guilde, même sans perso inscrit. Quand un perso rejoint la\n\t\t\tguilde, le bot le retire. Les officiers ne sont pas touchés. Les membres Discord qui ne se sont jamais connectés\n\t\t\tsont inconnus du site.",
 			"Beim Beitritt zum Discord": "À l’arrivée sur Discord",
 			"Diese Rolle (z. B. „Gast“) bekommt jeder sofort beim Beitritt zum Discord-Server, auch ohne Anmeldung auf der Seite.\n\t\t\tDafür braucht der Bot im Entwicklerportal (Tab Bot) den": "Ce rôle (par ex. « Invité ») est donné à chacun dès son arrivée sur le serveur Discord, même sans connexion au site.\n\t\t\tLe bot a besoin pour cela, dans le portail développeur (onglet Bot), de",
-			". Wer schon vorher auf\n\t\t\tdem Server war, bekommt sie nicht nachträglich.": ". Ceux qui étaient déjà\n\t\t\tsur le serveur ne le reçoivent pas après coup."
+			". Für alle, die schon\n\t\t\tvorher auf dem Server waren: die Knöpfe unten.": ". Pour ceux qui étaient\n\t\t\tdéjà sur le serveur : les boutons ci-dessous.",
+			"Nachträglich: allen ohne Rolle": "Après coup : à tous ceux sans rôle",
+			"Nachträglich: allen Mitgliedern": "Après coup : à tous les membres",
+			"„Allen ohne Rolle“ betrifft nur Mitglieder, die auf dem Server noch gar keine Rolle haben. „Allen Mitgliedern“ gibt\n\t\t\t\tdie Rolle wirklich jedem, auch Gildenmitgliedern und Offizieren. Bis zu 200 je Klick.": "« À tous ceux sans rôle » ne concerne que les membres qui n’ont encore aucun rôle sur le serveur. « À tous les membres » donne\n\t\t\t\tle rôle vraiment à chacun, membres de la guilde et officiers compris. Jusqu’à 200 par clic.",
+			"{form.joinBackfilled.added} Mitgliedern die Rolle gegeben.": "Rôle donné à {form.joinBackfilled.added} membres.",
+			"Noch {form.joinBackfilled.remaining} übrig: bitte noch einmal klicken.": "Encore {form.joinBackfilled.remaining} : clique à nouveau.",
+			"Fehler: {form.joinBackfilled.errors.join(' · ')}": "Erreurs : {form.joinBackfilled.errors.join(' · ')}"
 		},
 		"src/routes/admin/sorties/+page.svelte": {
 			"${i.size} Spieler": "${i.size} joueurs",
