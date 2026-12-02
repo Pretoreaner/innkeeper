@@ -120,6 +120,18 @@
 		</table>
 	</div>
 	<div class="guest">
+		<label for="joinRole"><strong>Beim Beitritt zum Discord</strong></label>
+		<select id="joinRole" name="joinRole" value={data.joinRole}>
+			<option value="">— keine —</option>
+			{#each data.roles as r (r.id)}<option value={r.id}>{roleName(r)}</option>{/each}
+		</select>
+		<p class="muted small">
+			Diese Rolle (z. B. „Gast“) bekommt jeder sofort beim Beitritt zum Discord-Server, auch ohne Anmeldung auf der Seite.
+			Dafür braucht der Bot im Entwicklerportal (Tab Bot) den <strong>Server Members Intent</strong>. Wer schon vorher auf
+			dem Server war, bekommt sie nicht nachträglich.
+		</p>
+	</div>
+	<div class="guest">
 		<label for="guestRole"><strong>Nicht in der Gilde</strong></label>
 		<select id="guestRole" name="guestRole" value={data.guestRole}>
 			<option value="">— keine —</option>

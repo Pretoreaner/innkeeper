@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUser } from '../../test/helpers';
 import { createCharacter } from './characters';
 import { planImport } from './game-import';
-import { syncRankRoles } from './rank-roles';
-import { getRankRolesStatus, setDiscord, setGuestRole, setRankRoles } from './settings';
+import { handleMemberJoin, syncRankRoles } from './rank-roles';
+import { getRankRolesStatus, setDiscord, setGuestRole, setJoinRole, setRankRoles } from './settings';
 
 const OFFIZIER = '900000000000000101';
 const MITGLIED = '900000000000000102';
@@ -110,5 +110,17 @@ describe('Discord-Rollen nach Gildenrang', () => {
 		await syncRankRoles(roster([['Drinnen Rang', 3]]));
 		expect(calls.sort()).toEqual([`DELETE 700000000000000006 ${GAST}`, `PUT 700000000000000007 ${GAST}`, `PUT 700000000000000008 ${GAST}`]);
 		setGuestRole(null);
+	});
+
+	it('Beitrittsrolle: jedes neue Mitglied des Servers, keine Bots, nur dieser Server', async () => {
+		const NEU = '900000000000000160';
+		const calls = fakeDiscord({});
+		expect(await handleMemberJoin({ guild_id: '222222222222222222', user: { id: '700000000000000009' } })).toBe(false);
+		setJoinRole(NEU);
+		expect(await handleMemberJoin({ guild_id: '222222222222222222', user: { id: '700000000000000009' } })).toBe(true);
+		expect(await handleMemberJoin({ guild_id: '222222222222222222', user: { id: '700000000000000010', bot: true } })).toBe(false);
+		expect(await handleMemberJoin({ guild_id: '999999999999999999', user: { id: '700000000000000011' } })).toBe(false);
+		expect(calls).toEqual([`PUT 700000000000000009 ${NEU}`]);
+		setJoinRole(null);
 	});
 });

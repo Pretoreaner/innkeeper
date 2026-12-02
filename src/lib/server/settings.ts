@@ -265,6 +265,9 @@ export const setRankRoles = (map: Record<string, string>) => write('rankRoles', 
 // Leerer Text statt null: Die Spalte „value“ erlaubt kein NULL.
 export const getGuestRole = () => read<string>('guestRole') || null;
 export const setGuestRole = (roleId: string | null) => write('guestRole', roleId ?? '');
+// Rolle für jeden, der dem Discord-Server beitritt (auch ohne Anmeldung auf der Seite).
+export const getJoinRole = () => read<string>('joinRole') || null;
+export const setJoinRole = (roleId: string | null) => write('joinRole', roleId ?? '');
 export interface RankRolesStatus {
 	at: number;
 	ok: boolean;

@@ -1742,7 +1742,9 @@
 			"Gildenportal": "Portail de guilde",
 			"Verbindung getrennt (Code ${event.code}), neuer Versuch in Kürze.": "Connexion interrompue (code ${event.code}), nouvel essai sous peu.",
 			"Preisabfrage aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ einschalten.": "Prix désactivés : active « Message Content Intent » dans le portail développeur (onglet Bot).",
-			"Preisabfrage:": "Prix :"
+			"Preisabfrage:": "Prix :",
+			"Preisabfrage und Beitrittsrolle aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ und „Server Members Intent“ einschalten.": "Prix et rôle d’arrivée désactivés : active « Message Content Intent » et « Server Members Intent » dans le portail développeur (onglet Bot).",
+			"Beitrittsrolle:": "Rôle d’arrivée :"
 		},
 		"src/lib/server/rank-roles.ts": {
 			"${result.changed.length} Spieler angepasst: ${result.changed.map((c) => `${c.player} → ${c.rank}`).join(', ')}.": "${result.changed.length} joueur(s) ajusté(s) : ${result.changed.map((c) => `${c.player} → ${c.rank}`).join(', ')}.",
@@ -1757,7 +1759,8 @@
 			"Charakter in der Gilde im Spiel (Innkeeper)": "Perso dans la guilde en jeu (Innkeeper)",
 			"Gastrolle": "rôle invité",
 			"ohne Gastrolle": "sans rôle invité",
-			"Noch kein Gildenverzeichnis vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.": "Pas encore de registre de guilde : synchronise d’abord via InnkeeperSync ou Battle.net."
+			"Noch kein Gildenverzeichnis vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.": "Pas encore de registre de guilde : synchronise d’abord via InnkeeperSync ou Battle.net.",
+			"Beitritt zum Discord-Server (Innkeeper)": "Arrivée sur le serveur Discord (Innkeeper)"
 		},
 		"src/lib/server/settings.ts": {
 			"Kanal wählen": "Choisis un salon",
@@ -1901,7 +1904,10 @@
 			"· Nr. {rank.index}": "· n° {rank.index}",
 			"— keine —": "— aucun —",
 			"Nicht in der Gilde": "Hors de la guilde",
-			"Diese Rolle (z. B. „Gast“) bekommt jedes verknüpfte Konto, also wer sich mit Discord auf der Seite angemeldet hat,\n\t\t\tdessen Charaktere nicht im Gildenverzeichnis stehen, auch ohne eingetragenen Charakter. Kommt ein Charakter in die\n\t\t\tGilde, entfernt der Bot sie wieder. Offiziere bleiben unberührt. Discord-Mitglieder, die sich nie angemeldet haben,\n\t\t\tkennt die Seite nicht.": "Ce rôle (par ex. « Invité ») est donné à chaque compte lié, c’est-à-dire à qui s’est connecté au site avec Discord,\n\t\t\tdont aucun perso n’est dans le registre de la guilde, même sans perso inscrit. Quand un perso rejoint la\n\t\t\tguilde, le bot le retire. Les officiers ne sont pas touchés. Les membres Discord qui ne se sont jamais connectés\n\t\t\tsont inconnus du site."
+			"Diese Rolle (z. B. „Gast“) bekommt jedes verknüpfte Konto, also wer sich mit Discord auf der Seite angemeldet hat,\n\t\t\tdessen Charaktere nicht im Gildenverzeichnis stehen, auch ohne eingetragenen Charakter. Kommt ein Charakter in die\n\t\t\tGilde, entfernt der Bot sie wieder. Offiziere bleiben unberührt. Discord-Mitglieder, die sich nie angemeldet haben,\n\t\t\tkennt die Seite nicht.": "Ce rôle (par ex. « Invité ») est donné à chaque compte lié, c’est-à-dire à qui s’est connecté au site avec Discord,\n\t\t\tdont aucun perso n’est dans le registre de la guilde, même sans perso inscrit. Quand un perso rejoint la\n\t\t\tguilde, le bot le retire. Les officiers ne sont pas touchés. Les membres Discord qui ne se sont jamais connectés\n\t\t\tsont inconnus du site.",
+			"Beim Beitritt zum Discord": "À l’arrivée sur Discord",
+			"Diese Rolle (z. B. „Gast“) bekommt jeder sofort beim Beitritt zum Discord-Server, auch ohne Anmeldung auf der Seite.\n\t\t\tDafür braucht der Bot im Entwicklerportal (Tab Bot) den": "Ce rôle (par ex. « Invité ») est donné à chacun dès son arrivée sur le serveur Discord, même sans connexion au site.\n\t\t\tLe bot a besoin pour cela, dans le portail développeur (onglet Bot), de",
+			". Wer schon vorher auf\n\t\t\tdem Server war, bekommt sie nicht nachträglich.": ". Ceux qui étaient déjà\n\t\t\tsur le serveur ne le reçoivent pas après coup."
 		},
 		"src/routes/admin/sorties/+page.svelte": {
 			"${i.size} Spieler": "${i.size} joueurs",

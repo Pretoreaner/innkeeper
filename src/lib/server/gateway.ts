@@ -1,6 +1,7 @@
 import { env } from '$env/dynamic/private';
 import { handlePriceMessage, type DiscordMessage } from './price-check';
-import { getDiscord, getGuild, getPriceChannel } from './settings';
+import { handleMemberJoin, type MemberJoin } from './rank-roles';
+import { getDiscord, getGuild, getJoinRole, getPriceChannel } from './settings';
 
 // Präsenz des Bots: Discord zeigt einen Bot nur als „online“, solange er mit dem Gateway
 // (WebSocket) verbunden ist. Der Rest der Seite nutzt weiter nur die REST-API. Ist ein Preiskanal
@@ -14,6 +15,7 @@ const CHECK_EVERY_MS = 60_000;
 const FATAL = new Set([4004, 4010, 4011, 4012, 4013]);
 // 4014: Intents nicht erlaubt (Message Content Intent im Entwicklerportal nicht aktiviert).
 const DISALLOWED_INTENTS = 4014;
+const GUILD_MEMBERS = 1 << 1;
 const GUILD_MESSAGES = 1 << 9;
 const MESSAGE_CONTENT = 1 << 15;
 
@@ -31,7 +33,10 @@ let currentIntents = 0;
 let intentsDenied = false;
 
 /** Intents für die aktuelle Konfiguration: Nachrichten nur mit Preiskanal. */
-const wantedIntents = () => (getPriceChannel() && !intentsDenied ? GUILD_MESSAGES | MESSAGE_CONTENT : 0);
+const wantedIntents = () =>
+	intentsDenied ? 0 : (getPriceChannel() ? GUILD_MESSAGES | MESSAGE_CONTENT : 0) | (getJoinRole() ? GUILD_MEMBERS : 0);
+const DENIED_TEXT =
+	'Preisabfrage und Beitrittsrolle aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ und „Server Members Intent“ einschalten.';
 
 export const gatewayStatus = () => ({ state, error: lastError });
 
@@ -106,8 +111,10 @@ function connect(token: string) {
 			case 0:
 				if (msg.t === 'READY') {
 					state = 'online';
-					lastError = intentsDenied ? 'Preisabfrage aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ einschalten.' : null;
-				} else if (msg.t === 'MESSAGE_CREATE')
+					lastError = intentsDenied ? DENIED_TEXT : null;
+				} else if (msg.t === 'GUILD_MEMBER_ADD')
+					handleMemberJoin(msg.d as MemberJoin).catch((e) => console.warn('Beitrittsrolle:', e instanceof Error ? e.message : e));
+				else if (msg.t === 'MESSAGE_CREATE')
 					handlePriceMessage(msg.d as DiscordMessage).catch((e) => console.warn('Preisabfrage:', e instanceof Error ? e.message : e));
 				break;
 			case 7: // Discord verlangt eine neue Verbindung.
@@ -120,7 +127,7 @@ function connect(token: string) {
 		if (socket !== ws) return;
 		if (event.code === DISALLOWED_INTENTS) {
 			intentsDenied = true;
-			lastError = 'Preisabfrage aus: Im Entwicklerportal (Tab Bot) „Message Content Intent“ einschalten.';
+			lastError = DENIED_TEXT;
 			console.warn(`Discord-Gateway: ${lastError}`);
 		} else if (FATAL.has(event.code)) {
 			failedToken = token;

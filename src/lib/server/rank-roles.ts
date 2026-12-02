@@ -4,7 +4,7 @@ import { addRole, botReady, BotError, listMembers, removeRole } from './bot';
 import { db, schema } from './db';
 import type { CharacterUpdate } from './game-import';
 import { sitePermission } from './permissions';
-import { getGameRanks, getGameRoster, getGuestRole, getRankRoles, setRankRolesStatus } from './settings';
+import { getDiscord, getGameRanks, getGameRoster, getGuestRole, getJoinRole, getRankRoles, setRankRolesStatus } from './settings';
 
 // Discord-Rollen nach Gildenrang: Nach jedem Abgleich mit dem Spiel (Programm InnkeeperSync,
 // Battle.net, Import von Hand) bekommt jeder Spieler der Seite die Rolle, die seinem Rang im
@@ -143,4 +143,19 @@ export async function syncRankRolesNow(by: App.Locals) {
 	if (!roster?.roster.length) throw new BotError('Noch kein Gildenverzeichnis vorhanden: Synchronisiere zuerst über InnkeeperSync oder Battle.net.');
 	const plan = planImport({ format: 1, exportedAt: roster.exportedAt, roster: roster.roster.map((m) => ({ name: m.name, level: m.level, class: m.class, rank: m.rank, rankIndex: m.rankIndex ?? null })) });
 	return syncRankRoles(plan, by);
+}
+
+export interface MemberJoin {
+	guild_id: string;
+	user?: { id: string; bot?: boolean };
+	roles?: string[];
+}
+
+/** Neues Mitglied auf dem Discord-Server (Gateway): bekommt die Beitrittsrolle, Bots nicht. */
+export async function handleMemberJoin(event: MemberJoin) {
+	const role = getJoinRole();
+	if (!role || !event.user || event.user.bot || event.guild_id !== getDiscord()?.guildId) return false;
+	if (event.roles?.includes(role)) return false;
+	await addRole(event.user.id, role, 'Beitritt zum Discord-Server (Innkeeper)');
+	return true;
 }
