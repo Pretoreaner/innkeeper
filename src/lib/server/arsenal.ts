@@ -31,10 +31,13 @@ export function arsenalOnlyMembers() {
 	});
 	const armory = getArmoryInfo()?.members ?? {};
 	const rankIndex = new Map(stored.roster.map((m) => [nameKey(m.name), m.rankIndex ?? 99]));
+	// Klasse aus dem Verzeichnis (Spielkürzel wie „PRIEST“); withoutSheet enthält nur den Anzeigenamen.
+	const classFile = new Map(stored.roster.map((m) => [nameKey(m.name), m.class]));
 	return plan.withoutSheet
 		.map((m) => {
 			const a = armory[nameKey(m.name)];
-			const classId = m.class ? m.class.toLowerCase() : null;
+			const file = classFile.get(nameKey(m.name));
+			const classId = file && CLASSES.some((c) => c.id === file.toLowerCase()) ? file.toLowerCase() : null;
 			const spec = a?.spec ?? null;
 			return {
 				...m,
