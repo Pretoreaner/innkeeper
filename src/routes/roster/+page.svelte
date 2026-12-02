@@ -22,6 +22,11 @@
 		return days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${days} Tagen`;
 	};
 	const total = $derived(data.rows.length);
+	// Gildenmitglieder ohne Eintrag, nur mit Angaben aus dem Arsenal (nach den Einträgen der Seite).
+	const pending = $derived(data.pending);
+	const NO_SHEET = { gameSyncedAt: null, createdAt: new Date(0) };
+	const pendingProfessions = (m: (typeof data.pending)[number], secondary: boolean) =>
+		m.professions.filter((p) => p.secondary === secondary).map((p) => (p.skill ? `${p.name} ${p.skill}` : p.name));
 
 	type Row = (typeof data.rows)[number];
 	// Colonnes triables : valeur comparée et sens du premier clic (les nombres commencent par le plus grand).
@@ -168,9 +173,11 @@
 	{#if active}<a href={data.roster ? `/roster?equipe=${data.roster.id}` : '/roster'}>Zurücksetzen</a>{/if}
 </form>
 
-<p class="list-head muted" aria-live="polite"><strong class="num">{total}</strong> {total > 1 ? 'Charaktere' : 'Charakter'}</p>
+<p class="list-head muted" aria-live="polite">
+	<strong class="num">{total}</strong> {total > 1 ? 'Charaktere' : 'Charakter'}{#if pending.length}{' · '}<strong class="num">{pending.length}</strong> nur im Arsenal{/if}
+</p>
 
-{#if total === 0}
+{#if total === 0 && !pending.length}
 	<p class="empty">
 		{data.roster && data.officer && !active ? 'Dieser Roster ist leer: Füge über das Menü oben Charaktere hinzu.' : 'Kein Charakter passt zu diesen Filtern.'}
 	</p>
@@ -231,6 +238,36 @@
 						{/if}
 					</tr>
 				{/each}
+				{#each pending as m (m.name)}
+					<tr class="arsenal">
+						<td>
+							<div class="perso">
+								{#if m.classId}<ClassEmblem {cfg} classId={m.classId} size={38} />{/if}
+								<span class="name"
+									><strong class="class-ink" style:--c={m.classId ? classColor(cfg, m.classId) : null}>{m.name}</strong
+									>{#if cfg.armoryRegion}<ArmoryLink href={armoryUrl(cfg.armoryRegion, m.name, null)} name={m.name} />{/if}</span
+								>
+								<span class="tags"><GameBadge character={NO_SHEET} importAt={null} armoryOnly /></span>
+							</div>
+						</td>
+						<td class="muted small">{m.rank ?? '—'}</td>
+						<td>
+							{m.spec ?? (m.classId ? className(cfg, m.classId) : '—')}
+							{#if m.itemLevel}<span class="muted small second">Gegenstandsstufe {m.itemLevel}</span>{/if}
+						</td>
+						<td class="num">{m.level}</td>
+						<td>{m.race ?? '—'}</td>
+						<td class="muted small">{#if m.lastLogin}online {since(m.lastLogin)}{/if}</td>
+						<td class="muted small profs">
+							{#each pendingProfessions(m, false) as p (p)}<span>{p}</span>{/each}
+							{#if pendingProfessions(m, true).length}
+								{@const sec = pendingProfessions(m, true)}
+								<span class="secondary" title={sec.join(', ')}>+ {sec.length} Nebenberuf{sec.length > 1 ? 'e' : ''}</span>
+							{/if}
+						</td>
+						{#if data.roster && data.officer}<td></td>{/if}
+					</tr>
+				{/each}
 			</tbody>
 		</table>
 	</div>
@@ -273,59 +310,32 @@
 					{/if}
 				</li>
 			{/each}
+			{#each pending as m (m.name)}
+				<li class="arsenal">
+					<div class="c-top">
+						{#if m.classId}<ClassEmblem {cfg} classId={m.classId} size={40} />{/if}
+						<div class="c-id">
+							<span class="name"
+								><strong class="class-ink" style:--c={m.classId ? classColor(cfg, m.classId) : null}>{m.name}</strong
+								>{#if cfg.armoryRegion}<ArmoryLink href={armoryUrl(cfg.armoryRegion, m.name, null)} name={m.name} />{/if}</span
+							>
+							<span class="muted small">{m.classId ? className(cfg, m.classId) : ''}{m.spec ? ` · ${m.spec}` : ''}{m.itemLevel ? ` · Gegenstandsstufe ${m.itemLevel}` : ''}</span>
+						</div>
+						<span class="muted small num">St. {m.level}</span>
+					</div>
+					<div class="tags"><GameBadge character={NO_SHEET} importAt={null} armoryOnly /></div>
+					<p class="muted small">{m.rank ?? ''}{m.race ? ` · ${m.race}` : ''}{m.lastLogin ? ` · online ${since(m.lastLogin)}` : ''}</p>
+					{#if m.professions.length}<p class="small">{m.professions.map((p) => (p.skill ? `${p.name} ${p.skill}` : p.name)).join(', ')}</p>{/if}
+				</li>
+			{/each}
 		</ul>
 	</div>
 {/if}
 
 
-{#if data.pending.length}
-	<section class="pending">
-		<h2>Noch ohne Eintrag auf der Seite <span class="muted">({data.pending.length})</span></h2>
-		<p class="muted small">
-			Gildenmitglieder im Spiel, die sich noch nicht auf der Seite eingetragen oder noch nicht mit InnkeeperSync synchronisiert
-			haben. Angaben aus dem Arsenal, alle 3 Stunden über Battle.net aktualisiert. Sobald ein Eintrag existiert, erscheint das
-			Mitglied oben mit seinen eigenen Angaben.
-		</p>
-		<div class="table-wrap">
-			<table>
-				<thead>
-					<tr><th>Charakter</th><th>Stufe</th><th>Volk</th><th>Spezialisierung</th><th>Gegenstandsstufe</th><th>Rang</th><th>Zuletzt online</th></tr>
-				</thead>
-				<tbody>
-					{#each data.pending as m (m.name)}
-						<tr>
-							<td class="who">
-								{#if m.classId}<ClassEmblem {cfg} classId={m.classId} size={28} />{/if}
-								<span class="class-ink" style:--c={m.classId ? classColor(cfg, m.classId) : null}>{m.name}</span>
-								{#if cfg.armoryRegion}<ArmoryLink href={armoryUrl(cfg.armoryRegion, m.name, null)} name={m.name} />{/if}
-								{#if m.classId}<span class="muted small">{className(cfg, m.classId)}</span>{/if}
-							</td>
-							<td class="num">{m.level}</td>
-							<td>{m.race ?? '—'}</td>
-							<td>{m.spec ?? '—'}</td>
-							<td class="num">{m.itemLevel ?? '—'}</td>
-							<td>{m.rank ?? '—'}</td>
-							<td class="muted">{since(m.lastLogin)}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-		{#if data.pending.some((m) => m.itemLevel != null)}
-			<p class="muted small">Gegenstandsstufe: angelegte Ausrüstung laut Arsenal.</p>
-		{/if}
-	</section>
-{/if}
-
 <style>
-	.pending {
-		margin-top: 2.5rem;
-	}
-	.pending .who {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		flex-wrap: wrap;
+	.arsenal {
+		opacity: 0.85;
 	}
 	.tabs {
 		margin-top: 1.25rem;

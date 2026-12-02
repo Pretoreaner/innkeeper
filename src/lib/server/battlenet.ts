@@ -166,6 +166,12 @@ export async function buildExport(s: BattlenetSettings, fetchFn: Fetch = fetch, 
 				if (!professions) return;
 				const p = professionsSchema.safeParse(professions ?? {});
 				if (!p.success) return;
+				const entry = (armory[nameKey(m.name)] ??= { race: null, spec: null, itemLevel: null, achievements: null, lastLogin: last ?? null });
+				entry.professions = [...p.data.primaries, ...p.data.secondaries].map((e) => ({
+					name: e.profession.name ?? `#${e.profession.id}`,
+					skill: Math.max(0, ...e.tiers.map((t) => t.skill_points ?? 0)) || null,
+					secondary: p.data.secondaries.includes(e)
+				}));
 				for (const e of [...p.data.primaries, ...p.data.secondaries]) {
 					const group = byProfession.get(e.profession.id) ?? { skillLine: e.profession.id, name: e.profession.name ?? null, members: [] };
 					group.members.push({ name: m.name, skill: Math.max(0, ...e.tiers.map((t) => t.skill_points ?? 0)) || null });

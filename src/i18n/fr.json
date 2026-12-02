@@ -1914,22 +1914,18 @@
 			"Installiere das Addon": "Installe l'addon"
 		},
 		"src/routes/roster/+page.svelte": {
-			"Charakter": "Perso",
 			"Roster": "Roster",
 			"Spieler": "Joueur",
 			"St. {c.level}": "niv. {c.level}",
 			"vor ${days} Tagen": "il y a ${days} jours",
 			"heute": "aujourd’hui",
 			"gestern": "hier",
-			"Noch ohne Eintrag auf der Seite": "Pas encore inscrits sur le site",
-			"Gildenmitglieder im Spiel, die sich noch nicht auf der Seite eingetragen oder noch nicht mit InnkeeperSync synchronisiert\n\t\t\thaben. Angaben aus dem Arsenal, alle 3 Stunden über Battle.net aktualisiert. Sobald ein Eintrag existiert, erscheint das\n\t\t\tMitglied oben mit seinen eigenen Angaben.": "Membres de la guilde en jeu qui ne se sont pas encore inscrits sur le site ou pas encore synchronisés avec InnkeeperSync.\n\t\t\tInfos de l’Armurerie, mises à jour toutes les 3 heures via Battle.net. Dès qu’une fiche existe, le membre apparaît\n\t\t\tci-dessus avec ses propres infos.",
-			"Stufe": "Niveau",
-			"Volk": "Race",
-			"Spezialisierung": "Spécialisation",
-			"Gegenstandsstufe": "Niveau d’objet",
-			"Rang": "Rang",
-			"Zuletzt online": "Dernière connexion",
-			"Gegenstandsstufe: angelegte Ausrüstung laut Arsenal.": "Niveau d’objet : équipement porté selon l’Armurerie."
+			"nur im Arsenal": "seulement dans l’Armurerie",
+			"Gegenstandsstufe {m.itemLevel}": "Niveau d’objet {m.itemLevel}",
+			"online {since(m.lastLogin)}": "connecté {since(m.lastLogin)}",
+			" · Gegenstandsstufe ${m.itemLevel}": " · niveau d’objet ${m.itemLevel}",
+			"St. {m.level}": "Niv. {m.level}",
+			" · online ${since(m.lastLogin)}": " · connecté ${since(m.lastLogin)}"
 		},
 		"src/routes/sorties/[id]/+page.server.ts": {
 			"Raidleiter": "chef de raid"
@@ -1995,6 +1991,10 @@
 		},
 		"src/lib/server/auction.ts": {
 			"Gegenstand ${id}": "Objet ${id}"
+		},
+		"src/lib/components/GameBadge.svelte": {
+			"im Arsenal": "dans l’Armurerie",
+			"In der Gilde im Spiel, aber noch ohne Eintrag auf der Seite (nicht registriert oder noch nicht mit InnkeeperSync synchronisiert). Angaben aus dem Blizzard-Arsenal, alle 3 Stunden aktualisiert.": "Dans la guilde en jeu, mais pas encore de fiche sur le site (pas inscrit ou pas encore synchronisé avec InnkeeperSync). Infos de l’Armurerie de Blizzard, mises à jour toutes les 3 heures."
 		}
 	}
 }

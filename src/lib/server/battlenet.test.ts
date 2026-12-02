@@ -159,7 +159,17 @@ describe('synchronisation Battle.net', () => {
 	it('merkt sich die Angaben aus dem Arsenal für das Roster', async () => {
 		configure();
 		await syncBattlenet(null, fakeBattlenet().fetchFn);
-		expect(getArmoryInfo()?.members['vinshal haal']).toEqual({ race: null, spec: null, itemLevel: null, achievements: null, lastLogin: NOW - 5 * 3_600_000 });
+		expect(getArmoryInfo()?.members['vinshal haal']).toEqual({
+			race: null,
+			spec: null,
+			itemLevel: null,
+			achievements: null,
+			lastLogin: NOW - 5 * 3_600_000,
+			professions: [
+				{ name: 'Kräuterkunde', skill: 31, secondary: false },
+				{ name: 'Erste Hilfe', skill: 47, secondary: true }
+			]
+		});
 	});
 
 	it('explique une clé refusée ou une guilde introuvable', async () => {

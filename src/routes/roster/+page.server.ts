@@ -129,8 +129,16 @@ export const load: PageServerLoad = ({ locals, url }) => {
 					.filter((c) => !memberIds.includes(c.id))
 			: [];
 
-	return { filters, rosters, roster, officer, rows, byClass, byRole, byRole2, candidates, pending: roster ? [] : pendingMembers(filters.classe) };
+	return { filters, rosters, roster, officer, rows, byClass, byRole, byRole2, candidates, pending: showPending(filters, roster) ? pendingMembers(filters.classe) : [] };
 };
+
+/**
+ * Mitglieder nur aus dem Arsenal: in der ganzen Gilde, ohne Filter, die sie nicht beantworten
+ * können (Rolle, Fraktion, Interessen, Beruf mit Stufe, nur Twinks). Der Klassenfilter gilt.
+ */
+function showPending(f: { role: string; faction: string; pve: string; pvp: string; metier: string; type: string }, roster: unknown) {
+	return !roster && !f.role && !f.faction && !f.pve && !f.pvp && !f.metier && f.type !== 'reroll';
+}
 
 /**
  * Mitglieder der Gilde im Spiel ohne Eintrag auf der Seite (noch nicht registriert oder noch nie
@@ -152,7 +160,12 @@ function pendingMembers(classe: string) {
 			...m,
 			classId: m.class ? m.class.toLowerCase() : null,
 			rankIndex: rankIndex.get(nameKey(m.name)) ?? 99,
-			...(armory[nameKey(m.name)] ?? { race: null, spec: null, itemLevel: null, achievements: null, lastLogin: null })
+			race: null as string | null,
+			spec: null as string | null,
+			itemLevel: null as number | null,
+			lastLogin: null as number | null,
+			professions: [] as { name: string; skill: number | null; secondary: boolean }[],
+			...armory[nameKey(m.name)]
 		}))
 		.filter((m) => !classe || m.classId === classe)
 		.sort((a, b) => a.rankIndex - b.rankIndex || b.level - a.level || a.name.localeCompare(b.name));

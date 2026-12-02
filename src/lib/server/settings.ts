@@ -352,7 +352,18 @@ export const setFeedStatus = (url: string, status: FeedStatus) => write('feedSta
 export interface ArmoryInfo {
 	at: number;
 	/** Schlüssel: Name im Spiel (nameKey). */
-	members: Record<string, { race: string | null; spec: string | null; itemLevel: number | null; achievements: number | null; lastLogin: number | null }>;
+	members: Record<
+		string,
+		{
+			race: string | null;
+			spec: string | null;
+			itemLevel: number | null;
+			achievements: number | null;
+			lastLogin: number | null;
+			/** Berufe laut Battle.net (ohne Rezepte), Namen in der Sprache der Installation. */
+			professions?: { name: string; skill: number | null; secondary: boolean }[];
+		}
+	>;
 }
 export const getArmoryInfo = () => read<ArmoryInfo>('armoryInfo') ?? null;
 export const setArmoryInfo = (info: ArmoryInfo) => write('armoryInfo', info);

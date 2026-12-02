@@ -8,19 +8,29 @@
 	let {
 		character,
 		importAt,
-		showPending = false
+		showPending = false,
+		armoryOnly = false
 	}: {
 		character: { gameSyncedAt: Date | null; createdAt: Date; armoryStatus?: 'found' | 'mismatch' | 'missing' | null; declaredNew?: boolean };
 		importAt: Date | null;
 		showPending?: boolean;
+		/** Mitglied der Gilde im Spiel ohne Eintrag auf der Seite: nur Angaben aus dem Arsenal. */
+		armoryOnly?: boolean;
 	} = $props();
 
 	const status = $derived(gameStatus(character, importAt));
 	const day = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
 
-	type Badge = { kind: 'seen' | 'exists' | 'missing' | 'pending'; icon: string; label: string; tip: string };
+	type Badge = { kind: 'seen' | 'exists' | 'missing' | 'pending' | 'armory'; icon: string; label: string; tip: string };
 	const badge = $derived.by((): Badge | null => {
 		const sync = importAt ? ` (Synchronisierung vom ${day.format(importAt)})` : '';
+		if (armoryOnly)
+			return {
+				kind: 'armory',
+				icon: '✖',
+				label: 'im Arsenal',
+				tip: 'In der Gilde im Spiel, aber noch ohne Eintrag auf der Seite (nicht registriert oder noch nicht mit InnkeeperSync synchronisiert). Angaben aus dem Blizzard-Arsenal, alle 3 Stunden aktualisiert.'
+			};
 		if (character.armoryStatus === 'mismatch')
 			return {
 				kind: 'missing',
@@ -124,6 +134,10 @@
 	.missing {
 		background: color-mix(in oklab, var(--warn) 11%, var(--bg));
 		color: var(--warn);
+	}
+	.armory {
+		background: color-mix(in oklab, var(--danger) 12%, var(--bg));
+		color: var(--danger);
 	}
 	.pending {
 		background: transparent;
