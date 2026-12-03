@@ -119,6 +119,7 @@ export function decodeCbor(bytes: Uint8Array): CborValue {
 	};
 
 	const value = item(0);
+	if (pos !== bytes.length) throw new CborError('CBOR: Daten hinter dem Ende');
 	return value;
 }
 

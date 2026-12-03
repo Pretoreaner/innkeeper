@@ -75,11 +75,18 @@ describe('Auctionator', () => {
 	it('liest auch aufgeteilte CBOR-Zeichenketten und einfache Lua-Tabellen', () => {
 		const first = luaString(cbor(new Map([['765', { m: 95, h: { [DAY]: 95 } }]])));
 		const second = luaString(cbor(new Map([['766', { m: 7, h: { [DAY]: 7 } }]])));
-		const chunked = file('AUCTIONATOR_PRICE_DATABASE = {\n["PvP Horde"] = {\n', first, ',\n', second, ',\n},\n["__dbversion"] = 8,\n}\n');
+		const chunked = file('AUCTIONATOR_PRICE_DATABASE = {\r\n["PvP Horde"] = {\r\n', first, ',\r\n', second, ',\r\n["serialized"] = true,\r\n},\r\n["__dbversion"] = 8,\r\n}\r\n');
 		expect(Object.keys(readAuctionator(chunked).realms[0].items)).toEqual(['765', '766']);
 
 		const plain = file(`AUCTIONATOR_PRICE_DATABASE = { ["__dbversion"] = 8, ["PvE Horde"] = { ["765"] = { ["m"] = 95, ["h"] = { ["${DAY}"] = 95 }, ["a"] = { ["${DAY}"] = 3 } } } }`);
 		expect(readAuctionator(plain).realms[0].items[765]).toEqual([95, DAY, 95, 95, 95, 3, 1]);
+	});
+
+	it('erkennt eine als Text umgewandelte Datei (Bytes durch U+FFFD ersetzt)', () => {
+		const bytes = cbor(items);
+		const damaged = Buffer.from(Buffer.from(bytes).toString('utf8'), 'utf8');
+		const text = file('AUCTIONATOR_PRICE_DATABASE = {\n["PvE Horde"] = {\n', luaString([...damaged]), ',\n["serialized"] = true,\n},\n}\n');
+		expect(() => importAuctionator(text, 'x', 0, { realms: {} })).toThrow(/beschädigt/);
 	});
 
 	it('übernimmt neuere Preise, eine ältere Datei überschreibt nichts; dieselbe Datei nur einmal', () => {

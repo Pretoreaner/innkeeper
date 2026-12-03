@@ -60,16 +60,46 @@ const isTable = (v: Node) => v instanceof Map || Array.isArray(v) || (!!v && typ
 const num = (v: Node) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
 const fromBytes = (s: string) => Buffer.from(s, 'latin1');
 
-/** Daten eines Realms: CBOR-Zeichenkette, aufgeteilte CBOR-Zeichenketten oder Lua-Tabelle. */
+/**
+ * Daten eines Realms: CBOR-Zeichenkette, aufgeteilte CBOR-Zeichenketten (neuere Auctionator-
+ * Fassungen: { [1] = "…", [2] = "…", ["serialized"] = true }) oder Lua-Tabelle.
+ */
 function realmItems(value: Node): [string, Node][] {
-	if (typeof value === 'string') return entries(decodeCbor(fromBytes(value)));
+	if (typeof value === 'string') return entries(decodeChunk(value));
 	const parts = entries(value);
-	if (parts.length && parts.every(([, x]) => typeof x === 'string')) {
-		// In Teile zerlegt: in Schlüsselreihenfolge lesen, ein späterer Teil gewinnt.
-		return parts.sort(([a], [b]) => Number(a) - Number(b) || a.localeCompare(b)).flatMap(([, x]) => entries(decodeCbor(fromBytes(x as string))));
+	const chunks = parts.filter(([, x]) => typeof x === 'string');
+	if (chunks.length && !parts.some(([, x]) => isTable(x))) {
+		// In Schlüsselreihenfolge lesen, ein späterer Teil gewinnt. Ein kaputter Teil kostet nur
+		// seine Gegenstände.
+		let failed: unknown = null;
+		const list = chunks
+			.sort(([a], [b]) => Number(a) - Number(b) || a.localeCompare(b))
+			.flatMap(([, x]) => {
+				try {
+					return entries(decodeChunk(x as string));
+				} catch (e) {
+					failed = e;
+					return [];
+				}
+			});
+		if (!list.length && failed) throw failed;
+		return list;
 	}
 	return parts;
 }
+
+/** Eine CBOR-Zeichenkette. Ersatzzeichen (U+FFFD) statt Bytes: Die Datei wurde als Text umgewandelt. */
+function decodeChunk(value: string) {
+	const bytes = fromBytes(value);
+	try {
+		return decodeCbor(bytes);
+	} catch (e) {
+		if (bytes.includes(REPLACEMENT)) throw new DamagedError();
+		throw e;
+	}
+}
+const REPLACEMENT = Buffer.from([0xef, 0xbf, 0xbd]);
+class DamagedError extends CborError {}
 
 /** Ein Gegenstand der Datei → [Tiefstpreis, letzter Tag, Tiefst, Höchst, Ø Tagestief, Angebote, Tage]. */
 export function readItem(record: Node, windowEnd: number): AuctionatorItem | null {
@@ -109,6 +139,7 @@ export function readAuctionator(file: Uint8Array): { realms: ParsedRealm[]; skip
 	if (!db || typeof db !== 'object') throw new AuctionatorError('Keine Preise in der Datei: Ist das wirklich Auctionator.lua (aus SavedVariables, nach einem Scan im Auktionshaus)?');
 	const realms: ParsedRealm[] = [];
 	const skipped: string[] = [];
+	let damaged = false;
 	for (const [rawName, value] of entries(db)) {
 		if (rawName.startsWith('__')) continue;
 		const name = fromBytes(rawName).toString('utf8');
@@ -117,6 +148,7 @@ export function readAuctionator(file: Uint8Array): { realms: ParsedRealm[]; skip
 			list = realmItems(value);
 		} catch (e) {
 			if (!(e instanceof CborError)) throw e;
+			damaged ||= e instanceof DamagedError;
 			skipped.push(name);
 			continue;
 		}
@@ -139,6 +171,10 @@ export function readAuctionator(file: Uint8Array): { realms: ParsedRealm[]; skip
 		if (Object.keys(items).length) realms.push({ name, scanDay, items });
 		else skipped.push(name);
 	}
+	if (!realms.length && damaged)
+		throw new AuctionatorError(
+			'Die Preise in der Datei sind beschädigt: Sie wurde als Text umgewandelt (z. B. in einem Editor gespeichert oder über einen Chat verschickt). Bitte die Originaldatei aus dem SavedVariables-Ordner hochladen, ohne sie vorher zu öffnen und zu speichern.'
+		);
 	return { realms, skipped };
 }
 
