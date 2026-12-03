@@ -88,10 +88,12 @@
 	</p>
 	{#if form && 'logChannelSaved' in form && form.logChannelSaved}<p class="notice ok">Gespeichert.</p>{/if}
 	<div class="row">
-		<select name="logChannel" value={data.logChannel} aria-label="Protokollkanal">
-			<option value="">— aus —</option>
-			{#each data.channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}
-		</select>
+		{#await data.channels then channels}
+			<select name="logChannel" value={data.logChannel} aria-label="Protokollkanal">
+				<option value="">— aus —</option>
+				{#each channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}
+			</select>
+		{/await}
 		<button class="secondary">Speichern</button>
 	</div>
 	{#if !data.hasBot}<p class="notice warn">Dafür ist ein Bot nötig (Admin → Discord-Verbindung).</p>{/if}

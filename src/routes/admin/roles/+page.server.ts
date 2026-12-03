@@ -11,7 +11,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 // Réservé aux admins de l'instance : les permissions décident qui est officier et qui entre sur
 // le site, un officier ne doit pas pouvoir se donner des pairs ni ouvrir le site seul.
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = ({ locals }) => {
 	requireInstanceAdmin(locals);
 	const discord = getDiscord();
 	// Gildenränge: Namen aus dem Spiel (0 = Gildenmeister), mindestens die bekannten und bis Rang 9.
@@ -29,7 +29,12 @@ export const load: PageServerLoad = async ({ locals }) => {
 		joinRole: getJoinRole() ?? '',
 		rankStatus: getRankRolesStatus(),
 		logChannel: getBotLogChannel() ?? '',
-		channels: discord?.botToken ? (await textChannels().catch(() => [])).map((c) => ({ id: c.id, name: c.name })) : []
+		// Nachgeladen (Discord antwortet nicht immer sofort): die Seite erscheint ohne Warten.
+		channels: discord?.botToken
+			? textChannels()
+					.then((list) => list.map((c) => ({ id: c.id, name: c.name })))
+					.catch(() => [] as { id: string; name: string }[])
+			: Promise.resolve([] as { id: string; name: string }[])
 	};
 };
 
