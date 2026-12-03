@@ -1,0 +1,30 @@
+# Änderungen des deutschen Forks
+
+Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://github.com/fmplaw/innkeeper)). Die Versionsnummer folgt dem Original, ergänzt um `-de.N`.
+
+## [0.17.1-de.2] - 2026-12-03
+
+### Hinzugefügt
+
+- **Mehrsprachigkeit:** Sprache je Installation (`INNKEEPER_LANG` in `.env`), Deutsch und Französisch mitgeliefert, weitere Sprachen über Kataloge in `src/i18n` (siehe `src/i18n/README.md`).
+- **Discord-Rollen nach Gildenrang:** Zuordnung Rang → Rolle, Abgleich nach jeder Synchronisierung.
+- **Gastrolle** für verknüpfte Konten ohne Charakter in der Gilde, **Beitrittsrolle** für jedes neue Discord-Mitglied (auch nachträglich).
+- **Protokollkanal:** Der Bot schreibt jede seiner Änderungen auf dem Server mit.
+- **Bot online** (Gateway-Verbindung) mit Statustext.
+- **Slash-Befehle:** `/wowhead` bzw. `/suche` (Wowhead-Datenbank für Forever mit Tooltip), `/preis`, `/status`, `/hilfe`.
+- **Preisabfrage im Discord:** Gegenstandsname im Preiskanal → Tiefst-, Markt-, Durchschnitts- und Höchstpreis mit 7-Tage-Verlauf.
+- **Newsfeeds:** Wowhead-Themen (z. B. WoW: Forever) mit Sprache oder eigene RSS-/Atom-Adressen in Discord-Kanäle.
+- **Serverstatus:** Meldung bei Ausfall und Rückkehr der Forever-Regeltypen.
+- **Auktionshaus:** Vorauswahl nach Gildenprofil und Vergleichsgegenstände zum Erkennen des richtigen Hauses.
+- **Arsenal:** Gildenmitglieder ohne Eintrag erscheinen im Roster (✖ „im Arsenal“), in den Statistiken und auf der Handwerker-Seite, mit Berufen und Stufen aus Battle.net.
+- **Ohne App:** Datei `InnkeeperSync.lua` von Hand hochladen (Meine Charaktere → Synchronisierung).
+
+### Geändert
+
+- Beträge in Gold, Silber und Kupfer statt po, pa, pc.
+
+## [0.17.1-de.1] - 2026-12-01
+
+### Hinzugefügt
+
+- Deutsche Übersetzung der Seite und der App InnkeeperSync (0.14.1), eigener Update-Kanal der App, deutsche Spielnamen nach Wowhead.

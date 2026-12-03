@@ -70,6 +70,8 @@ Unter **Admin → Discord-Rollen → Gildenrang → Discord-Rolle** lässt sich 
 
 ## Mehrsprachigkeit
 
+Alle Änderungen des Forks stehen in [CHANGELOG.de.md](CHANGELOG.de.md).
+
 Die Sprache wird je Installation beim Bauen gewählt: `INNKEEPER_LANG=fr` in `.env`, dann `docker compose build && docker compose up -d`. Ohne Angabe: Deutsch. Mitgeliefert sind Deutsch (Quelltext) und Französisch (`src/i18n/fr.json`). Wie man eine weitere Sprache hinzufügt, steht in [src/i18n/README.md](src/i18n/README.md).
 
 ## Zusatz im Fork: Preisabfrage im Discord
