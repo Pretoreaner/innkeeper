@@ -79,7 +79,7 @@
 
 <h2 id="protokoll">Protokollkanal des Bots</h2>
 
-<form method="POST" action="?/logChannel" use:enhance class="card form">
+<form method="POST" action="?/logChannel" use:enhance={keepValues} class="card form">
 	<p class="muted">
 		In diesem Kanal schreibt der Bot jede Änderung mit, die er auf dem Server vornimmt: vergebene und entzogene Rollen (Ränge,
 		Gast, Beitritt, angenommene Bewerbungen, Austritte) samt Grund, auf den Server geholte Bewerber und erstellte Einladungen,

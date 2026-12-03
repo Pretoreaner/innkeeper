@@ -146,7 +146,7 @@
 		<strong>Bot</strong> den <strong>Message Content Intent</strong> einschalten, damit der Bot die Nachrichten lesen darf.
 		Der Bot braucht im Kanal die Rechte „Nachrichten senden“ und „Links einbetten“.
 	</p>
-	<form method="POST" action="?/priceChannel" use:enhance class="row">
+	<form method="POST" action="?/priceChannel" use:enhance={keepValues} class="row">
 		<select name="priceChannel" value={data.priceChannel} aria-label="Kanal für die Preisabfrage">
 			<option value="">— aus —</option>
 			{#each data.channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}

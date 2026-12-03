@@ -92,7 +92,7 @@
 
 
 <h2 id="serverstatus">Serverstatus</h2>
-<form method="POST" action="?/realmWatch" use:enhance class="card form">
+<form method="POST" action="?/realmWatch" use:enhance={keepValues} class="card form">
 	<p class="muted">
 		Der Bot prüft alle 3 Minuten bei Battle.net, ob die Server von WoW: Forever laufen, und meldet im gewählten Kanal, wenn
 		einer ausfällt und wenn er wieder verfügbar ist. Forever hat keine Realms, sondern Regeltypen (Normal, PvP, Rollenspiel …)
