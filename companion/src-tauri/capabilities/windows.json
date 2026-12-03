@@ -5,6 +5,6 @@
 	"platforms": ["windows"],
 	"windows": ["main"],
 	"permissions": [
-		{ "identifier": "fs:allow-read-file", "allow": [{ "path": "**\\SavedVariables\\InnkeeperSync.lua" }] }
+		{ "identifier": "fs:allow-read-file", "allow": [{ "path": "**\\SavedVariables\\InnkeeperSync.lua" }, { "path": "**\\SavedVariables\\Auctionator.lua" }] }
 	]
 }

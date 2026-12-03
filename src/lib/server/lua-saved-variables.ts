@@ -15,9 +15,20 @@ export class LuaParseError extends Error {}
 const MAX_DEPTH = 64;
 const utf8 = new TextDecoder();
 
-/** Variables globales du fichier : `Nom = valeur`. */
-export function parseSavedVariables(source: string): Record<string, LuaValue> {
-	const p = new Parser(source);
+/** Octets → chaîne d'un caractère par octet (0–255), par morceaux pour de longues suites. */
+function byteString(bytes: number[]) {
+	let out = '';
+	for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.slice(i, i + 8192));
+	return out;
+}
+
+/**
+ * Variables globales du fichier : `Nom = valeur`.
+ * `bytes` : le fichier a été lu octet par octet (latin1) et les chaînes restent ainsi, un
+ * caractère par octet. Nécessaire pour les données binaires (CBOR d'Auctionator).
+ */
+export function parseSavedVariables(source: string, options: { bytes?: boolean } = {}): Record<string, LuaValue> {
+	const p = new Parser(source, options.bytes ?? false);
 	const globals: Record<string, LuaValue> = {};
 	p.skip();
 	while (!p.end()) {
@@ -43,7 +54,10 @@ export function toPlain(value: LuaValue): unknown {
 
 class Parser {
 	pos = 0;
-	constructor(private s: string) {}
+	constructor(
+		private s: string,
+		private bytes = false
+	) {}
 
 	end() {
 		return this.pos >= this.s.length;
@@ -135,7 +149,7 @@ class Parser {
 		// Octets écrits en \ddd, décodés ensemble : un caractère accentué en UTF-8 en prend deux.
 		let bytes: number[] = [];
 		const flush = () => {
-			if (bytes.length) out += utf8.decode(Uint8Array.from(bytes));
+			if (bytes.length) out += this.bytes ? byteString(bytes) : utf8.decode(Uint8Array.from(bytes));
 			bytes = [];
 		};
 		while (!this.end()) {

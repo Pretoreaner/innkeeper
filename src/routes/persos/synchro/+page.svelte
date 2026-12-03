@@ -13,6 +13,21 @@
 		if (form?.link) window.location.href = form.link;
 	});
 
+	let auctionBusy = $state(false);
+	// Auctionator.lua ist groß (mehrere MB): vor dem Senden mit gzip packen, der Server entpackt.
+	const packAuctionator: import('@sveltejs/kit').SubmitFunction = async ({ formData }) => {
+		const file = formData.get('file');
+		if (file instanceof File && file.size && typeof CompressionStream !== 'undefined') {
+			const packed = await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+			formData.set('file', new File([packed], `${file.name}.gz`, { type: 'application/gzip' }));
+		}
+		auctionBusy = true;
+		return async ({ update }) => {
+			auctionBusy = false;
+			await update();
+		};
+	};
+
 	async function copy(text: string) {
 		await navigator.clipboard.writeText(text);
 		copied = true;
@@ -61,6 +76,31 @@
 	<form method="POST" action="?/upload" enctype="multipart/form-data" use:enhance class="row">
 		<input name="file" type="file" accept=".lua" required aria-label="Datei InnkeeperSync.lua" />
 		<button>Hochladen</button>
+	</form>
+</section>
+
+<section class="card upload">
+	<h2>Auktionspreise aus Auctionator</h2>
+	<p class="muted">
+		Nutzt du das Addon <strong>Auctionator</strong>? Seine Scans im Auktionshaus enthalten auch Ausrüstung, Rezepte und alles
+		andere, das Battle.net nicht liefert. Der Bot nutzt sie für <code>/preis</code> und den Preiskanal. Nach einem Scan im
+		Auktionshaus und dem Ausloggen (oder <code>/reload</code>) liegt die Datei hier:
+	</p>
+	<p><code class="path">C:\Program Files (x86)\World of Warcraft\_forever_\WTF\Account\&lt;KONTONAME&gt;\SavedVariables\Auctionator.lua</code></p>
+	<p class="muted small">Sie enthält nur Auktionspreise. Mit der App InnkeeperSync wird sie automatisch gesendet.</p>
+	{#if form && 'auction' in form && form.auction}
+		<p class="notice ok">
+			{#if form.auction.unchanged}
+				Diese Datei war schon hochgeladen.
+			{:else}
+				Übernommen: {form.auction.realms.map((r) => `${r.name}: ${r.updated.toLocaleString(LOCALE.bcp47)} Preise aktualisiert`).join(', ')}.
+			{/if}
+		</p>
+	{/if}
+	{#if form && 'auctionError' in form && form.auctionError}<p class="notice bad">{form.auctionError}</p>{/if}
+	<form method="POST" action="?/auctionator" enctype="multipart/form-data" use:enhance={packAuctionator} class="row">
+		<input name="file" type="file" accept=".lua" required aria-label="Datei Auctionator.lua" />
+		<button disabled={auctionBusy}>{auctionBusy ? 'Wird gelesen …' : 'Hochladen'}</button>
 	</form>
 </section>
 

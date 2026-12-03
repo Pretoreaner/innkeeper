@@ -110,5 +110,7 @@ describe('moteur de synchronisation', () => {
 		expect(accountOf('/jeu/WTF/Account/MOI/SavedVariables/InnkeeperSync.lua')).toBe('MOI');
 		expect(describeResult({ scope: 'own', unchanged: false, changed: 1, synced: 1 })).toBe('1 Charakter aktualisiert (deine Charaktere)');
 		expect(describeResult({ ...ok, unchanged: true })).toBe('bereits aktuell');
+		expect(describeResult({ unchanged: false, realms: [{ name: 'PvE Horde', updated: 1200 }] })).toBe('Auktionspreise: 1200 aktualisiert');
+		expect(describeResult({ unchanged: true, realms: [] })).toBe('Auktionspreise bereits aktuell');
 	});
 });

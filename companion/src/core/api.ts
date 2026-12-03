@@ -25,6 +25,11 @@ export interface Whoami {
 	player: string;
 	scope: 'guild' | 'own';
 }
+/** Antwort auf Auctionator.lua (Auktionspreise des Addons Auctionator). */
+export interface AuctionResult {
+	unchanged: boolean;
+	realms: { name: string; updated: number }[];
+}
 export interface SyncResult {
 	scope: 'guild' | 'own';
 	unchanged: boolean;
@@ -37,10 +42,10 @@ export interface SyncResult {
 // quelques Mo sur une connexion lente.
 const TIMEOUT_MS = 60_000;
 
-async function request<T>(p: Platform, siteUrl: string, token: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(p: Platform, siteUrl: string, token: string, init: RequestInit = {}, path = '/api/sync'): Promise<T> {
 	let res: Response;
 	try {
-		res = await p.fetch(`${siteUrl}/api/sync`, {
+		res = await p.fetch(`${siteUrl}${path}`, {
 			...init,
 			headers: { authorization: `Bearer ${token}`, ...init.headers },
 			signal: AbortSignal.timeout(TIMEOUT_MS)
@@ -57,3 +62,15 @@ export const whoami = (p: Platform, siteUrl: string, token: string) => request<W
 
 export const sendExport = (p: Platform, siteUrl: string, token: string, file: Uint8Array) =>
 	request<SyncResult>(p, siteUrl, token, { method: 'POST', body: file as RequestInit['body'], headers: { 'content-type': 'application/octet-stream' } });
+
+/** Auctionator.lua: groß (mehrere MB), daher gzip-gepackt; der Server entpackt. */
+export async function sendAuctionator(p: Platform, siteUrl: string, token: string, file: Uint8Array) {
+	const packed = new Uint8Array(await new Response(new Blob([file as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+	try {
+		return await request<AuctionResult>(p, siteUrl, token, { method: 'POST', body: packed as RequestInit['body'], headers: { 'content-type': 'application/octet-stream' } }, '/api/sync/auctionator');
+	} catch (e) {
+		// Ältere Seite ohne diese Adresse: wie eine abgelehnte Datei behandeln, nicht immer wieder senden.
+		if (e instanceof ApiError && (e.status === 404 || e.status === 405)) throw new ApiError('Diese Seite nimmt (noch) keine Auctionator-Preise an.', 400);
+		throw e;
+	}
+}

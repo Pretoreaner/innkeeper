@@ -39,7 +39,10 @@ describe('fichiers de l’addon', () => {
 		const b = exportIn(game, '_forever_', 'WTF', 'Account', 'COMPTE2');
 		const c = exportIn(game, 'WTF', 'Account', 'ANCIEN');
 		mkdirSync(join(game, '_retail_', 'WTF', 'Account', 'SANSADDON', 'SavedVariables'), { recursive: true });
-		expect(await findExports(node, game)).toEqual([c, a, b].sort());
+		// Auctionator.lua (Auktionspreise) wird mitgesendet, wenn das Addon da ist.
+		const auctions = join(game, '_forever_', 'WTF', 'Account', 'COMPTE1', 'SavedVariables', 'Auctionator.lua');
+		writeFileSync(auctions, 'AUCTIONATOR_PRICE_DATABASE = {}');
+		expect(await findExports(node, game)).toEqual([c, a, auctions, b].sort());
 		expect(await looksLikeGameDir(node, game)).toBe(true);
 		expect(await looksLikeGameDir(node, mkdtempSync(join(tmpdir(), 'vide-')))).toBe(false);
 	});

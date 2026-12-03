@@ -3,6 +3,7 @@ import { formatMoney } from '$lib/money';
 import { WOWHEAD_FOREVER } from '$lib/wowhead';
 import { LOCALE } from '$lib/lang';
 import { CHEAPEST_UNITS } from './auction';
+import { auctionatorItemIds, auctionatorPrice, type AuctionatorPrice } from './auctionator';
 import { getDynamic } from './battlenet';
 import { postMessage, type Embed } from './bot';
 import { getAuctionStats, getItemNames, getPriceChannel, getVendorPrices, setAuctionStats, setItemNames, type AuctionStats } from './settings';
@@ -11,7 +12,8 @@ import { getAuctionStats, getItemNames, getPriceChannel, getVendorPrices, setAuc
 // Gegenstands schreibt, bekommt vom Bot die Preise im Auktionshaus: aktuell (Tiefstpreis,
 // Marktpreis, Durchschnitt, Höchstpreis) und über die letzten 7 Tage. Grundlage sind die
 // stündlich von Battle.net gelesenen Angebote (auction.ts), nur stapelbare Waren (Materialien,
-// Tränke, Essen …): Battle.net liefert für Forever nur diese.
+// Tränke, Essen …): Battle.net liefert für Forever nur diese. Dazu kommen, falls hochgeladen, die
+// Scans des Addons Auctionator (auctionator.ts) mit allen anderen Gegenständen (Ausrüstung …).
 
 const KEEP_DAYS = 7;
 const DAY_MS = 86_400_000;
@@ -65,11 +67,8 @@ const itemSchema = z.object({ name: z.string().nullish() });
 
 /** Namen der angebotenen Gegenstände (Sprache der Installation), nach und nach von Battle.net. */
 export async function fillAuctionNames(fetchFn: typeof fetch = fetch, max = NAMES_PER_RUN) {
-	const stats = getAuctionStats();
-	if (!stats) return 0;
 	const names = { ...getItemNames() };
-	const missing = Object.keys(stats.current)
-		.map(Number)
+	const missing = offeredIds()
 		.filter((id) => names[id] === undefined)
 		.slice(0, max);
 	for (const id of missing) {
@@ -85,6 +84,11 @@ export async function fillAuctionNames(fetchFn: typeof fetch = fetch, max = NAME
 	return missing.length;
 }
 
+/** Gegenstände mit Preisen: Battle.net (stapelbare Waren) und Auctionator (alles andere). */
+function offeredIds(stats = getAuctionStats(), extra = auctionatorItemIds()) {
+	return [...new Set([...Object.keys(stats?.current ?? {}).map(Number), ...extra])];
+}
+
 const fold = (s: string) =>
 	s
 		.normalize('NFD')
@@ -98,11 +102,11 @@ const fold = (s: string) =>
  * Sucht einen Gegenstand mit Angeboten nach seinem Namen. Eckige Klammern aus dem Spielchat
  * („[Seidenstoff]“) werden ignoriert. Ergebnis: ein Treffer, Vorschläge, oder nichts.
  */
-export function findItem(query: string, stats = getAuctionStats(), names = getItemNames()) {
+export function findItem(query: string, stats = getAuctionStats(), names = getItemNames(), extra = auctionatorItemIds()) {
 	const q = fold(query.replace(/[[\]]/g, ''));
-	if (!q || !stats) return { item: null, suggestions: [] as string[] };
-	const offered = Object.keys(stats.current)
-		.map(Number)
+	const ids = offeredIds(stats, extra);
+	if (!q || !ids.length) return { item: null, suggestions: [] as string[] };
+	const offered = ids
 		.filter((id) => names[id])
 		.map((id) => ({ id, name: names[id], key: fold(names[id]) }));
 	const exact = offered.find((o) => o.key === q);
@@ -117,9 +121,11 @@ export function findItem(query: string, stats = getAuctionStats(), names = getIt
 }
 
 /** Antwort des Bots für einen Gegenstand. */
-export function priceEmbed(item: { id: number; name: string }, stats: AuctionStats, vendor = getVendorPrices()): Embed {
-	const [min, market, avg, max, quantity] = stats.current[item.id];
-	const week = stats.days.map((d) => d.items[item.id]).filter(Boolean);
+export function priceEmbed(item: { id: number; name: string }, stats: AuctionStats | null, vendor = getVendorPrices(), scan = auctionatorPrice(item.id)): Embed {
+	const current = stats?.current[item.id];
+	if (!current) return scanEmbed(item, scan, vendor);
+	const [min, market, avg, max, quantity] = current;
+	const week = stats!.days.map((d) => d.items[item.id]).filter(Boolean);
 	const fields: NonNullable<Embed['fields']> = [
 		{ name: 'Tiefstpreis', value: formatMoney(min) || '—', inline: true },
 		{ name: `Marktpreis (Ø ${CHEAPEST_UNITS} günstigste)`, value: formatMoney(market) || '—', inline: true },
@@ -134,9 +140,42 @@ export function priceEmbed(item: { id: number; name: string }, stats: AuctionSta
 			value: `Ø Marktpreis ${formatMoney(weekMarket)} · tiefster ${formatMoney(Math.min(...week.map((w) => w[0])))} · höchster ${formatMoney(Math.max(...week.map((w) => w[3])))}`
 		});
 	}
+	if (scan) fields.push(scanField(scan));
 	if (vendor[item.id] > 0) fields.push({ name: 'Beim Händler', value: formatMoney(vendor[item.id]), inline: true });
-	const at = new Date(stats.at).toLocaleString(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' });
+	const at = new Date(stats!.at).toLocaleString(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' });
 	return { title: item.name, url: `${WOWHEAD_FOREVER}/item=${item.id}`, color: 0xe6b422, fields, footer: { text: `Auktionshaus, Stand ${at}` } };
+}
+
+const shortDate = (ms: number) => new Date(ms).toLocaleDateString(LOCALE.bcp47, { dateStyle: 'short', timeZone: 'UTC' });
+
+/** Auctionator-Werte als ein Feld (unter den Battle.net-Preisen). */
+function scanField(scan: AuctionatorPrice) {
+	const [m, , low, high, avg, listed, days] = scan.item;
+	const parts = [`Tiefstpreis ${formatMoney(m)}`];
+	if (days > 1) parts.push(`${days} Tage: tiefster ${formatMoney(low)}, höchster ${formatMoney(high)}, Ø ${formatMoney(avg)}`);
+	if (listed) parts.push(`${listed.toLocaleString(LOCALE.bcp47)} Angebote`);
+	return { name: `Auctionator-Scan vom ${shortDate(scan.seenAt)}`, value: parts.join(' · ') };
+}
+
+/** Antwort nur aus Auctionator (Gegenstand ohne Battle.net-Preis, z. B. Ausrüstung). */
+function scanEmbed(item: { id: number; name: string }, scan: AuctionatorPrice | null, vendor: Record<number, number>): Embed {
+	const fields: NonNullable<Embed['fields']> = [];
+	if (scan) {
+		const [m, , low, high, avg, listed, days] = scan.item;
+		fields.push({ name: 'Tiefstpreis', value: formatMoney(m) || '—', inline: true });
+		if (listed) fields.push({ name: 'Im Angebot', value: `${listed.toLocaleString(LOCALE.bcp47)} Stück`, inline: true });
+		fields.push({ name: 'Gesehen am', value: shortDate(scan.seenAt), inline: true });
+		if (days > 1)
+			fields.push({ name: `Letzte ${days} Tage mit Angebot`, value: `Ø Tiefstpreis ${formatMoney(avg)} · tiefster ${formatMoney(low)} · höchster ${formatMoney(high)}` });
+	}
+	if (vendor[item.id] > 0) fields.push({ name: 'Beim Händler', value: formatMoney(vendor[item.id]), inline: true });
+	return {
+		title: item.name,
+		url: `${WOWHEAD_FOREVER}/item=${item.id}`,
+		color: 0xe6b422,
+		fields,
+		footer: { text: scan ? `Auctionator-Scan (${scan.realm}), hochgeladen von ${scan.by}` : 'Auktionshaus' }
+	};
 }
 
 // Pro Spieler höchstens eine Abfrage alle paar Sekunden.
@@ -166,26 +205,31 @@ export async function handlePriceMessage(message: DiscordMessage, now = Date.now
 
 /** Antwort auf eine Preisfrage (Preiskanal oder Slash-Befehl /preis). */
 export function priceAnswer(query: string, now = Date.now()): { kind: 'no-data' | 'found' | 'ambiguous' | 'missing'; message: { content?: string; embeds?: Embed[] } } {
-	const stats = getAuctionStats();
-	if (!stats || now - stats.at > 2 * DAY_MS)
-		return { kind: 'no-data', message: { content: 'Keine aktuellen Auktionshauspreise: Ist Battle.net verbunden und ein Auktionshaus gewählt (Admin → Handwerksaufträge)?' } };
-	const { item, suggestions } = findItem(query, stats);
+	const fresh = getAuctionStats();
+	const stats = fresh && now - fresh.at <= 2 * DAY_MS ? fresh : null;
+	const scanned = auctionatorItemIds();
+	if (!stats && !scanned.length)
+		return {
+			kind: 'no-data',
+			message: { content: 'Keine aktuellen Auktionshauspreise: Ist Battle.net verbunden und ein Auktionshaus gewählt (Admin → Handwerksaufträge), oder wurde eine Auctionator-Datei hochgeladen?' }
+		};
+	const { item, suggestions } = findItem(query, stats, getItemNames(), scanned);
 	if (item) return { kind: 'found', message: { embeds: [priceEmbed(item, stats)] } };
 	const shown = query.replace(/@/g, '@\u200b');
 	const content = suggestions.length
 		? `Mehrere Treffer für „${shown}“: ${suggestions.join(', ')}. Schreib den genauen Namen.`
-		: `Kein Angebot für „${shown}“ im Auktionshaus gefunden (nur stapelbare Waren wie Materialien, Tränke oder Essen).`;
+		: scanned.length
+			? `Kein Angebot für „${shown}“ im Auktionshaus gefunden.`
+			: `Kein Angebot für „${shown}“ im Auktionshaus gefunden (nur stapelbare Waren wie Materialien, Tränke oder Essen; alles andere mit einer Auctionator-Datei).`;
 	return { kind: suggestions.length ? 'ambiguous' : 'missing', message: { content } };
 }
 
 /** Namen angebotener Gegenstände, die zur Eingabe passen (Autovervollständigung von /preis). */
 export function priceSuggestions(query: string, limit = 25) {
-	const stats = getAuctionStats();
-	if (!stats) return [];
 	const names = getItemNames();
 	const q = fold(query);
-	return Object.keys(stats.current)
-		.map((id) => names[Number(id)])
+	return offeredIds()
+		.map((id) => names[id])
 		.filter((n): n is string => !!n && (!q || fold(n).includes(q)))
 		.sort((a, b) => Number(!fold(a).startsWith(q)) - Number(!fold(b).startsWith(q)) || a.length - b.length || a.localeCompare(b))
 		.slice(0, limit);

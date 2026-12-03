@@ -7,6 +7,7 @@
 
 	let { data, form } = $props();
 	const when = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
+	const day = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeZone: 'UTC' });
 	// Vorauswahl nach dem Gildenprofil (Servertyp, Fraktion); „alle anzeigen“ hebt sie auf.
 	// Das gewählte Haus bleibt immer in der Liste.
 	let showAll = $state(false);
@@ -137,8 +138,8 @@
 	<p class="muted">
 		Wer in diesen Kanal den Namen eines Gegenstands schreibt (z. B. „Seidenstoff“ oder „[Silberblatt]“), bekommt vom Bot die
 		Preise im gewählten Auktionshaus: Tiefstpreis, Marktpreis, Durchschnitt und Höchstpreis, dazu den Verlauf der letzten 7 Tage.
-		Am besten ein eigener Kanal, etwa #auktionshaus. Nur stapelbare Waren (Materialien, Tränke, Essen …), denn Battle.net
-		liefert für Forever nur diese.
+		Am besten ein eigener Kanal, etwa #auktionshaus. Von Battle.net kommen nur stapelbare Waren (Materialien, Tränke, Essen …);
+		alles andere kennt der Bot aus hochgeladenen Auctionator-Scans (unten).
 	</p>
 	<p class="muted small">
 		Voraussetzungen: Battle.net verbunden und Auktionshaus gewählt (oben), und im
@@ -153,6 +154,42 @@
 		</select>
 		<button class="secondary">Speichern</button>
 	</form>
+</section>
+
+<section class="card status">
+	<h2>Auctionator-Scans</h2>
+	<p class="muted">
+		Spieler mit dem Addon Auctionator können ihre Scans hochladen (Meine Charaktere → Synchronisation, oder automatisch mit der
+		App InnkeeperSync). Damit kennt der Bot auch Preise von Ausrüstung, Rezepten und allem, was Battle.net nicht liefert. Bei
+		Gegenständen mit beiden Quellen zeigt er beide.
+	</p>
+	{#if data.auctionator.length}
+		{#if form && 'auctionatorSaved' in form && form.auctionatorSaved}<p class="notice ok">Gespeichert.</p>{/if}
+		<table>
+			<thead><tr><th>Realm im Spiel</th><th>Gegenstände</th><th>Letzter Scan</th><th>Hochgeladen</th></tr></thead>
+			<tbody>
+				{#each data.auctionator as r (r.name)}
+					<tr class:active={r.active}>
+						<td>{r.name}{#if r.active} <span class="muted small">(gilt)</span>{/if}</td>
+						<td>{r.items.toLocaleString(LOCALE.bcp47)}</td>
+						<td>{day.format(r.scanAt)}</td>
+						<td>{when.format(r.uploadedAt)} von {r.by}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+		{#if data.auctionator.length > 1 || data.auctionatorRealm}
+			<form method="POST" action="?/auctionatorRealm" use:enhance={keepValues} class="row">
+				<select name="realm" value={data.auctionatorRealm} aria-label="Realm der Auctionator-Preise">
+					<option value="">Automatisch (passend zum Gildenprofil, sonst der neueste)</option>
+					{#each data.auctionator as r (r.name)}<option value={r.name}>{r.name}</option>{/each}
+				</select>
+				<button class="secondary">Speichern</button>
+			</form>
+		{/if}
+	{:else}
+		<p class="muted small">Noch keine Datei hochgeladen.</p>
+	{/if}
 </section>
 
 {#if data.auction}
@@ -190,6 +227,9 @@
 	}
 	.small {
 		font-size: 0.875rem;
+	}
+	tr.active td:first-child {
+		color: var(--gold);
 	}
 	.check {
 		display: flex;

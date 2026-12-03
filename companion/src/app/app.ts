@@ -85,7 +85,8 @@ function refresh() {
 }
 engine.onState(refresh);
 engine.onSynced(async (result, account) => {
-	if (!config?.notify || !result.changed) return;
+	// Nur für geänderte Charaktere, nicht für jeden Auctionator-Scan.
+	if (!config?.notify || !('changed' in result) || !result.changed) return;
 	if (!(await isPermissionGranted()) && (await requestPermission()) !== 'granted') return;
 	sendNotification({ title: 'InnkeeperSync', body: `Konto ${account}: ${describeResult(result)}.` });
 });

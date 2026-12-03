@@ -1,7 +1,7 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "default",
-	"description": "Droits de la fenêtre : lecture seule des fichiers de l'addon, appels HTTPS au site de la guilde.",
+	"description": "Droits de la fenêtre : lecture seule des fichiers de l'addon (et d'Auctionator), appels HTTPS au site de la guilde.",
 	"windows": ["main"],
 	"permissions": [
 		"core:default",
@@ -27,6 +27,6 @@
 		{ "identifier": "fs:allow-read-dir", "allow": [{ "path": "**" }] },
 		{ "identifier": "fs:allow-exists", "allow": [{ "path": "**" }] },
 		{ "identifier": "fs:allow-stat", "allow": [{ "path": "**" }] },
-		{ "identifier": "fs:allow-read-file", "allow": [{ "path": "**/SavedVariables/InnkeeperSync.lua" }] }
+		{ "identifier": "fs:allow-read-file", "allow": [{ "path": "**/SavedVariables/InnkeeperSync.lua" }, { "path": "**/SavedVariables/Auctionator.lua" }] }
 	]
 }

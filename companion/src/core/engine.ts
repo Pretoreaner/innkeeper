@@ -1,5 +1,5 @@
-import { ApiError, sendExport, type SyncResult } from './api';
-import { findExports } from './files';
+import { ApiError, sendAuctionator, sendExport, type AuctionResult, type SyncResult } from './api';
+import { findExports, isAuctionatorFile } from './files';
 import type { FileState, Platform } from './platform';
 import { Tracker } from './tracker';
 
@@ -25,7 +25,7 @@ export interface EngineState {
 }
 
 export interface EngineDeps {
-	send: (siteUrl: string, token: string, file: Uint8Array) => Promise<SyncResult>;
+	send: (siteUrl: string, token: string, file: Uint8Array, path: string) => Promise<SyncResult | AuctionResult>;
 	find: (gameDir: string) => Promise<string[]>;
 	stat: (path: string) => Promise<FileState | null>;
 	read: (path: string) => Promise<Uint8Array>;
@@ -33,7 +33,7 @@ export interface EngineDeps {
 }
 
 export const platformDeps = (p: Platform): EngineDeps => ({
-	send: (siteUrl, token, file) => sendExport(p, siteUrl, token, file),
+	send: (siteUrl, token, file, path) => (isAuctionatorFile(path) ? sendAuctionator(p, siteUrl, token, file) : sendExport(p, siteUrl, token, file)),
 	find: (gameDir) => findExports(p, gameDir),
 	stat: (path) => p.stat(path),
 	read: (path) => p.readFile(path),
@@ -48,7 +48,11 @@ const MAX_EVENTS = 8;
 /** « COMPTE » dans …/WTF/Account/COMPTE/SavedVariables/InnkeeperSync.lua. */
 export const accountOf = (path: string) => path.split(/[\\/]/).at(-3) ?? path;
 
-export function describeResult(r: SyncResult) {
+export function describeResult(r: SyncResult | AuctionResult) {
+	if ('realms' in r) {
+		if (r.unchanged) return 'Auktionspreise bereits aktuell';
+		return `Auktionspreise: ${r.realms.reduce((n, x) => n + x.updated, 0)} aktualisiert`;
+	}
 	if (r.unchanged) return 'bereits aktuell';
 	const who = r.scope === 'guild' ? 'Gilde' : 'deine Charaktere';
 	return r.changed ? `${r.changed} ${r.changed > 1 ? 'Charaktere' : 'Charakter'} aktualisiert (${who})` : `nichts Neues (${who})`;
@@ -63,14 +67,14 @@ export class SyncEngine {
 	state: EngineState = { status: 'no-game', detail: null, files: [], lastSyncAt: null, events: [] };
 
 	private stateListeners: ((state: EngineState) => void)[] = [];
-	private syncedListeners: ((result: SyncResult, account: string) => void)[] = [];
+	private syncedListeners: ((result: SyncResult | AuctionResult, account: string) => void)[] = [];
 
 	constructor(private deps: EngineDeps) {}
 
 	onState(listener: (state: EngineState) => void) {
 		this.stateListeners.push(listener);
 	}
-	onSynced(listener: (result: SyncResult, account: string) => void) {
+	onSynced(listener: (result: SyncResult | AuctionResult, account: string) => void) {
 		this.syncedListeners.push(listener);
 	}
 
@@ -117,7 +121,7 @@ export class SyncEngine {
 			return this.later(path, account, `Datei gerade nicht lesbar (${e instanceof Error ? e.message : e}).`, wait);
 		}
 		try {
-			const result = await this.deps.send(c.siteUrl, c.token, file);
+			const result = await this.deps.send(c.siteUrl, c.token, file, path);
 			this.tracker.done(path, fileState);
 			this.retry.delete(path);
 			this.log(account, describeResult(result), true, { status: 'synced', detail: null, lastSyncAt: this.deps.now() });

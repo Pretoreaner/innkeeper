@@ -6,7 +6,8 @@ import { BattlenetError, isConfigured } from '$lib/server/battlenet';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { requireOfficer } from '$lib/server/guards';
 import { refreshGateway } from '$lib/server/gateway';
-import { craftSchema, getAuctionStatus, getCrafts, getGuild, getPriceChannel, setCrafts, setPriceChannel } from '$lib/server/settings';
+import { craftSchema, getAuctionatorRealm, getAuctionStatus, getCrafts, getGuild, getPriceChannel, setAuctionatorRealm, setCrafts, setPriceChannel } from '$lib/server/settings';
+import { auctionatorOverview } from '$lib/server/auctionator';
 import { SERVER_TYPE_INFO } from '$lib/game/forever';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -49,7 +50,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 			return { serverType: g?.serverType ?? null, serverLabel: g?.serverType ? SERVER_TYPE_INFO[g.serverType].label : null, faction: g?.faction ?? null };
 		})(),
 		priceChannel: getPriceChannel() ?? '',
-		pricedItems: pricedItems()
+		pricedItems: pricedItems(),
+		auctionator: auctionatorOverview(),
+		auctionatorRealm: getAuctionatorRealm() ?? ''
 	};
 };
 
@@ -78,6 +81,15 @@ export const actions: Actions = {
 		// Nachrichten empfangen (oder nicht mehr): Gateway mit passenden Intents neu verbinden.
 		refreshGateway();
 		return { priceChannelSaved: true };
+	},
+	// Welcher Realm aus den Auctionator-Dateien gilt (leer: automatisch nach Gildenprofil).
+	auctionatorRealm: async ({ locals, request }) => {
+		requireOfficer(locals);
+		const value = String((await request.formData()).get('realm') ?? '').slice(0, 100);
+		const before = getAuctionatorRealm();
+		setAuctionatorRealm(value || null);
+		if (before !== (value || null)) audit(locals, 'crafts.update', { label: 'Auctionator', url: '/admin/commandes' }, { realm: `${before ?? 'automatisch'} → ${value || 'automatisch'}` });
+		return { auctionatorSaved: true };
 	},
 	compare: async ({ locals }) => {
 		requireOfficer(locals);

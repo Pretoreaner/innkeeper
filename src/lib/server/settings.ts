@@ -205,6 +205,20 @@ export interface AuctionStats {
 export const getAuctionStats = () => read<AuctionStats>('auctionStats') ?? null;
 export const setAuctionStats = (stats: AuctionStats) => write('auctionStats', stats);
 
+// Preise aus dem Addon Auctionator (auctionator.ts), je Realm des Spiels („PvE Horde“).
+/** [letzter Tiefstpreis, Auctionator-Tag des letzten Scans, Tiefst (7 Tage), Höchst (7 Tage), Ø Tagestief (7 Tage), Angebote, Tage mit Angebot]. */
+export type AuctionatorItem = [number, number, number, number, number, number, number];
+export interface AuctionatorData {
+	/** Prüfsumme der zuletzt übernommenen Datei: dieselbe Datei wird nicht zweimal gelesen. */
+	hash?: string;
+	realms: Record<string, { at: number; by: string; scanDay: number; items: Record<number, AuctionatorItem> }>;
+}
+export const getAuctionator = () => read<AuctionatorData>('auctionator') ?? { realms: {} };
+export const setAuctionator = (data: AuctionatorData) => write('auctionator', data);
+/** Von Hand gewählter Realm; leer: automatisch (auctionator.ts, activeRealm). */
+export const getAuctionatorRealm = () => read<string>('auctionatorRealm') || null;
+export const setAuctionatorRealm = (realm: string | null) => write('auctionatorRealm', realm ?? '');
+
 // Charte et règlement de la guilde : page publique /charte, à accepter pour postuler.
 export const charterSchema = z.object({
 	text: z.string().trim().max(20_000, 'Gildenregeln zu lang (höchstens 20.000 Zeichen)'),

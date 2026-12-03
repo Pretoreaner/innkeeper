@@ -80,6 +80,10 @@ Unter **Admin → Handwerksaufträge → Preisabfrage im Discord** einen Kanal w
 
 Unter Admin → Handwerksaufträge zeigt die Auswahl des Auktionshauses nur die Häuser, die zu Servertyp und Fraktion im Gildenprofil passen („Alle Auktionshäuser anzeigen“ hebt die Vorauswahl auf). Forever hat keine Realms und mehrere Häuser je Fraktion: Das richtige wählt man weiterhin selbst.
 
+## Zusatz im Fork: Auktionspreise aus Auctionator
+
+Spieler mit dem Addon **Auctionator** können ihre Scans aus dem Auktionshaus hochladen: von Hand unter **Meine Charaktere → Synchronisierung** (Datei `WTF\Account\<KONTONAME>\SavedVariables\Auctionator.lua`) oder automatisch mit der App InnkeeperSync ab Version 0.17.1-de.3, die die Datei neben `InnkeeperSync.lua` mitsendet. Damit kennen `/preis` und der Preiskanal auch Ausrüstung, Rezepte und alles andere, das Battle.net nicht liefert; bei stapelbaren Waren steht der Scan unter den Battle.net-Preisen. Gespeichert werden je Gegenstand der letzte Tiefstpreis, Tiefst-, Höchst- und Ø-Preis der letzten 7 Tage und die Zahl der Angebote. Je Gegenstand gewinnt der neuere Scan; eine ältere Datei überschreibt nichts. Welcher Realm des Spiels gilt („PvE Horde“ …), wählt die Seite nach dem Gildenprofil; unter **Admin → Handwerksaufträge → Auctionator-Scans** lässt er sich festlegen. Seite und App packen die Datei vor dem Senden (gzip), entpackt sind bis 40 MB erlaubt.
+
 ## Zusatz im Fork: Gastrolle und Hochladen ohne App
 
 - **Gastrolle:** Unter Admin → Discord-Rollen → „Nicht in der Gilde“ eine Rolle wählen. Der Bot gibt sie jedem verknüpften Konto, dessen Charaktere nicht im Gildenverzeichnis stehen, und nimmt sie wieder weg, sobald ein Charakter in der Gilde ist (nach jeder Synchronisierung oder mit „Jetzt abgleichen“).

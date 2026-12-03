@@ -2,6 +2,9 @@ import { fail } from '@sveltejs/kit';
 import { audit } from '$lib/server/audit';
 import { requireUser } from '$lib/server/guards';
 import { ImportError } from '$lib/server/game-import';
+import { AuctionatorError, importAuctionator, MAX_AUCTIONATOR_BYTES, unpackUpload } from '$lib/server/auctionator';
+import { logAction } from '$lib/server/bot';
+import { fillAuctionNames } from '$lib/server/price-check';
 import { createSyncToken, importForUser, listSyncTokens, MAX_TOKENS, revokeSyncToken, SyncError } from '$lib/server/sync';
 import type { Actions, PageServerLoad } from './$types';
 import { LOCALE } from '$lib/lang';
@@ -26,6 +29,24 @@ export const actions: Actions = {
 			return { uploaded: result };
 		} catch (e) {
 			if (e instanceof ImportError) return fail(400, { uploadError: e.message });
+			throw e;
+		}
+	},
+	// Auktionspreise des Addons Auctionator (Auctionator.lua), vom Browser gzip-gepackt.
+	auctionator: async ({ locals, request }) => {
+		const user = requireUser(locals);
+		const file = (await request.formData()).get('file');
+		if (!(file instanceof File) || !file.size) return fail(400, { auctionError: 'Wähle die Datei Auctionator.lua aus.' });
+		if (file.size > MAX_AUCTIONATOR_BYTES) return fail(400, { auctionError: 'Datei zu groß: Ist das wirklich Auctionator.lua?' });
+		try {
+			const result = importAuctionator(unpackUpload(new Uint8Array(await file.arrayBuffer())), user.displayName);
+			if (!result.unchanged) {
+				logAction(`💰 Auctionator-Preise von ${user.displayName}: ${result.realms.map((r) => `${r.name} (${r.updated} aktualisiert)`).join(', ')}`);
+				void fillAuctionNames(fetch, 2000).catch(() => {});
+			}
+			return { auction: result };
+		} catch (e) {
+			if (e instanceof AuctionatorError) return fail(400, { auctionError: e.message });
 			throw e;
 		}
 	},

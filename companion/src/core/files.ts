@@ -5,14 +5,19 @@ import { joinPath, type Platform } from './platform';
 // on regarde le dossier donné et ses sous-dossiers directs.
 
 export const FILE_NAME = 'InnkeeperSync.lua';
+/** Auktionspreise des Addons Auctionator, falls installiert: ebenfalls gesendet. */
+export const AUCTIONATOR_FILE = 'Auctionator.lua';
+export const isAuctionatorFile = (path: string) => path.split(/[\\/]/).at(-1) === AUCTIONATOR_FILE;
 
-/** Tous les fichiers d'export sous un dossier de jeu (un par compte WoW). */
+/** Tous les fichiers d'export sous un dossier de jeu (un par compte WoW), et ceux d'Auctionator. */
 export async function findExports(p: Platform, gameDir: string): Promise<string[]> {
 	const found: string[] = [];
 	for (const base of [gameDir, ...(await p.subdirs(gameDir))]) {
 		for (const account of await p.subdirs(joinPath(base, 'WTF', 'Account'))) {
-			const file = joinPath(account, 'SavedVariables', FILE_NAME);
-			if (await p.exists(file)) found.push(file);
+			for (const name of [FILE_NAME, AUCTIONATOR_FILE]) {
+				const file = joinPath(account, 'SavedVariables', name);
+				if (await p.exists(file)) found.push(file);
+			}
 		}
 	}
 	return found.sort();
