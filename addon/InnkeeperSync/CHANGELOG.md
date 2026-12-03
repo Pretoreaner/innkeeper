@@ -4,6 +4,12 @@ Exports your guild roster, professions and recipes from World of Warcraft: Forev
 
 Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le portail de la guilde. L'addon n'envoie rien : le jeu écrit l'export dans `SavedVariables/InnkeeperSync.lua`, que l'application InnkeeperSync (ou un officier) envoie au site de la guilde.
 
+## 1.4.1
+
+- Chat messages follow the game's language: German (deDE), French (frFR), English otherwise.
+- Les messages suivent la langue du jeu : allemand (deDE), français (frFR), anglais sinon.
+- Die Meldungen im Chat folgen der Sprache des Spiels: Deutsch (deDE), Französisch (frFR), sonst Englisch.
+
 ## 1.4.0
 
 - Recipes are exported with their reagents (item and quantity), so the guild site can estimate their cost at the auction house. Open each profession window once to send them.

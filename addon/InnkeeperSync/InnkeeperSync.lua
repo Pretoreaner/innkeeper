@@ -23,6 +23,26 @@ local function log(msg)
 	print("|cffd4a017Innkeeper|r " .. msg)
 end
 
+-- Meldungen in der Sprache des Spiels (deDE, frFR), sonst Englisch.
+local TEXTS = {
+	enUS = {
+		recipes = "%d %s recipes saved.",
+		summary = "Roster: %d members. Guild professions: %d entries. Recipes: %d profession(s).",
+		reload = "Type /reload (or log out) to write the file, then upload it to the site.",
+	},
+	deDE = {
+		recipes = "%d Rezepte für %s gespeichert.",
+		summary = "Gildenverzeichnis: %d Mitglieder. Gildenberufe: %d Einträge. Rezepte: %d Beruf(e).",
+		reload = "Tippe /reload (oder logge dich aus), damit das Spiel die Datei schreibt, und lade sie dann auf der Seite hoch.",
+	},
+	frFR = {
+		recipes = "%d recettes de %s enregistrées.",
+		summary = "Registre : %d membres. Métiers de guilde : %d entrées. Recettes : %d métier(s).",
+		reload = "Tape /reload (ou déconnecte-toi) pour écrire le fichier, puis dépose-le sur le site.",
+	},
+}
+local L = TEXTS[(GetLocale and GetLocale()) or "enUS"] or TEXTS.enUS
+
 -- Appel protégé : une fonction absente ou en erreur ne doit jamais bloquer l'export.
 -- Toutes les valeurs sont transmises : GetGuildTradeSkillInfo renvoie le niveau en 13e.
 local function passOn(ok, ...)
@@ -204,7 +224,7 @@ local function readRecipes()
 	-- Le jeu relance TRADE_SKILL_LIST_UPDATE à chaque fabrication ou point de compétence, fenêtre
 	-- ouverte : on ne prévient que si le nombre de recettes connues change.
 	if not previous or #previous.list ~= #learned then
-		log(("%d recettes de %s enregistrées."):format(#learned, base.professionName or "?"))
+		log(L.recipes:format(#learned, base.professionName or "?"))
 	end
 end
 
@@ -246,7 +266,6 @@ SlashCmdList.INNKEEPERSYNC = function()
 	for _, p in ipairs(InnkeeperSyncDB.guildProfessions or {}) do professions = professions + #p.members end
 	local crafts = 0
 	for _ in pairs(InnkeeperSyncDB.recipes or {}) do crafts = crafts + 1 end
-	log(("Registre : %d membres. Métiers de guilde : %d entrées. Recettes : %d métier(s)."):format(
-		#(InnkeeperSyncDB.roster or {}), professions, crafts))
-	log("Tape /reload (ou déconnecte-toi) pour écrire le fichier, puis dépose-le sur le site.")
+	log(L.summary:format(#(InnkeeperSyncDB.roster or {}), professions, crafts))
+	log(L.reload)
 end

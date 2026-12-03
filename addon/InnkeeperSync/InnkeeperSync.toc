@@ -2,8 +2,9 @@
 ## Title: Innkeeper Sync
 ## Notes: Exports your guild roster, professions and recipes for Innkeeper, your guild's web portal.
 ## Notes-frFR: Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le portail de la guilde.
+## Notes-deDE: Exportiert Gildenverzeichnis, Berufe und Rezepte für Innkeeper, das Portal der Gilde.
 ## Author: Innkeeper
-## Version: 1.4.0
+## Version: 1.4.1
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 ## SavedVariables: InnkeeperSyncDB
 ## X-License: AGPL-3.0-only

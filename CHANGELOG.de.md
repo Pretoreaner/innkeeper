@@ -18,6 +18,7 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 - **Auktionshaus:** Vorauswahl nach Gildenprofil und Vergleichsgegenstände zum Erkennen des richtigen Hauses.
 - **Arsenal:** Gildenmitglieder ohne Eintrag erscheinen im Roster (✖ „im Arsenal“), in den Statistiken und auf der Handwerker-Seite, mit Berufen und Stufen aus Battle.net.
 - **Ohne App:** Datei `InnkeeperSync.lua` von Hand hochladen (Meine Charaktere → Synchronisierung).
+- **Addon 1.4.1:** Meldungen im Chat in der Sprache des Spiels (Deutsch, Französisch, sonst Englisch), deutsche Beschreibung in der Addon-Liste.
 
 ### Geändert
 
