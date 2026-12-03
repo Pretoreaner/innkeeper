@@ -38,7 +38,7 @@
 			</p>
 			{#if bot.slash}
 				<p class="muted">
-					Slash-Befehle (/wowhead, /suche, /preis, /hilfe):
+					Slash-Befehle (/wowhead, /suche, /preis, /status, /hilfe):
 					{#if bot.slash.ok}<strong>registriert</strong>{:else}nicht registriert · {bot.slash.message}{/if}
 				</p>
 			{/if}

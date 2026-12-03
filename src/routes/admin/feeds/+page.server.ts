@@ -3,7 +3,8 @@ import { audit } from '$lib/server/audit';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { checkAllFeeds, feedUrl, fetchFeed, postLatest } from '$lib/server/feeds';
 import { requireOfficer } from '$lib/server/guards';
-import { feedEntrySchema, getFeeds, getFeedStatuses, setFeeds, type FeedEntry } from '$lib/server/settings';
+import { feedEntrySchema, getFeeds, getFeedStatuses, getRealmWatch, setFeeds, setRealmWatch, type FeedEntry } from '$lib/server/settings';
+import { currentStatus } from '$lib/server/realm-status';
 import { isWowheadLang, isWowheadTopic, WOWHEAD_LANGS, WOWHEAD_TOPICS, wowheadFeedUrl } from '$lib/wowhead-feeds';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -21,7 +22,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 		}
 	} else channelsError = 'Der Bot ist nicht konfiguriert (Admin → Discord-Verbindung): Ohne Bot werden keine Feeds gepostet.';
 	const feeds = getFeeds().feeds;
-	return { feeds, max: MAX_FEEDS, channels, channelsError, statuses: getFeedStatuses(), topics: WOWHEAD_TOPICS, langs: WOWHEAD_LANGS };
+	return {
+		feeds,
+		max: MAX_FEEDS,
+		channels,
+		channelsError,
+		statuses: getFeedStatuses(),
+		topics: WOWHEAD_TOPICS,
+		langs: WOWHEAD_LANGS,
+		realmWatch: getRealmWatch(),
+		// Nachgeladen: Battle.net antwortet nicht immer sofort.
+		realms: currentStatus().catch((e) => ({ error: e instanceof Error ? e.message : 'Battle.net antwortet nicht.' }))
+	};
 };
 
 /**
@@ -72,6 +84,20 @@ export const actions: Actions = {
 		// Erster Abruf: merkt sich die vorhandenen Artikel, ohne sie zu posten.
 		checkAllFeeds().catch((e) => console.warn('Newsfeeds:', e));
 		return { saved: true };
+	},
+	realmWatch: async ({ locals, request }) => {
+		requireOfficer(locals);
+		const form = await request.formData();
+		const channelId = String(form.get('realmChannel') ?? '');
+		if (channelId && !/^\d{17,20}$/.test(channelId)) return fail(400, { error: 'Ungültiger Kanal' });
+		const rulesets = form
+			.getAll('ruleset')
+			.map(Number)
+			.filter((n) => Number.isInteger(n) && n > 0);
+		const before = getRealmWatch();
+		setRealmWatch({ channelId, rulesets });
+		audit(locals, 'feeds.update', { label: 'Serverstatus', url: '/admin/feeds' }, { kanal: `${before.channelId || '—'} → ${channelId || '—'}`, regeltypen: rulesets.join(', ') || 'alle' });
+		return { realmSaved: true };
 	},
 	test: async ({ locals, request }) => {
 		requireOfficer(locals);

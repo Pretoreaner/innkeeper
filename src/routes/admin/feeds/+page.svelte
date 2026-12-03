@@ -90,7 +90,64 @@
 	<div class="row"><button>Speichern</button></div>
 </form>
 
+
+<h2 id="serverstatus">Serverstatus</h2>
+<form method="POST" action="?/realmWatch" use:enhance class="card form">
+	<p class="muted">
+		Der Bot prüft alle 3 Minuten bei Battle.net, ob die Server von WoW: Forever laufen, und meldet im gewählten Kanal, wenn
+		einer ausfällt und wenn er wieder verfügbar ist. Forever hat keine Realms, sondern Regeltypen (Normal, PvP, Rollenspiel …)
+		je Region. Gemeldet wird erst, wenn zwei Prüfungen hintereinander denselben Zustand zeigen; ein kurzer Aussetzer von
+		Battle.net selbst löst keinen Alarm aus. Voraussetzung: Battle.net ist verbunden (Admin → Spielimport).
+	</p>
+	{#if form && 'realmSaved' in form && form.realmSaved}<p class="notice ok">Gespeichert.</p>{/if}
+	<div class="grid">
+		<label>
+			Kanal
+			<select name="realmChannel" value={data.realmWatch.channelId}>
+				<option value="">— aus —</option>
+				{#each data.channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}
+			</select>
+		</label>
+	</div>
+	{#await data.realms}
+		<p class="muted small">Status wird bei Battle.net abgefragt …</p>
+	{:then realms}
+		{#if realms && 'rulesets' in realms}
+			<fieldset class="rulesets">
+				<legend>Beobachten (keins angehakt: alle) · aktueller Status in {realms.region.toUpperCase()}</legend>
+				{#each realms.rulesets as r (r.id)}
+					<label class="check">
+						<input type="checkbox" name="ruleset" value={String(r.id)} checked={data.realmWatch.rulesets.includes(r.id)} />
+						{r.up === null ? '⚪' : r.up ? '🟢' : '🔴'}
+						{r.name}
+						<span class="muted small">{r.statusName ?? ''}</span>
+					</label>
+				{/each}
+			</fieldset>
+		{:else if realms && 'error' in realms}
+			<p class="notice warn">{realms.error}</p>
+		{:else}
+			<p class="notice warn">Battle.net ist nicht verbunden (Admin → Spielimport).</p>
+		{/if}
+	{/await}
+	<div class="row"><button>Speichern</button></div>
+</form>
+
 <style>
+	.rulesets .check {
+		display: flex;
+		gap: 0.4rem;
+		align-items: center;
+	}
+	.rulesets {
+		display: grid;
+		gap: 0.35rem;
+		border: 0;
+		padding: 0;
+	}
+	h2 {
+		margin-top: 2rem;
+	}
 	.form {
 		display: grid;
 		gap: 1rem;

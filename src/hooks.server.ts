@@ -10,6 +10,7 @@ import { startAuctionSchedule } from '$lib/server/auction';
 import { startBattlenetSchedule } from '$lib/server/battlenet';
 import { startFeedSchedule } from '$lib/server/feeds';
 import { startGateway } from '$lib/server/gateway';
+import { startRealmStatusSchedule } from '$lib/server/realm-status';
 import { LANG } from '$lib/lang';
 import { demoEnabled, demoSessionUser, initDemo } from '$lib/server/demo';
 import { hasLocalAdmin, mustChangePasswordFirst, sessionAdmin, setupCode } from '$lib/server/local-admin';
@@ -28,6 +29,7 @@ export const init: ServerInit = () => {
 	// Bot als „online“ anzeigen (Gateway-Verbindung) und Newsfeeds alle 15 Minuten.
 	if (!demoEnabled()) startGateway();
 	if (!demoEnabled()) startFeedSchedule();
+	if (!demoEnabled()) startRealmStatusSchedule();
 	// Journal d'audit : purge des entrées de plus de 12 mois, au démarrage puis chaque jour.
 	purgeAuditLog();
 	setInterval(purgeAuditLog, 86_400_000).unref();

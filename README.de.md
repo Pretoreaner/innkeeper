@@ -90,3 +90,7 @@ Der Bot registriert auf dem Server der Gilde `/wowhead suche` bzw. kurz `/suche 
 ## Zusatz im Fork: Protokollkanal des Bots
 
 Unter Admin → Discord-Rollen → „Protokollkanal des Bots“ einen Kanal wählen: Der Bot schreibt dort jede Änderung mit, die er auf dem Server vornimmt (Rollen samt Grund, aufgenommene Bewerber, Einladungen, auch Fehlschläge), gesammelt und ohne Benachrichtigungen.
+
+## Zusatz im Fork: Serverstatus
+
+Unter Admin → Newsfeeds → „Serverstatus“ einen Kanal wählen (und optional Regeltypen): Der Bot prüft alle 3 Minuten bei Battle.net den Status der Forever-Regeltypen (Forever hat keine Realms) und meldet Ausfall und Rückkehr, jeweils nach zwei gleichen Prüfungen. `/status` zeigt den aktuellen Stand.

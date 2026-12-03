@@ -3,6 +3,7 @@ import { LOCALE } from '$lib/lang';
 import { WOWHEAD_FOREVER } from '$lib/wowhead';
 import { botReady, editInteractionResponse, interactionCallback, putGuildCommands, type Embed } from './bot';
 import { priceAnswer, priceSuggestions } from './price-check';
+import { currentStatus, statusEmbed } from './realm-status';
 import { getDiscord, getPriceChannel, getSlashCommands, setSlashCommands } from './settings';
 
 // Slash-Befehle des Bots, nach dem Vorbild des Wowhead-Bots, aber für WoW: Forever und in der
@@ -35,6 +36,7 @@ export const COMMANDS = [
 		description: 'Preise im Auktionshaus der Gilde: aktuell und die letzten 7 Tage',
 		options: [{ type: STRING, name: 'gegenstand', description: 'Name des Gegenstands', required: true, autocomplete: true, max_length: 100 }]
 	},
+	{ name: 'status', description: 'Serverstatus von WoW: Forever laut Battle.net' },
 	{ name: 'hilfe', description: 'Was der Bot kann' }
 ];
 
@@ -152,6 +154,7 @@ function helpEmbed(): Embed {
 		color: 0xffd100,
 		fields: [
 			{ name: '/wowhead suche · /suche begriff', value: 'Sucht in der Wowhead-Datenbank für WoW: Forever (Gegenstände, Zauber, Quests, NPCs, Erfolge) und zeigt den Tooltip mit Link.' },
+			{ name: '/status', value: 'Zeigt, welche Server von WoW: Forever laut Battle.net gerade laufen.' },
 			{ name: '/preis gegenstand', value: 'Preise im Auktionshaus der Gilde: Tiefst-, Markt-, Durchschnitts- und Höchstpreis, dazu die letzten 7 Tage.' },
 			...(channel ? [{ name: 'Preiskanal', value: `In <#${channel}> genügt der Name eines Gegenstands.` }] : []),
 			...(site ? [{ name: 'Gildenportal', value: site }] : [])
@@ -179,6 +182,16 @@ export async function handleInteraction(i: Interaction, fetchFn: typeof fetch = 
 	if (name === 'hilfe') {
 		await interactionCallback(i.id, i.token, { type: RESPOND, data: { embeds: [helpEmbed()], flags: EPHEMERAL } });
 		return 'hilfe';
+	}
+	if (name === 'status') {
+		await interactionCallback(i.id, i.token, { type: DEFER });
+		try {
+			const status = await currentStatus(fetchFn);
+			await editInteractionResponse(i.application_id, i.token, status ? { embeds: [statusEmbed(status)] } : { content: 'Battle.net ist nicht verbunden (Admin → Spielimport).' });
+		} catch (e) {
+			await editInteractionResponse(i.application_id, i.token, { content: `Battle.net antwortet gerade nicht (${e instanceof Error ? e.message : e}).` });
+		}
+		return 'status';
 	}
 	if (name === 'preis') {
 		const answer = priceAnswer(option(i, 'gegenstand'));

@@ -1822,7 +1822,7 @@
 			"verbindet …": "connexion …",
 			"registriert": "enregistrées",
 			"nicht registriert · {bot.slash.message}": "non enregistrées · {bot.slash.message}",
-			"Slash-Befehle (/wowhead, /suche, /preis, /hilfe):": "Commandes slash (/wowhead, /suche, /preis, /hilfe) :"
+			"Slash-Befehle (/wowhead, /suche, /preis, /status, /hilfe):": "Commandes slash (/wowhead, /suche, /preis, /status, /hilfe) :"
 		},
 		"src/routes/admin/feeds/+page.server.ts": {
 			"Der Bot ist nicht konfiguriert (Admin → Discord-Verbindung): Ohne Bot werden keine Feeds gepostet.": "Le bot n’est pas configuré (Admin → Connexion Discord) : sans bot, aucun flux n’est publié.",
@@ -1831,7 +1831,9 @@
 			"Feed ${i + 1}: ${entry.error.issues[0].message}": "Flux ${i + 1} : ${entry.error.issues[0].message}",
 			"Feed ${i + 1}: Unbekannte Sprache": "Flux ${i + 1} : langue inconnue",
 			"Feed nicht gefunden: zuerst speichern.": "Flux introuvable : enregistre d’abord.",
-			"Test fehlgeschlagen": "Échec du test"
+			"Test fehlgeschlagen": "Échec du test",
+			"Battle.net antwortet nicht.": "Battle.net ne répond pas.",
+			"Serverstatus": "État des serveurs"
 		},
 		"src/routes/admin/feeds/+page.svelte": {
 			") und übersetzte Artikel.": ") et les articles traduits.",
@@ -1853,7 +1855,11 @@
 			"wowhead.com/de/…": "wowhead.com/fr/…",
 			"— Kanal —": "— salon —",
 			"— kein Feed —": "— aucun flux —",
-			"„Testpost“ postet sofort den neuesten Artikel des gespeicherten Feeds, auch wenn er schon gepostet wurde.": "« Publication test » publie tout de suite le dernier article du flux enregistré, même s’il a déjà été publié."
+			"„Testpost“ postet sofort den neuesten Artikel des gespeicherten Feeds, auch wenn er schon gepostet wurde.": "« Publication test » publie tout de suite le dernier article du flux enregistré, même s’il a déjà été publié.",
+			"Der Bot prüft alle 3 Minuten bei Battle.net, ob die Server von WoW: Forever laufen, und meldet im gewählten Kanal, wenn\n\t\teiner ausfällt und wenn er wieder verfügbar ist. Forever hat keine Realms, sondern Regeltypen (Normal, PvP, Rollenspiel …)\n\t\tje Region. Gemeldet wird erst, wenn zwei Prüfungen hintereinander denselben Zustand zeigen; ein kurzer Aussetzer von\n\t\tBattle.net selbst löst keinen Alarm aus. Voraussetzung: Battle.net ist verbunden (Admin → Spielimport).": "Toutes les 3 minutes, le bot vérifie auprès de Battle.net que les serveurs de WoW : Forever tournent, et prévient dans le salon choisi quand\n\t\tl’un tombe et quand il revient. Forever n’a pas de royaumes mais des types de règles (Normal, JcJ, JdR…)\n\t\tpar région. L’alerte n’est donnée qu’après deux vérifications identiques d’affilée ; une coupure brève de\n\t\tBattle.net lui-même ne déclenche rien. Prérequis : Battle.net connecté (Admin → Import du jeu).",
+			"— aus —": "— désactivé —",
+			"Status wird bei Battle.net abgefragt …": "Interrogation de Battle.net…",
+			"Beobachten (keins angehakt: alle) · aktueller Status in {realms.region.toUpperCase()}": "Surveiller (aucun coché : tous) · état actuel en {realms.region.toUpperCase()}"
 		},
 		"src/routes/admin/guilde/+page.svelte": {
 			"Gildenprofil": "Profil de la guilde"
@@ -2087,7 +2093,22 @@
 			"Nichts gefunden für „${query.replace(/@/g, '@​')}“.": "Rien trouvé pour « ${query.replace(/@/g, '@​')} ».",
 			"Weitere Treffer": "Autres résultats",
 			"Wowhead ist gerade nicht erreichbar (${e instanceof Error ? e.message : e}).": "Wowhead est injoignable pour le moment (${e instanceof Error ? e.message : e}).",
-			"Kurzform von /wowhead: sucht in der Wowhead-Datenbank (WoW: Forever)": "Forme courte de /wowhead : cherche dans la base de Wowhead (WoW : Forever)"
+			"Kurzform von /wowhead: sucht in der Wowhead-Datenbank (WoW: Forever)": "Forme courte de /wowhead : cherche dans la base de Wowhead (WoW : Forever)",
+			"Serverstatus von WoW: Forever laut Battle.net": "État des serveurs de WoW : Forever selon Battle.net",
+			"Zeigt, welche Server von WoW: Forever laut Battle.net gerade laufen.": "Montre quels serveurs de WoW : Forever fonctionnent selon Battle.net.",
+			"Battle.net antwortet gerade nicht (${e instanceof Error ? e.message : e}).": "Battle.net ne répond pas pour le moment (${e instanceof Error ? e.message : e})."
+		},
+		"src/lib/server/realm-status.ts": {
+			"${m} Min.": "${m} min",
+			"${Math.floor(m / 60)} Std. ${m % 60} Min.": "${Math.floor(m / 60)} h ${m % 60} min",
+			"🟢 ${r.name} (${region.toUpperCase()}) ist wieder verfügbar": "🟢 ${r.name} (${region.toUpperCase()}) est de nouveau disponible",
+			"Seit ${at} wieder erreichbar, nach ${minutes(now - since)} Ausfall.": "De nouveau joignable depuis ${at}, après ${minutes(now - since)} de panne.",
+			"Seit ${at} wieder erreichbar.": "De nouveau joignable depuis ${at}.",
+			"🔴 ${r.name} (${region.toUpperCase()}) ist nicht verfügbar": "🔴 ${r.name} (${region.toUpperCase()}) est indisponible",
+			"Battle.net meldet seit ${at}: ${r.statusName ?? 'down'}. Der Bot meldet sich, sobald der Server wieder da ist.": "Battle.net indique depuis ${at} : ${r.statusName ?? 'down'}. Le bot préviendra dès que le serveur sera de retour.",
+			"Serverstatus WoW: Forever (${status.region.toUpperCase()})": "État des serveurs WoW : Forever (${status.region.toUpperCase()})",
+			"Keine Angaben.": "Aucune information.",
+			"Serverstatus:": "État des serveurs :"
 		}
 	}
 }

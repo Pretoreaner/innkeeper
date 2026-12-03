@@ -386,3 +386,18 @@ export interface ArmoryInfo {
 }
 export const getArmoryInfo = () => read<ArmoryInfo>('armoryInfo') ?? null;
 export const setArmoryInfo = (info: ArmoryInfo) => write('armoryInfo', info);
+
+// Serverstatus (realm-status.ts): Kanal für Meldungen, beobachtete Regeltypen (leer: alle) und
+// zuletzt gesehene Zustände.
+export interface RealmWatch {
+	channelId: string;
+	rulesets: number[];
+}
+export const getRealmWatch = () => read<RealmWatch>('realmWatch') ?? { channelId: '', rulesets: [] };
+export const setRealmWatch = (watch: RealmWatch) => write('realmWatch', watch);
+export interface RealmStatus {
+	at: number;
+	rulesets: Record<number, { up: boolean; since: number; pending: boolean | null }>;
+}
+export const getRealmStatus = () => read<RealmStatus>('realmStatus') ?? null;
+export const setRealmStatus = (status: RealmStatus) => write('realmStatus', status);
