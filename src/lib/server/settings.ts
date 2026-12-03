@@ -268,6 +268,9 @@ export const setGuestRole = (roleId: string | null) => write('guestRole', roleId
 // Rolle für jeden, der dem Discord-Server beitritt (auch ohne Anmeldung auf der Seite).
 export const getJoinRole = () => read<string>('joinRole') || null;
 export const setJoinRole = (roleId: string | null) => write('joinRole', roleId ?? '');
+// Kanal, in dem der Bot jede seiner Änderungen protokolliert (bot.ts, logAction).
+export const getBotLogChannel = () => read<string>('botLogChannel') || null;
+export const setBotLogChannel = (channelId: string | null) => write('botLogChannel', channelId ?? '');
 // Zuletzt registrierte Slash-Befehle (slash-commands.ts): nur bei Änderungen neu registrieren.
 export interface SlashCommandsState {
 	fingerprint: string;

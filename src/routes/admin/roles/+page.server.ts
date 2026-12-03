@@ -5,12 +5,13 @@ import { requireInstanceAdmin } from '$lib/server/guards';
 import { listRoles, syncRolesFromBot, updateRole } from '$lib/server/permissions';
 import { backfillJoinRole, syncRankRolesNow } from '$lib/server/rank-roles';
 import { refreshGateway } from '$lib/server/gateway';
-import { accessSchema, getAccess, getDiscord, getGameRanks, getGuestRole, getJoinRole, getRankRoles, getRankRolesStatus, setAccess, setGuestRole, setJoinRole, setRankRoles } from '$lib/server/settings';
+import { logAction, textChannels } from '$lib/server/bot';
+import { getBotLogChannel, setBotLogChannel, accessSchema, getAccess, getDiscord, getGameRanks, getGuestRole, getJoinRole, getRankRoles, getRankRolesStatus, setAccess, setGuestRole, setJoinRole, setRankRoles } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 // Réservé aux admins de l'instance : les permissions décident qui est officier et qui entre sur
 // le site, un officier ne doit pas pouvoir se donner des pairs ni ouvrir le site seul.
-export const load: PageServerLoad = ({ locals }) => {
+export const load: PageServerLoad = async ({ locals }) => {
 	requireInstanceAdmin(locals);
 	const discord = getDiscord();
 	// Gildenränge: Namen aus dem Spiel (0 = Gildenmeister), mindestens die bekannten und bis Rang 9.
@@ -26,7 +27,9 @@ export const load: PageServerLoad = ({ locals }) => {
 		rankRoles: getRankRoles(),
 		guestRole: getGuestRole() ?? '',
 		joinRole: getJoinRole() ?? '',
-		rankStatus: getRankRolesStatus()
+		rankStatus: getRankRolesStatus(),
+		logChannel: getBotLogChannel() ?? '',
+		channels: discord?.botToken ? (await textChannels().catch(() => [])).map((c) => ({ id: c.id, name: c.name })) : []
 	};
 };
 
@@ -96,6 +99,16 @@ export const actions: Actions = {
 		} catch (e) {
 			return fail(400, { error: e instanceof Error ? e.message : 'Vergabe nicht möglich' });
 		}
+	},
+	logChannel: async ({ locals, request }) => {
+		requireInstanceAdmin(locals);
+		const value = String((await request.formData()).get('logChannel') ?? '');
+		if (value && !/^\d{17,20}$/.test(value)) return fail(400, { error: 'Ungültiger Kanal' });
+		const before = getBotLogChannel();
+		setBotLogChannel(value || null);
+		if (before !== (value || null)) audit(locals, 'roles.ranks', undefined, { Protokollkanal: `${before ?? '—'} → ${value || '—'}` });
+		if (value && value !== before) logAction('📋 Ab jetzt protokolliert der Bot hier jede Änderung, die er auf dem Server vornimmt.');
+		return { logChannelSaved: true };
 	},
 	rankSync: async ({ locals }) => {
 		requireInstanceAdmin(locals);

@@ -1894,7 +1894,8 @@
 			"Nichts abzugleichen: Ordne zuerst mindestens einem Rang eine Rolle zu (Bot erforderlich).": "Rien à synchroniser : associe d’abord un rôle à au moins un rang (bot nécessaire).",
 			"Beitrittsrolle": "Rôle d’arrivée",
 			"${result.added} Mitglieder": "${result.added} membres",
-			"Vergabe nicht möglich": "Attribution impossible"
+			"Vergabe nicht möglich": "Attribution impossible",
+			"📋 Ab jetzt protokolliert der Bot hier jede Änderung, die er auf dem Server vornimmt.": "📋 Désormais, le bot note ici chaque modification qu’il fait sur le serveur."
 		},
 		"src/routes/admin/roles/+page.svelte": {
 			"Abgleich ausgeführt: {form.rankSynced} Spieler angepasst.": "Synchronisation faite : {form.rankSynced} joueur(s) ajusté(s).",
@@ -1922,7 +1923,11 @@
 			"„Allen ohne Rolle“ betrifft nur Mitglieder, die auf dem Server noch gar keine Rolle haben. „Allen Mitgliedern“ gibt\n\t\t\t\tdie Rolle wirklich jedem, auch Gildenmitgliedern und Offizieren. Bis zu 200 je Klick.": "« À tous ceux sans rôle » ne concerne que les membres qui n’ont encore aucun rôle sur le serveur. « À tous les membres » donne\n\t\t\t\tle rôle vraiment à chacun, membres de la guilde et officiers compris. Jusqu’à 200 par clic.",
 			"{form.joinBackfilled.added} Mitgliedern die Rolle gegeben.": "Rôle donné à {form.joinBackfilled.added} membres.",
 			"Noch {form.joinBackfilled.remaining} übrig: bitte noch einmal klicken.": "Encore {form.joinBackfilled.remaining} : clique à nouveau.",
-			"Fehler: {form.joinBackfilled.errors.join(' · ')}": "Erreurs : {form.joinBackfilled.errors.join(' · ')}"
+			"Fehler: {form.joinBackfilled.errors.join(' · ')}": "Erreurs : {form.joinBackfilled.errors.join(' · ')}",
+			"Protokollkanal des Bots": "Salon de journal du bot",
+			"Protokollkanal": "Salon de journal",
+			"— aus —": "— désactivé —",
+			"In diesem Kanal schreibt der Bot jede Änderung mit, die er auf dem Server vornimmt: vergebene und entzogene Rollen (Ränge,\n\t\tGast, Beitritt, angenommene Bewerbungen, Austritte) samt Grund, auf den Server geholte Bewerber und erstellte Einladungen,\n\t\tauch fehlgeschlagene Versuche. Mehrere Änderungen kurz hintereinander kommen gesammelt in einer Nachricht; Erwähnungen\n\t\tzeigen Namen, benachrichtigen aber niemanden. Am besten ein Kanal, den nur Offiziere sehen.": "Dans ce salon, le bot note chaque modification qu’il fait sur le serveur : rôles donnés et retirés (rangs,\n\t\tinvité, arrivée, candidatures acceptées, départs) avec la raison, candidats ajoutés au serveur et invitations créées,\n\t\tmême les essais ratés. Plusieurs changements rapprochés arrivent groupés dans un message ; les mentions\n\t\taffichent les noms sans notifier personne. Idéalement un salon visible des seuls officiers."
 		},
 		"src/routes/admin/sorties/+page.svelte": {
 			"${i.size} Spieler": "${i.size} joueurs",
@@ -2056,7 +2061,15 @@
 		"src/lib/server/bot.ts": {
 			"Slash-Befehle nicht registriert (Discord antwortete ${res.status}).": "Commandes slash non enregistrées (Discord a répondu ${res.status}).",
 			"Antwort an Discord fehlgeschlagen (${res.status}).": "Échec de la réponse à Discord (${res.status}).",
-			"Antwort konnte nicht geändert werden (Discord antwortete ${res.status}).": "Impossible de modifier la réponse (Discord a répondu ${res.status})."
+			"Antwort konnte nicht geändert werden (Discord antwortete ${res.status}).": "Impossible de modifier la réponse (Discord a répondu ${res.status}).",
+			"⚠️ <@${userId}> sollte <@&${roleId}> bekommen: fehlgeschlagen (${res.status}) · ${reason}": "⚠️ <@${userId}> devait recevoir <@&${roleId}> : échec (${res.status}) · ${reason}",
+			"➕ <@${userId}> bekommt <@&${roleId}> · ${reason}": "➕ <@${userId}> reçoit <@&${roleId}> · ${reason}",
+			"⚠️ <@${userId}> sollte <@&${roleId}> verlieren: fehlgeschlagen (${res.status}) · ${reason}": "⚠️ <@${userId}> devait perdre <@&${roleId}> : échec (${res.status}) · ${reason}",
+			"➖ <@${userId}> verliert <@&${roleId}> · ${reason}": "➖ <@${userId}> perd <@&${roleId}> · ${reason}",
+			"📥 <@${userId}> auf den Server geholt${roles.length ? ` mit ${roles.map((r) => `<@&${r}>`).join(' ')}` : ''} · Bewerbung angenommen": "📥 <@${userId}> ajouté au serveur${roles.length ? ` avec ${roles.map((r) => `<@&${r}>`).join(' ')}` : ''} · candidature acceptée",
+			"✉️ Einladung in <#${channelId}> erstellt (einmalig, 7 Tage gültig)": "✉️ Invitation créée dans <#${channelId}> (usage unique, valable 7 jours)",
+			"Protokollkanal:": "Salon de journal :",
+			"Protokoll konnte nicht gepostet werden (Discord antwortete ${res.status}).": "Impossible de publier le journal (Discord a répondu ${res.status})."
 		},
 		"src/lib/server/slash-commands.ts": {
 			"Sucht in der Wowhead-Datenbank (WoW: Forever): Gegenstände, Zauber, Quests, NPCs …": "Cherche dans la base de Wowhead (WoW : Forever) : objets, sorts, quêtes, PNJ…",

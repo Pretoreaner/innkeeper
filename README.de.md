@@ -86,3 +86,7 @@ Unter Admin → Handwerksaufträge zeigt die Auswahl des Auktionshauses nur die 
 ## Zusatz im Fork: Slash-Befehle (wie der Wowhead-Bot)
 
 Der Bot registriert auf dem Server der Gilde `/wowhead suche` bzw. kurz `/suche begriff` (Wowhead-Datenbank für WoW: Forever mit Tooltip, Symbol und Link, in der Sprache der Installation), `/preis gegenstand` (Auktionshaus, mit Autovervollständigung) und `/hilfe`. Bots, die vor diesem Update eingeladen wurden, brauchen eventuell eine neue Einladung über Admin → Discord-Verbindung (Recht „Befehle erstellen“).
+
+## Zusatz im Fork: Protokollkanal des Bots
+
+Unter Admin → Discord-Rollen → „Protokollkanal des Bots“ einen Kanal wählen: Der Bot schreibt dort jede Änderung mit, die er auf dem Server vornimmt (Rollen samt Grund, aufgenommene Bewerber, Einladungen, auch Fehlschläge), gesammelt und ohne Benachrichtigungen.

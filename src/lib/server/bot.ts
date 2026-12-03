@@ -1,4 +1,4 @@
-import { getDiscord } from './settings';
+import { getBotLogChannel, getDiscord } from './settings';
 
 // Actions du bot de la guilde (API REST de Discord, jeton du bot). Aucune connexion
 // permanente : le site appelle Discord seulement quand il en a besoin.
@@ -66,7 +66,11 @@ export async function addRole(userId: string, roleId: string, reason = 'Bewerbun
 		method: 'PUT',
 		headers: { 'X-Audit-Log-Reason': encodeURIComponent(reason) }
 	});
-	if (!res.ok) throw new BotError(`Rolle konnte nicht vergeben werden (Discord antwortete ${res.status}). Prüfe, ob die Bot-Rolle darüber steht.`);
+	if (!res.ok) {
+		logAction(`⚠️ <@${userId}> sollte <@&${roleId}> bekommen: fehlgeschlagen (${res.status}) · ${reason}`);
+		throw new BotError(`Rolle konnte nicht vergeben werden (Discord antwortete ${res.status}). Prüfe, ob die Bot-Rolle darüber steht.`);
+	}
+	logAction(`➕ <@${userId}> bekommt <@&${roleId}> · ${reason}`);
 }
 
 /** Retire un rôle à un membre. Même règle : le rôle doit être sous celui du bot. */
@@ -75,7 +79,11 @@ export async function removeRole(userId: string, roleId: string, reason: string)
 		method: 'DELETE',
 		headers: { 'X-Audit-Log-Reason': encodeURIComponent(reason) }
 	});
-	if (!res.ok) throw new BotError(`Rolle konnte nicht entfernt werden (Discord antwortete ${res.status}).`);
+	if (!res.ok) {
+		logAction(`⚠️ <@${userId}> sollte <@&${roleId}> verlieren: fehlgeschlagen (${res.status}) · ${reason}`);
+		throw new BotError(`Rolle konnte nicht entfernt werden (Discord antwortete ${res.status}).`);
+	}
+	logAction(`➖ <@${userId}> verliert <@&${roleId}> · ${reason}`);
 }
 
 /**
@@ -89,7 +97,10 @@ export async function addMember(userId: string, accessToken: string, roles: stri
 		headers: { 'X-Audit-Log-Reason': 'Bewerbung im Gildenportal angenommen (Innkeeper)' },
 		body: JSON.stringify({ access_token: accessToken, roles })
 	});
-	if (res.status === 201) return true;
+	if (res.status === 201) {
+		logAction(`📥 <@${userId}> auf den Server geholt${roles.length ? ` mit ${roles.map((r) => `<@&${r}>`).join(' ')}` : ''} · Bewerbung angenommen`);
+		return true;
+	}
 	if (res.status === 204) return false;
 	throw new BotError(`Bewerber konnte nicht auf den Server geholt werden (Discord antwortete ${res.status}).`);
 }
@@ -101,6 +112,7 @@ export async function createInvite(channelId: string) {
 		body: JSON.stringify({ max_age: 7 * 86400, max_uses: 1, unique: true })
 	});
 	if (!res.ok) throw new BotError(`Einladung konnte nicht erstellt werden (Discord antwortete ${res.status}).`);
+	logAction(`✉️ Einladung in <#${channelId}> erstellt (einmalig, 7 Tage gültig)`);
 	return `https://discord.gg/${((await res.json()) as { code: string }).code}`;
 }
 
@@ -213,4 +225,43 @@ export async function editInteractionResponse(appId: string, token: string, mess
 		body: JSON.stringify({ ...message, allowed_mentions: { parse: [] } })
 	});
 	if (!res.ok) throw new BotError(`Antwort konnte nicht geändert werden (Discord antwortete ${res.status}).`);
+}
+
+// ── Protokollkanal ────────────────────────────────────────────────────────────
+// Jede Änderung, die der Bot auf dem Server vornimmt (Rollen, Beitritte, Einladungen), als Zeile
+// in einem Kanal (Admin → Discord-Rollen). Gesammelt und alle paar Sekunden als eine Nachricht
+// gepostet, damit viele Änderungen auf einmal (z. B. nachträgliche Vergabe) Discord nicht bremsen.
+// Erwähnungen zeigen Namen, benachrichtigen aber niemanden.
+
+const LOG_DELAY_MS = 3_000;
+const LOG_MAX_CHARS = 1_900;
+let logQueue: string[] = [];
+let logTimer: NodeJS.Timeout | null = null;
+
+export function logAction(line: string) {
+	if (!getBotLogChannel() || !botReady()) return;
+	logQueue.push(line.slice(0, 400));
+	logTimer ??= setTimeout(() => {
+		logTimer = null;
+		flushLog().catch((e) => console.warn('Protokollkanal:', e instanceof Error ? e.message : e));
+	}, LOG_DELAY_MS);
+	logTimer.unref();
+}
+
+export async function flushLog() {
+	const channel = getBotLogChannel();
+	const lines = logQueue;
+	logQueue = [];
+	if (!channel || !lines.length) return 0;
+	const messages: string[] = [];
+	for (const line of lines) {
+		const last = messages.at(-1);
+		if (last !== undefined && last.length + line.length + 1 <= LOG_MAX_CHARS) messages[messages.length - 1] = `${last}\n${line}`;
+		else messages.push(line);
+	}
+	for (const content of messages) {
+		const res = await call(`/channels/${channel}/messages`, { method: 'POST', body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+		if (!res.ok) throw new BotError(`Protokoll konnte nicht gepostet werden (Discord antwortete ${res.status}).`);
+	}
+	return messages.length;
 }

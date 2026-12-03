@@ -77,6 +77,26 @@
 	<div class="row"><button>Speichern</button></div>
 </form>
 
+<h2 id="protokoll">Protokollkanal des Bots</h2>
+
+<form method="POST" action="?/logChannel" use:enhance class="card form">
+	<p class="muted">
+		In diesem Kanal schreibt der Bot jede Änderung mit, die er auf dem Server vornimmt: vergebene und entzogene Rollen (Ränge,
+		Gast, Beitritt, angenommene Bewerbungen, Austritte) samt Grund, auf den Server geholte Bewerber und erstellte Einladungen,
+		auch fehlgeschlagene Versuche. Mehrere Änderungen kurz hintereinander kommen gesammelt in einer Nachricht; Erwähnungen
+		zeigen Namen, benachrichtigen aber niemanden. Am besten ein Kanal, den nur Offiziere sehen.
+	</p>
+	{#if form && 'logChannelSaved' in form && form.logChannelSaved}<p class="notice ok">Gespeichert.</p>{/if}
+	<div class="row">
+		<select name="logChannel" value={data.logChannel} aria-label="Protokollkanal">
+			<option value="">— aus —</option>
+			{#each data.channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}
+		</select>
+		<button class="secondary">Speichern</button>
+	</div>
+	{#if !data.hasBot}<p class="notice warn">Dafür ist ein Bot nötig (Admin → Discord-Verbindung).</p>{/if}
+</form>
+
 <h2 id="raenge">Gildenrang → Discord-Rolle</h2>
 
 {#if form?.ranksSaved}<p class="notice ok">Zuordnung gespeichert. Sie wird beim nächsten Abgleich mit dem Spiel angewendet.</p>{/if}
