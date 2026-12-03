@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUser } from '../../test/helpers';
 import { createCharacter } from './characters';
 import { planImport } from './game-import';
-import { backfillJoinRole, handleMemberJoin, syncRankRoles } from './rank-roles';
-import { getRankRolesStatus, setDiscord, setGuestRole, setJoinRole, setRankRoles } from './settings';
+import { applyRankOverrides, backfillJoinRole, handleMemberJoin, OVERRIDE_DAYS, syncRankRoles } from './rank-roles';
+import { getRankOverrides, getRankRolesStatus, setDiscord, setGuestRole, setJoinRole, setRankOverrides, setRankRoles } from './settings';
 
 const OFFIZIER = '900000000000000101';
 const MITGLIED = '900000000000000102';
@@ -73,6 +73,37 @@ describe('Discord-Rollen nach Gildenrang', () => {
 		const calls = fakeDiscord({ '700000000000000002': [MITGLIED], '700000000000000003': [OFFIZIER, ANDERE] });
 		await syncRankRoles(roster([['Passend Rang', 3], ['Ohnerolle Rang', 5]]));
 		expect(calls).toEqual([`DELETE 700000000000000003 ${OFFIZIER}`]);
+	});
+
+	it('Rang von Hand: gilt, solange das Spiel den alten Rang meldet, und fällt weg, sobald es aufholt', async () => {
+		createUser('700000000000000020');
+		const charId = sheet('700000000000000020', 'Handrang').id;
+		setRankOverrides({ [String(charId)]: { rank: 1, from: 3, at: Date.now(), by: 'Admin' } });
+		// Spiel meldet noch den alten Rang 3: der Rang von Hand (1, Offizier) gilt.
+		let calls = fakeDiscord({ '700000000000000020': [MITGLIED] });
+		await syncRankRoles(roster([['Handrang Rang', 3]]));
+		expect(calls).toEqual([`PUT 700000000000000020 ${OFFIZIER}`, `DELETE 700000000000000020 ${MITGLIED}`]);
+		expect(getRankOverrides()[String(charId)]).toBeDefined();
+		// Spiel meldet den neuen Rang: Eintrag überflüssig, Rolle passt schon.
+		calls = fakeDiscord({ '700000000000000020': [OFFIZIER] });
+		await syncRankRoles(roster([['Handrang Rang', 1]]));
+		expect(calls).toEqual([]);
+		expect(getRankOverrides()).toEqual({});
+	});
+
+	it('Rang von Hand: verfällt nach einiger Zeit oder wenn das Spiel einen anderen Rang meldet', () => {
+		const now = Date.now();
+		setRankOverrides({ '1': { rank: 1, from: 3, at: now - (OVERRIDE_DAYS + 1) * 86_400_000, by: 'A' }, '2': { rank: 1, from: 3, at: now, by: 'A' }, '3': { rank: 1, from: 3, at: now, by: 'A' } });
+		const result = applyRankOverrides(
+			[
+				{ characterId: 1, rankIndex: 3 },
+				{ characterId: 2, rankIndex: 5 },
+				{ characterId: 3, rankIndex: 3 }
+			],
+			now
+		);
+		expect(result.map((u) => u.rankIndex)).toEqual([3, 5, 1]);
+		expect(Object.keys(getRankOverrides())).toEqual(['3']);
 	});
 
 	it('der Rang des Mains zählt vor dem eines Twinks', async () => {

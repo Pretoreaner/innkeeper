@@ -7,6 +7,7 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 ### Hinzugefügt
 
 - **Auktionspreise aus Auctionator:** Datei `Auctionator.lua` hochladen (Synchronisierungsseite) oder von der App mitsenden lassen. `/preis` und der Preiskanal kennen damit auch Ausrüstung und alles, was Battle.net nicht liefert. Übersicht und Wahl des Realms unter Admin → Handwerksaufträge.
+- **Rang von Hand** (Admin → Discord-Rollen): Rang eines Charakters sofort setzen, der Bot passt die Discord-Rolle gleich an. Gilt, bis das Spiel die Änderung selbst meldet, höchstens 14 Tage.
 - **App InnkeeperSync:** sendet `Auctionator.lua` mit, wenn das Addon installiert ist (gzip-gepackt).
 
 ## [0.17.1-de.2] - 2026-12-03

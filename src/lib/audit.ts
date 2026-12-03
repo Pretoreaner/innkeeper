@@ -39,6 +39,7 @@ export const AUDIT_ACTIONS = {
 	'roles.update': { group: 'Rollen und Zugriff', label: 'hat die Discord-Rollen geändert' },
 	'roles.sync': { group: 'Rollen und Zugriff', label: 'hat die Rollen über den Bot synchronisiert' },
 	'roles.ranks': { group: 'Rollen und Zugriff', label: 'hat die Zuordnung Gildenrang → Discord-Rolle geändert' },
+	'roles.rank-override': { group: 'Rollen und Zugriff', label: 'hat einen Gildenrang von Hand gesetzt' },
 	'roles.rank-sync': { group: 'Rollen und Zugriff', label: 'hat Discord-Rollen nach Gildenrang angepasst' },
 	'access.update': { group: 'Rollen und Zugriff', label: "hat den Zugriffsmodus der Seite geändert" },
 	'guild.update': { group: 'Konfiguration', label: 'hat das Gildenprofil geändert' },

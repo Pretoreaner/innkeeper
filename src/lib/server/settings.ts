@@ -299,6 +299,17 @@ export interface RankRolesStatus {
 	ok: boolean;
 	message: string;
 }
+// Rang von Hand (Admin → Discord-Rollen), solange das Spiel noch den alten Rang meldet:
+// Battle.net und das Verzeichnis hinken einer Beförderung oft Stunden hinterher.
+// Schlüssel: Charakter-ID. `from`: Rang laut Spiel beim Setzen.
+export interface RankOverride {
+	rank: number;
+	from: number | null;
+	at: number;
+	by: string;
+}
+export const getRankOverrides = () => read<Record<string, RankOverride>>('rankOverrides') ?? {};
+export const setRankOverrides = (map: Record<string, RankOverride>) => write('rankOverrides', map);
 export const getRankRolesStatus = () => read<RankRolesStatus>('rankRolesStatus') ?? null;
 export const setRankRolesStatus = (status: RankRolesStatus) => write('rankRolesStatus', status);
 

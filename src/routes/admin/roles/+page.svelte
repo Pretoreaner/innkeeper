@@ -196,7 +196,67 @@
 	</div>
 </form>
 
+<h3 id="rang-von-hand">Rang von Hand</h3>
+{#if form && 'rankOverridden' in form && form.rankOverridden}<p class="notice ok">Rang für {form.rankOverridden} gespeichert, Rollen abgeglichen.</p>{/if}
+<div class="card form">
+	<p class="muted">
+		Battle.net meldet eine Beförderung oft erst Stunden später. Hier lässt sich der Rang eines Charakters sofort setzen; der
+		Bot passt die Discord-Rolle gleich an. Der Eintrag gilt, bis das Spiel die Änderung selbst meldet (oder einen anderen Rang),
+		höchstens 14 Tage.
+	</p>
+	{#await data.rankChoices}
+		<p class="muted small">Lade Gildenverzeichnis …</p>
+	{:then choices}
+		{#if !choices.length}
+			<p class="muted small">Noch kein Gildenverzeichnis mit Rängen vorhanden.</p>
+		{:else}
+			{@const active = choices.filter((c) => c.override)}
+			<form method="POST" action="?/rankOverride" use:enhance={keepValues} class="row">
+				<select name="character" required aria-label="Charakter">
+					<option value="">Charakter wählen …</option>
+					{#each choices as c (c.characterId)}
+						<option value={c.characterId}>{c.name} ({c.player}) – im Spiel: {c.gameRankName}</option>
+					{/each}
+				</select>
+				<select name="rank" required aria-label="Neuer Rang">
+					<option value="">Neuer Rang …</option>
+					{#each data.ranks.filter((r) => r.name) as r (r.index)}<option value={r.index}>{r.name}</option>{/each}
+				</select>
+				<button disabled={!data.hasBot}>Setzen</button>
+			</form>
+			{#if active.length}
+				<ul class="overrides">
+					{#each active as c (c.characterId)}
+						<li>
+							<strong>{c.name}</strong> ({c.player}): {data.ranks.find((r) => r.index === c.override?.rank)?.name ?? `Rang ${c.override?.rank}`}
+							<span class="muted small">statt {c.gameRankName}, von {c.override?.by} am {when(c.override?.at ?? 0)}</span>
+							<form method="POST" action="?/rankOverride" use:enhance={keepValues}>
+								<input type="hidden" name="character" value={c.characterId} />
+								<input type="hidden" name="rank" value="" />
+								<button class="secondary small">Aufheben</button>
+							</form>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		{/if}
+	{/await}
+</div>
+
 <style>
+	.overrides {
+		display: grid;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.overrides li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+	}
 	.form {
 		display: grid;
 		gap: 1rem;

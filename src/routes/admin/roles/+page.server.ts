@@ -3,7 +3,7 @@ import { PERMISSIONS } from '$lib/server/db/schema';
 import { audit } from '$lib/server/audit';
 import { requireInstanceAdmin } from '$lib/server/guards';
 import { listRoles, syncRolesFromBot, updateRole } from '$lib/server/permissions';
-import { backfillJoinRole, syncRankRolesNow } from '$lib/server/rank-roles';
+import { backfillJoinRole, rankOverrideChoices, setRankOverride, syncRankRolesNow } from '$lib/server/rank-roles';
 import { refreshGateway } from '$lib/server/gateway';
 import { logAction, textChannels } from '$lib/server/bot';
 import { getBotLogChannel, setBotLogChannel, accessSchema, getAccess, getDiscord, getGameRanks, getGuestRole, getJoinRole, getRankRoles, getRankRolesStatus, setAccess, setGuestRole, setJoinRole, setRankRoles } from '$lib/server/settings';
@@ -29,6 +29,8 @@ export const load: PageServerLoad = ({ locals }) => {
 		joinRole: getJoinRole() ?? '',
 		rankStatus: getRankRolesStatus(),
 		logChannel: getBotLogChannel() ?? '',
+		// Charaktere im Verzeichnis für „Rang von Hand“ (nachgeladen).
+		rankChoices: rankOverrideChoices().catch(() => []),
 		// Nachgeladen (Discord antwortet nicht immer sofort): die Seite erscheint ohne Warten.
 		channels: discord?.botToken
 			? textChannels()
@@ -114,6 +116,22 @@ export const actions: Actions = {
 		if (before !== (value || null)) audit(locals, 'roles.ranks', undefined, { Protokollkanal: `${before ?? '—'} → ${value || '—'}` });
 		if (value && value !== before) logAction('📋 Ab jetzt protokolliert der Bot hier jede Änderung, die er auf dem Server vornimmt.');
 		return { logChannelSaved: true };
+	},
+	// Rang von Hand: gilt, bis das Spiel (Battle.net, InnkeeperSync) die Änderung selbst meldet.
+	rankOverride: async ({ locals, request }) => {
+		requireInstanceAdmin(locals);
+		const form = await request.formData();
+		const characterId = Number(form.get('character'));
+		const rawRank = String(form.get('rank') ?? '');
+		const rank = rawRank === '' ? null : Number(rawRank);
+		if (!Number.isInteger(characterId) || characterId <= 0) return fail(400, { error: 'Wähle einen Charakter.' });
+		if (rank !== null && (!Number.isInteger(rank) || rank < 0 || rank > 20)) return fail(400, { error: 'Ungültiger Rang' });
+		try {
+			const { choice, result } = await setRankOverride(characterId, rank, locals);
+			return { rankOverridden: choice.name, rankSynced: result?.changed.length ?? 0, rankErrors: result?.errors ?? [] };
+		} catch (e) {
+			return fail(400, { error: e instanceof Error ? e.message : 'Rang nicht gesetzt' });
+		}
 	},
 	rankSync: async ({ locals }) => {
 		requireInstanceAdmin(locals);

@@ -4,7 +4,7 @@ import { addRole, botReady, BotError, listMembers, removeRole } from './bot';
 import { db, schema } from './db';
 import type { CharacterUpdate } from './game-import';
 import { sitePermission } from './permissions';
-import { getDiscord, getGameRanks, getGameRoster, getGuestRole, getJoinRole, getRankRoles, setRankRolesStatus } from './settings';
+import { getDiscord, getGameRanks, getGameRoster, getGuestRole, getJoinRole, getRankOverrides, getRankRoles, setRankOverrides, setRankRolesStatus } from './settings';
 
 // Discord-Rollen nach Gildenrang: Nach jedem Abgleich mit dem Spiel (Programm InnkeeperSync,
 // Battle.net, Import von Hand) bekommt jeder Spieler der Seite die Rolle, die seinem Rang im
@@ -62,6 +62,62 @@ function guestCandidates() {
 		.map((u) => ({ id: u.discordId, name: u.displayName }));
 }
 
+/** Ein von Hand gesetzter Rang gilt höchstens so lange; danach zählt wieder nur das Spiel. */
+export const OVERRIDE_DAYS = 14;
+
+/**
+ * Ränge von Hand anwenden. Ein Eintrag gilt, solange das Spiel für den Charakter noch den Rang
+ * von damals meldet. Meldet es den gesetzten Rang (das Spiel hat aufgeholt) oder einen dritten
+ * (jemand hat erneut befördert), oder ist er älter als 14 Tage, fällt er weg.
+ */
+export function applyRankOverrides<T extends Pick<CharacterUpdate, 'characterId' | 'rankIndex'>>(updates: T[], now = Date.now()): T[] {
+	const overrides = getRankOverrides();
+	if (!Object.keys(overrides).length) return updates;
+	const kept = { ...overrides };
+	let pruned = false;
+	const drop = (id: string) => {
+		delete kept[id];
+		pruned = true;
+	};
+	for (const [id, o] of Object.entries(overrides)) if (now - o.at > OVERRIDE_DAYS * 86_400_000) drop(id);
+	const result = updates.map((u) => {
+		const o = kept[String(u.characterId)];
+		if (!o || u.rankIndex == null) return u;
+		if (u.rankIndex !== o.from) {
+			drop(String(u.characterId));
+			return u;
+		}
+		return { ...u, rankIndex: o.rank };
+	});
+	if (pruned) setRankOverrides(kept);
+	return result;
+}
+
+/** Charaktere des zuletzt gespeicherten Verzeichnisses, die zu einem Konto gehören (Auswahl „Rang von Hand“). */
+export async function rankOverrideChoices() {
+	const { planImport } = await import('./game-import');
+	const roster = getGameRoster();
+	if (!roster?.roster.length) return [];
+	const plan = planImport({ format: 1, exportedAt: roster.exportedAt, roster: roster.roster.map((m) => ({ name: m.name, level: m.level, class: m.class, rank: m.rank, rankIndex: m.rankIndex ?? null })) });
+	const overrides = getRankOverrides();
+	return plan.updates
+		.filter((u) => u.rankIndex != null)
+		.map((u) => ({ characterId: u.characterId, name: u.name, player: u.player, gameRank: u.rankIndex!, gameRankName: rankLabel(u.rankIndex!), override: overrides[String(u.characterId)] ?? null }))
+		.sort((a, b) => a.player.localeCompare(b.player) || a.name.localeCompare(b.name));
+}
+
+/** Rang von Hand setzen (oder mit `null` aufheben) und die Rollen sofort abgleichen. */
+export async function setRankOverride(characterId: number, rank: number | null, by: App.Locals) {
+	const choice = (await rankOverrideChoices()).find((c) => c.characterId === characterId);
+	if (!choice) throw new BotError('Dieser Charakter steht nicht im Gildenverzeichnis.');
+	const map = { ...getRankOverrides() };
+	if (rank === null || rank === choice.gameRank) delete map[String(characterId)];
+	else map[String(characterId)] = { rank, from: choice.gameRank, at: Date.now(), by: by.user?.displayName ?? by.admin?.username ?? 'Admin' };
+	setRankOverrides(map);
+	audit(by, 'roles.rank-override', { label: 'Rang von Hand', url: '/admin/roles' }, { [`${choice.name} (${choice.player})`]: rank === null || rank === choice.gameRank ? `laut Spiel: ${choice.gameRankName}` : `${choice.gameRankName} → ${rankLabel(rank)}` });
+	return { choice, result: await syncRankRolesNow(by) };
+}
+
 /**
  * Gleicht die Discord-Rollen an die Gildenränge an. `null`, wenn nichts zu tun ist
  * (keine Zuordnung, kein Bot, keine Ränge im Export).
@@ -71,7 +127,7 @@ export async function syncRankRoles(plan: { updates: Pick<CharacterUpdate, 'char
 	const managed = new Set(Object.values(mapping).filter(Boolean));
 	const guest = getGuestRole();
 	if ((!managed.size && !guest) || !botReady()) return null;
-	const users: Map<string, { rank: number; player: string }> = managed.size ? ranksByUser(plan.updates) : new Map();
+	const users: Map<string, { rank: number; player: string }> = managed.size ? ranksByUser(applyRankOverrides(plan.updates)) : new Map();
 	// Konten mit mindestens einem Charakter in der Gilde. Leer (kein Charakter erkannt): Das Verzeichnis
 	// taugt nicht als Grundlage, die Gastrolle bleibt dann unangetastet.
 	const inGuild = guildUserIds(plan.updates);
