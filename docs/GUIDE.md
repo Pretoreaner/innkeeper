@@ -116,6 +116,8 @@ Chacun a 5 commandes en cours au plus. Le demandeur peut annuler la sienne, ou c
 
 Menu **Banque** (visible dès le premier relevé) : les objets de la banque de guilde rangés par famille, leurs quantités, l'or en caisse et le prix du prochain onglet, avec une recherche. Le contenu date du dernier relevé, indiqué en haut de la page : il peut avoir changé depuis. Pour obtenir un objet, demande à un officier.
 
+Les boutons **Liste** et **Icônes** changent l'affichage : le nom à côté de l'icône, ou les icônes seules avec leur quantité, comme en jeu. Les icônes demandent la connexion à Battle.net (Admin → Import du jeu) ; sans elle, la page reste une liste de noms.
+
 **Officiers, pour mettre la page à jour** : avec l'addon Innkeeper Sync 1.5, ouvre la banque de guilde en jeu, attends deux secondes, ferme-la (un message confirme), puis tape `/reload`. L'application InnkeeperSync envoie le contenu ; sinon, dépose le fichier dans Admin → Import du jeu. Les membres voient tous les onglets que tu vois en jeu, y compris ceux qui leur sont fermés.
 
 ### Les sorties

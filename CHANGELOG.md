@@ -6,7 +6,7 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Ajouté
 
-- **Banque de guilde** : page réservée aux membres avec les objets rangés par famille, leurs quantités, l'or en caisse, le prix du prochain onglet et la date du relevé. Le contenu vient de l'addon Innkeeper Sync 1.5.0 : un officier ouvre la banque en jeu, l'application l'envoie après un `/reload` ou une déconnexion. Un relevé plus ancien ou venant d'une autre guilde est ignoré.
+- **Banque de guilde** : page réservée aux membres avec les objets rangés par famille, leurs quantités, l'or en caisse, le prix du prochain onglet et la date du relevé. Le contenu vient de l'addon Innkeeper Sync 1.5.0 : un officier ouvre la banque en jeu, l'application l'envoie après un `/reload` ou une déconnexion. Un relevé plus ancien ou venant d'une autre guilde est ignoré. Si la guilde a connecté Battle.net, chaque objet a son icône du jeu, en liste ou en grille (bouton « Icônes ») ; le serveur les télécharge une seule fois chez Blizzard.
 
 - **« Je l'ai faite moi-même »** : le demandeur d'une commande pas encore prise peut la fermer parce qu'il l'a fabriquée lui-même (métier monté entre-temps, reroll…). Elle passe en livrée avec la mention « Faite par le demandeur lui-même », sans avis à donner, et ne compte pour aucun artisan.
 
