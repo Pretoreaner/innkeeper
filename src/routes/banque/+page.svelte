@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import { formatMoney } from '$lib/money';
 	import { itemUrl } from '$lib/wowhead';
@@ -27,6 +28,25 @@
 	const groups = $derived(
 		GROUPS.map((g) => ({ ...g, items: shown.filter((i) => i.group === g.id).sort((a, b) => a.name.localeCompare(b.name, 'fr')) })).filter((g) => g.items.length)
 	);
+	// Liste (icône et nom) ou icônes seules, comme dans la banque du jeu ; choix gardé par le navigateur.
+	const VIEW_KEY = 'banque-affichage';
+	let grid = $state(false);
+	onMount(() => {
+		try {
+			grid = localStorage.getItem(VIEW_KEY) === 'icones';
+		} catch {
+			/* stockage bloqué : liste */
+		}
+	});
+	function show(icons: boolean) {
+		grid = icons;
+		try {
+			localStorage.setItem(VIEW_KEY, icons ? 'icones' : 'liste');
+		} catch {
+			/* stockage bloqué : le choix vaut pour cette visite */
+		}
+	}
+	const asGrid = $derived(data.icons && grid);
 	const manyTabs = $derived((bank?.tabs.length ?? 0) > 1);
 	const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 </script>
@@ -58,21 +78,41 @@
 	{#if items.length === 0}
 		<p class="empty">La banque est vide.</p>
 	{:else}
-		<div class="search">
-			<Glyph name="search" size={18} />
-			<input id="objet" type="search" bind:value={query} placeholder="Chercher un objet : potion, étoffe, patron…" aria-label="Chercher un objet" />
+		<div class="tools">
+			<div class="search">
+				<Glyph name="search" size={18} />
+				<input id="objet" type="search" bind:value={query} placeholder="Chercher un objet : potion, étoffe, patron…" aria-label="Chercher un objet" />
+			</div>
+			{#if data.icons}
+				<div class="seg" role="group" aria-label="Affichage">
+					<button type="button" aria-pressed={!grid} onclick={() => show(false)}>Liste</button>
+					<button type="button" aria-pressed={grid} onclick={() => show(true)}>Icônes</button>
+				</div>
+			{/if}
 		</div>
 		{#each groups as g (g.id)}
 			<section class="group">
 				<h2>{g.label} <span class="muted">({g.items.length})</span></h2>
-				<ul>
+				<ul class:grid={asGrid}>
 					{#each g.items as i (`${i.tab}:${i.id}:${i.name}`)}
 						<li>
-							<span class="item">
-								<a class="q{i.quality ?? 1}" href={itemUrl(i.id)} target="_blank" rel="noopener">{i.name}</a>
-								{#if manyTabs}<span class="muted small">{i.tab}</span>{/if}
-							</span>
-							<span class="num count">× {i.count}</span>
+							<!-- Bulle du navigateur seulement si celle de Wowhead ne s'affiche pas déjà. -->
+							<a
+								class="item q{i.quality ?? 1}"
+								href={itemUrl(i.id)}
+								target="_blank"
+								rel="noopener"
+								title={asGrid && !data.config.wowheadTooltips ? i.name : undefined}
+								data-wh-icon-added={data.icons ? 'true' : undefined}
+							>
+								{#if data.icons}
+									<!-- En image de fond : si l'icône est indisponible, le paquet dessous reste visible. -->
+									<span class="icon"><Glyph name="package" size={18} /><span class="art" style:background-image="url(/images/objets/{i.id})"></span></span>
+								{/if}
+								<span class="name">{i.name}</span>
+							</a>
+							{#if manyTabs}<span class="muted small tab">{i.tab}</span>{/if}
+							<span class="num count" class:single={i.count === 1}><span class="times">× </span>{i.count}</span>
 						</li>
 					{/each}
 				</ul>
@@ -99,7 +139,14 @@
 		font-size: 1.25rem;
 		font-weight: 600;
 	}
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+	}
 	.search {
+		flex: 1 1 18rem;
 		display: flex;
 		align-items: center;
 		gap: 0.625rem;
@@ -138,43 +185,98 @@
 	}
 	.group li {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
+		align-items: center;
+		gap: 0.75rem;
 		padding: 0.5rem 0;
 		border-bottom: 1px solid var(--border);
 	}
 	.item {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.625rem;
+		align-items: center;
+		gap: 0.75rem;
 		min-width: 0;
-	}
-	.item a {
 		color: var(--text);
 		text-decoration: none;
 	}
-	.item a:hover {
+	.item:hover .name {
 		text-decoration: underline;
+	}
+	/* Cadre de la couleur de qualité, comme en jeu. */
+	.icon {
+		position: relative;
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		overflow: hidden;
+		border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
+		border-radius: 6px;
+		background: var(--surface);
+	}
+	.art {
+		position: absolute;
+		inset: 0;
+		background-size: cover;
+	}
+	.group ul.grid {
+		grid-template-columns: repeat(auto-fill, 3.5rem);
+		gap: 0.5rem;
+	}
+	.grid li {
+		position: relative;
+		padding: 0;
+		border: 0;
+	}
+	.grid .icon {
+		width: 3.5rem;
+		height: 3.5rem;
+	}
+	.grid .item:hover .icon {
+		filter: brightness(1.2);
+	}
+	.grid .name,
+	.grid .tab {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.grid .count {
+		position: absolute;
+		right: 0.25rem;
+		bottom: 0.125rem;
+		color: #fff;
+		font-size: 0.9375rem;
+		line-height: 1.2;
+		text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000;
+		pointer-events: none;
+	}
+	.grid .times,
+	.grid .single {
+		display: none;
 	}
 	.count {
 		flex: none;
+		margin-left: auto;
 		font-weight: 600;
 	}
 	/* Couleurs de qualité du jeu, éclaircies pour rester lisibles sur fond sombre. */
-	.item a.q0 {
+	.item.q0 {
 		color: var(--muted);
 	}
-	.item a.q2 {
+	.item.q2 {
 		color: #3fdc3a;
 	}
-	.item a.q3 {
+	.item.q3 {
 		color: #5aa9ff;
 	}
-	.item a.q4 {
+	.item.q4 {
 		color: #c583f5;
 	}
-	.item a.q5 {
+	.item.q5 {
 		color: #ff9b3d;
 	}
 </style>

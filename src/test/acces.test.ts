@@ -114,6 +114,7 @@ const ENDPOINTS: Record<string, string> = {
 	'/candidature/rejoindre': 'retour OAuth du candidat, contrôle du compte',
 	'/healthz': 'sonde de santé',
 	'/images/classes/[file]': 'images publiées seulement',
+	'/images/objets/[id]': 'membres connectés, objets de la banque seulement (item-icons.test.ts)',
 	'/images/sorties/[file]': 'images publiées seulement',
 	'/logo': 'image publique de la guilde'
 };
