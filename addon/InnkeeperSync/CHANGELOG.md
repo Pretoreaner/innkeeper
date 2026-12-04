@@ -8,6 +8,8 @@ Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le p
 
 - The guild bank (gold, items and quantities of the tabs you can see) is exported when you open it, so the guild site can list its contents.
 - La banque de guilde (or, objets et quantités des onglets que tu peux voir) est exportée quand tu l'ouvres, pour que le site de la guilde affiche son contenu.
+- Long profession cooldowns (transmutes, mooncloth, salt shaker) are exported with your recipes, so the guild site can show who is ready to craft. Open each profession window once to send them.
+- Les longues recharges des métiers (transmutations, étoffe lunaire, tamis à sel) sont exportées avec tes recettes, pour que le site de la guilde montre qui est prêt à fabriquer. Ouvre une fois chaque fenêtre de métier pour les envoyer.
 
 ## 1.4.0
 

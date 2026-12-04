@@ -56,12 +56,16 @@ const DEMO_RECIPES: Record<string, KnownRecipes[]> = {
 			recipes: [
 				// Composants exportés par l'addon 1.4 ; la Fiole vide n'a pas de prix à l'HV de démo (estimation partielle).
 				{ ...R(2330, 'Potion de soins mineure'), reagents: [{ id: 2447, name: 'Pacifique', count: 1 }, { id: 765, name: 'Feuillargent', count: 1 }, { id: 3371, name: 'Fiole vide', count: 1 }] },
-				R(2329, 'Élixir de force du lion')
-			]
+				R(2329, 'Élixir de force du lion'),
+				R(17187, 'Transmutation d’arcanite'),
+				R(17559, 'Transmutation de l’Air en Feu')
+			],
+			// Recharges de l'addon 1.5 : l'arcanite vient d'être transmutée, l'Air en Feu est prêt.
+			cooldowns: { at: Math.floor(Date.now() / 1000) - 3600, list: [{ id: 17187, readyAt: Math.floor(Date.now() / 1000) + 46 * 3600 }] }
 		}
 	],
 	Lysandre: [
-		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Rouleau d’étoffe de lin'), R(2387, 'Cape en lin')] },
+		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Rouleau d’étoffe de lin'), R(2387, 'Cape en lin'), R(18560, 'Étoffe lunaire')], cooldowns: { at: Math.floor(Date.now() / 1000) - 7200, list: [] } },
 		// Liste longue : montre le cadre qui défile et le filtre.
 		{
 			profession: 'enchanting',

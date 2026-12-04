@@ -19,6 +19,8 @@ export interface KnownRecipes {
 	skill: number | null;
 	/** `category` : sous-section de la fenêtre du métier en jeu (« Bandages »…), absente des anciens exports. */
 	recipes: Recipe[];
+	/** Recharges relevées par l'addon 1.5 (secondes) ; une recette absente de la liste était prête. */
+	cooldowns?: { at: number; list: { id: number; readyAt?: number | null }[] } | null;
 }
 
 export interface Recipe {
