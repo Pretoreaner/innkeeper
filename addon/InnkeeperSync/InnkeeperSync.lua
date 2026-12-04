@@ -12,6 +12,7 @@
 --   guildProfessions métiers de tous les membres, avec leur niveau (onglet Métiers de guilde)
 --   professions      métiers du perso connecté
 --   recipes          recettes connues, pour chaque fenêtre de métier ouverte pendant la session
+--   guildBank        or et objets de la banque de guilde, si elle a été ouverte pendant la session
 
 local ADDON = "InnkeeperSync"
 local FORMAT_VERSION = 1
@@ -208,13 +209,90 @@ local function readRecipes()
 	end
 end
 
+-- Banque de guilde : lisible seulement quand sa fenêtre est ouverte. Les onglets que le joueur n'a
+-- pas le droit de voir sont signalés (viewable = false) : ils ne sont pas vides pour autant.
+local GUILD_BANKER = (Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.GuildBanker) or 10
+local SLOTS_PER_TAB = 98
+local bankOpen, bankPending, bankRead = false, false, false
+
+local function readGuildBank()
+	if not bankOpen then return end
+	local tabs = {}
+	for tab = 1, (try(GetNumGuildBankTabs) or 0) do
+		local name, _, viewable = try(GetGuildBankTabInfo, tab)
+		local items, byKey = {}, {}
+		for slot = 1, (viewable and SLOTS_PER_TAB or 0) do
+			local link = try(GetGuildBankItemLink, tab, slot)
+			local id = link and tonumber(link:match("item:(%d+)"))
+			if id then
+				local _, count, _, _, quality = try(GetGuildBankItemInfo, tab, slot)
+				local label = link:match("%[(.-)%]")
+				-- Les piles d'un même objet sont additionnées. Le nom compte aussi : un équipement
+				-- « de l'ours » et un autre « du singe » ont le même numéro.
+				local key = id .. ":" .. (label or "")
+				if not byKey[key] then
+					byKey[key] = { id = id, name = label, quality = quality, count = 0 }
+					items[#items + 1] = byKey[key]
+				end
+				byKey[key].count = byKey[key].count + (count or 1)
+			end
+		end
+		tabs[tab] = { name = name, viewable = viewable and true or false, items = items }
+	end
+	InnkeeperSyncDB.guildBank = {
+		at = (try(GetServerTime)) or time(),
+		money = try(GetGuildBankMoney),
+		nextTabCost = try(GetGuildBankTabCost),
+		tabs = tabs,
+	}
+	bankRead = true
+end
+
+-- Le contenu arrive du serveur onglet par onglet : on laisse une seconde aux autres.
+local function readGuildBankSoon()
+	if bankPending then return end
+	bankPending = true
+	C_Timer.After(1, function()
+		bankPending = false
+		readGuildBank()
+	end)
+end
+
+local function openGuildBank()
+	bankOpen, bankRead = true, false
+	-- L'onglet affiché est demandé en dernier, pour qu'il reste l'onglet courant.
+	local current = try(GetCurrentGuildBankTab)
+	for tab = 1, (try(GetNumGuildBankTabs) or 0) do
+		if tab ~= current then try(QueryGuildBankTab, tab) end
+	end
+	if current then try(QueryGuildBankTab, current) end
+	readGuildBankSoon()
+end
+
+local function closeGuildBank()
+	if not bankOpen then return end
+	bankOpen = false
+	if not bankRead then
+		log("Banque de guilde fermée trop vite : rouvre-la deux secondes pour l'enregistrer.")
+		return
+	end
+	local bank, items = InnkeeperSyncDB.guildBank, 0
+	for _, tab in ipairs(bank.tabs) do items = items + #tab.items end
+	log(("Banque de guilde enregistrée : %d objet(s) différent(s), %d onglet(s), %d po."):format(
+		items, #bank.tabs, math.floor((bank.money or 0) / 10000)))
+end
+
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("GUILD_ROSTER_UPDATE")
 frame:RegisterEvent("GUILD_TRADESKILL_UPDATE")
 frame:RegisterEvent("SKILL_LINES_CHANGED")
 frame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
-frame:SetScript("OnEvent", function(_, event)
+frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
+frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
+frame:RegisterEvent("GUILDBANKBAGSLOTS_CHANGED")
+frame:RegisterEvent("GUILDBANK_UPDATE_MONEY")
+frame:SetScript("OnEvent", function(_, event, interaction)
 	if event == "PLAYER_LOGIN" then
 		-- Rien de la session d'un autre perso du compte : recettes, registre d'une autre guilde…
 		InnkeeperSyncDB = {}
@@ -230,6 +308,13 @@ frame:SetScript("OnEvent", function(_, event)
 		readOwnProfessions()
 	elseif event == "TRADE_SKILL_LIST_UPDATE" then
 		readRecipes()
+	elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
+		if interaction == GUILD_BANKER then openGuildBank() end
+	elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" then
+		if interaction == GUILD_BANKER then closeGuildBank() end
+	elseif bankOpen then
+		-- GUILDBANKBAGSLOTS_CHANGED, GUILDBANK_UPDATE_MONEY
+		readGuildBankSoon()
 	end
 end)
 
