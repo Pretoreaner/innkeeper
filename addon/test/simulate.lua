@@ -45,7 +45,10 @@ function GetProfessionInfo(i)
 	return "Pêche", 0, 80, 150, 0, 0, 356
 end
 C_GuildInfo = { GuildRoster = function() end }
-C_Item = { GetItemNameByID = function(id) return id == 2840 and "Barre de cuivre" or nil end }
+C_Item = {
+	GetItemNameByID = function(id) return id == 2840 and "Barre de cuivre" or nil end,
+	GetItemInfoInstant = function(id) return id, "", "", "", 0, id == 2840 and 7 or 2, 0 end,
+}
 C_TradeSkillUI = {
 	IsTradeSkillReady = function() return true end,
 	IsTradeSkillLinked = function() return false end,
@@ -72,11 +75,30 @@ C_TradeSkillUI = {
 		return { name = "Ceintures", uiOrder = 2 }
 	end,
 }
+-- Banque de guilde : un onglet visible (deux piles du même objet, un équipement), un onglet caché.
+Enum = { PlayerInteractionType = { GuildBanker = 10 } }
+C_Timer = { After = function(_, fn) fn() end }
+local bankSlots = { { 2840, "Barre de cuivre", 20, 1 }, { 2840, "Barre de cuivre", 5, 1 }, [98] = { 15210, "Épée du pillard de l'ours", 1, 2 } }
+function GetNumGuildBankTabs() return 2 end
+function GetCurrentGuildBankTab() return 1 end
+function GetGuildBankTabInfo(tab) return tab == 1 and "Libre-service" or "Officiers", 0, tab == 1 end
+function QueryGuildBankTab() end
+function GetGuildBankItemLink(tab, slot)
+	local s = tab == 1 and bankSlots[slot]
+	return s and ("|cffffffff|Hitem:%d::::::::|h[%s]|h|r"):format(s[1], s[2]) or nil
+end
+function GetGuildBankItemInfo(tab, slot)
+	local s = bankSlots[slot]
+	return 0, s[3], false, false, s[4]
+end
+function GetGuildBankMoney() return 523456 end
+function GetGuildBankTabCost() return 2500000 end
 SlashCmdList = {}
 print = function() end
 
 dofile(arg[1])
 for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "TRADE_SKILL_LIST_UPDATE" }) do FRAME.handler(FRAME, e) end
+for _, e in ipairs({ "SHOW", "HIDE" }) do FRAME.handler(FRAME, "PLAYER_INTERACTION_MANAGER_FRAME_" .. e, 10) end
 
 -- Sérialisation à la manière de WoW (clés entre crochets, « -- [n] » après les éléments de liste).
 local out = io.stdout

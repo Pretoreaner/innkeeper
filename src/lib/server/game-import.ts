@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CLASSES, MAX_PRIMARY_PROFESSIONS, MAX_PROFESSION_LEVEL, PROFESSIONS } from '$lib/game/forever';
 import { db, schema } from './db';
 import type { Character, KnownRecipes, ProfessionEntry } from './db/schema';
+import { guildBankSchema, saveGuildBank, type GuildBankExport } from './guild-bank';
 import { parseSavedVariables, toPlain } from './lua-saved-variables';
 import { isFrench, learnFrenchNames, scheduleTranslation, translateRecipes } from './recipe-names';
 import { getGameImport, getGameRanks, getGameRoster, setGameImport, setGameRanks, setGameRoster, type GameRosterInfo } from './settings';
@@ -42,6 +43,8 @@ const exportSchema = z.object({
 		)
 		.optional(),
 	professions: z.array(z.object({ skillLine: z.number().int().nullish(), name: z.string().nullish(), skill: z.number().int().nullish() })).optional(),
+	// Addon 1.5, si la banque a été ouverte ; une banque illisible est ignorée, pas le reste.
+	guildBank: guildBankSchema.nullish().catch(null),
 	recipes: z
 		.record(
 			z.string(),
@@ -168,6 +171,8 @@ export interface ImportPlan {
 	frenchRecipes: KnownRecipes[];
 	/** Noms des rangs par numéro, d'après le registre de l'addon (Battle.net ne donne que le numéro). */
 	rankNames: Record<string, string>;
+	/** Banque de guilde, si l'officier l'a ouverte en jeu. */
+	guildBank: GuildBankExport | null;
 }
 
 export interface Homonym {
@@ -256,7 +261,7 @@ export function planImport(data: GameExport, options: PlanOptions = {}): ImportP
 	const ownIds = (data.professions ?? []).map((p) => professionBySkillLine(p.skillLine, p.name)?.id).filter((id) => id !== undefined);
 	const ownProfessions = exporter && ownIds.length ? new Set<string>([...ownIds, ...recipes.map((r) => r.profession)]) : null;
 
-	const plan: ImportPlan = { exportedAt: new Date(data.exportedAt * 1000), guild: data.player?.guild ?? null, updates: [], withoutSheet: [], ambiguous: [], outdated: [], notFound: [], rosterSize: data.roster?.length ?? 0, roster: (data.roster ?? []).map((m) => ({ name: m.name, level: m.level, class: m.class ?? null, rank: m.rank ?? null })), frenchRecipes: isFrench(data.locale) ? recipes : [], rankNames: Object.fromEntries((data.roster ?? []).filter((m) => m.rank && m.rankIndex != null).map((m) => [String(m.rankIndex), m.rank!])) };
+	const plan: ImportPlan = { exportedAt: new Date(data.exportedAt * 1000), guild: data.player?.guild ?? null, updates: [], withoutSheet: [], ambiguous: [], outdated: [], notFound: [], rosterSize: data.roster?.length ?? 0, roster: (data.roster ?? []).map((m) => ({ name: m.name, level: m.level, class: m.class ?? null, rank: m.rank ?? null })), frenchRecipes: isFrench(data.locale) ? recipes : [], rankNames: Object.fromEntries((data.roster ?? []).filter((m) => m.rank && m.rankIndex != null).map((m) => [String(m.rankIndex), m.rank!])), guildBank: data.guildBank ?? null };
 
 	// Chaque nom du jeu une seule fois : registre, onglet des métiers, perso qui exporte.
 	const people = new Map<string, { name: string; member?: NonNullable<GameExport['roster']>[number] }>();
@@ -395,6 +400,7 @@ export function applyImport(plan: ImportPlan, by: Pick<GameRosterInfo, 'by' | 'v
 		setGameImport({ ...dates, rosterSize: plan.rosterSize });
 		setGameRoster({ ...dates, ...by, roster: plan.roster });
 	}
+	if (plan.guildBank) saveGuildBank(plan.guildBank, by.by, now.getTime());
 	// Noms des rangs : même d'un registre plus ancien (une synchro Battle.net a pu passer entre-temps).
 	if (Object.keys(plan.rankNames).length) setGameRanks({ ...getGameRanks(), ...plan.rankNames });
 	// Noms français manquants (jeu en anglais…) : demandés à Wowhead en arrière-plan.

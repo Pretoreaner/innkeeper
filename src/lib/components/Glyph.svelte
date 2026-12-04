@@ -2,14 +2,14 @@
 	// Une seule famille d'icônes pour tout le site.
 	import {
 		ArrowLeft, ArrowRight, ArrowUpDown, Beer, BookOpen, Calendar, Check, ChartColumn, ChevronDown, ChevronRight, CircleAlert, Clipboard, ClipboardList,
-		Copy, Cross, Crosshair, Download, Drama, Eye, EyeOff, ExternalLink, FileText, Flame, Hammer, Hash, House, Inbox, Info, KeyRound, ListChecks, Lock, LogIn,
+		Coins, Copy, Cross, Crosshair, Download, Drama, Eye, EyeOff, ExternalLink, FileText, Flame, Hammer, Hash, House, Inbox, Info, KeyRound, ListChecks, Lock, LogIn,
 		LogOut, Menu, MessageCircle, MoreHorizontal, Package, Palette, Pencil, Plug, Plus, Puzzle, RefreshCw, ScrollText, Search, Settings2, Shield,
 		Sparkles, Star, Swords, ThumbsDown, ThumbsUp, Trash2, TriangleAlert, Upload, User, UserCheck, UserPlus, Users, X
 	} from '@lucide/svelte';
 
 	const ICONS = {
 		'arrow-left': ArrowLeft, 'arrow-right': ArrowRight, sort: ArrowUpDown, beer: Beer, book: BookOpen, calendar: Calendar, check: Check,
-		chart: ChartColumn, 'chevron-down': ChevronDown, 'chevron-right': ChevronRight, alert: CircleAlert, clipboard: Clipboard, list: ClipboardList,
+		chart: ChartColumn, 'chevron-down': ChevronDown, 'chevron-right': ChevronRight, alert: CircleAlert, clipboard: Clipboard, coins: Coins, list: ClipboardList,
 		copy: Copy, cross: Cross, crosshair: Crosshair, download: Download, drama: Drama, eye: Eye, 'eye-off': EyeOff, external: ExternalLink, file: FileText,
 		flame: Flame, hammer: Hammer, hash: Hash, home: House, inbox: Inbox, info: Info, key: KeyRound, checks: ListChecks, lock: Lock, login: LogIn, logout: LogOut,
 		menu: Menu, message: MessageCircle, more: MoreHorizontal, package: Package, palette: Palette, pencil: Pencil, plug: Plug, plus: Plus, puzzle: Puzzle,

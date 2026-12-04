@@ -12,7 +12,7 @@ import {
 	setDemoMarker,
 	setDiscord,
 	setGameImport,
-	setGameRoster,
+	setGameRoster, setGuildBank,
 	setGuild,
 	setRaidHelper,
 	setRecruitment
@@ -195,6 +195,32 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 	const synced = { appliedAt: Math.floor((now - 2 * 3_600_000) / 1000), exportedAt: Math.floor((now - 3 * 3_600_000) / 1000) };
 	setGameImport({ ...synced, rosterSize: gameRoster.length });
 	setGameRoster({ ...synced, by: 'Aldren', via: 'sync', roster: gameRoster });
+	setGuildBank({
+		at: synced.exportedAt,
+		by: 'Aldren',
+		money: 1_843_250,
+		nextTabCost: 2_500_000,
+		tabs: [
+			{
+				name: 'Libre-service',
+				items: [
+					{ id: 858, name: 'Potion de soins inférieure', count: 27, quality: 1, class: 0 },
+					{ id: 2592, name: 'Étoffe de laine', count: 46, quality: 1, class: 7 },
+					{ id: 4306, name: 'Étoffe de soie', count: 140, quality: 1, class: 7 },
+					{ id: 2835, name: 'Pierre brute', count: 45, quality: 1, class: 7 },
+					{ id: 5966, name: 'Gants de gardien', count: 3, quality: 2, class: 4 }
+				]
+			},
+			{
+				name: 'Réserve',
+				items: [
+					{ id: 5775, name: 'Patron : Sac noir en soie', count: 1, quality: 2, class: 9 },
+					{ id: 6661, name: 'Recette : Délice de déviant', count: 1, quality: 2, class: 9 },
+					{ id: 11288, name: 'Baguette magique supérieure', count: 2, quality: 2, class: 2 }
+				]
+			}
+		]
+	});
 	// Battle.net simulé (voir mock.ts) : la vérification des persos dans l'Armurerie marche en démo.
 	setBattlenet({ clientId: 'demo'.repeat(8), clientSecret: 'demo'.repeat(8), region: 'eu', guildSlug: 'les-gardiens-de-laube' });
 	setCharter({ text: CHARTER, updatedAt: now, updatedBy: 'Aldren' });

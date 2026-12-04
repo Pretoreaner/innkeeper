@@ -7,6 +7,7 @@ Ce guide explique comment utiliser au quotidien le site de ta guilde, propulsé 
   - [Créer ses fiches de persos](#créer-ses-fiches-de-persos)
   - [Synchronisation automatique (application pour PC)](#synchronisation-automatique-application-pour-pc)
   - [Le roster et les pages joueurs](#le-roster-et-les-pages-joueurs)
+  - [La banque de guilde](#la-banque-de-guilde)
   - [Les sorties](#les-sorties)
   - [Proposer une sortie](#proposer-une-sortie)
 - [Pour les candidats](#pour-les-candidats)
@@ -110,6 +111,12 @@ Côté artisan, **Commandes** liste en tête les commandes des recettes que tu c
 **Artisans les plus actifs** : en bas de **Commandes**, les cinq artisans qui ont livré le plus de commandes sur les 30 derniers jours, avec leur total et leurs 👍. La page **Artisans** indique aussi, sous chaque artisan, ses commandes livrées. Les commandes qu'on se livre à soi-même ne comptent pas, et les 👎 ne sont comptés que pour les officiers et l'artisan concerné.
 
 Chacun a 5 commandes en cours au plus. Le demandeur peut annuler la sienne, ou cliquer **Je l'ai faite moi-même** s'il l'a fabriquée lui-même avant qu'un artisan la prenne : elle est fermée comme livrée, sans avis, et ne compte pour personne ; une commande que personne ne prend est fermée au bout de 14 jours. Les commandes terminées restent affichées 7 jours.
+
+### La banque de guilde
+
+Menu **Banque** (visible dès le premier relevé) : les objets de la banque de guilde rangés par famille, leurs quantités, l'or en caisse et le prix du prochain onglet, avec une recherche. Le contenu date du dernier relevé, indiqué en haut de la page : il peut avoir changé depuis. Pour obtenir un objet, demande à un officier.
+
+**Officiers, pour mettre la page à jour** : avec l'addon Innkeeper Sync 1.5, ouvre la banque de guilde en jeu, attends deux secondes, ferme-la (un message confirme), puis tape `/reload`. L'application InnkeeperSync envoie le contenu ; sinon, dépose le fichier dans Admin → Import du jeu. Les membres voient tous les onglets que tu vois en jeu, y compris ceux qui leur sont fermés.
 
 ### Les sorties
 

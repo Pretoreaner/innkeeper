@@ -124,6 +124,7 @@ export function syncExport(who: SyncIdentity, source: string, now = Date.now()):
 		);
 		plan.updates = plan.updates.filter((u) => own.has(u.characterId));
 		plan.rosterSize = 0;
+		plan.guildBank = null;
 	}
 	const changed = applyImport(plan, { by: who.user.displayName, via: 'sync' });
 	touch({ lastUsedAt: new Date(now), lastFileHash: fileHash });

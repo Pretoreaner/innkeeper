@@ -4,6 +4,11 @@ Exports your guild roster, professions and recipes from World of Warcraft: Forev
 
 Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le portail de la guilde. L'addon n'envoie rien : le jeu écrit l'export dans `SavedVariables/InnkeeperSync.lua`, que l'application InnkeeperSync (ou un officier) envoie au site de la guilde.
 
+## 1.5.0
+
+- The guild bank (gold, items and quantities of the tabs you can see) is exported when you open it, so the guild site can list its contents.
+- La banque de guilde (or, objets et quantités des onglets que tu peux voir) est exportée quand tu l'ouvres, pour que le site de la guilde affiche son contenu.
+
 ## 1.4.0
 
 - Recipes are exported with their reagents (item and quantity), so the guild site can estimate their cost at the auction house. Open each profession window once to send them.
