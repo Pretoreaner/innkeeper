@@ -14,10 +14,14 @@ describe('addon InnkeeperSync', () => {
 		expect(field('SavedVariables')).toBe('InnkeeperSyncDB');
 	});
 
-	it('n’exporte pas les notes du registre ni la zone, dont le site ne se sert pas', () => {
+	// Fork ab 1.5.0: Notizen und Zone werden exportiert, Offiziersnotizen aber nur, wenn der
+	// Spieler sie im Spiel sehen darf, und die Zone nur für Mitglieder, die online sind.
+	it('exportiert Offiziersnotizen nur mit Recht darauf, die Zone nur online', () => {
 		const lua = readFileSync(`${dir}/InnkeeperSync.lua`, 'utf8');
 		const roster = lua.slice(lua.indexOf('local function readRoster'), lua.indexOf('local function readGuildProfessions'));
-		expect(roster).not.toMatch(/officerNote|publicNote|zone\s*=/);
+		expect(roster).toMatch(/CanViewOfficerNote/);
+		expect(roster).toMatch(/officerNote = officer and /);
+		expect(roster).toMatch(/zone = online and /);
 	});
 
 	it('annonce sa version dans son journal des modifications', () => {
