@@ -128,8 +128,9 @@ Sur la page d'une sortie :
   | Absent | Tu ne viens pas. |
 
   Ton inscription apparaît aussi sur le message Raid-Helper dans Discord, sous le nom de ton perso. Tu peux la **modifier** ou te **désinscrire** à tout moment.
+- **Raids : niveau 60 pour prendre une place.** Avec un perso plus bas, tu peux t'inscrire en **spectateur** pour suivre la soirée en stream, répondre « Peut-être » si tu comptes monter d'ici là, ou « Absent ». Les spectateurs sont affichés à part des remplaçants. Le contrôle ne s'applique qu'aux raids créés depuis le site ; une inscription faite avec les boutons de Discord n'est pas bloquée, mais signalée (« trop bas pour ce raid »).
 - **Groupe complet** : si toutes les places sont prises, une nouvelle inscription « Présent » passe automatiquement sur le banc.
-- **Composition** : les inscrits par rôle, les remplaçants de chaque rôle, et ce qui manque (« Il manque : 1 tank »). Pour un raid, la répartition par classe et la comparaison avec un roster.
+- **Composition** : les inscrits par rôle, les remplaçants de chaque rôle, et ce qui manque (« Il manque : 1 tank »). « Peut aussi » ne cite que les rerolls qui ont le niveau de l'instance. Pour un raid, la répartition par classe et la comparaison avec un roster.
 - **Peut-être, en retard, absents** : chacun avec sa classe, sa spé et le rôle qu'il tiendrait, d'après la spé gardée par Raid-Helper ou, à défaut (« Peut-être » cliqué directement sur Discord), d'après le main de sa fiche (« d'après sa fiche »). Pour un petit groupe, « En attente » rappelle sous « Il manque » qui pourrait encore venir, et dans quel rôle.
 - **Actualiser** : une inscription faite sur Discord apparaît sur le site en une minute au plus ; ce bouton la fait apparaître tout de suite.
 
@@ -214,7 +215,7 @@ Admin → **Rosters** : crée des équipes nommées (« Roster raid principal »
 
 Bouton **Nouvelle sortie** (page Sorties), en choisissant **« Sortie officielle »** :
 
-- type de sortie et instance (les raids indiquent leur date d'ouverture), titre, description, date, heure, salon et chef de raid ;
+- type de sortie et instance (les raids indiquent leur date d'ouverture), titre, description, date, heure, salon et organisateur (pas forcément un participant) ;
 - un **modèle** préremplit tout (Admin → Sorties → Modèles : « Raid du mercredi 21h », avec un roster à comparer) ;
 - si l'option est activée, un **événement Discord** est créé en plus, avec rappels.
 

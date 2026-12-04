@@ -3,6 +3,7 @@ import { ROLES, type Role } from '$lib/roles';
 import { RAID_HELPER, roleOfRaidHelperSpec } from '$lib/game/forever';
 import { db, schema } from './db';
 import type { Character } from './db/schema';
+import type { OutingRequirement } from './outings';
 import type { RaidHelperEvent } from './raidhelper';
 
 export interface SignupView {
@@ -25,10 +26,15 @@ export interface SignupView {
 	// gardée par Raid-Helper, sinon d'après le main de sa fiche (fromSheet).
 	likelyRole: Role | null;
 	fromSheet: boolean;
+	// Raid : perso sous le niveau demandé.
+	underLevel: boolean;
 }
 
-/** Croise les inscrits d'une sortie Raid-Helper avec les joueurs et persos du site. */
-export function buildComposition(event: RaidHelperEvent) {
+/**
+ * Croise les inscrits d'une sortie Raid-Helper avec les joueurs et persos du site. Le niveau
+ * demandé écarte les rerolls trop bas des rôles possibles.
+ */
+export function buildComposition(event: RaidHelperEvent, { raid, minLevel }: OutingRequirement = { raid: false, minLevel: null }) {
 	const rh = RAID_HELPER;
 	const userIds = [...new Set(event.signUps.map((s) => s.userId))];
 
@@ -47,7 +53,8 @@ export function buildComposition(event: RaidHelperEvent) {
 		const own = charsByUser.get(s.userId) ?? [];
 
 		const candidates = own.filter((c) => c.class === mapped?.class);
-		const score = (c: Character) => (c.spec === mapped?.spec ? 2 : 0) + (c.role === role ? 1 : 0) + (c.isMain ? 0.5 : 0);
+		// Le site inscrit sous le nom du perso : il départage deux persos de la même classe.
+		const score = (c: Character) => (c.name === s.name ? 4 : 0) + (c.spec === mapped?.spec ? 2 : 0) + (c.role === role ? 1 : 0) + (c.isMain ? 0.5 : 0);
 		let character = candidates.sort((a, b) => score(b) - score(a))[0] ?? null;
 		// Statut sans spé (« Peut-être » cliqué directement sur Discord) : le main de sa fiche.
 		const main = !role && !mapped ? (own.find((c) => c.isMain) ?? null) : null;
@@ -59,7 +66,7 @@ export function buildComposition(event: RaidHelperEvent) {
 		};
 		if (character) add(character.role2, 'spé secondaire');
 		for (const c of own) {
-			if (c.id === character?.id) continue;
+			if (c.id === character?.id || c.level < (minLevel ?? 0)) continue;
 			add(c.role, c.name);
 			add(c.role2, `${c.name}, spé secondaire`);
 		}
@@ -84,7 +91,8 @@ export function buildComposition(event: RaidHelperEvent) {
 			},
 			otherRoles,
 			likelyRole: role ? null : (roleOfRaidHelperSpec(s.specName) ?? main?.role ?? null),
-			fromSheet: Boolean(main)
+			fromSheet: Boolean(main),
+			underLevel: Boolean(raid && minLevel && character && character.level < minLevel)
 		};
 	});
 	views.sort((a, b) => a.position - b.position);
@@ -102,12 +110,16 @@ export function buildComposition(event: RaidHelperEvent) {
 
 	// Banc : inscrits disponibles si besoin (groupe complet ou choix du joueur), rangés par
 	// le rôle de leur spé ; ceux sans spé restent dans les statuts.
-	const benched = views.filter((v) => v.category === 'Bench');
+	// Dans un raid, ceux qui n'ont pas le niveau ne sont pas des remplaçants : ils suivent la soirée.
+	const spectators = views.filter((v) => v.category === 'Bench' && v.underLevel);
+	const benched = views.filter((v) => v.category === 'Bench' && !v.underLevel);
 	const bench = Object.fromEntries(ROLES.map((r) => [r, benched.filter((v) => roleOfRaidHelperSpec(v.rhSpec) === r)])) as Record<Role, SignupView[]>;
 	const benchedWithRole = new Set(ROLES.flatMap((r) => bench[r]));
 
-	const statuses = Object.entries(rh.statuses)
-		.map(([key, label]) => ({ key, label, signups: views.filter((v) => v.category === key && !benchedWithRole.has(v)) }))
+	const statuses = [
+		{ key: 'Spectator', label: 'Spectateurs', signups: spectators },
+		...Object.entries(rh.statuses).map(([key, label]) => ({ key, label, signups: views.filter((v) => v.category === key && !benchedWithRole.has(v) && !spectators.includes(v)) }))
+	]
 		.filter((g) => g.signups.length);
 	const unknown = views.filter((v) => !v.role && !(v.category in rh.statuses));
 	// Peut-être et en retard : qui pourrait encore venir, et pour quel rôle.
@@ -117,6 +129,8 @@ export function buildComposition(event: RaidHelperEvent) {
 		byRole,
 		bench,
 		benchCount: benched.length,
+		spectatorCount: spectators.length,
+		underLevelCount: present.filter((v) => v.underLevel).length,
 		backups,
 		byClass,
 		statuses,

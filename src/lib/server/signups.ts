@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { RAID_HELPER, toRaidHelper } from '$lib/game/forever';
 import { listCharacters } from './characters';
 import type { Character } from './db/schema';
+import { outingRequirement } from './outings';
 import { addSignup, deleteSignup, editSignup, fetchEvent, RaidHelperError, type RaidHelperEvent, type SignUpInput } from './raidhelper';
 
 // Inscription à une sortie depuis le site : le site inscrit le membre dans Raid-Helper,
@@ -13,6 +14,9 @@ import { addSignup, deleteSignup, editSignup, fetchEvent, RaidHelperError, type 
  */
 export const SIGNUP_STATUSES = { present: 'Présent', Bench: 'Remplaçant (dispo si besoin)', Tentative: 'Peut-être', Late: 'En retard', Absence: 'Absent' } as const;
 export type SignupStatus = keyof typeof SIGNUP_STATUSES;
+
+/** Raid, perso sous le niveau demandé : il peut suivre la soirée depuis le banc, sans prendre de place. */
+export const UNDERLEVEL_STATUSES: Partial<Record<SignupStatus, string>> = { Bench: 'Spectateur (stream)', Tentative: 'Peut-être', Absence: 'Absent' };
 
 export const signupSchema = z.object({
 	characterId: z.coerce.number().int().positive('Choisis un perso'),
@@ -48,6 +52,10 @@ export async function saveSignup(event: RaidHelperEvent, apiKey: string, userId:
 	if (started(event)) return STARTED;
 	const character = listCharacters(userId).find((c) => c.id === input.characterId);
 	if (!character) return 'Ce perso ne t’appartient pas.';
+	const { raid, minLevel } = outingRequirement(event.id);
+	if (raid && minLevel && character.level < minLevel && !UNDERLEVEL_STATUSES[input.status]) {
+		return `Ce raid est réservé aux persos de niveau ${minLevel} : ${character.name} est niveau ${character.level}. Tu peux t’inscrire en spectateur.`;
+	}
 	const payload = signupPayload(character, input.slot, input.status);
 	const current = mySignup(event, userId);
 	try {

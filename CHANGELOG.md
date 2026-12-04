@@ -8,7 +8,15 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 - **« Je l'ai faite moi-même »** : le demandeur d'une commande pas encore prise peut la fermer parce qu'il l'a fabriquée lui-même (métier monté entre-temps, reroll…). Elle passe en livrée avec la mention « Faite par le demandeur lui-même », sans avis à donner, et ne compte pour aucun artisan.
 
+- **Raids réservés au niveau 60** : un perso plus bas ne peut plus s'inscrire comme présent ou en retard à un raid créé depuis le site. Il peut le suivre en **spectateur (stream)**, sur le banc, affiché à part des remplaçants, ou répondre « Peut-être ». Les inscriptions faites avec les boutons de Discord ne sont pas bloquées, mais signalées sur la page de la sortie.
+
+### Corrigé
+
+- **« Peut aussi tank »** : sur une sortie dont l'instance est connue, les rerolls qui n'ont pas le niveau de l'instance ne sont plus proposés en renfort.
+
 ### Modifié
+
+- **« Chef de raid » devient « Organisateur »** dans la création et la modification d'une sortie : la personne qui l'organise n'y participe pas forcément.
 
 - **Construction de l'image** : le `docker build` contrôle aussi les types (`npm run check`), comme la CI, avant les tests. Une erreur de types ne passe plus un déploiement local sans être vue.
 
