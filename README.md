@@ -2,8 +2,12 @@
 > **[fmplaw](https://github.com/fmplaw)** und wird auf Französisch entwickelt:
 > **[github.com/fmplaw/innkeeper](https://github.com/fmplaw/innkeeper)**. Alle Rechte und der Dank für die Entwicklung
 > gehören dem Original-Autor. Dieser Fork übersetzt Weboberfläche, Server- und Bot-Texte sowie diese README ins Deutsche
-> (Basis: Version 0.17.1). Was im Fork geändert wurde, steht in [README.de.md](README.de.md). Fehler in der Übersetzung
-> bitte hier melden, Fehler in der Software selbst beim [Original-Projekt](https://github.com/fmplaw/innkeeper/issues).
+> (Basis: Version 0.17.1) und ergänzt eigene Funktionen (Discord-Bot, Auktionspreise, Rang-Rollen …). Was im Fork
+> geändert wurde, steht in [README.de.md](README.de.md). **Fehler bitte hier melden**
+> ([Issues dieses Forks](https://github.com/Pretoreaner/innkeeper/issues), für das Addon auch auf
+> [CurseForge](https://www.curseforge.com/wow/addons/innkeeper-sync-deutsch)): Was den Code des Originals betrifft, geben
+> wir an das [Original-Projekt](https://github.com/fmplaw/innkeeper/issues) weiter. So landen keine Fehler aus
+> Fork-Funktionen beim Original-Autor.
 
 <p align="center">
   <img src="docs/images/innkeeper.svg" alt="" width="112">
