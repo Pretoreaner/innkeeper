@@ -60,6 +60,7 @@ C_TradeSkillUI = {
 		local categories = { [2662] = 2, [2663] = 1, [3491] = 1 }
 		return { name = names[id], learned = id ~= 3491, categoryID = categories[id] }
 	end,
+	GetRecipeCooldown = function(id) return id == 2662 and 36000 or nil end,
 	GetRecipeSchematic = function(id)
 		if id == 2662 then
 			return { quantityMin = 1, reagentSlotSchematics = { { required = true, quantityRequired = 6, reagents = { { itemID = 2840 } } } } }

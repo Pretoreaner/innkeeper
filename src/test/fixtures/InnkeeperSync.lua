@@ -94,6 +94,15 @@ InnkeeperSyncDB = {
 	},
 	["recipes"] = {
 		["skill164"] = {
+			["cooldowns"] = {
+				["at"] = 1793500000,
+				["list"] = {
+					{
+						["id"] = 2662,
+						["readyAt"] = 1793536000,
+					}, -- [1]
+				},
+			},
 			["list"] = {
 				{
 					["category"] = "Bracelets",

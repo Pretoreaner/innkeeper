@@ -78,7 +78,7 @@ describe('import des données du jeu', () => {
 			{ id: 'blacksmithing', level: 150 },
 			{ id: 'fishing', level: 80 }
 		]);
-		expect(v.recipes).toEqual([{ profession: 'blacksmithing', skill: 150, recipes: [{ id: 2663, name: 'Bracelets en cuivre', category: 'Bracelets', reagents: [{ id: 2840, name: 'Barre de cuivre', count: 5 }] }, { id: 2662, name: 'Ceinture en cuivre', category: 'Ceintures', reagents: [{ id: 2840, name: 'Barre de cuivre', count: 6 }] }] }]);
+		expect(v.recipes).toEqual([{ profession: 'blacksmithing', skill: 150, recipes: [{ id: 2663, name: 'Bracelets en cuivre', category: 'Bracelets', reagents: [{ id: 2840, name: 'Barre de cuivre', count: 5 }] }, { id: 2662, name: 'Ceinture en cuivre', category: 'Ceintures', reagents: [{ id: 2840, name: 'Barre de cuivre', count: 6 }] }], cooldowns: { at: 1793500000, list: [{ id: 2662, readyAt: 1793536000 }] } }]);
 		// En ligne au moment de l'export.
 		expect(v.lastOnlineAt?.getTime()).toBe(1793500000 * 1000);
 
@@ -190,6 +190,15 @@ describe('ordre des exports', () => {
 		expect(saved.knownRecipes?.[0].recipes.map((r) => r.id)).toEqual([2662, 2663]);
 		// Le même fichier renvoyé n'apporte plus rien.
 		expect(planImport(own(1793550000, [{ id: 2663, name: 'Bracelets en cuivre' }])).updates[0].recipes).toBeUndefined();
+
+		// Recharges : leur propre date décide, même si la fiche est plus récente (synchro Battle.net).
+		const withCooldowns = (at: number, readyAt: number) => {
+			const data = own(1793550000, [{ id: 2663, name: 'Bracelets en cuivre' }]);
+			return planImport({ ...data, recipes: Object.fromEntries(Object.entries(data.recipes).map(([k, r]) => [k, { ...r, cooldowns: { at, list: [{ id: 2663, readyAt }] } }])) });
+		};
+		applyImport(withCooldowns(1793550100, 1793600000));
+		expect(withCooldowns(1793550050, 1793590000).updates[0].recipes).toBeUndefined();
+		expect(withCooldowns(1793550200, 1793610000).updates[0].recipes?.[0].cooldowns?.at).toBe(1793550200);
 	});
 
 	it('un registre plus ancien que le dernier importé ne déplace pas la référence « vu en jeu »', async () => {

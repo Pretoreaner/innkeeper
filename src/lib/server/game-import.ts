@@ -52,6 +52,14 @@ const exportSchema = z.object({
 				skillLine: z.number().int().nullish(),
 				name: z.string().nullish(),
 				skill: z.number().int().nullish(),
+				// Recharges en cours (addon 1.5) ; illisibles, elles sont ignorées, pas les recettes.
+				cooldowns: z
+					.object({
+						at: z.number().int().positive(),
+						list: z.array(z.object({ id: z.number().int(), readyAt: z.number().int().positive().nullish() })).max(100)
+					})
+					.nullish()
+					.catch(null),
 				list: z
 					.array(
 						z.object({
@@ -253,7 +261,7 @@ export function planImport(data: GameExport, options: PlanOptions = {}): ImportP
 	if (exporter) for (const p of data.professions ?? []) addProfession(exporter.name, p.skillLine, p.name, p.skill);
 
 	const recipes: KnownRecipes[] = Object.values(data.recipes ?? {})
-		.map((r) => ({ profession: professionBySkillLine(r.skillLine, r.name)?.id ?? r.name ?? '?', skill: r.skill ?? null, recipes: r.list }))
+		.map((r) => ({ profession: professionBySkillLine(r.skillLine, r.name)?.id ?? r.name ?? '?', skill: r.skill ?? null, recipes: r.list, ...(r.cooldowns && { cooldowns: r.cooldowns }) }))
 		.filter((r) => r.recipes.length);
 	// Métiers du perso qui exporte, d'après le jeu (null si l'export n'en donne aucun : liste pas
 	// encore chargée à la connexion, on ne retire rien sur cette base). Un métier dont l'export
@@ -350,7 +358,11 @@ function mergeRecipes(current: KnownRecipes[] | null, incoming: KnownRecipes[]) 
 	return [...kept, ...incoming];
 }
 
-/** Recettes d'un export plus ancien : ajoute seulement celles que la fiche ne connaît pas (null si aucune). */
+/**
+ * Recettes d'un export plus ancien que la fiche : ajoute seulement celles qu'elle ne connaît pas (null
+ * si rien ne change). Les recharges ont leur propre date : la fiche a pu être mise à jour par Battle.net,
+ * qui ne les donne pas.
+ */
 function addRecipes(current: KnownRecipes[] | null, older: KnownRecipes[]) {
 	let added = false;
 	const result = (current ?? []).map((r) => ({ ...r, recipes: [...r.recipes] }));
@@ -360,6 +372,10 @@ function addRecipes(current: KnownRecipes[] | null, older: KnownRecipes[]) {
 			result.push(o);
 			added ||= o.recipes.length > 0;
 			continue;
+		}
+		if (o.cooldowns && o.cooldowns.at > (known.cooldowns?.at ?? 0)) {
+			known.cooldowns = o.cooldowns;
+			added = true;
 		}
 		for (const recipe of o.recipes) {
 			if (known.recipes.some((r) => r.id === recipe.id)) continue;

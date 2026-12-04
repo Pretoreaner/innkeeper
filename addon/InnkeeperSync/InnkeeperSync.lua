@@ -11,7 +11,7 @@
 --   roster           registre de guilde (niveau, classe, rang, dernière connexion)
 --   guildProfessions métiers de tous les membres, avec leur niveau (onglet Métiers de guilde)
 --   professions      métiers du perso connecté
---   recipes          recettes connues, pour chaque fenêtre de métier ouverte pendant la session
+--   recipes          recettes connues et recharges en cours, pour chaque fenêtre de métier ouverte pendant la session
 --   guildBank        or et objets de la banque de guilde, si elle a été ouverte pendant la session
 
 local ADDON = "InnkeeperSync"
@@ -132,6 +132,42 @@ local function readOwnProfessions()
 	InnkeeperSyncDB.professions = list
 end
 
+-- Recharges en cours (transmutations, étoffe lunaire…), avec l'heure à laquelle chacune se termine.
+-- Le Tamis à sel des travailleurs du cuir est un objet : il est listé, prêt ou non, s'ils le possèdent.
+local LEATHERWORKING, SALT_SHAKER, SALT_SHAKER_SPELL = 165, 15846, 19566
+local tradeOpen, cooldownsPending = false, false
+
+local function saltShaker(now)
+	if ((try(C_Item and C_Item.GetItemCount or GetItemCount, SALT_SHAKER, true)) or 0) < 1 then return nil end
+	local start, duration = try(C_Container and C_Container.GetItemCooldown or GetItemCooldown, SALT_SHAKER)
+	if not start then return nil end
+	local left = start > 0 and (start + duration - GetTime()) or 0
+	return { id = SALT_SHAKER_SPELL, readyAt = left > 1 and math.floor(now + left) or nil }
+end
+
+local function readCooldowns(entry)
+	local now = (try(GetServerTime)) or time()
+	local list = {}
+	for _, recipe in ipairs(entry.list) do
+		local left = try(C_TradeSkillUI.GetRecipeCooldown, recipe.id)
+		if left and left > 0 then list[#list + 1] = { id = recipe.id, readyAt = math.floor(now + left) } end
+	end
+	if entry.skillLine == LEATHERWORKING then list[#list + 1] = try(saltShaker, now) end
+	entry.cooldowns = { at = now, list = list }
+end
+
+-- Après une fabrication, fenêtre ouverte : la recharge n'est connue du jeu qu'un instant plus tard.
+local function readCooldownsSoon()
+	if not tradeOpen or cooldownsPending then return end
+	cooldownsPending = true
+	C_Timer.After(0.5, function()
+		cooldownsPending = false
+		local base = tradeOpen and try(C_TradeSkillUI.IsTradeSkillReady) and try(C_TradeSkillUI.GetBaseProfessionInfo)
+		local entry = base and base.professionID and (InnkeeperSyncDB.recipes or {})["skill" .. base.professionID]
+		if entry then try(readCooldowns, entry) end
+	end)
+end
+
 -- Recettes : seulement quand le joueur ouvre la fenêtre d'un de SES métiers.
 local function readRecipes()
 	if not C_TradeSkillUI or not try(C_TradeSkillUI.IsTradeSkillReady) then return end
@@ -202,6 +238,8 @@ local function readRecipes()
 		skill = base.skillLevel,
 		list = learned,
 	}
+	try(readCooldowns, InnkeeperSyncDB.recipes[key])
+	tradeOpen = true
 	-- Le jeu relance TRADE_SKILL_LIST_UPDATE à chaque fabrication ou point de compétence, fenêtre
 	-- ouverte : on ne prévient que si le nombre de recettes connues change.
 	if not previous or #previous.list ~= #learned then
@@ -291,6 +329,8 @@ frame:RegisterEvent("GUILD_ROSTER_UPDATE")
 frame:RegisterEvent("GUILD_TRADESKILL_UPDATE")
 frame:RegisterEvent("SKILL_LINES_CHANGED")
 frame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
+frame:RegisterEvent("TRADE_SKILL_CLOSE")
+frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
 frame:RegisterEvent("GUILDBANKBAGSLOTS_CHANGED")
@@ -311,6 +351,10 @@ frame:SetScript("OnEvent", function(_, event, interaction)
 		readOwnProfessions()
 	elseif event == "TRADE_SKILL_LIST_UPDATE" then
 		readRecipes()
+	elseif event == "TRADE_SKILL_CLOSE" then
+		tradeOpen = false
+	elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+		readCooldownsSoon()
 	elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
 		if interaction == GUILD_BANKER then openGuildBank() end
 	elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" then
