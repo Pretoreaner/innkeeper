@@ -10,5 +10,6 @@
 ## X-License: AGPL-3.0-only
 ## X-Website: https://github.com/Pretoreaner/innkeeper
 ## X-Original: https://github.com/fmplaw/innkeeper
+## X-Curse-Project-ID: 1850589
 
 InnkeeperSync.lua
