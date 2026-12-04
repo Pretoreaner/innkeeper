@@ -335,6 +335,16 @@ export interface RankOverride {
 	at: number;
 	by: string;
 }
+// Dauerhafter Rang für Discord-Mitglieder ohne Konto auf der Seite (Admin → Discord-Rollen).
+// Schlüssel: Discord-ID. Gilt, bis er aufgehoben wird oder das Konto auf der Seite verknüpft ist.
+export interface DiscordRank {
+	rank: number;
+	name: string;
+	at: number;
+	by: string;
+}
+export const getDiscordRanks = () => read<Record<string, DiscordRank>>('discordRanks') ?? {};
+export const setDiscordRanks = (map: Record<string, DiscordRank>) => write('discordRanks', map);
 export const getRankOverrides = () => read<Record<string, RankOverride>>('rankOverrides') ?? {};
 export const setRankOverrides = (map: Record<string, RankOverride>) => write('rankOverrides', map);
 export const getRankRolesStatus = () => read<RankRolesStatus>('rankRolesStatus') ?? null;

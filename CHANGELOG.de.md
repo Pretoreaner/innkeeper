@@ -7,6 +7,7 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 ### Hinzugefügt
 
 - **Daten aus dem Gildenfenster** (Addon Innkeeper Sync 1.5.0): öffentliche Notizen, Offiziersnotizen (nur für Offiziere sichtbar), Zone der Mitglieder, die online sind, im Roster; „Twink von …“ in der Notiz ordnet Mitglieder ohne Eintrag ihrem Main zu.
+- **Rang dauerhaft** (Admin → Discord-Rollen): Discord-Mitgliedern ohne Konto auf der Seite einen Gildenrang zuweisen; der Bot vergibt die Rolle und behält sie bei jedem Abgleich bei, bis sie aufgehoben wird.
 - **Nachricht des Tages und Gildeninformationen** auf der Startseite (nur angemeldet) und als Discord-Meldung bei Änderung (Admin → Newsfeeds → Nachricht des Tages).
 
 ## [0.17.1-de.3] - 2026-12-04

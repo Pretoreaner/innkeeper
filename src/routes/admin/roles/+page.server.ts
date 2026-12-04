@@ -3,10 +3,10 @@ import { PERMISSIONS } from '$lib/server/db/schema';
 import { audit } from '$lib/server/audit';
 import { requireInstanceAdmin } from '$lib/server/guards';
 import { listRoles, syncRolesFromBot, updateRole } from '$lib/server/permissions';
-import { backfillJoinRole, rankOverrideChoices, setRankOverride, syncRankRolesNow } from '$lib/server/rank-roles';
+import { backfillJoinRole, rankOverrideChoices, setDiscordRank, setRankOverride, syncRankRolesNow, unlinkedMembers } from '$lib/server/rank-roles';
 import { refreshGateway } from '$lib/server/gateway';
 import { logAction, textChannels } from '$lib/server/bot';
-import { getBotLogChannel, setBotLogChannel, accessSchema, getAccess, getDiscord, getGameRanks, getGuestRole, getJoinRole, getRankRoles, getRankRolesStatus, setAccess, setGuestRole, setJoinRole, setRankRoles } from '$lib/server/settings';
+import { getDiscordRanks, getBotLogChannel, setBotLogChannel, accessSchema, getAccess, getDiscord, getGameRanks, getGuestRole, getJoinRole, getRankRoles, getRankRolesStatus, setAccess, setGuestRole, setJoinRole, setRankRoles } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 // Réservé aux admins de l'instance : les permissions décident qui est officier et qui entre sur
@@ -31,6 +31,9 @@ export const load: PageServerLoad = ({ locals }) => {
 		logChannel: getBotLogChannel() ?? '',
 		// Charaktere im Verzeichnis für „Rang von Hand“ (nachgeladen).
 		rankChoices: rankOverrideChoices().catch(() => []),
+		// Discord-Mitglieder ohne Konto für „Rang dauerhaft“ (nachgeladen).
+		unlinked: discord?.botToken ? unlinkedMembers().catch(() => [] as { id: string; name: string }[]) : Promise.resolve([] as { id: string; name: string }[]),
+		discordRanks: Object.entries(getDiscordRanks()).map(([id, d]) => ({ id, ...d })),
 		// Nachgeladen (Discord antwortet nicht immer sofort): die Seite erscheint ohne Warten.
 		channels: discord?.botToken
 			? textChannels()
@@ -129,6 +132,22 @@ export const actions: Actions = {
 		try {
 			const { choice, result } = await setRankOverride(characterId, rank, locals);
 			return { rankOverridden: choice.name, rankSynced: result?.changed.length ?? 0, rankErrors: result?.errors ?? [] };
+		} catch (e) {
+			return fail(400, { error: e instanceof Error ? e.message : 'Rang nicht gesetzt' });
+		}
+	},
+	// Dauerhafter Rang für Discord-Mitglieder ohne Konto auf der Seite.
+	discordRank: async ({ locals, request }) => {
+		requireInstanceAdmin(locals);
+		const form = await request.formData();
+		const member = String(form.get('member') ?? '');
+		const rawRank = String(form.get('rank') ?? '');
+		const rank = rawRank === '' ? null : Number(rawRank);
+		if (!/^\d{17,20}$/.test(member)) return fail(400, { error: 'Wähle ein Discord-Mitglied.' });
+		if (rank !== null && (!Number.isInteger(rank) || rank < 0 || rank > 20)) return fail(400, { error: 'Ungültiger Rang' });
+		try {
+			const result = await setDiscordRank(member, rank, locals);
+			return { discordRanked: result.rank ? `${result.name}: ${result.rank}` : `${result.name}: aufgehoben` };
 		} catch (e) {
 			return fail(400, { error: e instanceof Error ? e.message : 'Rang nicht gesetzt' });
 		}

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createUser } from '../../test/helpers';
+import { asAdmin, createUser } from '../../test/helpers';
 import { createCharacter } from './characters';
 import { planImport } from './game-import';
-import { applyRankOverrides, backfillJoinRole, handleMemberJoin, OVERRIDE_DAYS, syncRankRoles } from './rank-roles';
-import { getRankOverrides, getRankRolesStatus, setDiscord, setGuestRole, setJoinRole, setRankOverrides, setRankRoles } from './settings';
+import { applyRankOverrides, backfillJoinRole, handleMemberJoin, OVERRIDE_DAYS, setDiscordRank, syncRankRoles } from './rank-roles';
+import { getDiscordRanks, getRankOverrides, getRankRolesStatus, setDiscord, setGuestRole, setJoinRole, setRankOverrides, setRankRoles } from './settings';
 
 const OFFIZIER = '900000000000000101';
 const MITGLIED = '900000000000000102';
@@ -104,6 +104,27 @@ describe('Discord-Rollen nach Gildenrang', () => {
 		);
 		expect(result.map((u) => u.rankIndex)).toEqual([3, 5, 1]);
 		expect(Object.keys(getRankOverrides())).toEqual(['3']);
+	});
+
+	it('Rang dauerhaft für Discord-Mitglieder ohne Konto: sofort vergeben und bei jedem Abgleich behalten', async () => {
+		createUser('700000000000000030');
+		sheet('700000000000000030', 'Mitkonto');
+		const admin = asAdmin();
+		let calls = fakeDiscord({ '700000000000000031': [MITGLIED, ANDERE] });
+		await setDiscordRank('700000000000000031', 1, admin);
+		expect(calls).toEqual([`DELETE 700000000000000031 ${MITGLIED}`, `PUT 700000000000000031 ${OFFIZIER}`]);
+		expect(getDiscordRanks()['700000000000000031']).toMatchObject({ rank: 1 });
+		// Konto auf der Seite: abgelehnt.
+		await expect(setDiscordRank('700000000000000030', 1, admin)).rejects.toThrow(/Konto auf der Seite/);
+		// Abgleich nach einem Import: Jemand hat die Rolle in Discord entfernt, der Bot gibt sie zurück.
+		calls = fakeDiscord({ '700000000000000031': [ANDERE], '700000000000000030': [MITGLIED] });
+		await syncRankRoles(roster([['Mitkonto Rang', 3]]));
+		expect(calls).toEqual([`PUT 700000000000000031 ${OFFIZIER}`]);
+		// Aufheben: Rang-Rollen weg, Eintrag weg.
+		calls = fakeDiscord({ '700000000000000031': [OFFIZIER, ANDERE] });
+		await setDiscordRank('700000000000000031', null, admin);
+		expect(calls).toEqual([`DELETE 700000000000000031 ${OFFIZIER}`]);
+		expect(getDiscordRanks()).toEqual({});
 	});
 
 	it('der Rang des Mains zählt vor dem eines Twinks', async () => {

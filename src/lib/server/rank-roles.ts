@@ -4,7 +4,7 @@ import { addRole, botReady, BotError, listMembers, removeRole } from './bot';
 import { db, schema } from './db';
 import type { CharacterUpdate } from './game-import';
 import { sitePermission } from './permissions';
-import { getDiscord, getGameRanks, getGameRoster, getGuestRole, getJoinRole, getRankOverrides, getRankRoles, setRankOverrides, setRankRolesStatus } from './settings';
+import { getDiscord, getDiscordRanks, getGameRanks, getGameRoster, getGuestRole, getJoinRole, getRankOverrides, getRankRoles, setDiscordRanks, setRankOverrides, setRankRolesStatus } from './settings';
 
 // Discord-Rollen nach Gildenrang: Nach jedem Abgleich mit dem Spiel (Programm InnkeeperSync,
 // Battle.net, Import von Hand) bekommt jeder Spieler der Seite die Rolle, die seinem Rang im
@@ -60,6 +60,58 @@ function guestCandidates() {
 		.all()
 		.filter((u) => u.inGuild && sitePermission({ ...u, leftAt: null }) !== 'officer')
 		.map((u) => ({ id: u.discordId, name: u.displayName }));
+}
+
+/** Discord-IDs aller Konten der Seite. */
+function linkedUserIds() {
+	return new Set(
+		db()
+			.select({ id: schema.users.discordId })
+			.from(schema.users)
+			.all()
+			.map((u) => u.id)
+	);
+}
+
+/** Discord-Mitglieder ohne Konto auf der Seite (Auswahl „Rang dauerhaft“), ohne Bots. */
+export async function unlinkedMembers() {
+	const linked = linkedUserIds();
+	return (await listMembers())
+		.filter((m) => !m.user.bot && !linked.has(m.user.id))
+		.map((m) => ({ id: m.user.id, name: m.nick ?? m.user.global_name ?? m.user.username }))
+		.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Dauerhafter Rang für ein Discord-Mitglied ohne Konto (oder mit `null` aufheben): Der Bot vergibt
+ * die Rolle des Rangs sofort und entfernt die anderen Rang-Rollen; beim Aufheben entfernt er sie alle.
+ */
+export async function setDiscordRank(userId: string, rank: number | null, by: App.Locals) {
+	if (linkedUserIds().has(userId)) throw new BotError('Dieses Mitglied hat ein Konto auf der Seite: Dort zählt der Rang im Spiel (oder „Rang von Hand“).');
+	const mapping = getRankRoles();
+	const managed = new Set(Object.values(mapping).filter(Boolean));
+	if (!managed.size) throw new BotError('Ordne zuerst mindestens einem Rang eine Discord-Rolle zu.');
+	const member = (await listMembers()).find((m) => m.user.id === userId);
+	if (!member && rank === null) {
+		// Nicht mehr auf dem Server: nur den Eintrag entfernen.
+		const map = { ...getDiscordRanks() };
+		const name = map[userId]?.name ?? userId;
+		delete map[userId];
+		setDiscordRanks(map);
+		return { name, rank: null };
+	}
+	if (!member) throw new BotError('Dieses Mitglied ist nicht (mehr) auf dem Discord-Server.');
+	const name = member.nick ?? member.user.global_name ?? member.user.username;
+	const target = rank === null ? null : mapping[String(rank)] || null;
+	const reason = rank === null ? 'Dauerhafter Rang aufgehoben (Innkeeper)' : `Rang von Hand: ${rankLabel(rank)} (Innkeeper)`;
+	for (const r of member.roles.filter((r) => managed.has(r) && r !== target)) await removeRole(userId, r, reason);
+	if (target && !member.roles.includes(target)) await addRole(userId, target, reason);
+	const map = { ...getDiscordRanks() };
+	if (rank === null) delete map[userId];
+	else map[userId] = { rank, name, at: Date.now(), by: by.user?.displayName ?? by.admin?.username ?? 'Admin' };
+	setDiscordRanks(map);
+	audit(by, 'roles.rank-override', { label: 'Rang dauerhaft', url: '/admin/roles' }, { [name]: rank === null ? 'aufgehoben' : rankLabel(rank) });
+	return { name, rank: rank === null ? null : rankLabel(rank) };
 }
 
 /** Ein von Hand gesetzter Rang gilt höchstens so lange; danach zählt wieder nur das Spiel. */
@@ -128,6 +180,8 @@ export async function syncRankRoles(plan: { updates: Pick<CharacterUpdate, 'char
 	const guest = getGuestRole();
 	if ((!managed.size && !guest) || !botReady()) return null;
 	const users: Map<string, { rank: number; player: string }> = managed.size ? ranksByUser(applyRankOverrides(plan.updates)) : new Map();
+	// Dauerhafte Ränge für Discord-Mitglieder ohne Konto; ein Konto mit Charakter im Spiel geht vor.
+	if (managed.size) for (const [id, d] of Object.entries(getDiscordRanks())) if (!users.has(id) && !linkedUserIds().has(id)) users.set(id, { rank: d.rank, player: d.name });
 	// Konten mit mindestens einem Charakter in der Gilde. Leer (kein Charakter erkannt): Das Verzeichnis
 	// taugt nicht als Grundlage, die Gastrolle bleibt dann unangetastet.
 	const inGuild = guildUserIds(plan.updates);

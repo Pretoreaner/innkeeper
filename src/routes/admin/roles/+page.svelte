@@ -196,6 +196,52 @@
 	</div>
 </form>
 
+<h3 id="rang-dauerhaft">Rang dauerhaft für Discord-Mitglieder ohne Konto</h3>
+{#if form && 'discordRanked' in form && form.discordRanked}<p class="notice ok">{form.discordRanked}</p>{/if}
+<div class="card form">
+	<p class="muted">
+		Für Mitglieder des Discord-Servers, die sich nicht auf der Seite angemeldet haben: Der Bot vergibt die Rolle des gewählten
+		Rangs sofort und behält sie dauerhaft bei, auch nach jedem Abgleich, bis du sie hier aufhebst. Meldet sich das Mitglied
+		später auf der Seite an, zählt sein Rang im Spiel.
+	</p>
+	{#await data.unlinked}
+		<p class="muted small">Lade Mitglieder des Discord-Servers …</p>
+	{:then members}
+		{#if !data.hasBot}
+			<p class="notice warn">Dafür ist ein Bot nötig (Admin → Discord-Verbindung).</p>
+		{:else if !members.length}
+			<p class="muted small">Alle Mitglieder des Discord-Servers haben ein Konto auf der Seite (oder Discord antwortet nicht).</p>
+		{:else}
+			<form method="POST" action="?/discordRank" use:enhance={keepValues} class="row">
+				<select name="member" required aria-label="Discord-Mitglied">
+					<option value="">Discord-Mitglied wählen …</option>
+					{#each members as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
+				</select>
+				<select name="rank" required aria-label="Rang">
+					<option value="">Rang …</option>
+					{#each data.ranks.filter((r) => r.name) as r (r.index)}<option value={r.index}>{r.name}</option>{/each}
+				</select>
+				<button>Setzen</button>
+			</form>
+		{/if}
+	{/await}
+	{#if data.discordRanks.length}
+		<ul class="overrides">
+			{#each data.discordRanks as d (d.id)}
+				<li>
+					<strong>{d.name}</strong>: {data.ranks.find((r) => r.index === d.rank)?.name ?? `Rang ${d.rank}`}
+					<span class="muted small">dauerhaft, von {d.by} am {when(d.at)}</span>
+					<form method="POST" action="?/discordRank" use:enhance={keepValues}>
+						<input type="hidden" name="member" value={d.id} />
+						<input type="hidden" name="rank" value="" />
+						<button class="secondary small">Aufheben</button>
+					</form>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</div>
+
 <h3 id="rang-von-hand">Rang von Hand</h3>
 {#if form && 'rankOverridden' in form && form.rankOverridden}<p class="notice ok">Rang für {form.rankOverridden} gespeichert, Rollen abgeglichen.</p>{/if}
 <div class="card form">
