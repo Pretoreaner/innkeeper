@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: Innkeeper Sync
+## Title: Innkeeper Sync (Deutsch)
 ## Notes: Exports your guild roster, professions and recipes for Innkeeper, your guild's web portal.
 ## Notes-frFR: Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le portail de la guilde.
 ## Notes-deDE: Exportiert Gildenverzeichnis, Berufe und Rezepte für Innkeeper, das Portal der Gilde.
