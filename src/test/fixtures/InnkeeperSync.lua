@@ -4,18 +4,21 @@ InnkeeperSyncDB = {
 	["format"] = 1,
 	["guildBank"] = {
 		["at"] = 1793500000,
+		["guild"] = "La Guilde d'Exemple",
 		["money"] = 523456,
 		["nextTabCost"] = 2500000,
 		["tabs"] = {
 			{
 				["items"] = {
 					{
+						["class"] = 7,
 						["count"] = 25,
 						["id"] = 2840,
 						["name"] = "Barre de cuivre",
 						["quality"] = 1,
 					}, -- [1]
 					{
+						["class"] = 2,
 						["count"] = 1,
 						["id"] = 15210,
 						["name"] = "Épée du pillard de l'ours",

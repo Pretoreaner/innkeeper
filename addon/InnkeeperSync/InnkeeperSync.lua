@@ -231,7 +231,9 @@ local function readGuildBank()
 				-- « de l'ours » et un autre « du singe » ont le même numéro.
 				local key = id .. ":" .. (label or "")
 				if not byKey[key] then
-					byKey[key] = { id = id, name = label, quality = quality, count = 0 }
+					-- Famille d'objet (consommable, recette, armure…), pour que le site les range.
+					local classID = select(6, try(C_Item and C_Item.GetItemInfoInstant, id))
+					byKey[key] = { id = id, name = label, quality = quality, class = classID, count = 0 }
 					items[#items + 1] = byKey[key]
 				end
 				byKey[key].count = byKey[key].count + (count or 1)
@@ -240,6 +242,7 @@ local function readGuildBank()
 		tabs[tab] = { name = name, viewable = viewable and true or false, items = items }
 	end
 	InnkeeperSyncDB.guildBank = {
+		guild = (try(GetGuildInfo, "player")),
 		at = (try(GetServerTime)) or time(),
 		money = try(GetGuildBankMoney),
 		nextTabCost = try(GetGuildBankTabCost),

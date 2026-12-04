@@ -45,7 +45,10 @@ function GetProfessionInfo(i)
 	return "Pêche", 0, 80, 150, 0, 0, 356
 end
 C_GuildInfo = { GuildRoster = function() end }
-C_Item = { GetItemNameByID = function(id) return id == 2840 and "Barre de cuivre" or nil end }
+C_Item = {
+	GetItemNameByID = function(id) return id == 2840 and "Barre de cuivre" or nil end,
+	GetItemInfoInstant = function(id) return id, "", "", "", 0, id == 2840 and 7 or 2, 0 end,
+}
 C_TradeSkillUI = {
 	IsTradeSkillReady = function() return true end,
 	IsTradeSkillLinked = function() return false end,

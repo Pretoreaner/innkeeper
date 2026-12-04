@@ -57,6 +57,7 @@ type Rule = Level | Exempt;
 const PAGES: Record<string, Record<string, Rule>> = {
 	'/': { layout: { exempt: 'public, adapte son contenu au profil' }, load: { exempt: 'accueil public' } },
 	'/addons': { load: { exempt: 'liste publique des addons' } },
+	'/banque': { load: 'connecte' },
 	'/admin': { load: 'officier' },
 	'/admin/addons': { load: 'officier', create: 'officier', innkeeperSync: 'officier', update: 'officier', move: 'officier', delete: 'officier' },
 	'/admin/candidatures': { load: 'officier' },
