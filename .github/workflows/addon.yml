@@ -7,7 +7,7 @@ name: Addon InnkeeperSync
 #
 # Variables du dépôt (identifiants des projets, une plateforme sans identifiant est ignorée) :
 #   CURSEFORGE_PROJECT_ID, WAGO_PROJECT_ID, WOWI_PROJECT_ID
-# Secrets : CF_API_TOKEN, WAGO_API_TOKEN, WOWI_API_TOKEN
+# Secrets : CF_API_KEY (ou CF_API_TOKEN), WAGO_API_TOKEN, WOWI_API_TOKEN
 
 on:
   push:
@@ -65,6 +65,7 @@ jobs:
         with:
           args: ${{ steps.targets.outputs.args }}
         env:
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          # Der Packager liest CF_API_KEY; CF_API_TOKEN bleibt als zweiter Name möglich.
+          CF_API_KEY: ${{ secrets.CF_API_KEY || secrets.CF_API_TOKEN }}
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
           WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
