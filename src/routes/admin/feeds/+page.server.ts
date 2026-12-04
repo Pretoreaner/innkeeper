@@ -3,7 +3,7 @@ import { audit } from '$lib/server/audit';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { checkAllFeeds, feedUrl, fetchFeed, postLatest } from '$lib/server/feeds';
 import { requireOfficer } from '$lib/server/guards';
-import { feedEntrySchema, getFeeds, getFeedStatuses, getRealmWatch, setFeeds, setRealmWatch, type FeedEntry } from '$lib/server/settings';
+import { feedEntrySchema, getFeeds, getFeedStatuses, getGuildInfo, getGuildInfoChannel, getRealmWatch, setFeeds, setGuildInfoChannel, setRealmWatch, type FeedEntry } from '$lib/server/settings';
 import { currentStatus } from '$lib/server/realm-status';
 import { isWowheadLang, isWowheadTopic, WOWHEAD_LANGS, WOWHEAD_TOPICS, wowheadFeedUrl } from '$lib/wowhead-feeds';
 import type { Actions, PageServerLoad } from './$types';
@@ -31,6 +31,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		topics: WOWHEAD_TOPICS,
 		langs: WOWHEAD_LANGS,
 		realmWatch: getRealmWatch(),
+		guildInfoChannel: getGuildInfoChannel() ?? '',
+		guildInfo: getGuildInfo(),
 		// Nachgeladen: Battle.net antwortet nicht immer sofort.
 		realms: currentStatus().catch((e) => ({ error: e instanceof Error ? e.message : 'Battle.net antwortet nicht.' }))
 	};
@@ -98,6 +100,16 @@ export const actions: Actions = {
 		setRealmWatch({ channelId, rulesets });
 		audit(locals, 'feeds.update', { label: 'Serverstatus', url: '/admin/feeds' }, { kanal: `${before.channelId || '—'} → ${channelId || '—'}`, regeltypen: rulesets.join(', ') || 'alle' });
 		return { realmSaved: true };
+	},
+	// Kanal für Änderungen der Nachricht des Tages / Gildeninformationen (guild-info.ts).
+	guildInfo: async ({ locals, request }) => {
+		requireOfficer(locals);
+		const channelId = String((await request.formData()).get('guildInfoChannel') ?? '');
+		if (channelId && !/^\d{17,20}$/.test(channelId)) return fail(400, { error: 'Ungültiger Kanal' });
+		const before = getGuildInfoChannel();
+		setGuildInfoChannel(channelId || null);
+		if (before !== (channelId || null)) audit(locals, 'feeds.update', { label: 'Gildennachricht', url: '/admin/feeds' }, { kanal: `${before ?? '—'} → ${channelId || '—'}` });
+		return { guildInfoSaved: true };
 	},
 	test: async ({ locals, request }) => {
 		requireOfficer(locals);

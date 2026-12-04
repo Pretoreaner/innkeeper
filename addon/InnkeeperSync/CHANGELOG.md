@@ -4,6 +4,11 @@ Exports your guild roster, professions and recipes from World of Warcraft: Forev
 
 Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le portail de la guilde. L'addon n'envoie rien : le jeu écrit l'export dans `SavedVariables/InnkeeperSync.lua`, que l'application InnkeeperSync (ou un officier) envoie au site de la guilde.
 
+## 1.5.0
+
+- Exportiert zusätzlich aus dem Gildenfenster: öffentliche Notizen, Offiziersnotizen (nur wenn du sie im Spiel sehen darfst), die Zone der Mitglieder, die gerade online sind, sowie die Nachricht des Tages und die Gildeninformationen. Die Seite der Gilde zeigt Offiziersnotizen nur Offizieren.
+- Also exports from the guild window: public notes, officer notes (only if you can see them in game), the zone of online members, the message of the day and the guild information.
+
 ## 1.4.1
 
 - Chat messages follow the game's language: German (deDE), French (frFR), English otherwise.

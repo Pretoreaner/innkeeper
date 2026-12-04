@@ -264,6 +264,33 @@ export interface GameRosterInfo {
 export const getWowheadTooltips = () => read<boolean>('wowheadTooltips') ?? false;
 export const setWowheadTooltips = (on: boolean) => write('wowheadTooltips', on);
 
+// Notizen und Zone aus dem Gildenfenster (Addon ab 1.5.0), getrennt vom Verzeichnis: Battle.net
+// ersetzt das Verzeichnis alle 3 Stunden, kennt aber keine Notizen. Schlüssel: nameKey.
+export interface GameRosterExtras {
+	/** Zeitpunkt des Exports (Sekunden). */
+	at: number;
+	by: string | null;
+	/** Zeitpunkt der letzten Offiziersnotizen (Sekunden), null: noch nie. */
+	officerAt: number | null;
+	members: Record<string, { note?: string; officerNote?: string; zone?: string }>;
+}
+export const getGameRosterExtras = () => read<GameRosterExtras>('gameRosterExtras') ?? null;
+export const setGameRosterExtras = (extras: GameRosterExtras) => write('gameRosterExtras', extras);
+
+// Nachricht des Tages und Gildeninformationen aus dem Spiel (guild-info.ts).
+export interface GuildInfo {
+	motd: string | null;
+	info: string | null;
+	/** Zeitpunkt des Exports (Sekunden). */
+	at: number;
+	by: string | null;
+}
+export const getGuildInfo = () => read<GuildInfo>('guildInfo') ?? null;
+export const setGuildInfo = (info: GuildInfo) => write('guildInfo', info);
+/** Discord-Kanal für Änderungen der Gildennachricht; leer: aus. */
+export const getGuildInfoChannel = () => read<string>('guildInfoChannel') || null;
+export const setGuildInfoChannel = (channelId: string | null) => write('guildInfoChannel', channelId ?? '');
+
 export const getGameRoster = () => read<GameRosterInfo>('gameRoster') ?? null;
 export const setGameRoster = (info: GameRosterInfo) => write('gameRoster', info);
 

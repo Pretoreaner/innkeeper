@@ -133,6 +133,27 @@
 	<div class="row"><button>Speichern</button></div>
 </form>
 
+<h2 id="gildennachricht">Nachricht des Tages</h2>
+<form method="POST" action="?/guildInfo" use:enhance={keepValues} class="card form">
+	<p class="muted">
+		Das Addon Innkeeper Sync (ab 1.5.0) liest die Nachricht des Tages und die Gildeninformationen aus dem Gildenfenster. Die
+		Startseite zeigt sie angemeldeten Mitgliedern. Ändert sie sich im Spiel, postet der Bot sie nach der nächsten
+		Synchronisierung im gewählten Kanal.
+	</p>
+	{#if form && 'guildInfoSaved' in form && form.guildInfoSaved}<p class="notice ok">Gespeichert.</p>{/if}
+	<div class="grid">
+		<label>
+			Kanal
+			<select name="guildInfoChannel" value={data.guildInfoChannel}>
+				<option value="">— aus —</option>
+				{#each data.channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}
+			</select>
+		</label>
+	</div>
+	{#if data.guildInfo?.motd}<p class="small"><span class="muted">Zuletzt aus dem Spiel:</span> {data.guildInfo.motd}</p>{/if}
+	<div class="row"><button>Speichern</button></div>
+</form>
+
 <style>
 	.rulesets .check {
 		display: flex;

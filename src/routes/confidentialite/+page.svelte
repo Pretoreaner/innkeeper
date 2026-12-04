@@ -38,6 +38,11 @@
 			Die Daten aus dem Spiel: Stufe, Berufe, letzte Anmeldung im Spiel und Rezepte. Sie stammen vom Addon
 			der Gilde und aus dem öffentlichen Blizzard-Arsenal (Battle.net-API), falls die Gilde es verbunden hat.
 		</li>
+		<li>
+			Aus dem Gildenfenster im Spiel: Rang, öffentliche Notiz, Offiziersnotiz und die Zone, in der du bei der letzten
+			Synchronisierung online warst, dazu die Nachricht des Tages und die Gildeninformationen. Öffentliche Notizen und Zone
+			sehen alle Mitglieder der Seite, Offiziersnotizen nur die Offiziere – wie im Spiel.
+		</li>
 		<li>Ein Protokoll der Aktionen der Offiziere, 1 Jahr aufbewahrt, nur bei Streitfällen eingesehen.</li>
 	</ul>
 	<p>

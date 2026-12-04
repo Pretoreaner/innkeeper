@@ -83,10 +83,12 @@ local function readRoster()
 	local total = try(GetNumGuildMembers) or 0
 	if total == 0 then return end
 	local roster = {}
+	-- Notizen und Zone für die Seite der Gilde (Pretoreaner/innkeeper, ab 1.5.0). Offiziersnotizen
+	-- nur, wenn der Spieler sie im Spiel selbst sehen darf; die Seite zeigt sie nur Offizieren.
+	local officer = (try(CanViewOfficerNote) or try(C_GuildInfo and C_GuildInfo.CanViewOfficerNote)) and true or false
+	local text = function(v) return (type(v) == "string" and v ~= "") and v or nil end
 	for i = 1, total do
-		-- Les notes du registre et la zone ne sont pas exportées : le site ne s'en sert pas, et
-		-- les notes d'officier n'ont pas à quitter le jeu (le fichier part sur Internet).
-		local name, rankName, rankIndex, level, _, _, _, _, online, _, classFile = try(GetGuildRosterInfo, i)
+		local name, rankName, rankIndex, level, _, zone, note, officerNote, online, _, classFile = try(GetGuildRosterInfo, i)
 		if name then
 			local years, months, days, hours = try(GetGuildRosterLastOnline, i)
 			roster[#roster + 1] = {
@@ -97,9 +99,15 @@ local function readRoster()
 				rankIndex = rankIndex,
 				online = online and true or false,
 				offline = { years = years or 0, months = months or 0, days = days or 0, hours = hours or 0 },
+				note = text(note),
+				officerNote = officer and text(officerNote) or nil,
+				zone = online and text(zone) or nil,
 			}
 		end
 	end
+	InnkeeperSyncDB.officerNotes = officer
+	-- Nachricht des Tages und Gildeninformationen.
+	InnkeeperSyncDB.guildInfo = { motd = text(try(GetGuildRosterMOTD)), info = text(try(GetGuildInfoText)) }
 	InnkeeperSyncDB.roster = roster
 	InnkeeperSyncDB.rosterAt = (try(GetServerTime)) or time()
 end

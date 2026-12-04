@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { LOCALE } from '$lib/lang';
 	import { armoryHref, armoryUrl } from '$lib/armory';
 	import ArmoryLink from '$lib/components/ArmoryLink.svelte';
 	import ClassEmblem from '$lib/components/ClassEmblem.svelte';
@@ -78,6 +79,16 @@
 		(e.currentTarget as HTMLInputElement | HTMLSelectElement).form?.requestSubmit();
 	}
 </script>
+
+{#snippet gameNotes(g: { note: string | null; officerNote: string | null; zone: string | null } | null)}
+	{#if g}
+		<span class="gnotes small">
+			{#if g.note}<span title="Öffentliche Notiz im Gildenfenster">📝 {g.note}</span>{/if}
+			{#if g.officerNote}<span class="officer" title="Offiziersnotiz – nur für Offiziere sichtbar">🔒 {g.officerNote}</span>{/if}
+			{#if g.zone}<span class="muted" title="Online bei der letzten Synchronisierung{data.notesAt ? ` (${new Date(data.notesAt).toLocaleString(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' })})` : ''}">📍 {g.zone}</span>{/if}
+		</span>
+	{/if}
+{/snippet}
 
 <div class="page-head">
 	<div>
@@ -207,6 +218,7 @@
 									{#if c.isMain}<span class="badge main">Main</span>{:else}<span class="muted small">Twink von {c.mainName ?? '?'}</span>{/if}
 									<GameBadge character={c} importAt={data.gameImportAt} />
 								</span>
+								{@render gameNotes(c.game)}
 							</div>
 						</td>
 						<td><a class="player" href="/joueurs/{c.playerId}">{#each c.player.split('/') as part, i (i)}{#if i}/<wbr />{/if}{part}{/each}</a></td>
@@ -247,7 +259,12 @@
 									><strong class="class-ink" style:--c={m.classId ? classColor(cfg, m.classId) : null}>{m.name}</strong
 									>{#if cfg.armoryRegion}<ArmoryLink href={armoryUrl(cfg.armoryRegion, m.name, null)} name={m.name} />{/if}</span
 								>
-								<span class="tags"><GameBadge character={NO_SHEET} importAt={null} armoryOnly /></span>
+								<span class="tags"
+									><GameBadge character={NO_SHEET} importAt={null} armoryOnly />{#if m.twinkOf}<span class="muted small"
+											>Twink von {#if m.twinkOf.playerId}<a href="/joueurs/{m.twinkOf.playerId}">{m.twinkOf.name}</a>{:else}{m.twinkOf.name}{/if}</span
+										>{/if}</span
+								>
+								{@render gameNotes(m.game)}
 							</div>
 						</td>
 						<td class="muted small">{m.rank ?? '—'}</td>
@@ -297,6 +314,7 @@
 						<GameBadge character={c} importAt={data.gameImportAt} />
 						<InterestBadges pve={c.pve} pvp={c.pvp} compact />
 					</div>
+					{@render gameNotes(c.game)}
 					<p class="muted small">
 						<a class="player" href="/joueurs/{c.playerId}">{c.player}</a>{#if c.race}{' · '}{raceName(cfg, c.race)}{/if}{#if c.spec2 || c.role2}{' · '}auch {specRole(cfg, c.class, c.spec2, c.role2)}{/if}
 					</p>
@@ -323,7 +341,11 @@
 						</div>
 						<span class="muted small num">St. {m.level}</span>
 					</div>
-					<div class="tags"><GameBadge character={NO_SHEET} importAt={null} armoryOnly /></div>
+					<div class="tags">
+						<GameBadge character={NO_SHEET} importAt={null} armoryOnly />
+						{#if m.twinkOf}<span class="muted small">Twink von {#if m.twinkOf.playerId}<a href="/joueurs/{m.twinkOf.playerId}">{m.twinkOf.name}</a>{:else}{m.twinkOf.name}{/if}</span>{/if}
+					</div>
+					{@render gameNotes(m.game)}
 					<p class="muted small">{m.rank ?? ''}{m.race ? ` · ${m.race}` : ''}{m.lastLogin ? ` · online ${since(m.lastLogin)}` : ''}</p>
 					{#if m.professions.length}<p class="small">{m.professions.map((p) => (p.skill ? `${p.name} ${p.skill}` : p.name)).join(', ')}</p>{/if}
 				</li>
@@ -490,6 +512,17 @@
 	}
 	.name strong {
 		font-weight: 600;
+	}
+	.gnotes {
+		grid-column: 2;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.1rem 0.6rem;
+		max-width: 32rem;
+		overflow-wrap: anywhere;
+	}
+	.gnotes .officer {
+		color: var(--gold, #e8c26a);
 	}
 	.tags {
 		display: flex;

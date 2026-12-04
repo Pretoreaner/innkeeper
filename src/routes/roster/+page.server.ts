@@ -16,7 +16,7 @@ import {
 import { ROLES, type Role } from '$lib/roles';
 import { FACTIONS, PROFESSIONS, RACES, type Faction } from '$lib/game/forever';
 import { INTEREST_LEVELS, type InterestLevel } from '$lib/interests';
-import { arsenalOnlyMembers } from '$lib/server/arsenal';
+import { arsenalOnlyMembers, rosterNotes, twinkOfNote } from '$lib/server/arsenal';
 import type { Actions, PageServerLoad } from './$types';
 
 const { characters, users } = schema;
@@ -128,7 +128,26 @@ export const load: PageServerLoad = ({ locals, url }) => {
 					.filter((c) => !memberIds.includes(c.id))
 			: [];
 
-	return { filters, rosters, roster, officer, rows, byClass, byRole, byRole2, candidates, pending: showPending(filters, roster) ? arsenalOnlyMembers().filter((m) => !filters.classe || m.classId === filters.classe) : [] };
+	// Notizen und Zone aus dem Gildenfenster (Addon ab 1.5.0); Offiziersnotizen nur für Offiziere.
+	const notes = rosterNotes(officer);
+	const withNotes = rows.map((r) => ({ ...r, game: notes?.byCharacter(r.id) ?? null }));
+	// Ohne Eintrag: „Twink von …“ aus der öffentlichen Notiz, mit dem Spieler, falls der Main hier steht.
+	const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+	const owners = new Map(
+		db()
+			.select({ name: characters.name, player: users.displayName, playerId: users.discordId })
+			.from(characters)
+			.innerJoin(users, eq(users.discordId, characters.userId))
+			.where(isNull(users.leftAt))
+			.all()
+			.map((c) => [fold(c.name), { player: c.player, playerId: c.playerId }])
+	);
+	const pending = (showPending(filters, roster) ? arsenalOnlyMembers().filter((m) => !filters.classe || m.classId === filters.classe) : []).map((m) => {
+		const game = notes?.byName(m.name) ?? null;
+		const main = twinkOfNote(game?.note);
+		return { ...m, game, twinkOf: main ? { name: main, ...owners.get(fold(main)) } : null };
+	});
+	return { filters, rosters, roster, officer, rows: withNotes, byClass, byRole, byRole2, candidates, pending, notesAt: notes?.at ?? null };
 };
 
 /**

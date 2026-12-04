@@ -6,7 +6,8 @@ import type { Character, KnownRecipes, ProfessionEntry } from './db/schema';
 import { parseSavedVariables, toPlain } from './lua-saved-variables';
 import { syncRankRoles } from './rank-roles';
 import { isFrench, learnFrenchNames, scheduleTranslation, translateRecipes } from './recipe-names';
-import { getGameImport, getGameRanks, getGameRoster, setGameImport, setGameRanks, setGameRoster, type GameRosterInfo } from './settings';
+import { getGameImport, getGameRanks, getGameRoster, getGameRosterExtras, setGameImport, setGameRanks, setGameRoster, setGameRosterExtras, type GameRosterExtras, type GameRosterInfo } from './settings';
+import { updateGuildInfo } from './guild-info';
 
 // Import de l'export de l'addon InnkeeperSync : met à jour niveau, métiers, dernière
 // connexion en jeu et recettes des fiches du site, en reliant les persos par leur nom
@@ -29,10 +30,20 @@ const exportSchema = z.object({
 				rank: z.string().nullish(),
 				rankIndex: z.number().int().min(0).max(20).nullish(),
 				online: z.boolean().optional(),
-				offline: z.object({ years: count, months: count, days: count, hours: count }).partial().optional()
+				offline: z.object({ years: count, months: count, days: count, hours: count }).partial().optional(),
+				// Ab Addon 1.5.0 (Fork): Notizen und Zone. Fehlerhafte Werte fallen weg, statt den Import zu verhindern.
+				note: z.string().trim().max(200).nullish().catch(null),
+				officerNote: z.string().trim().max(200).nullish().catch(null),
+				zone: z.string().trim().max(80).nullish().catch(null)
 			})
 		)
 		.optional(),
+	/** Der Exporteur darf Offiziersnotizen sehen (sonst fehlen sie, ohne leer zu sein). */
+	officerNotes: z.boolean().optional().catch(undefined),
+	guildInfo: z
+		.object({ motd: z.string().max(500).nullish().catch(null), info: z.string().max(2000).nullish().catch(null) })
+		.optional()
+		.catch(undefined),
 	guildProfessions: z
 		.array(
 			z.object({
@@ -171,6 +182,10 @@ export interface ImportPlan {
 	frenchRecipes: KnownRecipes[];
 	/** Noms des rangs par numéro, d'après le registre de l'addon (Battle.net ne donne que le numéro). */
 	rankNames: Record<string, string>;
+	/** Notizen und Zone je Mitglied (Addon ab 1.5.0; Battle.net liefert sie nicht). */
+	extras?: { officerNotes: boolean; members: GameRosterExtras['members'] };
+	/** Nachricht des Tages und Gildeninformationen (Addon ab 1.5.0). */
+	guildInfo?: { motd: string | null; info: string | null };
 }
 
 export interface Homonym {
@@ -260,6 +275,15 @@ export function planImport(data: GameExport, options: PlanOptions = {}): ImportP
 	const ownProfessions = exporter && ownIds.length ? new Set<string>([...ownIds, ...recipes.map((r) => r.profession)]) : null;
 
 	const plan: ImportPlan = { exportedAt: new Date(data.exportedAt * 1000), guild: data.player?.guild ?? null, updates: [], withoutSheet: [], ambiguous: [], outdated: [], notFound: [], rosterSize: data.roster?.length ?? 0, roster: (data.roster ?? []).map((m) => ({ name: m.name, level: m.level, class: m.class ?? null, rank: m.rank ?? null, ...(m.rankIndex != null && { rankIndex: m.rankIndex }) })), frenchRecipes: isFrench(data.locale) ? recipes : [], rankNames: Object.fromEntries((data.roster ?? []).filter((m) => m.rank && m.rankIndex != null).map((m) => [String(m.rankIndex), m.rank!])) };
+
+	// Notizen und Zone: nur aus einem Export des Addons ab 1.5.0 (erkennbar an guildInfo).
+	if (data.guildInfo && data.roster?.length) {
+		const members: GameRosterExtras['members'] = {};
+		for (const m of data.roster)
+			if (m.note || m.officerNote || m.zone) members[nameKey(m.name)] = { ...(m.note ? { note: m.note } : {}), ...(m.officerNote ? { officerNote: m.officerNote } : {}), ...(m.zone ? { zone: m.zone } : {}) };
+		plan.extras = { officerNotes: data.officerNotes ?? false, members };
+	}
+	if (data.guildInfo) plan.guildInfo = { motd: data.guildInfo.motd?.trim() || null, info: data.guildInfo.info?.trim() || null };
 
 	// Chaque nom du jeu une seule fois : registre, onglet des métiers, perso qui exporte.
 	const people = new Map<string, { name: string; member?: NonNullable<GameExport['roster']>[number] }>();
@@ -397,7 +421,17 @@ export function applyImport(plan: ImportPlan, by: Pick<GameRosterInfo, 'by' | 'v
 		const dates = { appliedAt: now.getTime() / 1000, exportedAt: Math.floor(plan.exportedAt.getTime() / 1000) };
 		setGameImport({ ...dates, rosterSize: plan.rosterSize });
 		setGameRoster({ ...dates, ...by, roster: plan.roster });
+		// Notizen: Offiziersnotizen bleiben erhalten, wenn der Exporteur sie nicht sehen darf.
+		if (plan.extras) {
+			const before = getGameRosterExtras();
+			const members = { ...plan.extras.members };
+			if (!plan.extras.officerNotes && before)
+				for (const [key, m] of Object.entries(before.members))
+					if (m.officerNote) members[key] = { ...members[key], officerNote: m.officerNote };
+			setGameRosterExtras({ at: dates.exportedAt, by: by.by, officerAt: plan.extras.officerNotes ? dates.exportedAt : (before?.officerAt ?? null), members });
+		}
 	}
+	if (plan.guildInfo && !older) void updateGuildInfo(plan.guildInfo, by.by, Math.floor(plan.exportedAt.getTime() / 1000)).catch((e) => console.warn('Gildennachricht:', e));
 	// Discord-Rollen nach Gildenrang: nur mit einem aktuellen Verzeichnis (ein älteres würde
 	// eine Beförderung zurückdrehen). Läuft im Hintergrund, der Import wartet nicht auf Discord.
 	if (plan.rosterSize > 0 && !older) void syncRankRoles(plan).catch((e) => console.warn('Rang-Rollen:', e));

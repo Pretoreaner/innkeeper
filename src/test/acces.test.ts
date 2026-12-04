@@ -69,7 +69,7 @@ const PAGES: Record<string, Record<string, Rule>> = {
 		logout: { exempt: 'déconnexion' }
 	},
 	'/admin/discord': { load: 'adminInstance', save: 'adminInstance' },
-	'/admin/feeds': { load: 'officier', save: 'officier', realmWatch: 'officier', test: 'officier' },
+	'/admin/feeds': { load: 'officier', save: 'officier', realmWatch: 'officier', guildInfo: 'officier', test: 'officier' },
 	'/admin/guilde': { load: 'officier', save: 'officier', classIcon: 'officier', wowhead: 'officier' },
 	'/admin/import': { load: 'officier', preview: 'officier', apply: 'officier', battlenet: 'officier', battlenetSync: 'officier', battlenetOff: 'officier' },
 	'/admin/journal': { load: 'adminInstance' },

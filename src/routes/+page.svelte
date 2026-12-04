@@ -79,6 +79,21 @@
 </section>
 
 <div class="wrap">
+	{#if member && data.guildNews}
+		<section class="card guild-news" aria-label="Aus dem Gildenfenster">
+			{#if data.guildNews.motd}
+				<p class="eyebrow">Nachricht des Tages</p>
+				<p class="motd">{data.guildNews.motd}</p>
+			{/if}
+			{#if data.guildNews.info}
+				<details open={!data.guildNews.motd}>
+					<summary class="eyebrow">Gildeninformationen</summary>
+					<p class="info">{data.guildNews.info}</p>
+				</details>
+			{/if}
+			<p class="muted small">Aus dem Spiel, Stand {new Date(data.guildNews.at).toLocaleString(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' })}</p>
+		</section>
+	{/if}
 	{#if recruitment}
 		<section class="recruit" aria-label="Rekrutierung">
 			<div>
@@ -167,6 +182,22 @@
 </div>
 
 <style>
+	.guild-news {
+		display: grid;
+		gap: 0.4rem;
+		margin-bottom: 1.5rem;
+	}
+	.guild-news .motd {
+		font-size: 1.1rem;
+		margin: 0;
+	}
+	.guild-news .info {
+		white-space: pre-line;
+		margin: 0.4rem 0 0;
+	}
+	.guild-news summary {
+		cursor: pointer;
+	}
 	.wrap {
 		width: min(1160px, 100%);
 		margin-inline: auto;

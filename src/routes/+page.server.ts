@@ -1,5 +1,5 @@
 import { upcomingOutings, withOutingTypes } from '$lib/server/outings';
-import { getGuild } from '$lib/server/settings';
+import { getGuild, getGuildInfo } from '$lib/server/settings';
 import { publicStats } from '$lib/server/stats';
 import type { PageServerLoad } from './$types';
 
@@ -9,8 +9,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 	// Membre connecté : la prochaine sortie, en tête de l'accueil. Une panne de Raid-Helper ne bloque pas la page.
 	const next = locals.user ? ((await upcomingOutings()).events?.[0] ?? null) : null;
 	const nextOuting = next && withOutingTypes([next])[0];
+	// Nachricht des Tages und Gildeninformationen aus dem Spiel: nur für angemeldete Mitglieder.
+	const info = locals.user ? getGuildInfo() : null;
 	return {
 		nextOuting,
+		guildNews: info && (info.motd || info.info) ? { motd: info.motd, info: info.info, at: info.at * 1000 } : null,
 		timezone: guild?.timezone ?? 'Europe/Berlin',
 		profile: guild && {
 			description: guild.description,

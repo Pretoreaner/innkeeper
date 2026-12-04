@@ -1,7 +1,7 @@
 import { CLASSES, PROFESSIONS } from '$lib/game/forever';
 import type { Role } from '$lib/roles';
 import { nameKey, planImport } from './game-import';
-import { getArmoryInfo, getGameRoster } from './settings';
+import { getArmoryInfo, getGameRoster, getGameRosterExtras } from './settings';
 
 // Gildenmitglieder im Spiel ohne Eintrag auf der Seite (noch nicht registriert oder noch nie mit
 // InnkeeperSync synchronisiert), mit den Angaben aus dem Arsenal (Battle.net-Synchronisierung).
@@ -59,4 +59,35 @@ export type ArsenalMember = ReturnType<typeof arsenalOnlyMembers>[number];
 export function lastLoginsInGame() {
 	const members = getArmoryInfo()?.members ?? {};
 	return Object.values(members).map((m) => m.lastLogin);
+}
+
+/** Gildennotiz → Name des Mains: „Twink von Thara“, „Alt: Thara“, „Tharas Twink“, „Thara Twink“. */
+export function twinkOfNote(note: string | null | undefined): string | null {
+	if (!note) return null;
+	const word = "(\\p{L}[\\p{L}'’-]{1,23})";
+	const before = new RegExp(`(?<!\\p{L})(?:twink|alt|zweitchar(?:akter)?)(?!\\p{L})\\s*(?:von|vom|of|v\\.|:|-|–|=)?\\s*${word}`, 'iu').exec(note);
+	const after = new RegExp(`${word}\\s+(?:twink|alt)(?!\\p{L})`, 'iu').exec(note);
+	const found = (before?.[1] ?? after?.[1] ?? '').replace(/(?:'s|’s|s'|')$/u, '');
+	if (!found || /^(von|vom|of|main|der|die|das|ein|eine|twink|alt)$/iu.test(found)) return null;
+	return found;
+}
+
+/** Notizen und Zone aus dem Gildenfenster; Offiziersnotizen nur für Offiziere. Null ohne Export ab Addon 1.5.0. */
+export function rosterNotes(officer: boolean) {
+	const extras = getGameRosterExtras();
+	if (!extras) return null;
+	const get = (key: string) => {
+		const m = extras.members[key];
+		if (!m) return null;
+		const result = { note: m.note ?? null, officerNote: officer ? (m.officerNote ?? null) : null, zone: m.zone ?? null };
+		return result.note || result.officerNote || result.zone ? result : null;
+	};
+	// Charakter der Seite → Schlüssel seines Namens im Spiel (über die Zuordnung des Imports).
+	const stored = getGameRoster();
+	const keyOf = new Map<number, string>();
+	if (stored?.roster.length) {
+		const plan = planImport({ format: 1, exportedAt: stored.exportedAt, roster: stored.roster.map((m) => ({ name: m.name, level: m.level, class: m.class, rank: m.rank, rankIndex: m.rankIndex ?? null })) });
+		for (const u of plan.updates) keyOf.set(u.characterId, nameKey(u.gameName ?? u.name));
+	}
+	return { at: extras.at * 1000, byName: (name: string) => get(nameKey(name)), byCharacter: (id: number) => (keyOf.has(id) ? get(keyOf.get(id)!) : null) };
 }
