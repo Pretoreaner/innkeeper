@@ -12,6 +12,14 @@ name: Addon InnkeeperSync
 on:
   push:
     tags: ["InnkeeperSync-v*"]
+  # Von Hand (Actions → Addon InnkeeperSync → Run workflow): veröffentlicht die Version aus dem
+  # TOC, ohne dass ein Tag gepusht werden muss.
+  workflow_dispatch:
+    inputs:
+      suffix:
+        description: "Zusatz zur Version aus dem TOC (z. B. -de.1)"
+        default: "-de.1"
+        required: false
   pull_request:
     paths: ["addon/**"]
 
@@ -26,12 +34,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Le tag correspond à la version du fichier TOC
-        if: github.event_name == 'push'
+      - name: Version (Tag oder von Hand)
+        if: github.event_name != 'pull_request'
         run: |
-          tag="${GITHUB_REF_NAME#InnkeeperSync-v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            version=$(sed -n 's/^## Version: *//p' addon/InnkeeperSync/InnkeeperSync.toc | tr -d '\r')
+            echo "ADDON_TAG=InnkeeperSync-v${version}${{ inputs.suffix }}" >> "$GITHUB_ENV"
+          else
+            echo "ADDON_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          fi
+
+      - name: Le tag correspond à la version du fichier TOC
+        if: github.event_name != 'pull_request'
+        run: |
+          tag="${ADDON_TAG#InnkeeperSync-v}"
           version=$(sed -n 's/^## Version: *//p' addon/InnkeeperSync/InnkeeperSync.toc | tr -d '\r')
-          [ "${tag%%-*}" = "$version" ] || { echo "Tag $GITHUB_REF_NAME, mais le TOC annonce $version"; exit 1; }
+          [ "${tag%%-*}" = "$version" ] || { echo "Tag $ADDON_TAG, mais le TOC annonce $version"; exit 1; }
 
       # Le Packager veut que l'addon soit à la racine d'un dépôt git : on le copie dans un dépôt
       # temporaire qui porte le même tag (le journal de l'addon remplace l'historique git).
@@ -42,8 +60,8 @@ jobs:
           cd "$dir"
           git init -q
           git -c user.name=ci -c user.email=ci@innkeeper add -A
-          git -c user.name=ci -c user.email=ci@innkeeper commit -qm "$GITHUB_REF_NAME"
-          [ "${{ github.event_name }}" = "push" ] && git tag "$GITHUB_REF_NAME"
+          git -c user.name=ci -c user.email=ci@innkeeper commit -qm "${ADDON_TAG:-pr}"
+          [ -n "$ADDON_TAG" ] && git tag "$ADDON_TAG"
           echo "ADDON_DIR=$dir" >> "$GITHUB_ENV"
 
       - name: Plateformes configurées
