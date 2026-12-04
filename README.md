@@ -299,7 +299,7 @@ Pour que les sorties **officielles** apparaissent aussi dans la liste des évén
 
 ### Règles des sorties
 
-- **Officielles** : créées par les officiers, salon officiel, modèles réutilisables, chef de raid au choix, événement Discord si activé.
+- **Officielles** : créées par les officiers, salon officiel, modèles réutilisables, organisateur au choix, événement Discord si activé.
 - **Membres** : proposées par tout membre (pas de raid), salon dédié, le créateur en est l'organisateur et peut la modifier ou la supprimer ; trois sorties à venir au plus par joueur.
 - Places, durée et image sont fixées selon le type de sortie et l'instance ; le titre est toujours envoyé sans police décorative (celle de Raid-Helper supprime les accents).
 - Images d'instances : Admin → Sorties → Images des sorties (aucune image de Blizzard n'est fournie).

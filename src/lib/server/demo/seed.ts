@@ -84,16 +84,16 @@ const DEMO_RECIPES: Record<string, KnownRecipes[]> = {
 
 // [pseudo, rôles Discord, persos (le premier est le main)]
 const PLAYERS: [string, string[], Char[]][] = [
-	['Aldren', [R_OFF, R_MEM], [['Aldren', 'Bouclier-d’Aube', 'human', 'paladin', 'protection', 'tank', 34, [['blacksmithing', 182], ['mining', 190]]], ['Mirabel', 'Bouclier-d’Aube', 'gnome', 'mage', 'frost', 'ranged', 17, [['tailoring', 95]]]]],
-	['Ysolde', [R_OFF, R_MEM], [['Ysolde', 'Clairval', 'night-elf', 'priest', 'holy', 'healer', 33, [['herbalism', 175], ['alchemy', 168]]]]],
-	['Thorgrim', [R_MEM], [['Thorgrim', 'Barbe-de-Fer', 'dwarf', 'warrior', 'fury', 'melee', 31, [['mining', 160], ['engineering', 152]]]]],
-	['Lysandre', [R_MEM], [['Lysandre', 'Valombre', 'human', 'mage', 'frost', 'ranged', 32, [['tailoring', 170], ['enchanting', 158]]]]],
-	['Pipwick', [R_MEM], [['Pipwick', 'Rouage', 'gnome', 'warlock', 'affliction', 'ranged', 29, [['tailoring', 140], ['enchanting', 131]]]]],
-	['Veyra', [R_MEM], [['Veyra', 'Feuillelune', 'night-elf', 'druid', 'restoration', 'healer', 30, [['herbalism', 165], ['alchemy', 150]]]]],
-	['Eodric', [R_MEM], [['Eodric', 'Mainfine', 'human', 'rogue', 'combat', 'melee', 33, [['leatherworking', 171], ['skinning', 180]]]]],
-	['Dorna', [R_MEM], [['Dorna', 'Pierrefeu', 'dwarf', 'hunter', 'marksmanship', 'ranged', 28, [['skinning', 150], ['leatherworking', 138]]]]],
-	['Halvard', [R_MEM], [['Halvard', 'Cendrelame', 'human', 'warrior', 'protection', 'tank', 30, [['blacksmithing', 145], ['mining', 155]]]]],
-	['Brunhild', [R_MEM], [['Brunhild', 'Marteau-Clair', 'dwarf', 'priest', 'discipline', 'healer', 27, [['first-aid', 150], ['cooking', 120]]]]],
+	['Aldren', [R_OFF, R_MEM], [['Aldren', 'Bouclier-d’Aube', 'human', 'paladin', 'protection', 'tank', 60, [['blacksmithing', 182], ['mining', 190]]], ['Mirabel', 'Bouclier-d’Aube', 'gnome', 'mage', 'frost', 'ranged', 17, [['tailoring', 95]]]]],
+	['Ysolde', [R_OFF, R_MEM], [['Ysolde', 'Clairval', 'night-elf', 'priest', 'holy', 'healer', 60, [['herbalism', 175], ['alchemy', 168]]]]],
+	['Thorgrim', [R_MEM], [['Thorgrim', 'Barbe-de-Fer', 'dwarf', 'warrior', 'fury', 'melee', 60, [['mining', 160], ['engineering', 152]]]]],
+	['Lysandre', [R_MEM], [['Lysandre', 'Valombre', 'human', 'mage', 'frost', 'ranged', 60, [['tailoring', 170], ['enchanting', 158]]]]],
+	['Pipwick', [R_MEM], [['Pipwick', 'Rouage', 'gnome', 'warlock', 'affliction', 'ranged', 60, [['tailoring', 140], ['enchanting', 131]]]]],
+	['Veyra', [R_MEM], [['Veyra', 'Feuillelune', 'night-elf', 'druid', 'restoration', 'healer', 60, [['herbalism', 165], ['alchemy', 150]]]]],
+	['Eodric', [R_MEM], [['Eodric', 'Mainfine', 'human', 'rogue', 'combat', 'melee', 60, [['leatherworking', 171], ['skinning', 180]]]]],
+	['Dorna', [R_MEM], [['Dorna', 'Pierrefeu', 'dwarf', 'hunter', 'marksmanship', 'ranged', 60, [['skinning', 150], ['leatherworking', 138]]]]],
+	['Halvard', [R_MEM], [['Halvard', 'Cendrelame', 'human', 'warrior', 'protection', 'tank', 60, [['blacksmithing', 145], ['mining', 155]]]]],
+	['Brunhild', [R_MEM], [['Brunhild', 'Marteau-Clair', 'dwarf', 'priest', 'discipline', 'healer', 60, [['first-aid', 150], ['cooking', 120]]]]],
 	['Fennick', [R_MEM], [['Fennick', 'Étincelle', 'gnome', 'mage', 'fire', 'ranged', 26, [['engineering', 130], ['mining', 140]]]]],
 	['Kerrin', [R_MEM], [['Kerrin', 'Sentebois', 'night-elf', 'hunter', 'survival', 'ranged', 25, [['herbalism', 120]]]]],
 	['Tamsin', [R_NEW], [['Tamsin', 'Noirsceau', 'human', 'warlock', 'demonology', 'ranged', 19, [['tailoring', 80]]]]],
@@ -357,7 +357,7 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 		};
 	};
 	return [
-		event('910000000000000001', 'Soirée donjon : Les Mortemines', true, 'Aldren', at(1, 21), 'Run complet avec la quête des Défias. Prévoyez potions et nourriture.', 'dungeon', 'deadmines', 5, [
+		event('910000000000000001', 'Soirée donjon : Repaire des Noiregueules', true, 'Aldren', at(1, 21), 'Run complet pour préparer le raid. Prévoyez potions et nourriture.', 'dungeon', 'blackmaw-hold', 5, [
 			['Aldren'],
 			['Ysolde'],
 			['Thorgrim'],

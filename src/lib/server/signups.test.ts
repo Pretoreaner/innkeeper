@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toRaidHelper } from '$lib/game/forever';
 import { createUser, horde } from '../../test/helpers';
 import { createCharacter } from './characters';
+import { recordOuting } from './outings';
 import type { RaidHelperEvent } from './raidhelper';
 import { cancelSignup, saveSignup, signupPayload } from './signups';
 
@@ -110,6 +111,19 @@ describe('inscription depuis le site', () => {
 		expect(await saveSignup(event([], past), 'cle', 's1', { characterId: c.id, slot: 'main', status: 'present' })).toMatch(/commencé/);
 		expect(await cancelSignup(event([{ id: 42, userId: 's1' }], past), 'cle', 's1')).toMatch(/commencé/);
 		expect(calls).toHaveLength(0);
+	});
+
+	it('raid : sous le niveau 60, seulement spectateur, peut-être ou absent', async () => {
+		createUser('s6');
+		const c = createCharacter('s6', { name: 'Petit', surname: 'Haal', race: 'orc', class: 'shaman', spec: 'restoration', role: 'healer', spec2: null, role2: null, level: 47, professions: [], recipes: null, pve: null, pvp: null, notes: null, isMain: true });
+		recordOuting({ eventId: '901', kind: 'official', createdBy: 's6', title: 'Raid', activity: 'raid', instanceId: 'barrow-deeps', startTime: new Date(future * 1000) });
+		const raid = { ...event(), id: '901' };
+		const calls = fakeRaidHelper();
+		for (const status of ['present', 'Late'] as const) expect(await saveSignup(raid, 'cle', 's6', { characterId: c.id, slot: 'main', status })).toMatch(/niveau 60/);
+		expect(calls).toHaveLength(0);
+		expect(await saveSignup(raid, 'cle', 's6', { characterId: c.id, slot: 'main', status: 'Bench' })).toBeNull();
+		// Une sortie qui n'est pas un raid reste ouverte à tous.
+		expect(await saveSignup(event(), 'cle', 's6', { characterId: c.id, slot: 'main', status: 'present' })).toBeNull();
 	});
 
 	it('refuse le perso d’un autre joueur', async () => {

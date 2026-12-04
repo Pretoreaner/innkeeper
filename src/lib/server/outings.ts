@@ -1,7 +1,7 @@
 import { and, asc, count, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { getActivity, getInstance } from '$lib/activities';
-import { RAID_HELPER } from '$lib/game/forever';
+import { MAX_LEVEL, RAID_HELPER } from '$lib/game/forever';
 import { remember } from './bounded';
 import { db, schema } from './db';
 import { BotError, botReady, recentMessages, textChannels } from './bot';
@@ -58,7 +58,7 @@ export const outingSchema = z.object({
 	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
 	time,
 	channelId: z.string().regex(/^\d{17,20}$/, 'Choisis un salon'),
-	leaderId: z.string().regex(/^\d{17,20}$/, 'Choisis un chef de raid')
+	leaderId: z.string().regex(/^\d{17,20}$/, 'Choisis un organisateur')
 }).refine(instanceMatches, 'Cette instance ne correspond pas au type de sortie');
 
 /**
@@ -81,7 +81,7 @@ export function advancedSettings(activityId: string | null, instance: string | n
 	};
 }
 
-/** Officiers connus du site, chefs de raid possibles (Raid-Helper exige un compte Discord). */
+/** Officiers connus du site, organisateurs possibles (Raid-Helper exige un compte Discord). */
 export function officers() {
 	return db()
 		.select({ id: users.discordId, name: users.displayName, roles: users.roles, inGuild: users.inGuild })
@@ -129,7 +129,7 @@ export const outingEditSchema = z.object({
 	description: z.string().trim().max(1500).default(''),
 	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
 	time,
-	leaderId: z.string().regex(/^\d{17,20}$/, 'Choisis un chef de raid')
+	leaderId: z.string().regex(/^\d{17,20}$/, 'Choisis un organisateur')
 });
 
 /** Date du jour (AAAA-MM-JJ) dans le fuseau donné. */
@@ -241,6 +241,22 @@ export function recordOuting(values: typeof outings.$inferInsert) {
 }
 
 export const getOuting = (eventId: string) => db().select().from(outings).where(eq(outings.eventId, eventId)).get();
+
+export interface OutingRequirement {
+	raid: boolean;
+	/** Niveau d'entrée de l'instance ; null si elle n'est pas connue. */
+	minLevel: number | null;
+}
+
+/**
+ * Niveau demandé par une sortie créée depuis le site. Un événement créé directement sur Discord
+ * n'a pas de type : aucun niveau n'est exigé.
+ */
+export function outingRequirement(eventId: string): OutingRequirement {
+	const o = getOuting(eventId);
+	const raid = o?.activity === 'raid';
+	return { raid, minLevel: getInstance(o?.instanceId)?.levels[0] ?? (raid ? MAX_LEVEL : null) };
+}
 
 /** Type d'une sortie pour l'affichage : activité (son médaillon) et libellé, « Raid · Profondeurs des Saisons ». */
 export interface OutingType {

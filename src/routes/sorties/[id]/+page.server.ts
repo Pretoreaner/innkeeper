@@ -1,13 +1,13 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { audit } from '$lib/server/audit';
-import { canManageOuting, deleteOutingRecord, outingTypes, forgetDiscovered, officers, outingEditSchema, unixToZoned, updateOutingRecord, zonedToUnix } from '$lib/server/outings';
+import { canManageOuting, deleteOutingRecord, outingRequirement, outingTypes, forgetDiscovered, officers, outingEditSchema, unixToZoned, updateOutingRecord, zonedToUnix } from '$lib/server/outings';
 import { listCharacters } from '$lib/server/characters';
 import { getDiscord, getGuild, getRaidHelper } from '$lib/server/settings';
 import { requireViewer } from '$lib/server/guards';
 import { deleteEvent, editEvent, eventImage, fetchEvent, forgetEvent, parseEventId, RaidHelperError } from '$lib/server/raidhelper';
 import { getRoster, isOfficer, listRosters } from '$lib/server/rosters';
 import { buildComposition, compareWithRoster } from '$lib/server/sorties';
-import { cancelSignup, mySignup, saveSignup, signupSchema, SIGNUP_STATUSES } from '$lib/server/signups';
+import { cancelSignup, mySignup, saveSignup, signupSchema, SIGNUP_STATUSES, UNDERLEVEL_STATUSES } from '$lib/server/signups';
 import type { Actions, PageServerLoad } from './$types';
 
 async function loadEvent(param: string, fresh = false) {
@@ -38,7 +38,8 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		timeZone: getGuild()?.timezone ?? 'Europe/Paris'
 	}).format(new Date(event.startTime * 1000));
 
-	const composition = buildComposition(event);
+	const requirement = outingRequirement(event.id);
+	const composition = buildComposition(event, requirement);
 	// Comparaison facultative avec un roster (?roster=<id>), parmi ceux visibles par l'utilisateur.
 	const officer = isOfficer(locals);
 	const roster = url.searchParams.get('roster') ? getRoster(Number(url.searchParams.get('roster')), officer) : undefined;
@@ -57,9 +58,13 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 						role: c.role,
 						spec2: c.spec2,
 						role2: c.role2,
+						level: c.level,
 						isMain: c.isMain
 					})),
 					statuses: SIGNUP_STATUSES,
+					underLevelStatuses: UNDERLEVEL_STATUSES,
+					// Niveau exigé pour prendre une place : raids seulement.
+					raidLevel: requirement.raid ? requirement.minLevel : null,
 					current: current && { name: current.name, category: current.className, spec: current.specName ?? null }
 				}
 			: null;
@@ -99,7 +104,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	};
 };
 
-const FIELD_LABELS = { title: 'titre', description: 'description', startTime: 'date et heure', leaderId: 'chef de raid' } as const;
+const FIELD_LABELS = { title: 'titre', description: 'description', startTime: 'date et heure', leaderId: 'organisateur' } as const;
 
 export const actions: Actions = {
 	edit: async ({ locals, params, request }) => {
