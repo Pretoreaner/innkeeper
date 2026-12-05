@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { LOCALE } from '$lib/lang';
 	import { enhance } from '$app/forms';
-	import { APP_RELEASES_URL } from '$lib/project';
+	import { APP_RELEASES_URL, PLAYER_GUIDE_URL } from '$lib/project';
 
 	let { data, form } = $props();
 	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium', timeStyle: 'short' });
@@ -108,8 +108,9 @@
 	<h2>Einrichtung</h2>
 	<ol>
 		<li>
-			Installiere das Addon <strong>Innkeeper Sync</strong> im Spiel, falls noch nicht geschehen: in der App
-			CurseForge oder Wago (Spielversion World of Warcraft: Forever) oder <a href="/addon/InnkeeperSync.zip">als Zip</a>.
+			Installiere das Addon <strong>Innkeeper Sync (Deutsch)</strong> im Spiel, falls noch nicht geschehen: in der App
+			CurseForge (Spielversion World of Warcraft: Forever) oder <a href="/addon/InnkeeperSync.zip">als Zip</a>. Alles Schritt für
+			Schritt: <a href={PLAYER_GUIDE_URL} rel="noopener">Anleitung für Spieler</a>.
 		</li>
 		<li>
 			<a href={DOWNLOAD}>Lade InnkeeperSync für Windows herunter</a> und starte die Installation. Falls Windows eine

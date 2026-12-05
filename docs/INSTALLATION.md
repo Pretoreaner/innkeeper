@@ -258,7 +258,7 @@ Die **Slash-Befehle** des Bots (`/suche`, `/wowhead`, `/preis`, `/status`, `/hil
 
 ## 9. Mitglieder einladen: Addon und App
 
-Schicke deinen Mitgliedern die Adresse der Seite. Sie melden sich mit Discord an und legen unter **Meine Charaktere** ihre Charaktere an. Damit die Seite Rezepte, Berufe und die Daten aus dem Gildenfenster kennt, brauchen sie:
+Schicke deinen Mitgliedern die Adresse der Seite und die [Anleitung für Spieler](ANLEITUNG-SPIELER.md) (auch in der Fußzeile jeder Seite verlinkt). Sie melden sich mit Discord an und legen unter **Meine Charaktere** ihre Charaktere an. Damit die Seite Rezepte, Berufe und die Daten aus dem Gildenfenster kennt, brauchen sie:
 
 ### Addon „Innkeeper Sync (Deutsch)“
 

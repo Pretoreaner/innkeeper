@@ -9,7 +9,7 @@
 > wir an das [Original-Projekt](https://github.com/fmplaw/innkeeper/issues) weiter. So landen keine Fehler aus
 > Fork-Funktionen beim Original-Autor.
 >
-> **Eigene Gilde einrichten:** Schritt-für-Schritt-Anleitung in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+> **Eigene Gilde einrichten:** Schritt-für-Schritt-Anleitung in [docs/INSTALLATION.md](docs/INSTALLATION.md). **Für Spieler:** [docs/ANLEITUNG-SPIELER.md](docs/ANLEITUNG-SPIELER.md).
 
 <p align="center">
   <img src="docs/images/innkeeper.svg" alt="" width="112">

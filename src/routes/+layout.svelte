@@ -2,7 +2,7 @@
 	import '@fontsource-variable/cinzel';
 	import '@fontsource-variable/fraunces';
 	import '@fontsource-variable/instrument-sans';
-	import { SOURCE_URL } from '$lib/project';
+	import { PLAYER_GUIDE_URL, SOURCE_URL } from '$lib/project';
 	import { env as publicEnv } from '$env/dynamic/public';
 	// Deutscher Fork (AGPL): Link auf den Quellcode dieser geänderten Fassung, über PUBLIC_SOURCE_URL in der .env.
 	const sourceHref = $derived(publicEnv.PUBLIC_SOURCE_URL || SOURCE_URL);
@@ -167,6 +167,7 @@
 				</span>
 				<span class="foot-links">
 					{#if data.config.hasCharter}<a href="/charte">Gildenregeln</a>{/if}
+					<a href={PLAYER_GUIDE_URL} rel="noopener">Anleitung</a>
 					<a href="/confidentialite">Datenschutz</a>
 					<a href={sourceHref} rel="noopener">Betrieben mit Innkeeper</a>
 				</span>
