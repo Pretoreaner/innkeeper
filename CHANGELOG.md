@@ -4,6 +4,8 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ## [Non publié]
 
+## [0.18.0] - 2026-12-05
+
 ### Ajouté
 
 - **Banque de guilde** : page réservée aux membres avec les objets rangés par famille, leurs quantités, l'or en caisse, le prix du prochain onglet et la date du relevé. Le contenu vient de l'addon Innkeeper Sync 1.5.0 : un officier ouvre la banque en jeu, l'application l'envoie après un `/reload` ou une déconnexion. Un relevé plus ancien ou venant d'une autre guilde est ignoré. Si la guilde a connecté Battle.net, chaque objet a son icône du jeu, en liste ou en grille (bouton « Icônes ») ; le serveur les télécharge une seule fois chez Blizzard.
@@ -280,7 +282,8 @@ Première version publique.
 - **Apparence** : palettes Horde, Alliance et multi-faction, logo, bannière et couleur d'accent de la guilde, affichage adapté aux téléphones.
 - **Exploitation** : image Docker multi-architecture publiée par la CI, sauvegardes de la base, point de contrôle `/healthz`.
 
-[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.17.1...HEAD
+[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/fmplaw/innkeeper/compare/v0.17.1...v0.18.0
 [0.17.1]: https://github.com/fmplaw/innkeeper/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/fmplaw/innkeeper/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/fmplaw/innkeeper/compare/v0.15.0...v0.16.0
