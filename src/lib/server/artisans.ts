@@ -78,7 +78,8 @@ export function artisansByProfession() {
 				armoryStatus: null,
 				skill: p.skill,
 				recipes: [],
-				armoryOnly: true
+				armoryOnly: true,
+				cooldowns: null
 			});
 			byProfession.set(p.id, list);
 		}
