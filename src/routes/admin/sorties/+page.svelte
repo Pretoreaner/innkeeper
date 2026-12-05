@@ -165,9 +165,11 @@
 
 <h2 class="section">Terminbilder</h2>
 <p class="muted intro">
-	Groß angezeigt im Raid-Helper-Event auf Discord und in der Terminliste der Seite. Das Bild einer
-	Instanz hat Vorrang vor dem ihres Typs. PNG, JPEG oder WebP, maximal 2 MB, breites Format empfohlen (16:9, zum Beispiel
-	1280 × 720). Verwende nur Bilder, die du veröffentlichen darfst: Screenshots aus dem Spiel, von der Gilde erstellte Illustrationen…
+	Groß angezeigt im Raid-Helper-Event auf Discord und in der Terminliste der Seite. Jeder Dungeon und jeder Raid hat ein
+	offizielles Bild von Blizzard; ein hier hochgeladenes Bild ersetzt es, und „Zum offiziellen Bild zurück“ entfernt es wieder.
+	Das Bild einer Instanz hat Vorrang vor dem ihres Typs. PNG, JPEG oder WebP, maximal 2 MB, breites Format empfohlen (16:9,
+	zum Beispiel 1280 × 720). Verwende nur Bilder, die du veröffentlichen darfst: Screenshots aus dem Spiel, von der Gilde
+	erstellte Illustrationen…
 </p>
 {#each imageGroups as group (group.title)}
 	<h3>{group.title}</h3>
@@ -175,16 +177,18 @@
 		{#each group.items as item (item.key)}
 			<form method="POST" action="?/image" enctype="multipart/form-data" use:enhance class="card image-card">
 				<input type="hidden" name="key" value={item.key} />
-				{#if data.images[item.key]}
-					<img src={data.images[item.key]} alt="" />
+				{#if data.images[item.key] || data.official[item.key]}
+					<img src={data.images[item.key] ?? data.official[item.key]} alt="" />
 				{:else}
 					<div class="placeholder muted">Kein Bild</div>
 				{/if}
 				<strong>{item.name}</strong>
-				<span class="muted small">{item.hint}</span>
+				<span class="muted small">{item.hint}{data.official[item.key] ? (data.images[item.key] ? ' · Bild der Gilde' : ' · offizielles Bild') : ''}</span>
 				{#if form?.imageKey === item.key && form?.imageError}<p class="error small">{form.imageError}</p>{/if}
 				<input type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="Bild für {item.name}" onchange={(e) => e.currentTarget.form?.requestSubmit()} />
-				{#if data.images[item.key]}<button class="secondary small" name="remove" value="1" formnovalidate>Entfernen</button>{/if}
+				{#if data.images[item.key]}
+					<button class="secondary small" name="remove" value="1" formnovalidate>{data.official[item.key] ? 'Zum offiziellen Bild zurück' : 'Entfernen'}</button>
+				{/if}
 			</form>
 		{/each}
 	</div>

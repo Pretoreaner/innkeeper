@@ -4,6 +4,8 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ## [Non publié]
 
+## [0.18.0] - 2026-12-05
+
 ### Ajouté
 
 - **Banque de guilde** : page réservée aux membres avec les objets rangés par famille, leurs quantités, l'or en caisse, le prix du prochain onglet et la date du relevé. Le contenu vient de l'addon Innkeeper Sync 1.5.0 : un officier ouvre la banque en jeu, l'application l'envoie après un `/reload` ou une déconnexion. Un relevé plus ancien ou venant d'une autre guilde est ignoré. Si la guilde a connecté Battle.net, chaque objet a son icône du jeu, en liste ou en grille (bouton « Icônes ») ; le serveur les télécharge une seule fois chez Blizzard.
@@ -11,6 +13,10 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 - **Recharges des artisans** : la page Artisans montre qui peut transmuter l'arcanite, la légionite ou les essences, tisser l'étoffe lunaire ou utiliser un tamis à sel, et sinon dans combien de temps. Relevé par l'addon Innkeeper Sync 1.5.0 à l'ouverture de la fenêtre du métier et après chaque fabrication.
 
 - **« Je l'ai faite moi-même »** : le demandeur d'une commande pas encore prise peut la fermer parce qu'il l'a fabriquée lui-même (métier monté entre-temps, reroll…). Elle passe en livrée avec la mention « Faite par le demandeur lui-même », sans avis à donner, et ne compte pour aucun artisan.
+
+- **Images officielles des donjons et des raids** : chaque instance de Forever a son illustration de Blizzard (journal des donjons pour les donjons d'origine, articles de Blizzard sur Forever pour les neuf nouveaux donjons et les trois raids). Elle s'affiche à la création d'une sortie, sur le site et dans l'événement Raid-Helper sur Discord. Une image envoyée par la guilde passe toujours avant, et le bouton « Revenir à l'image officielle » d'Admin → Sorties la retire.
+
+- **Accès au Repaire d'Onyxia** : la création d'une sortie et sa page rappellent qu'il faut l'Amulette drakefeu dans son sac pour entrer.
 
 - **Raids réservés au niveau 60** : un perso plus bas ne peut plus s'inscrire comme présent ou en retard à un raid créé depuis le site. Il peut le suivre en **spectateur (stream)**, sur le banc, affiché à part des remplaçants, ou répondre « Peut-être ». Les inscriptions faites avec les boutons de Discord ne sont pas bloquées, mais signalées sur la page de la sortie.
 
@@ -276,7 +282,8 @@ Première version publique.
 - **Apparence** : palettes Horde, Alliance et multi-faction, logo, bannière et couleur d'accent de la guilde, affichage adapté aux téléphones.
 - **Exploitation** : image Docker multi-architecture publiée par la CI, sauvegardes de la base, point de contrôle `/healthz`.
 
-[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.17.1...HEAD
+[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/fmplaw/innkeeper/compare/v0.17.1...v0.18.0
 [0.17.1]: https://github.com/fmplaw/innkeeper/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/fmplaw/innkeeper/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/fmplaw/innkeeper/compare/v0.15.0...v0.16.0

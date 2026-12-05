@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { ACTIVITIES } from '$lib/activities';
+import { ACTIVITIES, officialImage } from '$lib/activities';
 import { INSTANCES } from '$lib/game/forever';
 import { removeActivityImage, saveActivityImage } from '$lib/server/activity-images';
 import { audit, diff } from '$lib/server/audit';
@@ -32,6 +32,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		activities: ACTIVITIES,
 		instances: INSTANCES,
 		images: Object.fromEntries(Object.entries(getActivityImages()).map(([key, file]) => [key, `/images/sorties/${file}`])),
+		official: Object.fromEntries(INSTANCES.map((i) => [`instance:${i.id}`, officialImage(i.id)])),
 		rosters: listRosters(true).map((r) => ({ id: r.id, name: r.name })),
 		channels,
 		channelsError

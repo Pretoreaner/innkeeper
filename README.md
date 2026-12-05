@@ -173,7 +173,7 @@ scripts/backup.mjs          Live-Sicherung der Datenbank
 | **Raid-Helper bleibt die Quelle der Anmeldungen** | Die Spieler nutzen es bereits; die Seite steuert es (Erstellung, Anmeldung, Änderung), statt es nachzubauen. |
 | **Erneutes Lesen nach jedem Schreiben in Raid-Helper** | Seine Antworten sind nicht verlässlich (200 mit unerwartetem Status, 400, obwohl die Änderung erfolgt ist): Die Seite prüft den tatsächlichen Zustand. |
 | **Export-Addon statt der Blizzard-API** | Unklar, ob und wie Forever ohne Realms in der öffentlichen API erscheint; die Classic-API liefert keine Berufe. |
-| **Keine Blizzard-Daten mitgeliefert** (Instanzbilder) | Rechtliche Gründe: Jede Gilde lädt ihre eigenen Bilder hoch. |
+| **Offizielle Instanzbilder, ersetzbar** | Von Blizzard veröffentlichte Illustrationen (Dungeonkompendium, Artikel zu Forever), wie auf Fanseiten; eine Gilde kann eigene Bilder verwenden. |
 | **Tests bei jedem Image-Build** | Ein Image entsteht nicht, wenn ein Test fehlschlägt. |
 
 ---
@@ -323,10 +323,11 @@ Damit die **offiziellen** Termine auch in der Eventliste des Servers erscheinen 
 
 ### Regeln für Termine
 
-- **Offiziell**: von den Offizieren erstellt, offizieller Kanal, wiederverwendbare Vorlagen, Raidleiter frei wählbar, Discord-Event, falls aktiviert.
+- **Offiziell**: von den Offizieren erstellt, offizieller Kanal, wiederverwendbare Vorlagen, Organisator frei wählbar, Discord-Event, falls aktiviert.
 - **Mitglieder**: von jedem Mitglied vorgeschlagen (kein Raid), eigener Kanal, der Ersteller ist der Organisator und kann ihn ändern oder löschen; höchstens drei anstehende Termine pro Spieler.
 - Plätze, Dauer und Bild ergeben sich aus Termintyp und Instanz; der Titel wird immer ohne Zierschrift gesendet (die von Raid-Helper entfernt Akzente/Umlaute).
-- Instanzbilder: Admin → Termine → Terminbilder (es werden keine Bilder von Blizzard mitgeliefert).
+- Instanzbilder: Jeder Dungeon und jeder Raid hat ein offizielles Bild von Blizzard in `static/instances/<id>.jpg`; Admin → Termine → Terminbilder ersetzt es durch ein eigenes, „Zum offiziellen Bild zurück“ entfernt das eigene wieder.
+- Besondere Zugänge: Das Feld `note` einer Instanz (`src/lib/game/forever.ts`) erscheint beim Erstellen und auf der Terminseite (Drachenfeueramulett für Onyxia).
 - Klassensymbole: Admin → Gilde → Klassensymbole, neben jedem Charakter angezeigt (ohne Symbol ein Wappen in der Farbe der Klasse).
 
 ---
@@ -493,4 +494,4 @@ Innkeeper ist freie Software unter der Lizenz [GNU AGPL v3](LICENSE). Du darfst 
 
 Original-Projekt und Urheber: [fmplaw/innkeeper](https://github.com/fmplaw/innkeeper). Deutsche Übersetzung: [Pretoreaner/innkeeper](https://github.com/Pretoreaner/innkeeper).
 
-World of Warcraft ist eine Marke von Blizzard Entertainment. Innkeeper ist ein Projekt von Spielern, ohne Verbindung zu Blizzard, Discord oder Raid-Helper.
+World of Warcraft ist eine Marke von Blizzard Entertainment; die Bilder der Instanzen (`static/instances/`) sind © Blizzard Entertainment. Innkeeper ist ein Projekt von Spielern, ohne Verbindung zu Blizzard, Discord oder Raid-Helper.

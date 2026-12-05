@@ -4,7 +4,11 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 
 ## [Unveröffentlicht]
 
-### Aus dem Original übernommen (fmplaw/innkeeper, Stand 04.12.2026)
+### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0)
+
+- **Offizielle Bilder der Dungeons und Raids** von Blizzard: beim Erstellen eines Termins, auf der Seite und im Raid-Helper-Event. Ein eigenes Bild der Gilde hat Vorrang; „Zum offiziellen Bild zurück“ unter Admin → Termine entfernt es.
+- **Zugang zu Onyxias Hort**: Erstellen und Terminseite erinnern an das Drachenfeueramulett.
+- **„Hab ich selbst gemacht“**: Der Auftraggeber eines noch nicht angenommenen Auftrags kann ihn schließen, wenn er ihn selbst hergestellt hat.
 
 - **Gildenbank**: neue Seite mit Inhalt, Gold und Suche; das Addon liest die Bank, wenn ein Offizier sie öffnet (nur Offiziere aktualisieren sie über die App).
 - **Abklingzeiten** auf der Handwerkerseite (Transmutationen, Mondstoff, Salzstreuer).

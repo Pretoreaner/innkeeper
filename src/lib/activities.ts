@@ -48,3 +48,20 @@ export const levelRange = (i: Instance) => (i.levels[0] === i.levels[1] ? `Stufe
 
 /** Clé d'image : celle de l'instance si elle en a une, sinon celle de l'activité. */
 export const imageKeys = (activity: string | null, instance: string | null) => [instance && `instance:${instance}`, activity && `activity:${activity}`].filter(Boolean) as string[];
+
+/**
+ * Image officielle d'une instance, livrée avec le site (static/instances/) : journal des donjons
+ * de Blizzard pour les donjons d'origine, articles de Blizzard sur Forever pour les nouveautés et
+ * les raids. Une image envoyée par la guilde passe avant.
+ */
+export const officialImage = (instance: string | null | undefined) => (getInstance(instance) ? `/instances/${instance}.jpg` : null);
+
+/**
+ * Images à afficher par clé (`instance:<id>`, `activity:<id>`) : celles de la guilde, et l'image
+ * officielle des instances qui n'en ont pas.
+ */
+export function imageMap(guildImages: Record<string, string>) {
+	const map: Record<string, string> = Object.fromEntries(INSTANCES.map((i) => [`instance:${i.id}`, officialImage(i.id)!]));
+	for (const [key, file] of Object.entries(guildImages)) map[key] = `/images/sorties/${file}`;
+	return map;
+}

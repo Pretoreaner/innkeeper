@@ -1,13 +1,13 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { env } from '$env/dynamic/private';
-import { getActivity, getInstance, imageKeys } from '$lib/activities';
+import { getActivity, getInstance, imageMap, imageKeys } from '$lib/activities';
 import { IMAGE_TYPES, imageExtension, uploadsDir } from './guild-form';
 import { getActivityImages, setActivityImages } from './settings';
 
-// Images des sorties : une par instance ou par type d'activité, envoyées par la guilde
-// (aucune image de Blizzard n'est fournie). Servies publiquement : Discord les récupère
-// pour l'affichage de l'événement Raid-Helper.
+// Images des sorties : une par instance ou par type d'activité. Chaque instance a une image
+// officielle livrée avec le site ; la guilde peut la remplacer, ou envoyer celle d'un type de
+// sortie. Servies publiquement : Discord les récupère pour l'affichage de l'événement Raid-Helper.
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -46,11 +46,17 @@ export function removeActivityImage(key: string) {
 /** Fichier d'image publié, ou undefined (seuls les fichiers enregistrés sont servis). */
 export const publishedImage = (file: string) => (Object.values(getActivityImages()).includes(file) ? file : undefined);
 
-/** Adresse publique de l'image d'une sortie : celle de l'instance, sinon celle de l'activité. */
+/** Images à afficher par clé : celles de la guilde, sinon l'image officielle de l'instance. */
+export const outingImages = () => imageMap(getActivityImages());
+
+/**
+ * Adresse publique de l'image d'une sortie : celle de l'instance (envoyée par la guilde, sinon
+ * officielle), sinon celle de l'activité.
+ */
 export function activityImageUrl(activity: string | null, instance: string | null) {
-	const images = getActivityImages();
-	const file = imageKeys(activity, instance)
+	const images = outingImages();
+	const path = imageKeys(activity, instance)
 		.map((k) => images[k])
 		.find(Boolean);
-	return file && env.ORIGIN ? `${env.ORIGIN}/images/sorties/${file}` : null;
+	return path && env.ORIGIN ? `${env.ORIGIN}${path}` : null;
 }

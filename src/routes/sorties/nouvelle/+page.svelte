@@ -121,6 +121,7 @@
 						{places ? `${places} Plätze` : 'Unbegrenzte Plätze'}{instance ? ` · ${levelRange(instance)}` : ''} · Dauer {chosenActivity.duration / 60} Std.
 						{#if !image}<br /><span class="small">Kein Bild für diesen Termin: Ein Offizier kann unter Admin → Termine eines hinzufügen.</span>{/if}
 					</p>
+					{#if instance?.note}<p class="note">{instance.note}</p>{/if}
 				</div>
 			{/if}
 			<div class="wide">
@@ -229,6 +230,10 @@
 	}
 	.facts p {
 		margin: 0;
+	}
+	.facts .note {
+		flex-basis: 100%;
+		color: var(--gold);
 	}
 	.small {
 		font-size: 0.85rem;
