@@ -12,6 +12,10 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 - **« Je l'ai faite moi-même »** : le demandeur d'une commande pas encore prise peut la fermer parce qu'il l'a fabriquée lui-même (métier monté entre-temps, reroll…). Elle passe en livrée avec la mention « Faite par le demandeur lui-même », sans avis à donner, et ne compte pour aucun artisan.
 
+- **Images officielles des donjons et des raids** : chaque instance de Forever a son illustration de Blizzard (journal des donjons pour les donjons d'origine, articles de Blizzard sur Forever pour les neuf nouveaux donjons et les trois raids). Elle s'affiche à la création d'une sortie, sur le site et dans l'événement Raid-Helper sur Discord. Une image envoyée par la guilde passe toujours avant, et le bouton « Revenir à l'image officielle » d'Admin → Sorties la retire.
+
+- **Accès au Repaire d'Onyxia** : la création d'une sortie et sa page rappellent qu'il faut l'Amulette drakefeu dans son sac pour entrer.
+
 - **Raids réservés au niveau 60** : un perso plus bas ne peut plus s'inscrire comme présent ou en retard à un raid créé depuis le site. Il peut le suivre en **spectateur (stream)**, sur le banc, affiché à part des remplaçants, ou répondre « Peut-être ». Les inscriptions faites avec les boutons de Discord ne sont pas bloquées, mais signalées sur la page de la sortie.
 
 ### Corrigé

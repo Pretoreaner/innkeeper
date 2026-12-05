@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { getInstance, officialImage } from '$lib/activities';
 import { audit } from '$lib/server/audit';
 import { canManageOuting, deleteOutingRecord, outingRequirement, outingTypes, forgetDiscovered, officers, outingEditSchema, unixToZoned, updateOutingRecord, zonedToUnix } from '$lib/server/outings';
 import { listCharacters } from '$lib/server/characters';
@@ -71,6 +72,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 
 	// Officiers : toutes les sorties ; membres : celles qu'ils ont proposées.
 	const canManage = canManageOuting(locals, event.id) && Boolean(getRaidHelper().apiKey);
+	const type = outingTypes([event.id])[event.id] ?? null;
 	const tz = getGuild()?.timezone ?? 'Europe/Paris';
 	return {
 		canDelete: canManage,
@@ -90,9 +92,12 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 			title: event.displayTitle || event.title,
 			description: event.description ?? '',
 			leader: event.leaderName ?? '',
-			image: eventImage(event),
+			// Sans image dans Raid-Helper, celle de l'instance (sorties créées avant les images officielles).
+			image: eventImage(event) ?? officialImage(type?.instanceId),
 			// Type (médaillon et libellé), connu pour les sorties créées depuis le site.
-			type: outingTypes([event.id])[event.id] ?? null,
+			type,
+			// À savoir avant d'y aller : accès d'Onyxia…
+			note: getInstance(type?.instanceId)?.note ?? null,
 			// Places : réglage Raid-Helper `limit` (9999 = illimité).
 			limit: (() => {
 				const limit = Number(event.advancedSettings?.limit);

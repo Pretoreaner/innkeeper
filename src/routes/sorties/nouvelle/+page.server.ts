@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { ACTIVITIES } from '$lib/activities';
 import { INSTANCES } from '$lib/game/forever';
-import { activityImageUrl } from '$lib/server/activity-images';
+import { activityImageUrl, outingImages } from '$lib/server/activity-images';
 import { audit } from '$lib/server/audit';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { requireViewer } from '$lib/server/guards';
@@ -24,7 +24,7 @@ import {
 } from '$lib/server/outings';
 import { createEvent, RaidHelperError } from '$lib/server/raidhelper';
 import { isOfficer } from '$lib/server/rosters';
-import { getActivityImages, getDiscord, getGuild, getRaidHelper } from '$lib/server/settings';
+import { getDiscord, getGuild, getRaidHelper } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 // Modèle Raid-Helper des événements : rôles et spés de WoW Forever.
@@ -72,7 +72,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		templates: officer ? listTemplates().map((t) => ({ id: t.id, name: t.name })) : [],
 		template: template?.id ?? null,
 		activities: ACTIVITIES,
-		images: Object.fromEntries(Object.entries(getActivityImages()).map(([key, file]) => [key, `/images/sorties/${file}`])),
+		images: outingImages(),
 		instances: INSTANCES,
 		values: {
 			kind: kinds[0],

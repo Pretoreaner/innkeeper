@@ -181,14 +181,25 @@ describe('images des sorties', () => {
 		return new File([data], 'a.png', { type: 'image/png' });
 	};
 
-	it('l’image de l’instance passe avant celle du type', async () => {
+	it('l’image de l’instance (de la guilde, sinon officielle) passe avant celle du type', async () => {
 		process.env.ORIGIN = 'https://guilde.test';
 		expect(await saveActivityImage('activity:raid', png())).toBeNull();
-		expect(activityImageUrl('raid', 'onyxia')).toMatch(/^https:\/\/guilde\.test\/images\/sorties\/sortie-activity-raid-\d+\.png$/);
+		expect(activityImageUrl('raid', 'onyxia')).toBe('https://guilde.test/instances/onyxia.jpg');
+		expect(activityImageUrl('raid', null)).toMatch(/^https:\/\/guilde\.test\/images\/sorties\/sortie-activity-raid-\d+\.png$/);
 		expect(await saveActivityImage('instance:onyxia', png())).toBeNull();
 		expect(activityImageUrl('raid', 'onyxia')).toMatch(/sortie-instance-onyxia-/);
+		// « Revenir à l'image officielle » : retirer l'image de la guilde.
 		removeActivityImage('instance:onyxia');
-		expect(activityImageUrl('raid', 'onyxia')).toMatch(/sortie-activity-raid-/);
+		expect(activityImageUrl('raid', 'onyxia')).toBe('https://guilde.test/instances/onyxia.jpg');
+		expect(activityImageUrl('quests', null)).toBeNull();
+	});
+
+	it('chaque donjon et chaque raid a son image officielle livrée avec le site', async () => {
+		const { existsSync } = await import('node:fs');
+		const { INSTANCES } = await import('$lib/game/forever');
+		const { officialImage } = await import('$lib/activities');
+		for (const i of INSTANCES) expect(existsSync(`static${officialImage(i.id)}`), i.id).toBe(true);
+		expect(officialImage('inconnue')).toBeNull();
 	});
 
 	it('refuse clé inconnue, format et taille, et ne sert que les fichiers enregistrés', async () => {
@@ -321,8 +332,20 @@ describe('type des sorties pour l’affichage', () => {
 		recordOuting({ eventId: 'ev-t1', kind: 'official', createdBy: null, title: 'Raid', activity: 'raid', instanceId: 'barrow-deeps', startTime: soon });
 		recordOuting({ eventId: 'ev-t2', kind: 'member', createdBy: 'm9', title: 'Sans type', activity: null, instanceId: null, startTime: soon });
 		const [raid, untyped, discord] = withOutingTypes([{ id: 'ev-t1' }, { id: 'ev-t2' }, { id: 'ev-discord' }]);
-		expect(raid.type).toEqual({ activity: 'raid', label: 'Raid · Profondeurs des Saisons' });
-		expect(untyped.type).toEqual({ activity: 'other', label: 'Autre' });
+		expect(raid.type).toEqual({ activity: 'raid', label: 'Raid · Profondeurs des Saisons', instanceId: 'barrow-deeps' });
+		expect(untyped.type).toEqual({ activity: 'other', label: 'Autre', instanceId: null });
 		expect(discord.type).toBeNull();
+	});
+
+	it('donne l’image officielle de l’instance à une sortie sans image', async () => {
+		const { withOutingTypes } = await import('./outings');
+		const [raid, untyped, withImage] = withOutingTypes([
+			{ id: 'ev-t1', image: null },
+			{ id: 'ev-t2', image: null },
+			{ id: 'ev-t1', image: 'https://exemple.test/a.png' }
+		]);
+		expect(raid.image).toBe('/instances/barrow-deeps.jpg');
+		expect(untyped.image).toBeNull();
+		expect(withImage.image).toBe('https://exemple.test/a.png');
 	});
 });

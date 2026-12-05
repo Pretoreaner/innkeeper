@@ -121,6 +121,7 @@
 						{places ? `${places} places` : 'Places illimitées'}{instance ? ` · ${levelRange(instance)}` : ''} · durée {chosenActivity.duration / 60} h
 						{#if !image}<br /><span class="small">Pas d'image pour cette sortie : un officier peut en ajouter dans Admin → Sorties.</span>{/if}
 					</p>
+					{#if instance?.note}<p class="note">{instance.note}</p>{/if}
 				</div>
 			{/if}
 			<div class="wide">
@@ -229,6 +230,10 @@
 	}
 	.facts p {
 		margin: 0;
+	}
+	.facts .note {
+		flex-basis: 100%;
+		color: var(--gold);
 	}
 	.small {
 		font-size: 0.85rem;
