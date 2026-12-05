@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CLASSES, MAX_PRIMARY_PROFESSIONS, MAX_PROFESSION_LEVEL, PROFESSIONS } from '$lib/game/forever';
 import { db, schema } from './db';
 import type { Character, KnownRecipes, ProfessionEntry } from './db/schema';
+import { guildBankSchema, saveGuildBank, type GuildBankExport } from './guild-bank';
 import { parseSavedVariables, toPlain } from './lua-saved-variables';
 import { syncRankRoles } from './rank-roles';
 import { isFrench, learnFrenchNames, scheduleTranslation, translateRecipes } from './recipe-names';
@@ -54,6 +55,8 @@ const exportSchema = z.object({
 		)
 		.optional(),
 	professions: z.array(z.object({ skillLine: z.number().int().nullish(), name: z.string().nullish(), skill: z.number().int().nullish() })).optional(),
+	// Addon 1.5, si la banque a été ouverte ; une banque illisible est ignorée, pas le reste.
+	guildBank: guildBankSchema.nullish().catch(null),
 	recipes: z
 		.record(
 			z.string(),
@@ -61,6 +64,14 @@ const exportSchema = z.object({
 				skillLine: z.number().int().nullish(),
 				name: z.string().nullish(),
 				skill: z.number().int().nullish(),
+				// Recharges en cours (addon 1.5) ; illisibles, elles sont ignorées, pas les recettes.
+				cooldowns: z
+					.object({
+						at: z.number().int().positive(),
+						list: z.array(z.object({ id: z.number().int(), readyAt: z.number().int().positive().nullish() })).max(100)
+					})
+					.nullish()
+					.catch(null),
 				list: z
 					.array(
 						z.object({
@@ -186,6 +197,8 @@ export interface ImportPlan {
 	extras?: { officerNotes: boolean; members: GameRosterExtras['members'] };
 	/** Nachricht des Tages und Gildeninformationen (Addon ab 1.5.0). */
 	guildInfo?: { motd: string | null; info: string | null };
+	/** Banque de guilde, si l'officier l'a ouverte en jeu. */
+	guildBank: GuildBankExport | null;
 }
 
 export interface Homonym {
@@ -266,7 +279,7 @@ export function planImport(data: GameExport, options: PlanOptions = {}): ImportP
 	if (exporter) for (const p of data.professions ?? []) addProfession(exporter.name, p.skillLine, p.name, p.skill);
 
 	const recipes: KnownRecipes[] = Object.values(data.recipes ?? {})
-		.map((r) => ({ profession: professionBySkillLine(r.skillLine, r.name)?.id ?? r.name ?? '?', skill: r.skill ?? null, recipes: r.list }))
+		.map((r) => ({ profession: professionBySkillLine(r.skillLine, r.name)?.id ?? r.name ?? '?', skill: r.skill ?? null, recipes: r.list, ...(r.cooldowns && { cooldowns: r.cooldowns }) }))
 		.filter((r) => r.recipes.length);
 	// Métiers du perso qui exporte, d'après le jeu (null si l'export n'en donne aucun : liste pas
 	// encore chargée à la connexion, on ne retire rien sur cette base). Un métier dont l'export
@@ -274,7 +287,7 @@ export function planImport(data: GameExport, options: PlanOptions = {}): ImportP
 	const ownIds = (data.professions ?? []).map((p) => professionBySkillLine(p.skillLine, p.name)?.id).filter((id) => id !== undefined);
 	const ownProfessions = exporter && ownIds.length ? new Set<string>([...ownIds, ...recipes.map((r) => r.profession)]) : null;
 
-	const plan: ImportPlan = { exportedAt: new Date(data.exportedAt * 1000), guild: data.player?.guild ?? null, updates: [], withoutSheet: [], ambiguous: [], outdated: [], notFound: [], rosterSize: data.roster?.length ?? 0, roster: (data.roster ?? []).map((m) => ({ name: m.name, level: m.level, class: m.class ?? null, rank: m.rank ?? null, ...(m.rankIndex != null && { rankIndex: m.rankIndex }) })), frenchRecipes: isFrench(data.locale) ? recipes : [], rankNames: Object.fromEntries((data.roster ?? []).filter((m) => m.rank && m.rankIndex != null).map((m) => [String(m.rankIndex), m.rank!])) };
+	const plan: ImportPlan = { exportedAt: new Date(data.exportedAt * 1000), guild: data.player?.guild ?? null, updates: [], withoutSheet: [], ambiguous: [], outdated: [], notFound: [], rosterSize: data.roster?.length ?? 0, roster: (data.roster ?? []).map((m) => ({ name: m.name, level: m.level, class: m.class ?? null, rank: m.rank ?? null, ...(m.rankIndex != null && { rankIndex: m.rankIndex }) })), frenchRecipes: isFrench(data.locale) ? recipes : [], rankNames: Object.fromEntries((data.roster ?? []).filter((m) => m.rank && m.rankIndex != null).map((m) => [String(m.rankIndex), m.rank!])), guildBank: data.guildBank ?? null };
 
 	// Notizen und Zone: nur aus einem Export des Addons ab 1.5.0 (erkennbar an guildInfo).
 	if (data.guildInfo && data.roster?.length) {
@@ -372,7 +385,11 @@ function mergeRecipes(current: KnownRecipes[] | null, incoming: KnownRecipes[]) 
 	return [...kept, ...incoming];
 }
 
-/** Recettes d'un export plus ancien : ajoute seulement celles que la fiche ne connaît pas (null si aucune). */
+/**
+ * Recettes d'un export plus ancien que la fiche : ajoute seulement celles qu'elle ne connaît pas (null
+ * si rien ne change). Les recharges ont leur propre date : la fiche a pu être mise à jour par Battle.net,
+ * qui ne les donne pas.
+ */
 function addRecipes(current: KnownRecipes[] | null, older: KnownRecipes[]) {
 	let added = false;
 	const result = (current ?? []).map((r) => ({ ...r, recipes: [...r.recipes] }));
@@ -382,6 +399,10 @@ function addRecipes(current: KnownRecipes[] | null, older: KnownRecipes[]) {
 			result.push(o);
 			added ||= o.recipes.length > 0;
 			continue;
+		}
+		if (o.cooldowns && o.cooldowns.at > (known.cooldowns?.at ?? 0)) {
+			known.cooldowns = o.cooldowns;
+			added = true;
 		}
 		for (const recipe of o.recipes) {
 			if (known.recipes.some((r) => r.id === recipe.id)) continue;
@@ -431,6 +452,7 @@ export function applyImport(plan: ImportPlan, by: Pick<GameRosterInfo, 'by' | 'v
 			setGameRosterExtras({ at: dates.exportedAt, by: by.by, officerAt: plan.extras.officerNotes ? dates.exportedAt : (before?.officerAt ?? null), members });
 		}
 	}
+	if (plan.guildBank) saveGuildBank(plan.guildBank, by.by, now.getTime());
 	if (plan.guildInfo && !older) void updateGuildInfo(plan.guildInfo, by.by, Math.floor(plan.exportedAt.getTime() / 1000)).catch((e) => console.warn('Gildennachricht:', e));
 	// Discord-Rollen nach Gildenrang: nur mit einem aktuellen Verzeichnis (ein älteres würde
 	// eine Beförderung zurückdrehen). Läuft im Hintergrund, der Import wartet nicht auf Discord.

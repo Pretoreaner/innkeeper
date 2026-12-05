@@ -1,4 +1,4 @@
-import { artisansByProfession } from '$lib/server/artisans';
+import { artisansByProfession, craftCooldowns } from '$lib/server/artisans';
 import { priceTable } from '$lib/server/auction';
 import { artisanStats } from '$lib/server/crafts';
 import { requireViewer } from '$lib/server/guards';
@@ -15,5 +15,5 @@ export const load: PageServerLoad = ({ locals }) => {
 	const crafts = Object.fromEntries(
 		artisanStats().map((s) => [s.playerId, { delivered: s.delivered, up: s.up, down: officer || s.playerId === locals.user?.id ? s.down : 0 }])
 	);
-	return { professions, canOrder: Boolean(locals.user), crafts, ...priceTable(ids) };
+	return { professions, cooldowns: craftCooldowns(professions), canOrder: Boolean(locals.user), crafts, ...priceTable(ids) };
 };

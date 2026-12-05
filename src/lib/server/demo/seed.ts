@@ -12,7 +12,7 @@ import {
 	setDemoMarker,
 	setDiscord,
 	setGameImport,
-	setGameRoster,
+	setGameRoster, setGuildBank,
 	setGuild,
 	setRaidHelper,
 	setRecruitment
@@ -56,12 +56,16 @@ const DEMO_RECIPES: Record<string, KnownRecipes[]> = {
 			recipes: [
 				// Composants exportés par l'addon 1.4 ; la Fiole vide n'a pas de prix à l'HV de démo (estimation partielle).
 				{ ...R(2330, 'Schwacher Heiltrank'), reagents: [{ id: 2447, name: 'Friedensblume', count: 1 }, { id: 765, name: 'Silberblatt', count: 1 }, { id: 3371, name: 'Leere Phiole', count: 1 }] },
-				R(2329, 'Elixier der schwachen Stärke')
-			]
+				R(2329, 'Elixier der Löwenstärke'),
+				R(17187, 'Transmutation: Arkanit'),
+				R(17559, 'Transmutation: Luft zu Feuer')
+			],
+			// Abklingzeiten des Addons ab 1.5: Arkanit gerade transmutiert, Luft zu Feuer bereit.
+			cooldowns: { at: Math.floor(Date.now() / 1000) - 3600, list: [{ id: 17187, readyAt: Math.floor(Date.now() / 1000) + 46 * 3600 }] }
 		}
 	],
 	Lysandre: [
-		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Leinenstoffballen'), R(2387, 'Leinenumhang')] },
+		{ profession: 'tailoring', skill: 170, recipes: [R(2963, 'Leinenstoffballen'), R(2387, 'Leinenumhang'), R(18560, 'Mondstoff')], cooldowns: { at: Math.floor(Date.now() / 1000) - 7200, list: [] } },
 		// Liste longue : montre le cadre qui défile et le filtre.
 		{
 			profession: 'enchanting',
@@ -84,16 +88,16 @@ const DEMO_RECIPES: Record<string, KnownRecipes[]> = {
 
 // [pseudo, rôles Discord, persos (le premier est le main)]
 const PLAYERS: [string, string[], Char[]][] = [
-	['Aldren', [R_OFF, R_MEM], [['Aldren', 'Bouclier-d’Aube', 'human', 'paladin', 'protection', 'tank', 34, [['blacksmithing', 182], ['mining', 190]]], ['Mirabel', 'Bouclier-d’Aube', 'gnome', 'mage', 'frost', 'ranged', 17, [['tailoring', 95]]]]],
-	['Ysolde', [R_OFF, R_MEM], [['Ysolde', 'Clairval', 'night-elf', 'priest', 'holy', 'healer', 33, [['herbalism', 175], ['alchemy', 168]]]]],
-	['Thorgrim', [R_MEM], [['Thorgrim', 'Barbe-de-Fer', 'dwarf', 'warrior', 'fury', 'melee', 31, [['mining', 160], ['engineering', 152]]]]],
-	['Lysandre', [R_MEM], [['Lysandre', 'Valombre', 'human', 'mage', 'frost', 'ranged', 32, [['tailoring', 170], ['enchanting', 158]]]]],
-	['Pipwick', [R_MEM], [['Pipwick', 'Rouage', 'gnome', 'warlock', 'affliction', 'ranged', 29, [['tailoring', 140], ['enchanting', 131]]]]],
-	['Veyra', [R_MEM], [['Veyra', 'Feuillelune', 'night-elf', 'druid', 'restoration', 'healer', 30, [['herbalism', 165], ['alchemy', 150]]]]],
-	['Eodric', [R_MEM], [['Eodric', 'Mainfine', 'human', 'rogue', 'combat', 'melee', 33, [['leatherworking', 171], ['skinning', 180]]]]],
-	['Dorna', [R_MEM], [['Dorna', 'Pierrefeu', 'dwarf', 'hunter', 'marksmanship', 'ranged', 28, [['skinning', 150], ['leatherworking', 138]]]]],
-	['Halvard', [R_MEM], [['Halvard', 'Cendrelame', 'human', 'warrior', 'protection', 'tank', 30, [['blacksmithing', 145], ['mining', 155]]]]],
-	['Brunhild', [R_MEM], [['Brunhild', 'Marteau-Clair', 'dwarf', 'priest', 'discipline', 'healer', 27, [['first-aid', 150], ['cooking', 120]]]]],
+	['Aldren', [R_OFF, R_MEM], [['Aldren', 'Bouclier-d’Aube', 'human', 'paladin', 'protection', 'tank', 60, [['blacksmithing', 182], ['mining', 190]]], ['Mirabel', 'Bouclier-d’Aube', 'gnome', 'mage', 'frost', 'ranged', 17, [['tailoring', 95]]]]],
+	['Ysolde', [R_OFF, R_MEM], [['Ysolde', 'Clairval', 'night-elf', 'priest', 'holy', 'healer', 60, [['herbalism', 175], ['alchemy', 168]]]]],
+	['Thorgrim', [R_MEM], [['Thorgrim', 'Barbe-de-Fer', 'dwarf', 'warrior', 'fury', 'melee', 60, [['mining', 160], ['engineering', 152]]]]],
+	['Lysandre', [R_MEM], [['Lysandre', 'Valombre', 'human', 'mage', 'frost', 'ranged', 60, [['tailoring', 170], ['enchanting', 158]]]]],
+	['Pipwick', [R_MEM], [['Pipwick', 'Rouage', 'gnome', 'warlock', 'affliction', 'ranged', 60, [['tailoring', 140], ['enchanting', 131]]]]],
+	['Veyra', [R_MEM], [['Veyra', 'Feuillelune', 'night-elf', 'druid', 'restoration', 'healer', 60, [['herbalism', 165], ['alchemy', 150]]]]],
+	['Eodric', [R_MEM], [['Eodric', 'Mainfine', 'human', 'rogue', 'combat', 'melee', 60, [['leatherworking', 171], ['skinning', 180]]]]],
+	['Dorna', [R_MEM], [['Dorna', 'Pierrefeu', 'dwarf', 'hunter', 'marksmanship', 'ranged', 60, [['skinning', 150], ['leatherworking', 138]]]]],
+	['Halvard', [R_MEM], [['Halvard', 'Cendrelame', 'human', 'warrior', 'protection', 'tank', 60, [['blacksmithing', 145], ['mining', 155]]]]],
+	['Brunhild', [R_MEM], [['Brunhild', 'Marteau-Clair', 'dwarf', 'priest', 'discipline', 'healer', 60, [['first-aid', 150], ['cooking', 120]]]]],
 	['Fennick', [R_MEM], [['Fennick', 'Étincelle', 'gnome', 'mage', 'fire', 'ranged', 26, [['engineering', 130], ['mining', 140]]]]],
 	['Kerrin', [R_MEM], [['Kerrin', 'Sentebois', 'night-elf', 'hunter', 'survival', 'ranged', 25, [['herbalism', 120]]]]],
 	['Tamsin', [R_NEW], [['Tamsin', 'Noirsceau', 'human', 'warlock', 'demonology', 'ranged', 19, [['tailoring', 80]]]]],
@@ -195,6 +199,32 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 	const synced = { appliedAt: Math.floor((now - 2 * 3_600_000) / 1000), exportedAt: Math.floor((now - 3 * 3_600_000) / 1000) };
 	setGameImport({ ...synced, rosterSize: gameRoster.length });
 	setGameRoster({ ...synced, by: 'Aldren', via: 'sync', roster: gameRoster });
+	setGuildBank({
+		at: synced.exportedAt,
+		by: 'Aldren',
+		money: 1_843_250,
+		nextTabCost: 2_500_000,
+		tabs: [
+			{
+				name: 'Selbstbedienung',
+				items: [
+					{ id: 858, name: 'Geringer Heiltrank', count: 27, quality: 1, class: 0 },
+					{ id: 2592, name: 'Wollstoff', count: 46, quality: 1, class: 7 },
+					{ id: 4306, name: 'Seidenstoff', count: 140, quality: 1, class: 7 },
+					{ id: 2835, name: 'Grober Stein', count: 45, quality: 1, class: 7 },
+					{ id: 5966, name: 'Handschuhe des Wächters', count: 3, quality: 2, class: 4 }
+				]
+			},
+			{
+				name: 'Vorrat',
+				items: [
+					{ id: 5775, name: 'Muster: Schwarzer Seidenbeutel', count: 1, quality: 2, class: 9 },
+					{ id: 6661, name: 'Rezept: Pikante Deviatwonne', count: 1, quality: 2, class: 9 },
+					{ id: 11288, name: 'Großer Zauberstab', count: 2, quality: 2, class: 2 }
+				]
+			}
+		]
+	});
 	// Battle.net simulé (voir mock.ts) : la vérification des persos dans l'Armurerie marche en démo.
 	setBattlenet({ clientId: 'demo'.repeat(8), clientSecret: 'demo'.repeat(8), region: 'eu', guildSlug: 'les-gardiens-de-laube' });
 	setCharter({ text: CHARTER, updatedAt: now, updatedBy: 'Aldren' });
@@ -357,7 +387,7 @@ function demoEvents(now: number, mains: { userId: string; name: string; class: s
 		};
 	};
 	return [
-		event('910000000000000001', 'Dungeonabend: Die Todesminen', true, 'Aldren', at(1, 21), 'Kompletter Run mit der Defias-Questreihe. Bringt Tränke und Essen mit.', 'dungeon', 'deadmines', 5, [
+		event('910000000000000001', 'Dungeonabend: Die Schwarzschlundfeste', true, 'Aldren', at(1, 21), 'Kompletter Run zur Vorbereitung auf den Raid. Bringt Tränke und Essen mit.', 'dungeon', 'blackmaw-hold', 5, [
 			['Aldren'],
 			['Ysolde'],
 			['Thorgrim'],

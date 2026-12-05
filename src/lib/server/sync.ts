@@ -136,6 +136,7 @@ export function importForUser(user: { id: string; displayName: string; permissio
 		);
 		plan.updates = plan.updates.filter((u) => own.has(u.characterId));
 		plan.rosterSize = 0;
+		plan.guildBank = null;
 	}
 	const changed = applyImport(plan, { by: user.displayName, via });
 

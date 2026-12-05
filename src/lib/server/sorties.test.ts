@@ -93,6 +93,32 @@ describe('composition d’une sortie', () => {
 	});
 });
 
+describe('niveau demandé', () => {
+	createUser('u-bas');
+	c.values({ userId: 'u-bas', name: 'Petit', race: 'orc', class: 'shaman', spec: 'restoration', role: 'healer', isMain: true, level: 47 }).run();
+	createUser('u-mixte');
+	c.values({ userId: 'u-mixte', name: 'Grand', race: 'orc', class: 'shaman', spec: 'restoration', role: 'healer', isMain: true, level: 60 }).run();
+	c.values({ userId: 'u-mixte', name: 'Bébé', race: 'orc', class: 'warrior', spec: 'protection', role: 'tank', isMain: false, level: 10 }).run();
+	const raid = (signUps: RaidHelperSignUp[]): RaidHelperEvent => ({ id: '3', serverId: '1', title: 'Raid', startTime: 0, signUps });
+
+	it('un reroll sous le niveau de l’instance n’est pas proposé en renfort', () => {
+		const e = raid([signup('u-mixte', 'Grand', 'Healer', 'Restoration1')]);
+		expect(buildComposition(e, { raid: false, minLevel: 13 }).byRole.healer[0].otherRoles).toEqual([]);
+		expect(buildComposition(e, { raid: false, minLevel: 10 }).backups.tank).toHaveLength(1);
+		// Niveau inconnu (sortie créée sur Discord) : pas de filtre.
+		expect(buildComposition(e).backups.tank).toHaveLength(1);
+	});
+
+	it('raid : spectateurs séparés des remplaçants, inscrits trop bas signalés', () => {
+		const comp = buildComposition(raid([signup('u-bas', 'Petit', 'Bench', 'Restoration1'), signup('u-mixte', 'Grand', 'Bench', 'Restoration1')]), { raid: true, minLevel: 60 });
+		expect(comp.bench.healer.map((s) => s.name)).toEqual(['Grand']);
+		expect(comp.benchCount).toBe(1);
+		expect(comp.statuses).toEqual([expect.objectContaining({ key: 'Spectator', signups: [expect.objectContaining({ name: 'Petit' })] })]);
+		// Inscrit « présent » par les boutons de Discord, que le site ne contrôle pas.
+		expect(buildComposition(raid([signup('u-bas', 'Petit', 'Healer', 'Restoration1')]), { raid: true, minLevel: 60 }).underLevelCount).toBe(1);
+	});
+});
+
 describe('banc', () => {
 	it('range les remplaçants par le rôle de leur spé, hors des présents', async () => {
 		const { buildComposition } = await import('./sorties');

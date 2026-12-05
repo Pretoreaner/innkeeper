@@ -294,6 +294,17 @@ export const setGuildInfoChannel = (channelId: string | null) => write('guildInf
 export const getGameRoster = () => read<GameRosterInfo>('gameRoster') ?? null;
 export const setGameRoster = (info: GameRosterInfo) => write('gameRoster', info);
 
+/** Dernier relevé de la banque de guilde (addon InnkeeperSync). Dates en secondes, or en pièces de cuivre. */
+export interface GuildBankInfo {
+	at: number;
+	by: string | null;
+	money: number | null;
+	nextTabCost: number | null;
+	tabs: { name: string; items: { id: number; name?: string | null; count: number; quality?: number | null; class?: number | null }[] }[];
+}
+export const getGuildBank = () => read<GuildBankInfo>('guildBank') ?? null;
+export const setGuildBank = (info: GuildBankInfo) => write('guildBank', info);
+
 // Noms des rangs de la guilde par numéro (0 = chef de guilde), appris des exports de l'addon :
 // Battle.net ne donne que le numéro.
 export const getGameRanks = () => read<Record<string, string>>('gameRanks') ?? {};

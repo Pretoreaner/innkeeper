@@ -31,6 +31,7 @@
 					{ href: '/commandes', label: 'Aufträge', icon: 'package', badge: data.craftOrders }
 				] as const)
 			: []),
+		...(data.hasBank ? ([{ href: '/banque', label: 'Gildenbank', icon: 'coins' }] as const) : []),
 		...(data.user ? ([{ href: '/persos', label: 'Meine Charaktere', icon: 'user' }] as const) : []),
 		...(data.candidate ? ([{ href: '/candidature', label: 'Meine Bewerbung', icon: 'file' }] as const) : []),
 		...(data.config.hasCharter ? ([{ href: '/charte', label: 'Gildenregeln', icon: 'scroll' }] as const) : []),
@@ -465,7 +466,7 @@
 
 	/* Écran moyen : le nom du joueur part d'abord, puis celui de la guilde (le blason reste et ramène
 	   à l'accueil, où le nom s'affiche en grand) ; jamais de nom coupé au milieu. */
-	@media (max-width: 1320px) {
+	@media (max-width: 1420px) {
 		.me-name,
 		.chevron {
 			display: none;
@@ -473,8 +474,11 @@
 		.top-in {
 			gap: 1rem;
 		}
+		.nav-link {
+			padding-inline: 0.5rem;
+		}
 	}
-	@media (min-width: 1001px) and (max-width: 1180px) {
+	@media (min-width: 1001px) and (max-width: 1260px) {
 		.brand-name {
 			display: none;
 		}

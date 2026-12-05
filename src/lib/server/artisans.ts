@@ -1,8 +1,9 @@
 import { eq, isNull } from 'drizzle-orm';
+import { COOLDOWN_CRAFTS } from '$lib/game/cooldowns';
 import { PROFESSIONS } from '$lib/game/forever';
 import { arsenalOnlyMembers } from './arsenal';
 import { db, schema } from './db';
-import type { ArmoryStatus, Recipe } from './db/schema';
+import type { ArmoryStatus, KnownRecipes, Recipe } from './db/schema';
 
 // Page Artisans : les persos de la guilde regroupés par métier, avec leur niveau (fiche ou
 // jeu) et les recettes exportées par l'addon. Un métier connu seulement par ses recettes
@@ -21,6 +22,7 @@ export interface Artisan {
 	armoryStatus: ArmoryStatus | null;
 	skill: number | null;
 	recipes: Recipe[];
+	cooldowns: KnownRecipes['cooldowns'];
 	/** Gildenmitglied ohne Eintrag auf der Seite: Beruf und Stufe aus dem Arsenal, ohne Rezepte. */
 	armoryOnly?: boolean;
 }
@@ -52,7 +54,8 @@ export function artisansByProfession() {
 				playerId: c.userId,
 				armoryStatus: c.armoryStatus,
 				skill: Math.max(level ?? 0, known?.skill ?? 0) || null,
-				recipes: known?.recipes ?? []
+				recipes: known?.recipes ?? [],
+				cooldowns: known?.cooldowns
 			});
 			byProfession.set(id, list);
 		}
@@ -85,4 +88,22 @@ export function artisansByProfession() {
 		id: p.id,
 		artisans: byProfession.get(p.id)!.sort((a, b) => (b.skill ?? 0) - (a.skill ?? 0) || b.recipes.length - a.recipes.length || a.name.localeCompare(b.name, 'de'))
 	}));
+}
+
+/**
+ * Fabrications à longue recharge connues dans la guilde, avec l'état de chaque artisan : prêt d'abord,
+ * puis le plus tôt prêt, puis ceux dont la recharge n'a pas été relevée. `wait` en secondes ; null :
+ * jamais relevé (addon trop ancien).
+ */
+export function craftCooldowns(professions = artisansByProfession(), now = Date.now()) {
+	const seconds = Math.floor(now / 1000);
+	return COOLDOWN_CRAFTS.map((craft) => {
+		const artisans = (professions.find((p) => p.id === craft.profession)?.artisans ?? []).flatMap((a) => {
+			const running = a.cooldowns?.list.find((c) => c.id === craft.id);
+			if (!running && !a.recipes.some((r) => r.id === craft.id)) return [];
+			const wait = a.cooldowns ? Math.max(0, (running?.readyAt ?? 0) - seconds) : null;
+			return [{ characterId: a.characterId, name: a.name, class: a.class, playerId: a.playerId, player: a.player, wait, at: a.cooldowns?.at ?? null }];
+		});
+		return { ...craft, artisans: artisans.sort((a, b) => (a.wait ?? 1e9) - (b.wait ?? 1e9) || a.name.localeCompare(b.name, 'de')) };
+	}).filter((c) => c.artisans.length);
 }

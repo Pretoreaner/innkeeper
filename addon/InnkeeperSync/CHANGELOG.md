@@ -4,6 +4,15 @@ Exports your guild roster, professions and recipes from World of Warcraft: Forev
 
 Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le portail de la guilde. L'addon n'envoie rien : le jeu écrit l'export dans `SavedVariables/InnkeeperSync.lua`, que l'application InnkeeperSync (ou un officier) envoie au site de la guilde.
 
+## 1.6.0
+
+- Die Gildenbank (Gold, Gegenstände und Mengen der Fächer, die du sehen darfst) wird beim Öffnen exportiert, damit die Seite der Gilde ihren Inhalt anzeigt.
+- Lange Abklingzeiten der Berufe (Transmutationen, Mondstoff, Salzstreuer) werden mit den Rezepten exportiert, damit die Seite zeigt, wer bereit ist. Öffne dazu jedes Berufsfenster einmal.
+- The guild bank (gold, items and quantities of the tabs you can see) is exported when you open it, so the guild site can list its contents.
+- La banque de guilde (or, objets et quantités des onglets que tu peux voir) est exportée quand tu l'ouvres, pour que le site de la guilde affiche son contenu.
+- Long profession cooldowns (transmutes, mooncloth, salt shaker) are exported with your recipes, so the guild site can show who is ready to craft. Open each profession window once to send them.
+- Les longues recharges des métiers (transmutations, étoffe lunaire, tamis à sel) sont exportées avec tes recettes, pour que le site de la guilde montre qui est prêt à fabriquer. Ouvre une fois chaque fenêtre de métier pour les envoyer.
+
 ## 1.5.0
 
 - Exportiert zusätzlich aus dem Gildenfenster: öffentliche Notizen, Offiziersnotizen (nur wenn du sie im Spiel sehen darfst), die Zone der Mitglieder, die gerade online sind, sowie die Nachricht des Tages und die Gildeninformationen. Die Seite der Gilde zeigt Offiziersnotizen nur Offizieren.

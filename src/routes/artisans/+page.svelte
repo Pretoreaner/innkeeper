@@ -3,6 +3,8 @@
 	import ArmoryLink from '$lib/components/ArmoryLink.svelte';
 	import ClassEmblem from '$lib/components/ClassEmblem.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
+	import { formatWait } from '$lib/game/cooldowns';
+	import { LOCALE } from '$lib/lang';
 	import { classColor } from '$lib/labels';
 	import { formatMoney } from '$lib/money';
 	import { reagentCost, reagentList, recipesAnchor } from '$lib/recipes';
@@ -32,6 +34,7 @@
 				}
 		return [...found.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
 	});
+	const day = new Intl.DateTimeFormat(LOCALE.bcp47, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 	const withRecipes = $derived(data.professions.some((p) => p.artisans.some((a) => a.recipes.length)));
 </script>
 
@@ -114,8 +117,35 @@
 		</section>
 	{:else}
 		<nav class="chips" aria-label="Berufe">
+			{#if data.cooldowns.length}<a class="chip" href="#recharges">Abklingzeiten</a>{/if}
 			{#each data.professions as p (p.id)}<a class="chip" href="#{p.id}">{professionName(p.id)} <span class="num">{p.artisans.length}</span></a>{/each}
 		</nav>
+		{#if data.cooldowns.length}
+			<section class="group" id="recharges">
+				<h2>Abklingzeiten</h2>
+				<p class="muted small about">Herstellungen, die ein Handwerker erst nach einem oder mehreren Tagen wiederholen kann.</p>
+				<ul class="cooldowns">
+					{#each data.cooldowns as c (c.id)}
+						<li>
+							<span class="craft">
+								<RecipeLink recipe={c} orderHref={data.canOrder && !c.item ? `/commandes/nouvelle?recette=${c.id}` : null} />
+							</span>
+							<ul class="states">
+								{#each c.artisans as a (a.characterId)}
+									<li>
+										<a class="name class-ink" style:--c={classColor(cfg, a.class)} href="/joueurs/{a.playerId}">{a.name}</a>
+										{#if a.wait === null}<span class="badge plain">Nicht erfasst</span>
+										{:else if a.wait === 0}<span class="badge good">Bereit</span>
+										{:else}<span class="badge plain">In {formatWait(a.wait)}</span>{/if}
+										{#if a.at}<span class="muted small">Stand {day.format(a.at * 1000)}</span>{/if}
+									</li>
+								{/each}
+							</ul>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 		{#each data.professions as p (p.id)}
 			<section class="group" id={p.id}>
 				<h2>{professionName(p.id)} <span class="muted">({p.artisans.length})</span></h2>
@@ -183,6 +213,40 @@
 	}
 	.group h2 {
 		margin: 0 0 0.75rem;
+	}
+	.about {
+		margin: -0.25rem 0 0.5rem;
+	}
+	.cooldowns,
+	.states {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.cooldowns > li {
+		display: grid;
+		grid-template-columns: minmax(0, 18rem) 1fr;
+		gap: 0.25rem 1.5rem;
+		padding: 0.625rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.craft :global(a.name) {
+		color: var(--text);
+	}
+	.states {
+		display: grid;
+		gap: 0.375rem;
+	}
+	.states li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.625rem;
+	}
+	@media (max-width: 640px) {
+		.cooldowns > li {
+			grid-template-columns: 1fr;
+		}
 	}
 	.result + .result {
 		margin-top: 1.25rem;

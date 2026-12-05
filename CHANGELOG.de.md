@@ -4,6 +4,13 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 
 ## [Unveröffentlicht]
 
+### Aus dem Original übernommen (fmplaw/innkeeper, Stand 04.12.2026)
+
+- **Gildenbank**: neue Seite mit Inhalt, Gold und Suche; das Addon liest die Bank, wenn ein Offizier sie öffnet (nur Offiziere aktualisieren sie über die App).
+- **Abklingzeiten** auf der Handwerkerseite (Transmutationen, Mondstoff, Salzstreuer).
+- **Raids ab Stufe 60**: Charaktere darunter melden sich als Zuschauer, „Vielleicht“ oder „Abwesend“ an; Organisator statt Raidleiter.
+- **Addon Innkeeper Sync 1.6.0** mit Gildenbank und Abklingzeiten (zusätzlich zu den Notizen aus 1.5.0).
+
 ### Hinzugefügt
 
 - **Daten aus dem Gildenfenster** (Addon Innkeeper Sync 1.5.0): öffentliche Notizen, Offiziersnotizen (nur für Offiziere sichtbar), Zone der Mitglieder, die online sind, im Roster; „Twink von …“ in der Notiz ordnet Mitglieder ohne Eintrag ihrem Main zu.

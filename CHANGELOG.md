@@ -6,9 +6,21 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Ajouté
 
+- **Banque de guilde** : page réservée aux membres avec les objets rangés par famille, leurs quantités, l'or en caisse, le prix du prochain onglet et la date du relevé. Le contenu vient de l'addon Innkeeper Sync 1.5.0 : un officier ouvre la banque en jeu, l'application l'envoie après un `/reload` ou une déconnexion. Un relevé plus ancien ou venant d'une autre guilde est ignoré. Si la guilde a connecté Battle.net, chaque objet a son icône du jeu, en liste ou en grille (bouton « Icônes ») ; le serveur les télécharge une seule fois chez Blizzard.
+
+- **Recharges des artisans** : la page Artisans montre qui peut transmuter l'arcanite, la légionite ou les essences, tisser l'étoffe lunaire ou utiliser un tamis à sel, et sinon dans combien de temps. Relevé par l'addon Innkeeper Sync 1.5.0 à l'ouverture de la fenêtre du métier et après chaque fabrication.
+
 - **« Je l'ai faite moi-même »** : le demandeur d'une commande pas encore prise peut la fermer parce qu'il l'a fabriquée lui-même (métier monté entre-temps, reroll…). Elle passe en livrée avec la mention « Faite par le demandeur lui-même », sans avis à donner, et ne compte pour aucun artisan.
 
+- **Raids réservés au niveau 60** : un perso plus bas ne peut plus s'inscrire comme présent ou en retard à un raid créé depuis le site. Il peut le suivre en **spectateur (stream)**, sur le banc, affiché à part des remplaçants, ou répondre « Peut-être ». Les inscriptions faites avec les boutons de Discord ne sont pas bloquées, mais signalées sur la page de la sortie.
+
+### Corrigé
+
+- **« Peut aussi tank »** : sur une sortie dont l'instance est connue, les rerolls qui n'ont pas le niveau de l'instance ne sont plus proposés en renfort.
+
 ### Modifié
+
+- **« Chef de raid » devient « Organisateur »** dans la création et la modification d'une sortie : la personne qui l'organise n'y participe pas forcément.
 
 - **Construction de l'image** : le `docker build` contrôle aussi les types (`npm run check`), comme la CI, avant les tests. Une erreur de types ne passe plus un déploiement local sans être vue.
 

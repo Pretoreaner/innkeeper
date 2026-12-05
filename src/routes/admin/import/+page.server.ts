@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { fail } from '@sveltejs/kit';
+import { slugify } from '$lib/slug';
 import { audit } from '$lib/server/audit';
 import { isConfigured, syncBattlenet } from '$lib/server/battlenet';
 import { applyImport, ImportError, planImport, readExport, rosterReport, type ImportPlan } from '$lib/server/game-import';
@@ -29,15 +30,6 @@ export const load: PageServerLoad = ({ locals }) => {
 		}
 	};
 };
-
-/** « Le Pacte des Anciens » → « le-pacte-des-anciens », comme dans l'adresse de l'Armurerie. */
-const slugify = (name: string) =>
-	name
-		.trim()
-		.toLocaleLowerCase('de')
-		.replace(/['’]/g, '')
-		.replace(/[^\p{L}\p{N}]+/gu, '-')
-		.replace(/^-|-$/g, '');
 
 export const actions: Actions = {
 	battlenet: async ({ locals, request }) => {

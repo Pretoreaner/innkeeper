@@ -154,7 +154,7 @@
 					</select>
 				</div>
 				<div>
-					<label for="leaderId">Raidleiter</label>
+					<label for="leaderId">Organisator</label>
 					<select id="leaderId" name="leaderId" required value={v.leaderId}>
 						<option value="">— Auswählen —</option>
 						{#each data.officers as o (o.id)}<option value={o.id}>{o.name}</option>{/each}

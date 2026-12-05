@@ -15,7 +15,11 @@
 	const chosen = $derived(
 		su?.characters.find((c) => c.id === (characterId ?? (su.characters.find((k) => k.name === su.current?.name) ?? su.characters.find((k) => k.isMain))?.id)) ?? null
 	);
-	let status = $derived(su?.current && su.current.category !== 'present' && su.current.category in su.statuses ? su.current.category : 'present');
+	// Raid : un perso trop bas ne peut pas prendre de place.
+	const tooLow = $derived(Boolean(su?.raidLevel && chosen && chosen.level < su.raidLevel));
+	const statuses = $derived<Record<string, string>>((tooLow ? su?.underLevelStatuses : su?.statuses) ?? {});
+	const spectating = $derived(su?.current?.category === 'Bench' && su.characters.some((c) => c.name === su.current?.name && su.raidLevel && c.level < su.raidLevel));
+	let status = $derived(su?.current && su.current.category in statuses ? su.current.category : tooLow ? 'Bench' : 'present');
 	const cfg = $derived(data.config);
 	const comp = $derived(data.composition);
 	const cmp = $derived(data.roster);
@@ -68,7 +72,7 @@
 					action="?/delete"
 					use:enhance
 					onsubmit={(e) => {
-						const n = comp.presentCount + comp.benchCount;
+						const n = comp.presentCount + comp.benchCount + comp.spectatorCount;
 						if (!window.confirm(`„${data.event.title}“ löschen? Die Nachricht verschwindet aus Discord${n ? ` und die ${n} Anmeldungen gehen verloren` : ''}.`)) e.preventDefault();
 					}}
 				>
@@ -105,7 +109,7 @@
 			</div>
 			{#if data.edit.officers}
 				<div>
-					<label for="edit-leader">Raidleiter</label>
+					<label for="edit-leader">Organisator</label>
 					<select id="edit-leader" name="leaderId" required value={ev.leaderId}>
 						{#if ev.leaderId && !data.edit.officers.some((o) => o.id === ev.leaderId)}<option value={ev.leaderId}>{data.event.leader || ev.leaderId}</option>{/if}
 						{#each data.edit.officers as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
@@ -132,16 +136,17 @@
 					<span class="badge plain">Angemeldete</span>
 				{/if}
 				<p class="muted small">
-					{#if comp.benchCount}{comp.benchCount} auf der Ersatzbank{:else}Niemand auf der Ersatzbank{/if}
+					{#if comp.benchCount}{comp.benchCount} auf der Ersatzbank{:else}Niemand auf der Ersatzbank{/if}{#if comp.spectatorCount}{' · '}{comp.spectatorCount} Zuschauer{/if}
 				</p>
 			</div>
 		</div>
-		{#if comp.withoutAccount || comp.withoutCharacter}
+		{#if comp.withoutAccount || comp.withoutCharacter || comp.underLevelCount}
 			<p class="notice warn">
 				<Glyph name="warning" />
 				<span>
 					{#if comp.withoutAccount}{comp.withoutAccount} {comp.withoutAccount > 1 ? 'Angemeldete' : 'Angemeldeter'} ohne Konto auf der Seite.{/if}
 					{#if comp.withoutCharacter}{comp.withoutCharacter} ohne Charakter der angemeldeten Klasse.{/if}
+					{#if comp.underLevelCount}{comp.underLevelCount} ohne die nötige Stufe für diesen Raid.{/if}
 				</span>
 			</p>
 		{/if}
@@ -193,6 +198,8 @@
 										<span class="flag small">Kein Konto auf der Seite</span>
 									{:else if !s.character}
 										<span class="flag small"><a href="/joueurs/{s.player.id}">{s.player.displayName}</a>: kein Charakter {s.class ? className(cfg, s.class) : ''} eingetragen</span>
+									{:else if s.underLevel}
+										<span class="flag small">Stufe {s.character.level}: zu niedrig für diesen Raid</span>
 									{/if}
 									{#if s.note}<span class="muted small">« {s.note} »</span>{/if}
 								</div>
@@ -315,7 +322,7 @@
 					{#if su.current}
 						<p>
 							Angemeldet mit <strong>{su.current.name}</strong> ·
-							{RAID_HELPER.roles[su.current.category] ? ROLE_LABELS[RAID_HELPER.roles[su.current.category]] : (RAID_HELPER.statuses[su.current.category] ?? su.current.category)}{su.current.spec ? ` (${su.current.spec.replace(/1$/, '')})` : ''}
+							{spectating ? 'Zuschauer' : RAID_HELPER.roles[su.current.category] ? ROLE_LABELS[RAID_HELPER.roles[su.current.category]] : (RAID_HELPER.statuses[su.current.category] ?? su.current.category)}{su.current.spec ? ` (${su.current.spec.replace(/1$/, '')})` : ''}
 						</p>
 					{:else}
 						<p class="muted small">Noch nicht angemeldet. Die Anmeldung erscheint auch in der Raid-Helper-Nachricht auf Discord.</p>
@@ -332,8 +339,9 @@
 							<div>
 								<label for="status">Status</label>
 								<select id="status" name="status" bind:value={status}>
-									{#each Object.entries(su.statuses) as [key, label] (key)}<option value={key}>{label}</option>{/each}
+									{#each Object.entries(statuses) as [key, label] (key)}<option value={key}>{label}</option>{/each}
 								</select>
+								{#if tooLow && chosen}<p class="muted small">Raid nur für Stufe {su.raidLevel} ({chosen.name} ist Stufe {chosen.level}). Du kannst als Zuschauer dabei sein, ohne einen Platz zu belegen.</p>{/if}
 							</div>
 							{#if chosen && chosen.role2 && (status === 'present' || status === 'Bench')}
 								<div>

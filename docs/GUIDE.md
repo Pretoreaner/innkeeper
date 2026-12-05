@@ -7,6 +7,7 @@ Ce guide explique comment utiliser au quotidien le site de ta guilde, propulsé 
   - [Créer ses fiches de persos](#créer-ses-fiches-de-persos)
   - [Synchronisation automatique (application pour PC)](#synchronisation-automatique-application-pour-pc)
   - [Le roster et les pages joueurs](#le-roster-et-les-pages-joueurs)
+  - [La banque de guilde](#la-banque-de-guilde)
   - [Les sorties](#les-sorties)
   - [Proposer une sortie](#proposer-une-sortie)
 - [Pour les candidats](#pour-les-candidats)
@@ -89,6 +90,7 @@ Une clé de **membre** met à jour tes persos seulement ; une clé d'**officier*
 - **Addons** : le tableau des addons que conseille la guilde, du plus important (indispensables, recommandés en raid) au confort, avec pour chacun pourquoi la guilde le conseille et son lien de téléchargement. Filtres : recherche, statut, usage, et « Pour mon main », qui ne garde que ce qui concerne la classe et le rôle de ton main.
 - **Page joueur** : un clic sur un nom affiche ses persos, ses métiers, ses recettes connues et ses rosters. Les recettes sont rangées par métier, puis par sous-section comme dans la fenêtre du métier en jeu (« Bandages », « Remèdes »…). Les sous-sections viennent de l'addon Innkeeper Sync 1.3.0 ou plus récent : les recettes exportées avec une version plus ancienne restent dans « Autres » jusqu'à ce que l'artisan rouvre ses fenêtres de métier.
 - **Artisans** : les persos de la guilde regroupés par métier, du plus haut niveau au plus bas, avec leur nombre de recettes connues. Un clic sur le perso ou sur « N recettes → » ouvre sa page joueur directement sur ce métier, avec toutes ses recettes rangées comme en jeu. La recherche (« bandage », « potion »…) montre qui connaît une recette, sans tenir compte des accents. Les recettes viennent de l'addon Innkeeper Sync : chaque artisan exporte les siennes en ouvrant ses fenêtres de métier en jeu. Sur la page d'un autre joueur, cliquer sur une recette ouvre directement sa commande, adressée à cet artisan ; la petite icône à côté du nom ouvre sa page Wowhead (base de Forever, en français). Dans Mes persos, et pour un visiteur, le nom mène à Wowhead. Si la guilde a activé les bulles Wowhead, chaque recette a sa petite icône du jeu devant son nom, et la survoler affiche sa fiche du jeu (sur téléphone, appuie sur la petite icône ↗). Les recettes s'affichent en français même pour un membre qui joue en anglais : le site reprend les noms des exports faits en français et demande les autres à Wowhead (seul le numéro de la recette est envoyé), quelques secondes après l'import. À partir de 20 recettes, un champ permet de filtrer la liste.
+- **Recharges** (en haut de la page Artisans) : les fabrications qu'un artisan ne peut refaire qu'au bout d'un ou plusieurs jours (arcanite, légionite, échanges d'essences, étoffe lunaire, tamis à sel), avec qui est **disponible** ou dans combien de temps. L'addon Innkeeper Sync 1.5 les relève quand l'artisan ouvre sa fenêtre de métier et à chaque fabrication ; le site les reçoit après un `/reload` ou une déconnexion, puis le décompte continue tout seul. La date du relevé est affichée : une fabrication faite depuis n'y est pas encore. Après avoir utilisé le Tamis à sel, rouvre la fenêtre de Travail du cuir.
 - **Recettes dans Mes persos** : sous les métiers de chaque perso, « Recettes connues en jeu » liste par métier les recettes exportées par l'addon.
 
 ### Commandes de craft
@@ -111,6 +113,14 @@ Côté artisan, **Commandes** liste en tête les commandes des recettes que tu c
 
 Chacun a 5 commandes en cours au plus. Le demandeur peut annuler la sienne, ou cliquer **Je l'ai faite moi-même** s'il l'a fabriquée lui-même avant qu'un artisan la prenne : elle est fermée comme livrée, sans avis, et ne compte pour personne ; une commande que personne ne prend est fermée au bout de 14 jours. Les commandes terminées restent affichées 7 jours.
 
+### La banque de guilde
+
+Menu **Banque** (visible dès le premier relevé) : les objets de la banque de guilde rangés par famille, leurs quantités, l'or en caisse et le prix du prochain onglet, avec une recherche. Le contenu date du dernier relevé, indiqué en haut de la page : il peut avoir changé depuis. Pour obtenir un objet, demande à un officier.
+
+Les boutons **Liste** et **Icônes** changent l'affichage : le nom à côté de l'icône, ou les icônes seules avec leur quantité, comme en jeu. Les icônes demandent la connexion à Battle.net (Admin → Import du jeu) ; sans elle, la page reste une liste de noms.
+
+**Officiers, pour mettre la page à jour** : avec l'addon Innkeeper Sync 1.5, ouvre la banque de guilde en jeu, attends deux secondes, ferme-la (un message confirme), puis tape `/reload`. L'application InnkeeperSync envoie le contenu ; sinon, dépose le fichier dans Admin → Import du jeu. Les membres voient tous les onglets que tu vois en jeu, y compris ceux qui leur sont fermés.
+
 ### Les sorties
 
 Menu **Sorties** : deux listes, **sorties officielles** et **sorties des membres**, avec la date, l'organisateur et le nombre d'inscrits. Le médaillon devant chaque sortie en donne le type, comme sur la carte du jeu : « ! » jaune pour les quêtes, vortex bleu pour un donjon, vortex vert pour un raid, épées croisées pour le PvP, pelle pour le farm, « … » pour le reste ou pour une sortie créée directement sur Discord (« Événement Discord »).
@@ -128,8 +138,9 @@ Sur la page d'une sortie :
   | Absent | Tu ne viens pas. |
 
   Ton inscription apparaît aussi sur le message Raid-Helper dans Discord, sous le nom de ton perso. Tu peux la **modifier** ou te **désinscrire** à tout moment.
+- **Raids : niveau 60 pour prendre une place.** Avec un perso plus bas, tu peux t'inscrire en **spectateur** pour suivre la soirée en stream, répondre « Peut-être » si tu comptes monter d'ici là, ou « Absent ». Les spectateurs sont affichés à part des remplaçants. Le contrôle ne s'applique qu'aux raids créés depuis le site ; une inscription faite avec les boutons de Discord n'est pas bloquée, mais signalée (« trop bas pour ce raid »).
 - **Groupe complet** : si toutes les places sont prises, une nouvelle inscription « Présent » passe automatiquement sur le banc.
-- **Composition** : les inscrits par rôle, les remplaçants de chaque rôle, et ce qui manque (« Il manque : 1 tank »). Pour un raid, la répartition par classe et la comparaison avec un roster.
+- **Composition** : les inscrits par rôle, les remplaçants de chaque rôle, et ce qui manque (« Il manque : 1 tank »). « Peut aussi » ne cite que les rerolls qui ont le niveau de l'instance. Pour un raid, la répartition par classe et la comparaison avec un roster.
 - **Peut-être, en retard, absents** : chacun avec sa classe, sa spé et le rôle qu'il tiendrait, d'après la spé gardée par Raid-Helper ou, à défaut (« Peut-être » cliqué directement sur Discord), d'après le main de sa fiche (« d'après sa fiche »). Pour un petit groupe, « En attente » rappelle sous « Il manque » qui pourrait encore venir, et dans quel rôle.
 - **Actualiser** : une inscription faite sur Discord apparaît sur le site en une minute au plus ; ce bouton la fait apparaître tout de suite.
 
@@ -214,7 +225,7 @@ Admin → **Rosters** : crée des équipes nommées (« Roster raid principal »
 
 Bouton **Nouvelle sortie** (page Sorties), en choisissant **« Sortie officielle »** :
 
-- type de sortie et instance (les raids indiquent leur date d'ouverture), titre, description, date, heure, salon et chef de raid ;
+- type de sortie et instance (les raids indiquent leur date d'ouverture), titre, description, date, heure, salon et organisateur (pas forcément un participant) ;
 - un **modèle** préremplit tout (Admin → Sorties → Modèles : « Raid du mercredi 21h », avec un roster à comparer) ;
 - si l'option est activée, un **événement Discord** est créé en plus, avec rappels.
 

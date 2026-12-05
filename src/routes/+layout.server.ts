@@ -3,7 +3,7 @@ import { openOrdersFor } from '$lib/server/crafts';
 import { unseenDepartures } from '$lib/server/departures';
 import { dueReviewCount } from '$lib/server/progression';
 import { pendingCount } from '$lib/server/recruitment';
-import { getGameImport } from '$lib/server/settings';
+import { getGameImport, getGuildBank } from '$lib/server/settings';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = ({ locals, url }) => {
@@ -25,6 +25,7 @@ export const load: LayoutServerLoad = ({ locals, url }) => {
 		unseenDepartures: officer ? unseenDepartures() : 0,
 		// Commandes de craft ouvertes pour une recette que le joueur connaît.
 		craftOrders: locals.user ? openOrdersFor(locals.user.id) : 0,
+		hasBank: Boolean((locals.user || locals.admin) && getGuildBank()),
 		// Dernier import du registre de guilde, pour les badges « vu en jeu ».
 		gameImportAt: gameImport ? new Date(gameImport.appliedAt * 1000) : null
 	};
