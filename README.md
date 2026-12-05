@@ -30,7 +30,7 @@
 - **Import des données du jeu** : par l'**API Battle.net** toutes les 3 heures (registre de guilde avec les noms complets, niveaux, métiers, dernière connexion), et par un addon pour les recettes, à la main ou automatiquement avec l'application InnkeeperSync pour PC.
 - **Statistiques pour les officiers** : composition par classe et par rôle face au recrutement, métiers et meilleurs artisans, niveaux, intérêts, activité, fiches à compléter.
 - **Administration** sans éditer de fichiers : assistant d'installation, profil de guilde, rôles, journal des actions.
-- **Aux couleurs de la guilde** : palette de fond selon la faction (bruns chauds pour la Horde, bleu nuit pour l'Alliance, anthracite pour une guilde multi-faction), couleur d'accent, logo, bannière et icônes de classe au choix (aucune image de Blizzard n'est fournie).
+- **Aux couleurs de la guilde** : palette de fond selon la faction (bruns chauds pour la Horde, bleu nuit pour l'Alliance, anthracite pour une guilde multi-faction), couleur d'accent, logo, bannière et icônes de classe au choix.
 
 Le guide d'utilisation (membres et officiers) est dans [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -156,7 +156,7 @@ scripts/backup.mjs          sauvegarde à chaud de la base
 | **Raid-Helper reste la source des inscriptions** | Les joueurs l'utilisent déjà ; le site le pilote (création, inscription, modification) au lieu de le réimplémenter. |
 | **Relecture après chaque écriture Raid-Helper** | Ses réponses ne sont pas fiables (200 avec un statut inattendu, 400 alors que la modification est faite) : le site vérifie l'état réel. |
 | **Addon d'export plutôt que l'API Blizzard** | On ne sait pas si Forever sera exposé dans l'API publique, ni comment sans royaumes ; l'API Classic ne donne pas les métiers. |
-| **Aucune donnée Blizzard livrée** (images d'instances) | Questions de droits : chaque guilde dépose ses propres images. |
+| **Images d'instances officielles, remplaçables** | Illustrations publiées par Blizzard (journal des donjons, articles sur Forever), comme sur les sites de fans ; une guilde peut mettre les siennes à la place. |
 | **Tests à chaque construction d'image** | Une image ne sort pas si un test échoue. |
 
 ---
@@ -303,7 +303,8 @@ Pour que les sorties **officielles** apparaissent aussi dans la liste des évén
 - **Officielles** : créées par les officiers, salon officiel, modèles réutilisables, organisateur au choix, événement Discord si activé.
 - **Membres** : proposées par tout membre (pas de raid), salon dédié, le créateur en est l'organisateur et peut la modifier ou la supprimer ; trois sorties à venir au plus par joueur.
 - Places, durée et image sont fixées selon le type de sortie et l'instance ; le titre est toujours envoyé sans police décorative (celle de Raid-Helper supprime les accents).
-- Images d'instances : Admin → Sorties → Images des sorties (aucune image de Blizzard n'est fournie).
+- Images d'instances : chaque donjon et chaque raid a une image officielle de Blizzard, livrée dans `static/instances/<id>.jpg` (journal des donjons pour les donjons d'origine, articles de Blizzard sur Forever pour les nouveautés et les raids ; 800 × 400). Une image envoyée dans Admin → Sorties → Images des sorties la remplace ; « Revenir à l'image officielle » la retire. Une sortie sans image dans Raid-Helper (créée avant) prend celle de son instance sur le site.
+- Accès particuliers : le champ `note` d'une instance (`src/lib/game/forever.ts`) s'affiche à la création et sur la page de la sortie (Amulette drakefeu pour Onyxia).
 - Icônes de classe : Admin → Guilde → Icônes de classe, affichées à côté de chaque perso (sans icône, un blason à la couleur de la classe).
 
 ---
@@ -464,4 +465,4 @@ git push origin v0.9.2
 
 Innkeeper est un logiciel libre sous licence [GNU AGPL v3](LICENSE). Tu peux l'utiliser, le modifier et le redistribuer. Si tu héberges une version modifiée pour d'autres joueurs, tu dois leur donner accès à son code source, modifications comprises. Le lien « Propulsé par Innkeeper » du pied de page y pourvoit : fais pointer `SOURCE_URL` (`src/lib/project.ts`) vers ton propre dépôt.
 
-World of Warcraft est une marque de Blizzard Entertainment. Innkeeper est un projet de joueurs, sans lien avec Blizzard, Discord ou Raid-Helper.
+World of Warcraft est une marque de Blizzard Entertainment ; les images des instances (`static/instances/`) sont © Blizzard Entertainment. Innkeeper est un projet de joueurs, sans lien avec Blizzard, Discord ou Raid-Helper.

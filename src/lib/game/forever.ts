@@ -242,6 +242,8 @@ export interface Instance {
 	isNew?: boolean;
 	/** Date d'ouverture (AAAA-MM-JJ) si l'instance n'est pas disponible au lancement. */
 	opensOn?: string;
+	/** À savoir avant d'y aller (accès), affiché avec la sortie. */
+	note?: string;
 }
 
 /**
@@ -285,7 +287,7 @@ export const INSTANCES: readonly Instance[] = [
 	{ id: 'upper-blackrock', name: 'Sommet du pic Rochenoire', kind: 'dungeon', size: 10, levels: [58, 60] },
 	{ id: 'barrow-deeps', name: 'Profondeurs des Saisons', kind: 'raid', size: 10, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
 	{ id: 'hyjal-summit', name: "Sommet d'Hyjal", kind: 'raid', size: 20, levels: [60, 60], isNew: true, opensOn: '2026-12-09' },
-	{ id: 'onyxia', name: "Repaire d'Onyxia", kind: 'raid', size: 40, levels: [60, 60], opensOn: '2026-12-09' }
+	{ id: 'onyxia', name: "Repaire d'Onyxia", kind: 'raid', size: 40, levels: [60, 60], opensOn: '2026-12-09', note: 'Accès : il faut l’Amulette drakefeu dans son sac pour entrer.' }
 ];
 
 /** Rôle tenu par une spé Raid-Helper (pour les inscrits sans catégorie de rôle, sur le banc). */

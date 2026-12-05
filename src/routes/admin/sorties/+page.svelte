@@ -165,9 +165,11 @@
 
 <h2 class="section">Images des sorties</h2>
 <p class="muted intro">
-	Affichées en grand dans l'événement Raid-Helper sur Discord et dans la liste des sorties du site. L'image d'une
-	instance passe avant celle de son type. PNG, JPEG ou WebP, 2 Mo maximum, format large conseillé (16:9, par exemple
-	1280 × 720). Utilise des images que tu as le droit de diffuser : captures du jeu, illustrations faites par la guilde…
+	Affichées en grand dans l'événement Raid-Helper sur Discord et dans la liste des sorties du site. Chaque donjon et
+	chaque raid a une image officielle de Blizzard ; une image envoyée ici la remplace, et le bouton « Revenir à l'image
+	officielle » la retire. L'image d'une instance passe avant celle de son type. PNG, JPEG ou WebP, 2 Mo maximum, format
+	large conseillé (16:9, par exemple 1280 × 720). Utilise des images que tu as le droit de diffuser : captures du jeu,
+	illustrations faites par la guilde…
 </p>
 {#each imageGroups as group (group.title)}
 	<h3>{group.title}</h3>
@@ -175,16 +177,18 @@
 		{#each group.items as item (item.key)}
 			<form method="POST" action="?/image" enctype="multipart/form-data" use:enhance class="card image-card">
 				<input type="hidden" name="key" value={item.key} />
-				{#if data.images[item.key]}
-					<img src={data.images[item.key]} alt="" />
+				{#if data.images[item.key] || data.official[item.key]}
+					<img src={data.images[item.key] ?? data.official[item.key]} alt="" />
 				{:else}
 					<div class="placeholder muted">Pas d'image</div>
 				{/if}
 				<strong>{item.name}</strong>
-				<span class="muted small">{item.hint}</span>
+				<span class="muted small">{item.hint}{data.official[item.key] ? (data.images[item.key] ? ' · image de la guilde' : ' · image officielle') : ''}</span>
 				{#if form?.imageKey === item.key && form?.imageError}<p class="error small">{form.imageError}</p>{/if}
 				<input type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="Image pour {item.name}" onchange={(e) => e.currentTarget.form?.requestSubmit()} />
-				{#if data.images[item.key]}<button class="secondary small" name="remove" value="1" formnovalidate>Retirer</button>{/if}
+				{#if data.images[item.key]}
+					<button class="secondary small" name="remove" value="1" formnovalidate>{data.official[item.key] ? 'Revenir à l’image officielle' : 'Retirer'}</button>
+				{/if}
 			</form>
 		{/each}
 	</div>

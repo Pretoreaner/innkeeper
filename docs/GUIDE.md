@@ -234,7 +234,7 @@ Les officiers peuvent modifier ou supprimer **toutes** les sorties, et proposer 
 Admin → **Sorties** contient aussi :
 
 - les **salons** des sorties officielles et des sorties membres ;
-- les **images des sorties** : une par type et par instance, affichées sur Discord et sur le site (vrai fichier PNG, JPEG ou WebP, dont l’extension correspond au contenu ; 2 Mo au plus, format 16:9 conseillé). N'utilise que des images que la guilde a le droit de diffuser.
+- les **images des sorties** : affichées sur Discord et sur le site. Chaque donjon et chaque raid a déjà son image officielle de Blizzard. Tu peux la remplacer par la tienne, ou donner une image à un type de sortie (quêtes, farm, JcJ…) : vrai fichier PNG, JPEG ou WebP, dont l’extension correspond au contenu ; 2 Mo au plus, format 16:9 conseillé. N'utilise que des images que la guilde a le droit de diffuser. Le bouton **Revenir à l’image officielle** retire ton image d'une instance.
 
 ### Commandes de craft (salon Discord)
 

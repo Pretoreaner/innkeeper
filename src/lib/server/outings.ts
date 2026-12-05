@@ -1,6 +1,6 @@
 import { and, asc, count, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { getActivity, getInstance } from '$lib/activities';
+import { getActivity, getInstance, officialImage } from '$lib/activities';
 import { MAX_LEVEL, RAID_HELPER } from '$lib/game/forever';
 import { remember } from './bounded';
 import { db, schema } from './db';
@@ -262,6 +262,8 @@ export function outingRequirement(eventId: string): OutingRequirement {
 export interface OutingType {
 	activity: string;
 	label: string;
+	/** Instance choisie (donjon ou raid), sinon null. */
+	instanceId: string | null;
 }
 
 /**
@@ -279,15 +281,21 @@ export function outingTypes(eventIds: string[]): Record<string, OutingType> {
 		rows.map((r) => {
 			const activity = getActivity(r.activity);
 			const label = [activity?.name ?? 'Autre', getInstance(r.instanceId)?.name].filter(Boolean).join(' · ');
-			return [r.eventId, { activity: activity?.id ?? 'other', label }];
+			return [r.eventId, { activity: activity?.id ?? 'other', label, instanceId: getInstance(r.instanceId)?.id ?? null }];
 		})
 	);
 }
 
-/** Ajoute à chaque sortie son type (null pour une sortie créée hors du site). */
-export function withOutingTypes<T extends { id: string }>(events: T[]): (T & { type: OutingType | null })[] {
+/**
+ * Ajoute à chaque sortie son type (null pour une sortie créée hors du site). Une sortie sans
+ * image dans Raid-Helper prend l'image officielle de son instance.
+ */
+export function withOutingTypes<T extends { id: string; image?: string | null }>(events: T[]): (T & { type: OutingType | null })[] {
 	const types = outingTypes(events.map((e) => e.id));
-	return events.map((e) => ({ ...e, type: types[e.id] ?? null }));
+	return events.map((e) => {
+		const type = types[e.id] ?? null;
+		return { ...e, ...('image' in e && !e.image ? { image: officialImage(type?.instanceId) } : {}), type };
+	});
 }
 
 export const updateOutingRecord = (eventId: string, values: { title: string; startTime: Date }) =>

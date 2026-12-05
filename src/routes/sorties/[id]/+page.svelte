@@ -61,6 +61,7 @@
 				<p class="meta muted">
 					{data.event.when}{#if data.event.leader}{' '}· organisé par {data.event.leader}{/if}
 				</p>
+				{#if data.event.note}<p class="note">{data.event.note}</p>{/if}
 			</div>
 		</div>
 		<div class="actions">
@@ -413,6 +414,10 @@
 	.meta {
 		margin: 0.75rem 0 0;
 		font-size: 1.0625rem;
+	}
+	.note {
+		margin: 0.4rem 0 0;
+		color: var(--gold);
 	}
 	.meta::first-letter {
 		text-transform: uppercase;
