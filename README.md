@@ -8,6 +8,8 @@
 > [CurseForge](https://www.curseforge.com/wow/addons/innkeeper-sync-deutsch)): Was den Code des Originals betrifft, geben
 > wir an das [Original-Projekt](https://github.com/fmplaw/innkeeper/issues) weiter. So landen keine Fehler aus
 > Fork-Funktionen beim Original-Autor.
+>
+> **Eigene Gilde einrichten:** Schritt-für-Schritt-Anleitung in [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 <p align="center">
   <img src="docs/images/innkeeper.svg" alt="" width="112">
@@ -177,6 +179,8 @@ scripts/backup.mjs          Live-Sicherung der Datenbank
 ---
 
 ## Installation
+
+> **Schritt-für-Schritt-Anleitung** für Gilden, die das Portal selbst betreiben wollen: [docs/INSTALLATION.md](docs/INSTALLATION.md). Die folgenden Abschnitte sind die technische Kurzfassung.
 
 ### Voraussetzungen
 
@@ -349,7 +353,7 @@ Die offizielle API von Blizzard deckt WoW Forever ab: der Namespace `profile-for
 
 Der Client von WoW Forever ist ein Retail-artiger Client (Interface `16001`) mit Classic-Inhalten: Das Addon nutzt die moderne API.
 
-- **Download**: auf CurseForge und Wago Addons („Innkeeper Sync“, Installation und Updates über deren Apps) oder `<ORIGIN>/addon/InnkeeperSync.zip`, zum Entpacken in `Interface/AddOns`.
+- **Download**: auf CurseForge („Innkeeper Sync (Deutsch)“, Installation und Updates über die CurseForge-App) oder `<ORIGIN>/addon/InnkeeperSync.zip`, zum Entpacken in `Interface/AddOns`.
 - **TOC-Dateien**: `InnkeeperSync.toc` und `InnkeeperSync_Camelot.toc` (Spieltyp von Forever), identisch (Test `src/lib/addon.test.ts`), Interface `16001`.
 - **Im Spiel**: `/innkeeper` (oder `/ik`), dann `/reload` (oder Ausloggen), damit das Spiel die Datei schreibt. Das Öffnen eines Berufsfensters exportiert dessen Rezepte.
 - **Hochzuladende Datei**: `WTF/Account/<KONTO>/SavedVariables/InnkeeperSync.lua`, unter Admin → Spielimport.
@@ -371,7 +375,7 @@ Das Addon hat eigene Versionen (`## Version` im TOC, Änderungsprotokoll `addon/
 - **Secrets**: `CF_API_TOKEN`, `WAGO_API_TOKEN`, `WOWI_API_TOKEN`.
 - **Kein GitHub-Token** für den Packager: Ein GitHub-Release des Addons würde zum neuesten Release des Repositorys und den Download-Link der App sowie ihre Updates (`releases/latest`) kaputt machen.
 
-> **Dieser Fork:** Das Addon und die App InnkeeperSync werden nicht übersetzt und kommen weiterhin vom Original-Projekt.
+> **Dieser Fork:** Addon und App sind übersetzt und werden aus diesem Repository veröffentlicht: das Addon als „Innkeeper Sync (Deutsch)“ auf CurseForge (Workflow von Hand startbar, Secret `CF_API_KEY`), die App über die Releases dieses Forks.
 
 ### App InnkeeperSync (automatische Synchronisierung)
 

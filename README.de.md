@@ -1,5 +1,7 @@
 # Innkeeper – deutsche Fassung (Fork)
 
+> **Installation für deine Gilde:** Schritt für Schritt in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
 Dieser Fork ist eine deutsche Übersetzung von [Innkeeper](https://github.com/fmplaw/innkeeper)
 (Version 0.17.1, Stand 15.11.2026). Die Weboberfläche, Fehlermeldungen, Discord-Bot-Nachrichten und
 Spieldaten (Klassen, Völker, Berufe, Instanzen) sind auf Deutsch.
