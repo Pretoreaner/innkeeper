@@ -37,7 +37,7 @@ describe('Auktionshaussuche', () => {
 	});
 
 	it('Vorschläge nur für angemeldete Mitglieder', async () => {
-		await expect(get('blatt', false)).rejects.toMatchObject({ status: 404 });
+		expect(() => get('blatt', false)).toThrow(expect.objectContaining({ status: 404 }));
 		expect(await (await get('blatt')).json()).toEqual([{ id: 765, name: 'Silberblatt' }]);
 	});
 });
