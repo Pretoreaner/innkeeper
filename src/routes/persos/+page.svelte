@@ -24,6 +24,7 @@
 		<p class="sub">Ein aktueller Eintrag hilft den Offizieren, die Termine zusammenzustellen.</p>
 	</div>
 	<div class="row">
+		<a class="button secondary" href="/persos/synchro#hochladen"><Glyph name="file" size={17} /> Addon-Datei hochladen</a>
 		<a class="button secondary" href="/persos/synchro"><Glyph name="refresh" size={17} /> Automatische Synchronisierung</a>
 		<a class="button" href="/persos/nouveau"><Glyph name="plus" size={18} /> Charakter hinzufügen</a>
 	</div>

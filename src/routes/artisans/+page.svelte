@@ -87,7 +87,7 @@
 	{#if !withRecipes}
 		<p class="muted small hint">
 			Noch keine Rezepte exportiert. Jeder Handwerker exportiert seine mit dem Addon Innkeeper Sync, indem er im Spiel seine
-			Berufsfenster öffnet.
+			Berufsfenster öffnet, und lädt sie mit der App oder <a href="/persos/synchro#hochladen">von Hand</a> hoch.
 		</p>
 	{/if}
 

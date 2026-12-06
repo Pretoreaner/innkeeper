@@ -54,16 +54,17 @@
 	{/if}
 </section>
 
-<section class="card upload">
+<section class="card upload" id="hochladen">
 	<h2>Ohne App: Datei hochladen</h2>
 	<p class="muted">
-		Du kannst die Daten des Addons auch von Hand hochladen, ohne InnkeeperSync zu installieren. Nach dem Ausloggen (oder
+		Du kannst die Daten des Addons jederzeit selbst hochladen, ohne InnkeeperSync zu installieren und ohne einen Offizier. Nach dem Ausloggen (oder
 		einem <code>/reload</code>) liegt die Datei hier:
 	</p>
 	<p><code class="path">C:\Program Files (x86)\World of Warcraft\_forever_\WTF\Account\&lt;KONTONAME&gt;\SavedVariables\InnkeeperSync.lua</code></p>
 	<p class="muted small">
 		Nur die Datei <code>InnkeeperSync.lua</code> wählen, nicht die <code>.bak</code>-Datei. Sie enthält nur die Daten des Addons
-		(Charaktere, Berufe, Rezepte{data.officer ? ', Gildenverzeichnis' : ''}), keine Zugangsdaten.
+		(Charaktere, Berufe, Rezepte{data.officer ? ', Gildenverzeichnis, Gildenbank' : ''}), keine Zugangsdaten.
+		{#if !data.officer}Übernommen werden deine eigenen Charaktere; Gildenverzeichnis und Gildenbank aktualisieren die Offiziere.{/if}
 	</p>
 	{#if form && 'uploaded' in form && form.uploaded}
 		<p class="notice ok">
