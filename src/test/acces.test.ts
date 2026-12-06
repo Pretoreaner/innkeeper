@@ -59,7 +59,7 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/addons': { load: { exempt: 'liste publique des addons' } },
 	'/banque': { load: 'connecte' },
 	'/admin': { load: 'officier' },
-	'/admin/addons': { load: 'officier', create: 'officier', innkeeperSync: 'officier', update: 'officier', move: 'officier', delete: 'officier' },
+	'/admin/addons': { load: 'officier', create: 'officier', innkeeperSync: 'officier', innkeeperSyncUpdate: 'officier', update: 'officier', move: 'officier', delete: 'officier' },
 	'/admin/candidatures': { load: 'officier' },
 	'/admin/candidatures/[id]': { load: 'officier', vote: 'officier', unvote: 'officier', accept: 'officier', refuse: 'officier', retry: 'officier' },
 	'/admin/charte': { load: 'officier', default: 'officier' },

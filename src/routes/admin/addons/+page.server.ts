@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { audit } from '$lib/server/audit';
-import { createAddon, deleteAddon, getAddon, INNKEEPER_SYNC, listAddons, moveAddon, parseAddonForm, updateAddon } from '$lib/server/addons';
+import { createAddon, deleteAddon, getAddon, INNKEEPER_SYNC, isOutdatedInnkeeperSync, listAddons, moveAddon, parseAddonForm, updateAddon } from '$lib/server/addons';
 import { requireOfficer } from '$lib/server/guards';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -9,7 +9,13 @@ const target = (name: string) => ({ label: name, url: '/addons' });
 export const load: PageServerLoad = ({ locals }) => {
 	requireOfficer(locals);
 	const addons = listAddons();
-	return { addons, hasInnkeeperSync: addons.some((a) => a.name.toLowerCase() === INNKEEPER_SYNC.name.toLowerCase()) };
+	const outdated = addons.find(isOutdatedInnkeeperSync);
+	return {
+		addons,
+		hasInnkeeperSync: !!outdated || addons.some((a) => a.name.toLowerCase() === INNKEEPER_SYNC.name.toLowerCase()),
+		// Eintrag verweist noch auf das Original-Addon: mit einem Klick auf die deutsche Fassung umstellen.
+		outdatedInnkeeperSync: outdated ? { id: outdated.id, name: outdated.name } : null
+	};
 };
 
 export const actions: Actions = {
@@ -25,7 +31,16 @@ export const actions: Actions = {
 		requireOfficer(locals);
 		createAddon(INNKEEPER_SYNC);
 		audit(locals, 'addon.create', target(INNKEEPER_SYNC.name));
-		return { saved: '„Innkeeper Sync“ hinzugefügt.' };
+		return { saved: `„${INNKEEPER_SYNC.name}“ hinzugefügt.` };
+	},
+	// Alten Eintrag (Original-Addon) auf die deutsche Fassung umstellen; Wichtigkeit und Position bleiben.
+	innkeeperSyncUpdate: async ({ locals }) => {
+		requireOfficer(locals);
+		const old = listAddons().find(isOutdatedInnkeeperSync);
+		if (!old) return fail(404, { error: 'Kein veralteter Eintrag gefunden' });
+		updateAddon(old.id, { ...INNKEEPER_SYNC, importance: old.importance, usage: old.usage, classes: old.classes, roles: old.roles });
+		audit(locals, 'addon.update', target(INNKEEPER_SYNC.name));
+		return { saved: `„${old.name}“ auf „${INNKEEPER_SYNC.name}“ umgestellt.` };
 	},
 	update: async ({ locals, request }) => {
 		requireOfficer(locals);

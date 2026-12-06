@@ -118,16 +118,20 @@ export function moveAddon(id: number, direction: 'up' | 'down') {
 	});
 }
 
-/** L'addon d'Innkeeper, proposé en un clic : même page pour toutes les guildes. */
+/** Das Addon dieses Forks, mit einem Klick vorgeschlagen (CurseForge-Projekt „Innkeeper Sync (Deutsch)“). */
 export const INNKEEPER_SYNC: AddonInput = {
-	name: 'Innkeeper Sync',
+	name: 'Innkeeper Sync (Deutsch)',
 	importance: 'essential',
 	usage: 'guild',
 	classes: [],
 	roles: [],
 	description:
-		'Erspart dir das Eintippen auf der Seite: Das Addon erfasst deine Stufe, deine Berufe und Rezepte sowie das Gildenverzeichnis. Zusammen mit der App InnkeeperSync für Windows (Meine Charaktere → Automatische Synchronisierung) aktualisiert sich alles bei jedem Ausloggen von selbst. Ohne die App: /innkeeper, dann /reload, und ein Offizier lädt die Datei hoch.',
-	curseforgeUrl: 'https://www.curseforge.com/projects/1777916',
+		'Erspart dir das Eintippen auf der Seite: Das Addon erfasst deine Stufe, deine Berufe, Rezepte und Abklingzeiten, das Gildenverzeichnis mit Notizen, die Nachricht des Tages und – wenn ein Offizier sie öffnet – die Gildenbank. Zusammen mit der App InnkeeperSync für Windows (Meine Charaktere → Automatische Synchronisierung) aktualisiert sich alles bei jedem Ausloggen von selbst. Nicht zusammen mit dem Original „Innkeeper Sync“ installieren.',
+	curseforgeUrl: 'https://www.curseforge.com/wow/addons/innkeeper-sync-deutsch',
 	wagoUrl: null,
 	otherUrl: '/addon/InnkeeperSync.zip'
 };
+
+/** Einträge, die noch auf das Original-Addon verweisen (alter Name oder CurseForge-Projekt 1777916). */
+export const isOutdatedInnkeeperSync = (a: { name: string; curseforgeUrl: string | null }) =>
+	a.name.trim().toLowerCase() === 'innkeeper sync' || /\/projects\/1777916\b|\/addons\/innkeeper-sync\/?$/.test(a.curseforgeUrl ?? '');

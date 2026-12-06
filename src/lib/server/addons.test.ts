@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formData } from '../../test/helpers';
-import { addonSchema, createAddon, deleteAddon, INNKEEPER_SYNC, listAddons, moveAddon, parseAddonForm, updateAddon } from './addons';
+import { addonSchema, createAddon, deleteAddon, INNKEEPER_SYNC, isOutdatedInnkeeperSync, listAddons, moveAddon, parseAddonForm, updateAddon } from './addons';
 
 const base = { name: 'Questie', importance: 'recommended', usage: 'quests', classes: [], roles: [], description: '', curseforgeUrl: '', wagoUrl: '', otherUrl: '' };
 
@@ -20,6 +20,10 @@ describe('addons conseillés', () => {
 		expect(addonSchema.safeParse({ ...base, otherUrl: '/addon/InnkeeperSync.zip' }).success).toBe(true);
 		expect(addonSchema.safeParse({ ...base, classes: ['barde'] }).success).toBe(false);
 		expect(addonSchema.safeParse(INNKEEPER_SYNC).success).toBe(true);
+		// Fork: Einträge des Original-Addons werden als veraltet erkannt, die deutsche Fassung nicht.
+		expect(isOutdatedInnkeeperSync({ name: 'Innkeeper Sync', curseforgeUrl: 'https://www.curseforge.com/projects/1777916' })).toBe(true);
+		expect(isOutdatedInnkeeperSync({ name: 'Sync', curseforgeUrl: 'https://www.curseforge.com/wow/addons/innkeeper-sync' })).toBe(true);
+		expect(isOutdatedInnkeeperSync(INNKEEPER_SYNC)).toBe(false);
 	});
 
 	it('classe par importance puis dans l’ordre choisi, et se réordonne', () => {

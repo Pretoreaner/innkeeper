@@ -19,9 +19,14 @@
 {#if form?.saved}<p class="notice ok">{form.saved}</p>{/if}
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 
-{#if !data.hasInnkeeperSync}
+{#if data.outdatedInnkeeperSync}
 	<form method="POST" action="?/innkeeperSync" use:enhance class="card suggest row">
-		<span><strong>Innkeeper Sync</strong>, das Addon der Seite, ist noch nicht in der Liste.</span>
+		<span><strong>{data.outdatedInnkeeperSync.name}</strong> verweist noch auf das Original-Addon. Die Seite braucht die deutsche Fassung „Innkeeper Sync (Deutsch)“.</span>
+		<button class="secondary" formaction="?/innkeeperSyncUpdate">Auf die deutsche Fassung umstellen</button>
+	</form>
+{:else if !data.hasInnkeeperSync}
+	<form method="POST" action="?/innkeeperSync" use:enhance class="card suggest row">
+		<span><strong>Innkeeper Sync (Deutsch)</strong>, das Addon der Seite, ist noch nicht in der Liste.</span>
 		<button class="secondary">Als unverzichtbar hinzufügen</button>
 	</form>
 {/if}
