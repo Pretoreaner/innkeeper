@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AuctionSearch from '$lib/components/AuctionSearch.svelte';
 	import { LOCALE } from '$lib/lang';
 	import Crest from '$lib/components/Crest.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
@@ -79,6 +80,12 @@
 </section>
 
 <div class="wrap">
+	{#if member && data.hasPrices}
+		<section class="card auction" aria-label="Auktionshaus">
+			<p class="eyebrow">Auktionshaus</p>
+			<AuctionSearch />
+		</section>
+	{/if}
 	{#if member && data.guildNews}
 		<section class="card guild-news" aria-label="Aus dem Gildenfenster">
 			{#if data.guildNews.motd}
@@ -182,6 +189,11 @@
 </div>
 
 <style>
+	.auction {
+		display: grid;
+		gap: 0.4rem;
+		margin-bottom: 1.5rem;
+	}
 	.guild-news {
 		display: grid;
 		gap: 0.4rem;

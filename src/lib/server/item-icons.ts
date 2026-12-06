@@ -51,9 +51,13 @@ async function download(id: number, file: string, fetchFn: typeof fetch) {
 	return file;
 }
 
-/** Fichier de l'icône d'un objet de la banque, ou null (objet absent de la banque, icône indisponible). */
+/**
+ * Fichier de l'icône d'un objet de la banque ou d'un objet avec un prix (recherche Auktionshaus du
+ * fork), ou null (objet inconnu, icône indisponible).
+ */
 export async function itemIcon(id: number, fetchFn: typeof fetch = fetch): Promise<string | null> {
-	if (!getGuildBank()?.tabs.some((t) => t.items.some((i) => i.id === id))) return null;
+	const { hasPrice } = await import('./price-check');
+	if (!getGuildBank()?.tabs.some((t) => t.items.some((i) => i.id === id)) && !hasPrice(id)) return null;
 	const file = `objet-${id}.jpg`;
 	if (existsSync(join(uploadsDir(), file))) return file;
 	if (Date.now() - (failed.get(id) ?? 0) < RETRY_MS) return null;

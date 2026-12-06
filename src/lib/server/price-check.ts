@@ -234,3 +234,61 @@ export function priceSuggestions(query: string, limit = 25) {
 		.sort((a, b) => Number(!fold(a).startsWith(q)) - Number(!fold(b).startsWith(q)) || a.length - b.length || a.localeCompare(b))
 		.slice(0, limit);
 }
+
+// Auktionshaussuche der Seite (/hdv): Vorschläge beim Tippen und Preise eines Gegenstands.
+
+/** Gegenstände mit Preis, deren Name den Suchtext enthält (ab 2 Zeichen); Treffer am Wortanfang zuerst. */
+export function searchItems(query: string, limit = 12) {
+	const q = fold(query.trim());
+	if (q.length < 2) return [];
+	const names = getItemNames();
+	const starts = (n: string) => fold(n).split(/[\s:'’-]+/).some((w) => w.startsWith(q));
+	return offeredIds()
+		.flatMap((id) => (names[id] && fold(names[id]).includes(q) ? [{ id, name: names[id] }] : []))
+		.sort((a, b) => Number(!fold(a.name).startsWith(q)) - Number(!fold(b.name).startsWith(q)) || Number(!starts(a.name)) - Number(!starts(b.name)) || a.name.length - b.name.length || a.name.localeCompare(b.name))
+		.slice(0, limit);
+}
+
+/** Hat der Gegenstand einen Preis (Battle.net oder Auctionator)? Für die Symbole der Gegenstände. */
+export const hasPrice = (id: number) => !!getAuctionStats()?.current[id] || !!auctionatorPrice(id);
+
+/** Alle Preise eines Gegenstands für die Seite, oder null ohne Preis. */
+export function priceDetails(id: number) {
+	const name = getItemNames()[id];
+	const stats = getAuctionStats();
+	const current = stats?.current[id];
+	const scan = auctionatorPrice(id);
+	if (!name || (!current && !scan)) return null;
+	const vendor = getVendorPrices()[id];
+	const week = current ? stats!.days.map((d) => d.items[id]).filter(Boolean) : [];
+	return {
+		id,
+		name,
+		battlenet: current
+			? {
+					min: current[0],
+					market: current[1],
+					avg: current[2],
+					max: current[3],
+					quantity: current[4],
+					cheapestUnits: CHEAPEST_UNITS,
+					at: stats!.at,
+					week: week.length
+						? {
+								days: week.length,
+								market: Math.round(week.reduce((s, w) => s + w[1], 0) / week.reduce((s, w) => s + w[2], 0)),
+								low: Math.min(...week.map((w) => w[0])),
+								high: Math.max(...week.map((w) => w[3]))
+							}
+						: null
+				}
+			: null,
+		scan: scan
+			? { min: scan.item[0], low: scan.item[2], high: scan.item[3], avg: scan.item[4], listed: scan.item[5], days: scan.item[6], seenAt: scan.seenAt, realm: scan.realm, by: scan.by }
+			: null,
+		vendor: vendor > 0 ? vendor : null
+	};
+}
+
+/** Gibt es überhaupt Preise (Battle.net oder Auctionator)? */
+export const hasAuctionPrices = () => !!getAuctionStats() || auctionatorItemIds().length > 0;

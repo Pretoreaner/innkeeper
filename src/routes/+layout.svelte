@@ -31,6 +31,7 @@
 					{ href: '/commandes', label: 'Aufträge', icon: 'package', badge: data.craftOrders }
 				] as const)
 			: []),
+		...(data.hasPrices ? ([{ href: '/hdv', label: 'Auktionshaus', icon: 'search' }] as const) : []),
 		...(data.hasBank ? ([{ href: '/banque', label: 'Gildenbank', icon: 'coins' }] as const) : []),
 		...(data.user ? ([{ href: '/persos', label: 'Meine Charaktere', icon: 'user' }] as const) : []),
 		...(data.candidate ? ([{ href: '/candidature', label: 'Meine Bewerbung', icon: 'file' }] as const) : []),

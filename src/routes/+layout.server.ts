@@ -3,6 +3,7 @@ import { openOrdersFor } from '$lib/server/crafts';
 import { unseenDepartures } from '$lib/server/departures';
 import { dueReviewCount } from '$lib/server/progression';
 import { pendingCount } from '$lib/server/recruitment';
+import { hasAuctionPrices } from '$lib/server/price-check';
 import { getGameImport, getGuildBank } from '$lib/server/settings';
 import type { LayoutServerLoad } from './$types';
 
@@ -26,6 +27,8 @@ export const load: LayoutServerLoad = ({ locals, url }) => {
 		// Commandes de craft ouvertes pour une recette que le joueur connaît.
 		craftOrders: locals.user ? openOrdersFor(locals.user.id) : 0,
 		hasBank: Boolean((locals.user || locals.admin) && getGuildBank()),
+		// Auktionshaussuche (Fork): sobald Preise da sind (Battle.net oder Auctionator).
+		hasPrices: Boolean((locals.user || locals.admin) && hasAuctionPrices()),
 		// Dernier import du registre de guilde, pour les badges « vu en jeu ».
 		gameImportAt: gameImport ? new Date(gameImport.appliedAt * 1000) : null
 	};

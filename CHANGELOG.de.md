@@ -4,6 +4,10 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt (Fork)
+
+- **Auktionshaussuche** (Menü „Auktionshaus“ und Startseite, für Mitglieder): Teil des Namens eintippen, Vorschläge mit Symbol erscheinen sofort; zeigt Battle.net-Preise (aktuell und letzte Tage), den letzten Auctionator-Scan und den Händlerpreis.
+
 ### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0)
 
 - **Offizielle Bilder der Dungeons und Raids** von Blizzard: beim Erstellen eines Termins, auf der Seite und im Raid-Helper-Event. Ein eigenes Bild der Gilde hat Vorrang; „Zum offiziellen Bild zurück“ unter Admin → Termine entfernt es.

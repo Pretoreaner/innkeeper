@@ -58,6 +58,7 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/': { layout: { exempt: 'public, adapte son contenu au profil' }, load: { exempt: 'accueil public' } },
 	'/addons': { load: { exempt: 'liste publique des addons' } },
 	'/banque': { load: 'connecte' },
+	'/hdv': { load: 'connecte' },
 	'/admin': { load: 'officier' },
 	'/admin/addons': { load: 'officier', create: 'officier', innkeeperSync: 'officier', innkeeperSyncUpdate: 'officier', update: 'officier', move: 'officier', delete: 'officier' },
 	'/admin/candidatures': { load: 'officier' },
@@ -116,7 +117,8 @@ const ENDPOINTS: Record<string, string> = {
 	'/candidature/rejoindre': 'retour OAuth du candidat, contrôle du compte',
 	'/healthz': 'sonde de santé',
 	'/images/classes/[file]': 'images publiées seulement',
-	'/images/objets/[id]': 'membres connectés, objets de la banque seulement (item-icons.test.ts)',
+	'/images/objets/[id]': 'membres connectés, objets de la banque ou avec un prix (item-icons.test.ts)',
+	'/hdv/suche': 'membres connectés : 404 sinon (auction-search.test.ts)',
 	'/images/sorties/[file]': 'images publiées seulement',
 	'/logo': 'image publique de la guilde'
 };
