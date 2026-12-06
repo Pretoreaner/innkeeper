@@ -10,6 +10,8 @@ export const AUDIT_ACTIONS = {
 	'roster.delete': { group: 'Rosters', label: 'a supprimé le roster' },
 	'roster.add': { group: 'Rosters', label: 'a ajouté un perso au roster' },
 	'roster.remove': { group: 'Rosters', label: 'a retiré un perso du roster' },
+	'roster.add-many': { group: 'Rosters', label: 'a ajouté des persos au roster' },
+	'roster.remove-many': { group: 'Rosters', label: 'a retiré des persos du roster' },
 	'application.vote': { group: 'Candidatures', label: 'a donné son avis sur la candidature de' },
 	'application.accept': { group: 'Candidatures', label: 'a accepté la candidature de' },
 	'application.refuse': { group: 'Candidatures', label: 'a refusé la candidature de' },
