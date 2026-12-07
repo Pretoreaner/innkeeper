@@ -8,6 +8,10 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 - **Rosters composés d'un coup** : la page Roster filtre aussi par niveau minimum du perso. Depuis « Toute la guilde », un officier ajoute tous les persos affichés à un roster en un clic (« Ajouter ces N persos au roster »), par exemple tous les niveaux 60. Dans un roster filtré, « Retirer ces N persos du roster » fait le ménage. Le lien « Ajouter plusieurs persos depuis toute la guilde » de chaque roster ouvre la guilde filtrée au niveau maximum (mains et rerolls), avec ce roster déjà choisi.
 
+### Corrigé
+
+- **Recharge du Tamis à sel** : un relevé fait après un redémarrage de l'ordinateur pouvait annoncer environ 50 jours d'attente (décalage de l'horloge du jeu). Le site corrige ces relevés, y compris ceux déjà enregistrés, et l'addon Innkeeper Sync 1.5.1 exporte la bonne valeur.
+
 ## [0.18.0] - 2026-12-05
 
 ### Ajouté

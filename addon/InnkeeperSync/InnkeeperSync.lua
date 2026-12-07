@@ -141,7 +141,11 @@ local function saltShaker(now)
 	if ((try(C_Item and C_Item.GetItemCount or GetItemCount, SALT_SHAKER, true)) or 0) < 1 then return nil end
 	local start, duration = try(C_Container and C_Container.GetItemCooldown or GetItemCooldown, SALT_SHAKER)
 	if not start then return nil end
-	local left = start > 0 and (start + duration - GetTime()) or 0
+	-- Après un redémarrage du PC, le départ peut dépasser GetTime() d'un tour du compteur
+	-- de millisecondes sur 32 bits (49 j 17 h) : on le ramène.
+	local clock = GetTime()
+	if start > clock then start = start - 2 ^ 32 / 1000 end
+	local left = start > 0 and (start + duration - clock) or 0
 	return { id = SALT_SHAKER_SPELL, readyAt = left > 1 and math.floor(now + left) or nil }
 end
 
