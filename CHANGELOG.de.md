@@ -8,7 +8,9 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 
 - **Auktionshaussuche** (Menü „Auktionshaus“ und Startseite, für Mitglieder): Teil des Namens eintippen, Vorschläge mit Symbol erscheinen sofort; zeigt Battle.net-Preise (aktuell und letzte Tage), den letzten Auctionator-Scan und den Händlerpreis.
 
-### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0)
+### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0 und danach)
+
+- **Roster auf einmal zusammenstellen**: Die Roster-Seite filtert nach Mindeststufe („Stufe 60“, „Stufe 50 und höher“ …). Aus „Ganze Gilde“ fügt ein Offizier alle angezeigten Charaktere mit einem Klick einem Roster hinzu, in einem Roster entfernt er die angezeigten. „Mehrere Charaktere aus der ganzen Gilde hinzufügen“ öffnet die Gilde auf Höchststufe mit diesem Roster vorgewählt.
 
 - **Offizielle Bilder der Dungeons und Raids** von Blizzard: beim Erstellen eines Termins, auf der Seite und im Raid-Helper-Event. Ein eigenes Bild der Gilde hat Vorrang; „Zum offiziellen Bild zurück“ unter Admin → Termine entfernt es.
 - **Zugang zu Onyxias Hort**: Erstellen und Terminseite erinnern an das Drachenfeueramulett.

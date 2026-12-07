@@ -1,8 +1,8 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema } from './db';
 
-const { rosters, rosterMembers } = schema;
+const { characters, rosters, rosterMembers, users } = schema;
 
 export const rosterSchema = z.object({
 	name: z.string().trim().min(2, 'Name zu kurz').max(60),
@@ -55,3 +55,41 @@ export const removeFromRoster = (rosterId: number, characterId: number) =>
 		.delete(rosterMembers)
 		.where(and(eq(rosterMembers.rosterId, rosterId), eq(rosterMembers.characterId, characterId)))
 		.run();
+
+/**
+ * Ajoute d'un coup des persos à un roster (ceux qu'affiche un filtre du roster de la guilde).
+ * Seuls les persos de joueurs encore dans la guilde comptent ; renvoie ceux qui ont été ajoutés.
+ */
+export function addManyToRoster(rosterId: number, characterIds: number[]) {
+	const present = new Set(rosterCharacterIds(rosterId));
+	const wanted = activeCharacters(characterIds).filter((c) => !present.has(c.id));
+	if (wanted.length) db().insert(rosterMembers).values(wanted.map((c) => ({ rosterId, characterId: c.id }))).onConflictDoNothing().run();
+	return wanted;
+}
+
+/** Retire d'un coup des persos d'un roster ; renvoie ceux qui y étaient. */
+export function removeManyFromRoster(rosterId: number, characterIds: number[]) {
+	const present = new Set(rosterCharacterIds(rosterId));
+	const gone = db()
+		.select({ id: characters.id, name: characters.name })
+		.from(characters)
+		.where(inArray(characters.id, characterIds.length ? characterIds : [-1]))
+		.all()
+		.filter((c) => present.has(c.id));
+	if (gone.length)
+		db()
+			.delete(rosterMembers)
+			.where(and(eq(rosterMembers.rosterId, rosterId), inArray(rosterMembers.characterId, gone.map((c) => c.id))))
+			.run();
+	return gone;
+}
+
+function activeCharacters(ids: number[]) {
+	if (!ids.length) return [];
+	return db()
+		.select({ id: characters.id, name: characters.name })
+		.from(characters)
+		.innerJoin(users, eq(users.discordId, characters.userId))
+		.where(and(inArray(characters.id, ids), isNull(users.leftAt)))
+		.all();
+}

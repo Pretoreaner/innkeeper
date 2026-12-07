@@ -1,20 +1,22 @@
 import { error, fail } from '@sveltejs/kit';
-import { and, asc, desc, eq, inArray, isNull, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { audit } from '$lib/server/audit';
 import { characterTarget, getCharacter } from '$lib/server/characters';
 import { db, schema } from '$lib/server/db';
 import { requireOfficer, requireViewer } from '$lib/server/guards';
 import {
+	addManyToRoster,
 	addToRoster,
 	getRoster,
 	isOfficer,
 	listRosters,
 	removeFromRoster,
+	removeManyFromRoster,
 	rosterCharacterIds
 } from '$lib/server/rosters';
 import { ROLES, type Role } from '$lib/roles';
-import { FACTIONS, PROFESSIONS, RACES, type Faction } from '$lib/game/forever';
+import { FACTIONS, MAX_LEVEL, PROFESSIONS, RACES, type Faction } from '$lib/game/forever';
 import { INTEREST_LEVELS, type InterestLevel } from '$lib/interests';
 import { arsenalOnlyMembers, rosterNotes, twinkOfNote } from '$lib/server/arsenal';
 import type { Actions, PageServerLoad } from './$types';
@@ -40,7 +42,11 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		pve: url.searchParams.get('pve') ?? '',
 		pvp: url.searchParams.get('pvp') ?? '',
 		metier: url.searchParams.get('metier') ?? '',
-		niveau: url.searchParams.get('niveau') ?? ''
+		niveau: url.searchParams.get('niveau') ?? '',
+		// Niveau minimum du perso (1 à 60).
+		niv: url.searchParams.get('niv') ?? '',
+		// Roster proposé pour l'ajout groupé (lien « Ajouter plusieurs persos » d'un roster).
+		vers: url.searchParams.get('vers') ?? ''
 	};
 
 	const rosters = listRosters(officer);
@@ -62,6 +68,8 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	if (filters.type === 'reroll') where.push(eq(characters.isMain, false));
 	if (INTEREST_LEVELS.includes(filters.pve as InterestLevel)) where.push(eq(characters.pve, filters.pve as InterestLevel));
 	if (INTEREST_LEVELS.includes(filters.pvp as InterestLevel)) where.push(eq(characters.pvp, filters.pvp as InterestLevel));
+	const minLevel = Math.min(Number(filters.niv) || 0, MAX_LEVEL);
+	if (minLevel > 1) where.push(gte(characters.level, minLevel));
 
 	const columns = {
 		id: characters.id,
@@ -180,5 +188,32 @@ export const actions: Actions = {
 		if (!target) return fail(400);
 		removeFromRoster(target.rosterId, target.characterId);
 		audit(locals, 'roster.remove', target.target, { roster: target.rosterName });
+	},
+	// Ajout groupé : les persos affichés par les filtres de « Toute la guilde ».
+	addMany: async ({ locals, request }) => {
+		const { roster, ids } = await bulkAction(locals, request);
+		if (!roster) return fail(400, { bulkError: 'Wähle einen Roster.' });
+		const added = addManyToRoster(roster.id, ids);
+		if (added.length) audit(locals, 'roster.add-many', { label: roster.name, url: `/roster?equipe=${roster.id}` }, { persos: names(added) });
+		return { bulk: { kind: 'add' as const, count: added.length, skipped: ids.length - added.length, rosterId: roster.id, rosterName: roster.name } };
+	},
+	// Retrait groupé : les persos affichés par les filtres d'un roster.
+	removeMany: async ({ locals, request }) => {
+		const { roster, ids } = await bulkAction(locals, request);
+		if (!roster) return fail(400, { bulkError: 'Roster nicht gefunden.' });
+		const removed = removeManyFromRoster(roster.id, ids);
+		if (removed.length) audit(locals, 'roster.remove-many', { label: roster.name, url: `/roster?equipe=${roster.id}` }, { persos: names(removed) });
+		return { bulk: { kind: 'remove' as const, count: removed.length, skipped: 0, rosterId: roster.id, rosterName: roster.name } };
 	}
 };
+
+async function bulkAction(locals: App.Locals, request: Request) {
+	requireOfficer(locals);
+	const form = await request.formData();
+	const roster = getRoster(Number(form.get('rosterId')), true);
+	const ids = [...new Set(form.getAll('characterId').map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+	return { roster, ids };
+}
+
+// Noms pour le journal : les 20 premiers, puis le nombre restant.
+const names = (list: { name: string }[]) => list.slice(0, 20).map((c) => c.name).join(', ') + (list.length > 20 ? ` und ${list.length - 20} weitere` : '');

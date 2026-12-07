@@ -14,7 +14,7 @@
 	import { className, classColor, professionNames, raceName, specRole } from '$lib/labels';
 	import { sortRows, type SortDir, type SortValue } from '$lib/sort';
 
-	let { data } = $props();
+	let { data, form } = $props();
 	const cfg = $derived(data.config);
 	// Mitglieder ohne Eintrag: „vor 3 Tagen“ statt eines Datums.
 	const since = (ts: number | null) => {
@@ -71,9 +71,15 @@
 		return query ? `/roster?${query}` : '/roster';
 	}
 	const active = $derived(
-		Boolean(data.filters.classe || data.filters.role || data.filters.secondaire || data.filters.faction || data.filters.pve || data.filters.pvp || data.filters.metier) ||
+		Boolean(data.filters.classe || data.filters.role || data.filters.secondaire || data.filters.faction || data.filters.pve || data.filters.pvp || data.filters.metier || Number(data.filters.niv) > 1) ||
 			data.filters.type !== (data.roster ? 'tous' : 'main')
 	);
+
+	// Ajout groupé : roster proposé = celui d'où l'on vient (?vers=), sinon le premier.
+	const bulkTarget = $derived(data.rosters.find((r) => String(r.id) === data.filters.vers)?.id ?? data.rosters[0]?.id);
+	const plural = (n: number) => `${n} ${n === 1 ? 'Charakter' : 'Charaktere'}`;
+	// Menu de niveau : le niveau maximum, puis par paliers de 5 près du sommet et de 10 en dessous.
+	const levelSteps = $derived([0, 5, 10, 20, 30, 40, 50].map((d) => data.config.maxLevel - d).filter((l) => l > 1));
 
 	function submit(e: Event) {
 		(e.currentTarget as HTMLInputElement | HTMLSelectElement).form?.requestSubmit();
@@ -122,6 +128,7 @@
 				</select>
 				<button>Hinzufügen</button>
 			</form>
+			<a class="many" href="/roster?vers={data.roster.id}&niv={data.config.maxLevel}&type=tous">Mehrere Charaktere aus der ganzen Gilde hinzufügen</a>
 		{/if}
 	</section>
 {/if}
@@ -150,6 +157,7 @@
 
 <form method="GET" class="refine" data-sveltekit-keepfocus data-sveltekit-noscroll>
 	{#if data.roster}<input type="hidden" name="equipe" value={data.roster.id} />{/if}
+	{#if data.filters.vers}<input type="hidden" name="vers" value={data.filters.vers} />{/if}
 	{#if data.filters.classe}<input type="hidden" name="classe" value={data.filters.classe} />{/if}
 	{#if data.filters.role}<input type="hidden" name="role" value={data.filters.role} />{/if}
 	<select name="type" value={data.filters.type} onchange={submit} aria-label="Charaktertyp">
@@ -163,6 +171,11 @@
 			{#each INTEREST_LEVELS as level (level)}<option value={level}>{AXIS_LABELS[axis]} : {LEVEL_LABELS[level].toLowerCase()}</option>{/each}
 		</select>
 	{/each}
+	<select name="niv" value={data.filters.niv} onchange={submit} aria-label="Stufe des Charakters">
+		<option value="">Alle Stufen</option>
+		{#each levelSteps as l (l)}<option value={String(l)}>{l === data.config.maxLevel ? `Stufe ${l}` : `Stufe ${l} und höher`}</option>{/each}
+		{#if data.filters.niv && !levelSteps.includes(Number(data.filters.niv))}<option value={data.filters.niv}>Stufe {data.filters.niv} und höher</option>{/if}
+	</select>
 	<select name="metier" value={data.filters.metier} onchange={submit} aria-label="Beruf">
 		<option value="">Alle Berufe</option>
 		{#each cfg.professions as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
@@ -184,9 +197,46 @@
 	{#if active}<a href={data.roster ? `/roster?equipe=${data.roster.id}` : '/roster'}>Zurücksetzen</a>{/if}
 </form>
 
-<p class="list-head muted" aria-live="polite">
-	<strong class="num">{total}</strong> {total > 1 ? 'Charaktere' : 'Charakter'}{#if pending.length}{' · '}<strong class="num">{pending.length}</strong> nur im Arsenal{/if}
-</p>
+<div class="list-head">
+	<p class="muted" aria-live="polite">
+		<strong class="num">{total}</strong> {total > 1 ? 'Charaktere' : 'Charakter'}{#if pending.length}{' · '}<strong class="num">{pending.length}</strong> nur im Arsenal{/if}
+	</p>
+	{#if data.officer && total && !data.roster && data.rosters.length}
+		<form method="POST" action="?/addMany" use:enhance class="bulk">
+			{#each data.rows as c (c.id)}<input type="hidden" name="characterId" value={c.id} />{/each}
+			<label for="bulk-roster">Diese {plural(total)} zum Roster hinzufügen</label>
+			<select id="bulk-roster" name="rosterId" value={bulkTarget}>
+				{#each data.rosters as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
+			</select>
+			<button>Hinzufügen</button>
+		</form>
+	{:else if data.officer && total && data.roster && active}
+		<form
+			method="POST"
+			action="?/removeMany"
+			use:enhance
+			class="bulk"
+			onsubmit={(e) => {
+				if (!window.confirm(`Diese ${plural(total)} aus dem Roster „${data.roster?.name}“ entfernen?`)) e.preventDefault();
+			}}
+		>
+			<input type="hidden" name="rosterId" value={data.roster.id} />
+			{#each data.rows as c (c.id)}<input type="hidden" name="characterId" value={c.id} />{/each}
+			<button class="secondary small">Diese {plural(total)} aus dem Roster entfernen</button>
+		</form>
+	{/if}
+</div>
+{#if form?.bulk}
+	<p class="notice ok" role="status">
+		{#if form.bulk.kind === 'add'}
+			{form.bulk.count ? `${plural(form.bulk.count)} hinzugefügt` : 'Kein Charakter hinzugefügt'} zum Roster
+			<a href="/roster?equipe={form.bulk.rosterId}">{form.bulk.rosterName}</a>{form.bulk.skipped ? ` (${plural(form.bulk.skipped)} schon darin)` : ''}.
+		{:else}
+			{plural(form.bulk.count)} aus dem Roster {form.bulk.rosterName} entfernt.
+		{/if}
+	</p>
+{/if}
+{#if form?.bulkError}<p class="notice bad">{form.bulkError}</p>{/if}
 
 {#if total === 0 && !pending.length}
 	<p class="empty">
@@ -385,6 +435,37 @@
 	.add select {
 		width: auto;
 		max-width: 22rem;
+	}
+	.many {
+		flex-basis: 100%;
+		text-align: right;
+		font-size: 0.9375rem;
+	}
+	.list-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	.list-head p {
+		margin: 0;
+	}
+	.bulk {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.bulk label {
+		margin: 0;
+		color: var(--text);
+		font-weight: 400;
+	}
+	.bulk select {
+		width: auto;
+		min-height: 38px;
+		padding-block: 0.25rem;
 	}
 	.picker {
 		display: grid;
