@@ -6,6 +6,7 @@
 	import { RAID_HELPER } from '$lib/game/forever';
 
 	import { enhance } from '$app/forms';
+	import { tick } from 'svelte';
 	import { keepValues } from '$lib/forms';
 
 	let { data, form } = $props();
@@ -42,6 +43,65 @@
 	);
 	const full = $derived(Boolean(data.event.limit && comp.presentCount >= data.event.limit));
 	const free = $derived(data.event.limit ? Math.max(data.event.limit - comp.presentCount, 0) : null);
+
+	// Remanier la composition (officiers, organisateur) : glisser-déposer, ou menu « Déplacer… ».
+	const STATUS_TARGETS = [
+		['Bench', 'Remplaçant'],
+		['Tentative', 'Peut-être'],
+		['Late', 'En retard'],
+		['Absence', 'Absent']
+	] as const;
+	const targetLabel = (t: string) => ((ROLES as readonly string[]).includes(t) ? ROLE_LABELS[t as (typeof ROLES)[number]] : (STATUS_TARGETS.find(([k]) => k === t)?.[1] ?? t));
+	let arranging = $state(false);
+	let dragged = $state<{ id: number; from: string } | null>(null);
+	let over = $state<string | null>(null);
+	let moving = $state(false);
+	let moveForm = $state<HTMLFormElement>();
+	let moveId = $state('');
+	let moveTarget = $state('');
+	const placeOf = (s: { role: string | null; category: string }) => s.role ?? s.category;
+
+	async function move(id: number, target: string) {
+		moveId = String(id);
+		moveTarget = target;
+		await tick();
+		moveForm?.requestSubmit();
+	}
+	const draggable = (s: { id: number; role: string | null; category: string }) =>
+		arranging && !moving
+			? {
+					draggable: true,
+					ondragstart: (e: DragEvent) => {
+						e.dataTransfer?.setData('text/plain', String(s.id));
+						if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+						dragged = { id: s.id, from: placeOf(s) };
+					},
+					ondragend: () => {
+						dragged = null;
+						over = null;
+					}
+				}
+			: {};
+	const dropzone = (target: string) =>
+		arranging
+			? {
+					ondragover: (e: DragEvent) => {
+						if (!dragged || dragged.from === target) return;
+						e.preventDefault();
+						over = target;
+					},
+					ondragleave: (e: DragEvent) => {
+						if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) over = over === target ? null : over;
+					},
+					ondrop: (e: DragEvent) => {
+						e.preventDefault();
+						const d = dragged;
+						dragged = null;
+						over = null;
+						if (d && d.from !== target) move(d.id, target);
+					}
+				}
+			: {};
 
 	function submit(e: Event) {
 		(e.currentTarget as HTMLSelectElement).form?.requestSubmit();
@@ -176,9 +236,54 @@
 			</section>
 		{/if}
 
-		<div class="roles">
+		{#if data.canArrange}
+			<div class="arrange" class:on={arranging}>
+				<button type="button" class="secondary small" aria-pressed={arranging} onclick={() => (arranging = !arranging)}>
+					<Glyph name={arranging ? 'check' : 'pencil'} size={16} />
+					{arranging ? 'Terminer' : 'Remanier la composition'}
+				</button>
+				{#if arranging}
+					<p class="muted small">Glisse un inscrit vers un rôle ou un statut, ou choisis « Déplacer… » sur sa ligne. Le changement part tout de suite sur Raid-Helper et Discord.</p>
+					<div class="zones" aria-label="Statuts">
+						{#each STATUS_TARGETS as [key, label] (key)}
+							<span class="zone" class:over={over === key} {...dropzone(key)}>{label}</span>
+						{/each}
+					</div>
+				{/if}
+			</div>
+			<form method="POST" action="?/move" bind:this={moveForm} use:enhance={() => {
+				moving = true;
+				return async ({ update }) => {
+					await update();
+					moving = false;
+				};
+			}} hidden>
+				<input type="hidden" name="signupId" value={moveId} />
+				<input type="hidden" name="target" value={moveTarget} />
+			</form>
+			{#if moving}<p class="notice"><Glyph name="refresh" /> Déplacement en cours…</p>{/if}
+			{#if form?.moveError}<p class="notice bad"><Glyph name="warning" /> {form.moveError}</p>{/if}
+			{#if form?.moved && !moving}<p class="notice ok"><Glyph name="check" /> {form.moved}</p>{/if}
+		{/if}
+
+		{#snippet mover(s: { id: number; name: string; role: string | null; category: string })}
+			{#if arranging}
+				<select class="mover" aria-label="Déplacer {s.name}" value="" disabled={moving} onchange={(e) => {
+						const target = e.currentTarget.value;
+						e.currentTarget.value = '';
+						if (target) move(s.id, target);
+					}}>
+					<option value="">Déplacer…</option>
+					{#each [...ROLES, ...STATUS_TARGETS.map(([k]) => k)] as t (t)}
+						{#if t !== placeOf(s)}<option value={t}>{targetLabel(t)}</option>{/if}
+					{/each}
+				</select>
+			{/if}
+		{/snippet}
+
+		<div class="roles" class:arranging>
 			{#each ROLES as r (r)}
-				<section>
+				<section class:over={over === r} {...dropzone(r)}>
 					<h2>
 						<span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={18} /></span>
 						{ROLE_LABELS[r]} <span class="muted num">{comp.byRole[r].length}</span>
@@ -186,7 +291,7 @@
 					</h2>
 					<ul>
 						{#each comp.byRole[r] as s (s.id)}
-							<li>
+							<li {...draggable(s)}>
 								<span class="pos muted num">{s.position}</span>
 								<span class="dot" style:--c={s.class ? classColor(cfg, s.class) : 'transparent'}></span>
 								<div class="who">
@@ -209,6 +314,7 @@
 										{s.character.isMain ? '' : 'reroll · '}niv. {s.character.level}
 									</a>
 								{/if}
+								{@render mover(s)}
 							</li>
 						{:else}
 							<li class="none muted small">Personne pour l'instant</li>
@@ -217,7 +323,7 @@
 					{#if comp.bench[r].length}
 						<p class="bench small">
 							<span class="muted">Sur le banc :</span>
-							{#each comp.bench[r] as b, i (b.id)}{i ? ', ' : ' '}<span class="cls"><span class="dot" style:--c={b.class ? classColor(cfg, b.class) : 'transparent'}></span>{b.name}</span>{/each}
+							{#each comp.bench[r] as b, i (b.id)}{i ? ', ' : ' '}<span class="cls" {...draggable(b)}><span class="dot" style:--c={b.class ? classColor(cfg, b.class) : 'transparent'}></span>{b.name}</span>{@render mover(b)}{/each}
 						</p>
 					{/if}
 				</section>
@@ -231,7 +337,7 @@
 						<p class="muted small">{g.label} <span class="num">({g.signups.length})</span></p>
 						<ul>
 							{#each g.signups as s (s.id)}
-								<li>
+								<li {...draggable(s)}>
 									<span class="dot" style:--c={s.class ? classColor(cfg, s.class) : 'transparent'}></span>
 									<div class="who">
 										<strong>{s.name}</strong>
@@ -246,6 +352,7 @@
 											{s.character.isMain ? '' : 'reroll · '}niv. {s.character.level}
 										</a>
 									{/if}
+									{@render mover(s)}
 								</li>
 							{/each}
 						</ul>
@@ -377,6 +484,45 @@
 </div>
 
 <style>
+	.arrange {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin-block: 1rem;
+	}
+	.arrange p {
+		flex: 1 1 18rem;
+		margin: 0;
+	}
+	.zones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		flex-basis: 100%;
+	}
+	.zone {
+		padding: 0.5rem 0.875rem;
+		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius);
+		font-size: 0.875rem;
+	}
+	.zone.over,
+	.roles.arranging section.over {
+		outline: 2px dashed var(--gold);
+		outline-offset: 4px;
+		background: color-mix(in srgb, var(--gold) 8%, transparent);
+	}
+	[draggable='true'] {
+		cursor: grab;
+	}
+	.mover {
+		width: auto;
+		max-width: 9rem;
+		min-height: 0;
+		padding: 0.25rem 0.5rem;
+		font-size: 0.8125rem;
+	}
 	.title-row {
 		display: flex;
 		align-items: center;

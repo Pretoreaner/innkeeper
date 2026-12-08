@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import { RAID_HELPER, toRaidHelper } from '$lib/game/forever';
+import { CLASSES, RAID_HELPER, toRaidHelper } from '$lib/game/forever';
+import { ROLE_LABELS, ROLES, type Role } from '$lib/roles';
 import { listCharacters } from './characters';
 import type { Character } from './db/schema';
 import { outingRequirement } from './outings';
-import { addSignup, deleteSignup, editSignup, fetchEvent, RaidHelperError, type RaidHelperEvent, type SignUpInput } from './raidhelper';
+import { addSignup, deleteSignup, editSignup, fetchEvent, RaidHelperError, type RaidHelperEvent, type RaidHelperSignUp, type SignUpInput } from './raidhelper';
 
 // Inscription à une sortie depuis le site : le site inscrit le membre dans Raid-Helper,
 // qui reste la seule liste d'inscrits.
@@ -82,5 +83,85 @@ export async function cancelSignup(event: RaidHelperEvent, apiKey: string, userI
 		return `Raid-Helper n’a pas supprimé l’inscription${answer ? ` : ${answer}` : ''}.`;
 	} catch (e) {
 		return failure(e);
+	}
+}
+
+// Composition remaniée par un officier : il déplace un inscrit vers un rôle, le banc ou un statut.
+
+/** Destinations d'un déplacement : un rôle, ou une catégorie Raid-Helper. */
+export const MOVE_TARGETS = [...ROLES, 'Bench', 'Tentative', 'Late', 'Absence'] as const;
+export type MoveTarget = (typeof MOVE_TARGETS)[number];
+
+export const moveSchema = z.object({
+	signupId: z.coerce.number().int().positive(),
+	target: z.enum(MOVE_TARGETS)
+});
+
+/** Rôles que peut tenir une spé Raid-Helper (Amélioration : mêlée ou tank). */
+function rolesOfSpec(specName: string | undefined): readonly Role[] {
+	if (!specName) return [];
+	if (specName === 'Guardian') return ['tank'];
+	const mapped = RAID_HELPER.specs[specName];
+	return CLASSES.find((c) => c.id === mapped?.class)?.specs.find((s) => s.id === mapped?.spec)?.roles ?? [];
+}
+
+type MoveCharacter = Pick<Character, 'name' | 'class' | 'spec' | 'role' | 'spec2' | 'role2' | 'level' | 'isMain'>;
+
+/**
+ * Nouvelle inscription d'un inscrit déplacé, ou un message d'erreur. Vers un rôle : la spé
+ * inscrite si elle le tient, sinon une spé de sa fiche (perso inscrit d'abord, puis ses autres
+ * persos au niveau demandé, comme les « peut aussi »). Vers le banc : la spé est gardée, pour
+ * que le rôle reste connu.
+ */
+export function movePayload(signup: Pick<RaidHelperSignUp, 'name' | 'className' | 'specName'>, own: MoveCharacter[], target: MoveTarget, minLevel: number | null = null): SignUpInput | string {
+	const mapped = signup.specName ? RAID_HELPER.specs[signup.specName] : undefined;
+	// Perso de l'inscription : même nom et même classe, sinon même classe, sinon le main.
+	const character =
+		own.find((c) => c.name === signup.name && (!mapped || c.class === mapped.class)) ??
+		(mapped ? own.find((c) => c.class === mapped.class) : undefined) ??
+		own.find((c) => c.isMain) ??
+		null;
+
+	if (!(ROLES as readonly string[]).includes(target)) {
+		if (target !== 'Bench') return { className: target, name: signup.name };
+		const specName = signup.specName ?? (character ? toRaidHelper(character.class, character.spec, character.role).specName : null);
+		return { className: 'Bench', ...(specName ? { specName } : {}), name: signup.name };
+	}
+
+	const role = target as Role;
+	const category = toRaidHelper('warrior', null, role).className;
+	if (rolesOfSpec(signup.specName).includes(role)) return { className: category, specName: signup.specName!, name: signup.name };
+
+	const others = own.filter((c) => c !== character && c.level >= (minLevel ?? 0));
+	for (const c of character ? [character, ...others] : others) {
+		for (const [spec, r] of [[c.spec, c.role], [c.spec2, c.role2]] as const) {
+			if (r !== role) continue;
+			const rh = toRaidHelper(c.class, spec, role);
+			return { className: rh.className, ...(rh.specName ? { specName: rh.specName } : {}), name: c.name };
+		}
+	}
+	return `${signup.name} n’a pas de spé ${ROLE_LABELS[role].toLowerCase()} sur sa fiche.`;
+}
+
+/** Déplace un inscrit (officier ou organisateur). Renvoie le déplacement fait, ou un message d'erreur. */
+export async function moveSignup(event: RaidHelperEvent, apiKey: string, signupId: number, target: MoveTarget, minLevel: number | null = null) {
+	if (started(event)) return { error: STARTED };
+	const signup = event.signUps.find((s) => s.id === signupId);
+	if (!signup) return { error: 'Cette inscription n’existe plus : actualise la page.' };
+	const payload = movePayload(signup, listCharacters(signup.userId), target, minLevel);
+	if (typeof payload === 'string') return { error: payload };
+	try {
+		const answer = await editSignup(event.id, apiKey, signup.id, payload);
+		const fresh = await fetchEvent(event.id);
+		const saved = fresh?.signUps.find((s) => s.id === signup.id) ?? fresh?.signUps.find((s) => s.userId === signup.userId);
+		// Spé vérifiée vers un rôle seulement (sur le banc, Raid-Helper peut garder l'ancienne).
+		if (saved && saved.className === payload.className && (payload.className === 'Bench' || !payload.specName || saved.specName === payload.specName)) {
+			return { error: null, name: payload.name, from: signup.className, to: payload.className };
+		}
+		// Groupe complet : Raid-Helper le laisse sur le banc.
+		if (saved?.className === 'Bench' && RAID_HELPER.roles[payload.className]) return { error: 'Groupe complet : Raid-Helper a laissé l’inscrit sur le banc.' };
+		return { error: `Raid-Helper n’a pas enregistré le déplacement${answer ? ` : ${answer}` : ''}.` };
+	} catch (e) {
+		return { error: failure(e) };
 	}
 }

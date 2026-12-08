@@ -8,7 +8,9 @@ import { requireViewer } from '$lib/server/guards';
 import { deleteEvent, editEvent, eventImage, fetchEvent, forgetEvent, parseEventId, RaidHelperError } from '$lib/server/raidhelper';
 import { getRoster, isOfficer, listRosters } from '$lib/server/rosters';
 import { buildComposition, compareWithRoster } from '$lib/server/sorties';
-import { cancelSignup, mySignup, saveSignup, signupSchema, SIGNUP_STATUSES, UNDERLEVEL_STATUSES } from '$lib/server/signups';
+import { cancelSignup, moveSchema, moveSignup, mySignup, saveSignup, signupSchema, SIGNUP_STATUSES, UNDERLEVEL_STATUSES } from '$lib/server/signups';
+import { RAID_HELPER } from '$lib/game/forever';
+import { ROLE_LABELS, type Role } from '$lib/roles';
 import type { Actions, PageServerLoad } from './$types';
 
 async function loadEvent(param: string, fresh = false) {
@@ -76,6 +78,8 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const tz = getGuild()?.timezone ?? 'Europe/Paris';
 	return {
 		canDelete: canManage,
+		// Remanier la composition (glisser-déposer) : avant le début de la sortie.
+		canArrange: canManage && event.startTime > Date.now() / 1000,
 		edit: canManage
 			? {
 					values: { title: event.title, description: event.description ?? '', ...unixToZoned(event.startTime, tz), leaderId: event.leaderId ?? '' },
@@ -151,6 +155,20 @@ export const actions: Actions = {
 		deleteOutingRecord(event.id);
 		audit(locals, 'outing.delete', { label: event.displayTitle || event.title }, { date: new Date(event.startTime * 1000).toISOString(), inscrits: event.signUps.length });
 		redirect(303, '/sorties?supprimee=1');
+	},
+	move: async ({ locals, params, request }) => {
+		const { apiKey } = getRaidHelper();
+		if (!canManageOuting(locals, params.id) || !apiKey) return fail(403, { moveError: 'Réservé aux officiers et à l’organisateur.' });
+		const parsed = moveSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { moveError: 'Déplacement invalide.' });
+		const event = await loadEvent(params.id, true);
+		const requirement = outingRequirement(event.id);
+		const result = await moveSignup(event, apiKey, parsed.data.signupId, parsed.data.target, requirement.raid ? requirement.minLevel : null);
+		if (result.error !== null) return fail(502, { moveError: result.error });
+		const label = (c: string) => (RAID_HELPER.roles[c] ? ROLE_LABELS[RAID_HELPER.roles[c] as Role] : (RAID_HELPER.statuses[c] ?? c));
+		const moved = `${result.name} : ${label(result.from)} → ${label(result.to)}`;
+		audit(locals, 'outing.signup-move', { label: event.displayTitle || event.title, url: `/sorties/${event.id}` }, { inscrit: result.name, de: label(result.from), vers: label(result.to) });
+		return { moved };
 	},
 	signup: async ({ locals, params, request }) => {
 		const me = locals.user;

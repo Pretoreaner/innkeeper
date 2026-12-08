@@ -19,6 +19,7 @@ export const AUDIT_ACTIONS = {
 	'outing.create': { group: 'Sorties', label: 'a créé la sortie' },
 	'outing.update': { group: 'Sorties', label: 'a modifié la sortie' },
 	'outing.delete': { group: 'Sorties', label: 'a supprimé la sortie' },
+	'outing.signup-move': { group: 'Sorties', label: 'a déplacé un inscrit de la sortie' },
 	'outing-template.create': { group: 'Sorties', label: 'a créé le modèle de sortie' },
 	'outing-template.update': { group: 'Sorties', label: 'a modifié le modèle de sortie' },
 	'outing-template.delete': { group: 'Sorties', label: 'a supprimé le modèle de sortie' },

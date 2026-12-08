@@ -231,6 +231,12 @@ Bouton **Nouvelle sortie** (page Sorties), en choisissant **« Sortie officielle
 
 Les officiers peuvent modifier ou supprimer **toutes** les sorties, et proposer aussi des sorties membres.
 
+**Remanier la composition** : sur la page d'une sortie à venir, « Remanier la composition » permet de déplacer un inscrit. Glisse-le vers un autre rôle (tank, soigneur, mêlée, distance) ou vers un statut (remplaçant, peut-être, en retard, absent). Sur téléphone, utilise le menu « Déplacer… » de sa ligne. Exemple : un druide sans le niveau passe sur le banc, et un paladin remplaçant prend sa place en soigneur.
+
+- Vers un rôle, le site garde la spé inscrite si elle tient ce rôle. Sinon il prend une spé de la fiche du joueur : celle du perso inscrit, puis celle d'un de ses autres persos au niveau demandé (comme les « peut aussi » de la page). Sans spé de ce rôle sur sa fiche, le site refuse et le dit.
+- Vers le banc, l'inscrit garde sa spé : on sait toujours quel rôle il peut tenir.
+- Le changement part tout de suite sur Raid-Helper, donc sur le message Discord, et il est noté dans le journal. L'organisateur d'une sortie membre peut aussi remanier la sienne.
+
 Admin → **Sorties** contient aussi :
 
 - les **salons** des sorties officielles et des sorties membres ;
