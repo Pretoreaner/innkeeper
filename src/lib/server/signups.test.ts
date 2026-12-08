@@ -4,7 +4,7 @@ import { createUser, horde } from '../../test/helpers';
 import { createCharacter } from './characters';
 import { recordOuting } from './outings';
 import type { RaidHelperEvent } from './raidhelper';
-import { cancelSignup, movePayload, moveSignup, saveSignup, signupPayload } from './signups';
+import { cancelSignup, currentMoves, movePayload, moveSignup, recordMove, saveSignup, signupPayload, updateMoveReason } from './signups';
 
 horde();
 
@@ -187,10 +187,28 @@ describe('composition remaniée par un officier', () => {
 			return Response.json({ error: 'invalid json' }, { status: 400 });
 		});
 		const event = { id: '950', serverId: '1', title: 'Raid', startTime: future, signUps: structuredClone(signUps) } as unknown as RaidHelperEvent;
-		expect(await moveSignup(event, 'cle', 5, 'healer')).toEqual({ error: null, name: 'Chaos', from: 'Bench', to: 'Healer' });
+		expect(await moveSignup(event, 'cle', 5, 'healer')).toEqual({ error: null, userId: 'm1', name: 'Chaos', from: 'Bench', to: 'Healer' });
 		expect(calls[0]).toMatchObject({ method: 'PATCH', url: 'https://raid-helper.dev/api/v4/events/950/signups/5', body: { className: 'Healer', specName: 'Holy1' } });
 		expect((await moveSignup(event, 'cle', 99, 'healer')).error).toMatch(/n’existe plus/);
 		expect((await moveSignup({ ...event, startTime: future - 8 * 86400 }, 'cle', 5, 'Bench')).error).toMatch(/commencé/);
 		expect(calls).toHaveLength(1);
+	});
+});
+
+describe('motif d’un déplacement', () => {
+	const event = (signUps: { userId: string; className: string }[]) => ({ id: '960', signUps }) as unknown as RaidHelperEvent;
+
+	it('garde le dernier déplacement de chaque joueur, tant qu’il tient', () => {
+		recordMove('960', { userId: 'u1', name: 'Guldoth', from: 'Healer', to: 'Tank' }, null, 'Aldren');
+		const id = recordMove('960', { userId: 'u1', name: 'Guldoth', from: 'Tank', to: 'Bench' }, 'Pas encore 60', 'Aldren');
+		recordMove('960', { userId: 'u2', name: 'Chaos', from: 'Bench', to: 'Healer' }, null, 'Aldren');
+		const moves = currentMoves(event([{ userId: 'u1', className: 'Bench' }, { userId: 'u2', className: 'Late' }]));
+		expect(moves.u1).toMatchObject({ id, toCategory: 'Bench', reason: 'Pas encore 60' });
+		// Chaos s'est réinscrit en retard depuis : le déplacement ne tient plus.
+		expect(moves.u2).toBeUndefined();
+		updateMoveReason(id, 'Niveau 59 : le raid demande 60');
+		expect(currentMoves(event([{ userId: 'u1', className: 'Bench' }])).u1.reason).toBe('Niveau 59 : le raid demande 60');
+		// Un autre événement n'est pas concerné.
+		expect(currentMoves({ id: '961', signUps: [{ userId: 'u1', className: 'Bench' }] } as unknown as RaidHelperEvent)).toEqual({});
 	});
 });

@@ -418,3 +418,25 @@ export const auctionPrices = sqliteTable('auction_prices', {
 	quantity: integer('quantity').notNull(),
 	updatedAt: timestamp('updated_at')
 });
+
+// Inscrits déplacés par un officier sur la page d'une sortie (Raid-Helper ne garde pas de motif) :
+// le dernier déplacement d'un joueur, avec son motif facultatif, montré à lui et aux officiers.
+export const signupMoves = sqliteTable(
+	'signup_moves',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		eventId: text('event_id').notNull(),
+		// Joueur déplacé (ID Discord) : il n'a pas forcément de compte sur le site.
+		userId: text('user_id').notNull(),
+		name: text('name').notNull(),
+		// Catégories Raid-Helper avant et après (Healer, Bench…).
+		fromCategory: text('from_category').notNull(),
+		toCategory: text('to_category').notNull(),
+		reason: text('reason'),
+		movedBy: text('moved_by').notNull(),
+		createdAt: timestamp('created_at'),
+		updatedAt: timestamp('updated_at')
+	},
+	(t) => [index('signup_moves_event_idx').on(t.eventId, t.userId)]
+);
+export type SignupMove = typeof signupMoves.$inferSelect;

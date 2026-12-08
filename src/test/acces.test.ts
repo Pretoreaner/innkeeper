@@ -100,7 +100,7 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/postuler': { load: { exempt: 'parcours candidat' }, default: { exempt: 'parcours candidat' } },
 	'/roster': { load: 'connecte', add: 'officier', remove: 'officier', addMany: 'officier', removeMany: 'officier' },
 	'/sorties': { load: 'connecte' },
-	'/sorties/[id]': { load: 'connecte', edit: 'officier', delete: 'officier', move: 'officier', signup: 'joueur', cancel: 'joueur' },
+	'/sorties/[id]': { load: 'connecte', edit: 'officier', delete: 'officier', move: 'officier', reason: 'officier', signup: 'joueur', cancel: 'joueur' },
 	'/sorties/nouvelle': { load: 'connecte', default: 'connecte' }
 };
 

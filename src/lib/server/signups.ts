@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { CLASSES, RAID_HELPER, toRaidHelper } from '$lib/game/forever';
 import { ROLE_LABELS, ROLES, type Role } from '$lib/roles';
+import { and, desc, eq } from 'drizzle-orm';
+import { env } from '$env/dynamic/private';
+import { botReady, guildMember, sendDirectMessage } from './bot';
 import { listCharacters } from './characters';
+import { db, schema } from './db';
 import type { Character } from './db/schema';
 import { outingRequirement } from './outings';
 import { addSignup, deleteSignup, editSignup, fetchEvent, RaidHelperError, type RaidHelperEvent, type RaidHelperSignUp, type SignUpInput } from './raidhelper';
@@ -92,10 +96,23 @@ export async function cancelSignup(event: RaidHelperEvent, apiKey: string, userI
 export const MOVE_TARGETS = [...ROLES, 'Bench', 'Tentative', 'Late', 'Absence'] as const;
 export type MoveTarget = (typeof MOVE_TARGETS)[number];
 
+const reason = z
+	.string()
+	.trim()
+	.max(300, 'Motif trop long (300 caractères au plus)')
+	.default('')
+	.transform((v) => v || null);
+
 export const moveSchema = z.object({
 	signupId: z.coerce.number().int().positive(),
-	target: z.enum(MOVE_TARGETS)
+	target: z.enum(MOVE_TARGETS),
+	reason
 });
+
+export const reasonSchema = z.object({ moveId: z.coerce.number().int().positive(), reason });
+
+/** Libellé d'une catégorie Raid-Helper : rôle (Soigneur) ou statut (Remplaçant). */
+export const categoryLabel = (c: string) => (RAID_HELPER.roles[c] ? ROLE_LABELS[RAID_HELPER.roles[c]] : (RAID_HELPER.statuses[c] ?? c));
 
 /** Rôles que peut tenir une spé Raid-Helper (Amélioration : mêlée ou tank). */
 function rolesOfSpec(specName: string | undefined): readonly Role[] {
@@ -156,12 +173,69 @@ export async function moveSignup(event: RaidHelperEvent, apiKey: string, signupI
 		const saved = fresh?.signUps.find((s) => s.id === signup.id) ?? fresh?.signUps.find((s) => s.userId === signup.userId);
 		// Spé vérifiée vers un rôle seulement (sur le banc, Raid-Helper peut garder l'ancienne).
 		if (saved && saved.className === payload.className && (payload.className === 'Bench' || !payload.specName || saved.specName === payload.specName)) {
-			return { error: null, name: payload.name, from: signup.className, to: payload.className };
+			return { error: null, userId: signup.userId, name: payload.name, from: signup.className, to: payload.className };
 		}
 		// Groupe complet : Raid-Helper le laisse sur le banc.
 		if (saved?.className === 'Bench' && RAID_HELPER.roles[payload.className]) return { error: 'Groupe complet : Raid-Helper a laissé l’inscrit sur le banc.' };
 		return { error: `Raid-Helper n’a pas enregistré le déplacement${answer ? ` : ${answer}` : ''}.` };
 	} catch (e) {
 		return { error: failure(e) };
+	}
+}
+
+// Motif d'un déplacement : gardé sur le site (Raid-Helper n'en a pas), envoyé en MP par le bot.
+
+/** Enregistre le déplacement et son motif ; renvoie son identifiant. */
+export function recordMove(eventId: string, move: { userId: string; name: string; from: string; to: string }, reason: string | null, movedBy: string) {
+	return Number(
+		db()
+			.insert(schema.signupMoves)
+			.values({ eventId, userId: move.userId, name: move.name, fromCategory: move.from, toCategory: move.to, reason, movedBy })
+			.run().lastInsertRowid
+	);
+}
+
+export const getMove = (id: number) => db().select().from(schema.signupMoves).where(eq(schema.signupMoves.id, id)).get();
+
+export function updateMoveReason(id: number, reason: string | null) {
+	db().update(schema.signupMoves).set({ reason, updatedAt: new Date() }).where(eq(schema.signupMoves.id, id)).run();
+}
+
+/**
+ * Dernier déplacement de chaque inscrit d'une sortie, s'il tient toujours : un joueur qui a
+ * changé son inscription depuis n'est plus « déplacé ».
+ */
+export function currentMoves(event: Pick<RaidHelperEvent, 'id' | 'signUps'>) {
+	const rows = db().select().from(schema.signupMoves).where(eq(schema.signupMoves.eventId, event.id)).orderBy(desc(schema.signupMoves.id)).all();
+	const moves: Record<string, (typeof rows)[number]> = {};
+	const seen = new Set<string>();
+	for (const m of rows) {
+		if (seen.has(m.userId)) continue;
+		seen.add(m.userId);
+		if (event.signUps.find((x) => x.userId === m.userId)?.className === m.toCategory) moves[m.userId] = m;
+	}
+	return moves;
+}
+
+/** Derniers déplacements d'un joueur sur une sortie (tests). */
+export const movesOf = (eventId: string, userId: string) =>
+	db().select().from(schema.signupMoves).where(and(eq(schema.signupMoves.eventId, eventId), eq(schema.signupMoves.userId, userId))).orderBy(desc(schema.signupMoves.id)).all();
+
+/** MP du bot au joueur déplacé. Une erreur Discord ne bloque jamais le déplacement. */
+export async function notifyMove(event: Pick<RaidHelperEvent, 'id' | 'title' | 'displayTitle'>, move: { userId: string; fromCategory: string; toCategory: string; reason: string | null; movedBy: string }, edited = false) {
+	if (!botReady()) return;
+	const title = event.displayTitle || event.title;
+	const lines = [
+		edited
+			? `${move.movedBy} a mis à jour le motif de ton déplacement pour **${title}** (${categoryLabel(move.toCategory)}).`
+			: `${move.movedBy} t’a déplacé de **${categoryLabel(move.fromCategory)}** vers **${categoryLabel(move.toCategory)}** pour **${title}**.`,
+		...(move.reason ? [`> ${move.reason.replace(/\n/g, '\n> ')}`] : []),
+		`Détails : ${env.ORIGIN ?? ''}/sorties/${event.id}`
+	];
+	try {
+		if (!(await guildMember(move.userId))) return;
+		await sendDirectMessage(move.userId, { content: lines.join('\n\n') });
+	} catch (e) {
+		console.error('MP de déplacement impossible :', e instanceof Error ? e.message : e);
 	}
 }

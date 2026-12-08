@@ -235,6 +235,7 @@ Les officiers peuvent modifier ou supprimer **toutes** les sorties, et proposer 
 
 - Vers un rôle, le site garde la spé inscrite si elle tient ce rôle. Sinon il prend une spé de la fiche du joueur : celle du perso inscrit, puis celle d'un de ses autres persos au niveau demandé (comme les « peut aussi » de la page). Sans spé de ce rôle sur sa fiche, le site refuse et le dit.
 - Vers le banc, l'inscrit garde sa spé : on sait toujours quel rôle il peut tenir.
+- À chaque déplacement, une fenêtre propose un **motif** facultatif (« pas encore niveau 60 »…). Le joueur reçoit un message privé du bot avec le motif, et le voit sur la page de la sortie. Seuls le joueur et les organisateurs voient le motif. « Modifier le motif » (ou « Ajouter un motif ») le change après coup, et le joueur reçoit un nouveau message. Si le joueur change lui-même son inscription ensuite, le motif disparaît de la page.
 - Le changement part tout de suite sur Raid-Helper, donc sur le message Discord, et il est noté dans le journal. L'organisateur d'une sortie membre peut aussi remanier la sienne.
 
 Admin → **Sorties** contient aussi :
