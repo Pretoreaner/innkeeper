@@ -6,6 +6,7 @@
 	import { RAID_HELPER } from '$lib/game/forever';
 
 	import { enhance } from '$app/forms';
+	import { tick } from 'svelte';
 	import { keepValues } from '$lib/forms';
 
 	let { data, form } = $props();
@@ -42,6 +43,67 @@
 	);
 	const full = $derived(Boolean(data.event.limit && comp.presentCount >= data.event.limit));
 	const free = $derived(data.event.limit ? Math.max(data.event.limit - comp.presentCount, 0) : null);
+
+	// Remanier la composition (officiers, organisateur) : glisser-déposer, ou menu « Déplacer… ».
+	const STATUS_TARGETS = [
+		['Bench', 'Remplaçant'],
+		['Tentative', 'Peut-être'],
+		['Late', 'En retard'],
+		['Absence', 'Absent']
+	] as const;
+	const targetLabel = (t: string) => ((ROLES as readonly string[]).includes(t) ? ROLE_LABELS[t as (typeof ROLES)[number]] : (STATUS_TARGETS.find(([k]) => k === t)?.[1] ?? t));
+	let arranging = $state(false);
+	let dragged = $state<{ id: number; from: string } | null>(null);
+	let over = $state<string | null>(null);
+	let moving = $state(false);
+	let dialog = $state<HTMLDialogElement>();
+	// Fenêtre ouverte : déplacement (avec motif facultatif) ou modification d'un motif.
+	let pending = $state<{ kind: 'move'; id: number; name: string; target: string } | { kind: 'reason'; moveId: number; name: string; reason: string } | null>(null);
+	const placeOf = (s: { role: string | null; category: string }) => s.role ?? s.category;
+	const nameOf = (id: number) => [...ROLES.flatMap((r) => [...comp.byRole[r], ...comp.bench[r]]), ...comp.statuses.flatMap((g) => g.signups)].find((s) => s.id === id)?.name ?? '';
+
+	async function open(p: NonNullable<typeof pending>) {
+		pending = p;
+		await tick();
+		dialog?.showModal();
+		dialog?.querySelector('textarea')?.focus();
+	}
+	const move = (id: number, target: string) => open({ kind: 'move', id, name: nameOf(id), target });
+	const draggable = (s: { id: number; role: string | null; category: string }) =>
+		arranging && !moving
+			? {
+					draggable: true,
+					ondragstart: (e: DragEvent) => {
+						e.dataTransfer?.setData('text/plain', String(s.id));
+						if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+						dragged = { id: s.id, from: placeOf(s) };
+					},
+					ondragend: () => {
+						dragged = null;
+						over = null;
+					}
+				}
+			: {};
+	const dropzone = (target: string) =>
+		arranging
+			? {
+					ondragover: (e: DragEvent) => {
+						if (!dragged || dragged.from === target) return;
+						e.preventDefault();
+						over = target;
+					},
+					ondragleave: (e: DragEvent) => {
+						if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) over = over === target ? null : over;
+					},
+					ondrop: (e: DragEvent) => {
+						e.preventDefault();
+						const d = dragged;
+						dragged = null;
+						over = null;
+						if (d && d.from !== target) move(d.id, target);
+					}
+				}
+			: {};
 
 	function submit(e: Event) {
 		(e.currentTarget as HTMLSelectElement).form?.requestSubmit();
@@ -176,9 +238,87 @@
 			</section>
 		{/if}
 
-		<div class="roles">
+		{#if data.canArrange}
+			<div class="arrange" class:on={arranging}>
+				<button type="button" class="secondary small" aria-pressed={arranging} onclick={() => (arranging = !arranging)}>
+					<Glyph name={arranging ? 'check' : 'pencil'} size={16} />
+					{arranging ? 'Terminer' : 'Remanier la composition'}
+				</button>
+				{#if arranging}
+					<p class="muted small">Glisse un inscrit vers un rôle ou un statut, ou choisis « Déplacer… » sur sa ligne. Le changement part tout de suite sur Raid-Helper et Discord.</p>
+					<div class="zones" aria-label="Statuts">
+						{#each STATUS_TARGETS as [key, label] (key)}
+							<span class="zone" class:over={over === key} {...dropzone(key)}>{label}</span>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
+		{#if data.canManage}
+			{#if moving}<p class="notice"><Glyph name="refresh" /> Enregistrement en cours…</p>{/if}
+			{#if form?.moveError}<p class="notice bad"><Glyph name="warning" /> {form.moveError}</p>{/if}
+			{#if form?.moved && !moving}<p class="notice ok"><Glyph name="check" /> {form.moved}</p>{/if}
+			<dialog bind:this={dialog} class="card move-dialog" onclose={() => (pending = null)}>
+				{#if pending}
+					<form
+						method="POST"
+						action={pending.kind === 'move' ? '?/move' : '?/reason'}
+						use:enhance={() => {
+							moving = true;
+							dialog?.close();
+							return async ({ update }) => {
+								await update();
+								moving = false;
+							};
+						}}
+					>
+						<h2>{pending.kind === 'move' ? `Déplacer ${pending.name} vers ${targetLabel(pending.target)}` : `Motif du déplacement de ${pending.name}`}</h2>
+						{#if pending.kind === 'move'}
+							<input type="hidden" name="signupId" value={pending.id} />
+							<input type="hidden" name="target" value={pending.target} />
+						{:else}
+							<input type="hidden" name="moveId" value={pending.moveId} />
+						{/if}
+						<label for="move-reason">Motif <span class="muted">(facultatif)</span></label>
+						<textarea id="move-reason" name="reason" rows="3" maxlength="300" placeholder="Ex. : pas encore niveau 60, on a besoin d'un soigneur de plus">{pending.kind === 'reason' ? pending.reason : ''}</textarea>
+						<p class="muted small">Visible par {pending.name} et les organisateurs, et envoyé à {pending.name} en message privé par le bot.</p>
+						<div class="row">
+							<button>{pending.kind === 'move' ? 'Déplacer' : 'Enregistrer le motif'}</button>
+							<button type="button" class="link" onclick={() => dialog?.close()}>Annuler</button>
+						</div>
+					</form>
+				{/if}
+			</dialog>
+		{/if}
+
+		{#snippet moved(s: { userId: string; name: string }, withName = false)}
+			{@const m = data.moves[s.userId]}
+			{#if m}
+				<span class="moved small">
+					{withName ? `${s.name} : d` : 'D'}éplacé vers {m.to} par {m.movedBy}{#if m.reason}{' · '}« {m.reason} »{/if}
+					{#if data.canManage}<button type="button" class="link small" onclick={() => open({ kind: 'reason', moveId: m.id, name: s.name, reason: m.reason ?? '' })}>{m.reason ? 'Modifier le motif' : 'Ajouter un motif'}</button>{/if}
+				</span>
+			{/if}
+		{/snippet}
+
+		{#snippet mover(s: { id: number; name: string; role: string | null; category: string })}
+			{#if arranging}
+				<select class="mover" aria-label="Déplacer {s.name}" value="" disabled={moving} onchange={(e) => {
+						const target = e.currentTarget.value;
+						e.currentTarget.value = '';
+						if (target) move(s.id, target);
+					}}>
+					<option value="">Déplacer…</option>
+					{#each [...ROLES, ...STATUS_TARGETS.map(([k]) => k)] as t (t)}
+						{#if t !== placeOf(s)}<option value={t}>{targetLabel(t)}</option>{/if}
+					{/each}
+				</select>
+			{/if}
+		{/snippet}
+
+		<div class="roles" class:arranging>
 			{#each ROLES as r (r)}
-				<section>
+				<section class:over={over === r} {...dropzone(r)}>
 					<h2>
 						<span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={18} /></span>
 						{ROLE_LABELS[r]} <span class="muted num">{comp.byRole[r].length}</span>
@@ -186,7 +326,7 @@
 					</h2>
 					<ul>
 						{#each comp.byRole[r] as s (s.id)}
-							<li>
+							<li {...draggable(s)}>
 								<span class="pos muted num">{s.position}</span>
 								<span class="dot" style:--c={s.class ? classColor(cfg, s.class) : 'transparent'}></span>
 								<div class="who">
@@ -203,12 +343,14 @@
 										<span class="flag small">Niveau {s.character.level} : trop bas pour ce raid</span>
 									{/if}
 									{#if s.note}<span class="muted small">« {s.note} »</span>{/if}
+									{@render moved(s)}
 								</div>
 								{#if s.player && s.character}
 									<a class="site muted small" href="/joueurs/{s.player.id}" title="{fullName(s.character)}, {s.character.isMain ? 'main' : 'reroll'}">
 										{s.character.isMain ? '' : 'reroll · '}niv. {s.character.level}
 									</a>
 								{/if}
+								{@render mover(s)}
 							</li>
 						{:else}
 							<li class="none muted small">Personne pour l'instant</li>
@@ -217,8 +359,9 @@
 					{#if comp.bench[r].length}
 						<p class="bench small">
 							<span class="muted">Sur le banc :</span>
-							{#each comp.bench[r] as b, i (b.id)}{i ? ', ' : ' '}<span class="cls"><span class="dot" style:--c={b.class ? classColor(cfg, b.class) : 'transparent'}></span>{b.name}</span>{/each}
+							{#each comp.bench[r] as b, i (b.id)}{i ? ', ' : ' '}<span class="cls" {...draggable(b)}><span class="dot" style:--c={b.class ? classColor(cfg, b.class) : 'transparent'}></span>{b.name}</span>{@render mover(b)}{/each}
 						</p>
+						{#each comp.bench[r] as b (b.id)}{@render moved(b, true)}{/each}
 					{/if}
 				</section>
 			{/each}
@@ -231,7 +374,7 @@
 						<p class="muted small">{g.label} <span class="num">({g.signups.length})</span></p>
 						<ul>
 							{#each g.signups as s (s.id)}
-								<li>
+								<li {...draggable(s)}>
 									<span class="dot" style:--c={s.class ? classColor(cfg, s.class) : 'transparent'}></span>
 									<div class="who">
 										<strong>{s.name}</strong>
@@ -240,12 +383,14 @@
 											{#if s.class}{className(cfg, s.class)}{#if s.spec}{' '}{specName(cfg, s.class, s.spec)}{/if}{:else if !s.player}pas de compte sur le site{:else}pas de perso sur sa fiche{/if}
 											{#if s.fromSheet}<span title="Raid-Helper n'a pas de spé pour cette inscription : c'est le main de sa fiche"> · d'après sa fiche</span>{/if}
 										</span>
+										{@render moved(s)}
 									</div>
 									{#if s.player && s.character}
 										<a class="site muted small" href="/joueurs/{s.player.id}" title="{fullName(s.character)}, {s.character.isMain ? 'main' : 'reroll'}">
 											{s.character.isMain ? '' : 'reroll · '}niv. {s.character.level}
 										</a>
 									{/if}
+									{@render mover(s)}
 								</li>
 							{/each}
 						</ul>
@@ -325,6 +470,8 @@
 							Inscrit avec <strong>{su.current.name}</strong> ·
 							{spectating ? 'Spectateur' : RAID_HELPER.roles[su.current.category] ? ROLE_LABELS[RAID_HELPER.roles[su.current.category]] : (RAID_HELPER.statuses[su.current.category] ?? su.current.category)}{su.current.spec ? ` (${su.current.spec.replace(/1$/, '')})` : ''}
 						</p>
+						{@const m = data.moves[data.me ?? '']}
+						{#if m}<p class="notice small">Déplacé vers {m.to} par {m.movedBy}{m.reason ? ` : « ${m.reason} »` : '.'}</p>{/if}
 					{:else}
 						<p class="muted small">Pas encore inscrit. L'inscription apparaît aussi sur le message Raid-Helper dans Discord.</p>
 					{/if}
@@ -377,6 +524,67 @@
 </div>
 
 <style>
+	.arrange {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin-block: 1rem;
+	}
+	.arrange p {
+		flex: 1 1 18rem;
+		margin: 0;
+	}
+	.zones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		flex-basis: 100%;
+	}
+	.zone {
+		padding: 0.5rem 0.875rem;
+		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius);
+		font-size: 0.875rem;
+	}
+	.zone.over,
+	.roles.arranging section.over {
+		outline: 2px dashed var(--gold);
+		outline-offset: 4px;
+		background: color-mix(in srgb, var(--gold) 8%, transparent);
+	}
+	[draggable='true'] {
+		cursor: grab;
+	}
+	.moved {
+		display: block;
+		color: var(--gold);
+	}
+	.moved .link {
+		margin-left: 0.375rem;
+	}
+	.move-dialog {
+		width: min(30rem, calc(100vw - 2rem));
+		color: inherit;
+	}
+	.move-dialog::backdrop {
+		background: rgb(0 0 0 / 0.6);
+	}
+	.move-dialog h2 {
+		margin-top: 0;
+		font-size: 1.25rem;
+	}
+	.move-dialog form {
+		display: grid;
+		gap: 0.625rem;
+	}
+	.mover {
+		width: auto;
+		max-width: 9rem;
+		min-height: 0;
+		padding: 0.25rem 0.5rem;
+		font-size: 0.8125rem;
+	}
 	.title-row {
 		display: flex;
 		align-items: center;
