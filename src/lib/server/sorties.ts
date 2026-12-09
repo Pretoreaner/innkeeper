@@ -8,6 +8,8 @@ import type { RaidHelperEvent } from './raidhelper';
 
 export interface SignupView {
 	id: number;
+	/** ID Discord de l'inscrit. */
+	userId: string;
 	name: string;
 	position: number;
 	note: string | null;
@@ -73,6 +75,7 @@ export function buildComposition(event: RaidHelperEvent, { raid, minLevel }: Out
 
 		return {
 			id: s.id,
+			userId: s.userId,
 			name: s.name,
 			position: s.position,
 			note: s.note || null,

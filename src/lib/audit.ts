@@ -19,6 +19,8 @@ export const AUDIT_ACTIONS = {
 	'outing.create': { group: 'Termine', label: 'hat den Termin erstellt' },
 	'outing.update': { group: 'Termine', label: 'hat den Termin geändert' },
 	'outing.delete': { group: 'Termine', label: 'hat den Termin gelöscht' },
+	'outing.signup-move': { group: 'Termine', label: 'hat eine Anmeldung im Termin verschoben' },
+	'outing.signup-reason': { group: 'Termine', label: 'hat den Grund einer Verschiebung im Termin geändert' },
 	'outing-template.create': { group: 'Termine', label: 'hat die Terminvorlage erstellt' },
 	'outing-template.update': { group: 'Termine', label: 'hat die Terminvorlage geändert' },
 	'outing-template.delete': { group: 'Termine', label: 'hat die Terminvorlage gelöscht' },

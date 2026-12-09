@@ -6,7 +6,12 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Ajouté
 
+- **Remanier la composition d'une sortie** : sur la page d'une sortie à venir, un officier (ou l'organisateur d'une sortie membre) clique sur « Remanier la composition », puis glisse un inscrit vers un autre rôle ou vers un statut (remplaçant, peut-être, en retard, absent). Sur téléphone, le menu « Déplacer… » de chaque ligne fait la même chose. La spé suit la fiche du joueur, le changement part sur Raid-Helper et Discord, et il est noté dans le journal. Un motif facultatif, modifiable ensuite, est envoyé au joueur en message privé par le bot et affiché pour lui et les organisateurs.
 - **Rosters composés d'un coup** : la page Roster filtre aussi par niveau minimum du perso. Depuis « Toute la guilde », un officier ajoute tous les persos affichés à un roster en un clic (« Ajouter ces N persos au roster »), par exemple tous les niveaux 60. Dans un roster filtré, « Retirer ces N persos du roster » fait le ménage. Le lien « Ajouter plusieurs persos depuis toute la guilde » de chaque roster ouvre la guilde filtrée au niveau maximum (mains et rerolls), avec ce roster déjà choisi.
+
+### Corrigé
+
+- **Recharge du Tamis à sel** : un relevé fait après un redémarrage de l'ordinateur pouvait annoncer environ 50 jours d'attente (décalage de l'horloge du jeu). Le site corrige ces relevés, y compris ceux déjà enregistrés, et l'addon Innkeeper Sync 1.5.1 exporte la bonne valeur.
 
 ## [0.18.0] - 2026-12-05
 

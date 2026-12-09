@@ -4,7 +4,7 @@
 ## Notes-frFR: Exporte le registre, les métiers, les recettes et la banque de guilde pour Innkeeper, le portail de la guilde.
 ## Notes-deDE: Exportiert Gildenverzeichnis (mit Notizen), Gildennachricht, Berufe, Rezepte und Gildenbank für Innkeeper, das Portal der Gilde.
 ## Author: Pretoreaner (Original: Innkeeper, fmplaw)
-## Version: 1.6.0
+## Version: 1.6.1
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 ## SavedVariables: InnkeeperSyncDB
 ## X-License: AGPL-3.0-only

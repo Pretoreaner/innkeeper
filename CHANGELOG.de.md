@@ -10,6 +10,9 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 
 ### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0 und danach)
 
+- **Aufstellung eines Termins umbauen**: Auf der Seite eines anstehenden Termins klickt ein Offizier (oder der Organisator eines Mitgliedertermins) auf „Aufstellung umbauen“ und zieht eine Anmeldung in eine andere Rolle oder einen Status (Ersatz, Vielleicht, Verspätet, Abwesend); am Handy über das Menü „Verschieben …“. Die Spezialisierung folgt dem Eintrag des Spielers, die Änderung geht an Raid-Helper und ins Audit-Log. Optional mit Grund, den der Spieler auf der Seite sieht und als Direktnachricht vom Bot bekommt.
+- **Behoben: Abklingzeit des Salzstreuers** zeigte nach einem Neustart des Computers manchmal rund 50 Tage. Die Seite korrigiert auch bereits gespeicherte Werte; Addon Innkeeper Sync 1.6.1 exportiert den richtigen Wert.
+
 - **Roster auf einmal zusammenstellen**: Die Roster-Seite filtert nach Mindeststufe („Stufe 60“, „Stufe 50 und höher“ …). Aus „Ganze Gilde“ fügt ein Offizier alle angezeigten Charaktere mit einem Klick einem Roster hinzu, in einem Roster entfernt er die angezeigten. „Mehrere Charaktere aus der ganzen Gilde hinzufügen“ öffnet die Gilde auf Höchststufe mit diesem Roster vorgewählt.
 
 - **Offizielle Bilder der Dungeons und Raids** von Blizzard: beim Erstellen eines Termins, auf der Seite und im Raid-Helper-Event. Ein eigenes Bild der Gilde hat Vorrang; „Zum offiziellen Bild zurück“ unter Admin → Termine entfernt es.

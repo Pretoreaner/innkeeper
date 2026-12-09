@@ -24,6 +24,15 @@ export const COOLDOWN_CRAFTS: CooldownCraft[] = [
 	{ id: 19566, name: 'Salzstreuer', profession: 'leatherworking', item: true }
 ];
 
+/**
+ * Horloge de WoW (`GetTime`) : compteur en millisecondes sur 32 bits. Après un redémarrage du PC,
+ * le départ d'une recharge d'objet peut revenir décalé d'un tour complet, soit 49 j 17 h de trop
+ * (addon Innkeeper Sync 1.5.0, Tamis à sel). Aucune recharge suivie ne dépasse quelques jours :
+ * une fin à plus de 24 jours du relevé est ramenée d'un tour.
+ */
+export const GAME_CLOCK_WRAP = 2 ** 32 / 1000;
+export const fixClockWrap = (readyAt: number, at: number) => (readyAt - at > GAME_CLOCK_WRAP / 2 ? Math.round(readyAt - GAME_CLOCK_WRAP) : readyAt);
+
 /** Temps restant (en secondes), arrondi au-dessus : « 2 j 3 h », « 14 h », « 25 min ». */
 export function formatWait(seconds: number) {
 	const minutes = Math.max(1, Math.ceil(seconds / 60));

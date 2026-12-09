@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createUser, horde } from '../../test/helpers';
-import { formatWait } from '$lib/game/cooldowns';
+import { fixClockWrap, formatWait, GAME_CLOCK_WRAP } from '$lib/game/cooldowns';
 import { artisansByProfession, craftCooldowns } from './artisans';
 import { createCharacter } from './characters';
 import { db, schema } from './db';
@@ -81,6 +81,14 @@ describe('artisans', () => {
 		expect(result[0].artisans.map((a) => [a.name, a.wait])).toEqual([['Pret', 0], ['Occupe', 7200], ['Ancien', null]]);
 		expect(result[1].artisans.map((a) => [a.name, a.wait])).toEqual([['Tanneur', 0]]);
 		expect([59, 3600, 50_000, 86_400, 169_000].map(formatWait)).toEqual(['1 Min.', '1 Std.', '14 Std.', '1 T.', '1 T. 23 Std.']);
+	});
+
+	it('ramène une recharge décalée d’un tour de l’horloge du jeu (49 j 17 h)', () => {
+		const at = 1_796_000_000;
+		// Dekka : Tamis à sel relevé avec 50 j 17 h d'attente, en réalité un peu plus d'un jour.
+		expect(fixClockWrap(Math.floor(at + GAME_CLOCK_WRAP + 90_000), at)).toBe(at + 90_000);
+		// Une vraie recharge de 4 jours (étoffe lunaire) ne bouge pas.
+		expect(fixClockWrap(at + 4 * 86_400, at)).toBe(at + 4 * 86_400);
 	});
 
 	it('bulles Wowhead désactivées tant que la guilde ne les choisit pas', () => {

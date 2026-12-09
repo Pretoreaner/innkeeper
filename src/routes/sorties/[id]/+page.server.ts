@@ -8,7 +8,7 @@ import { requireViewer } from '$lib/server/guards';
 import { deleteEvent, editEvent, eventImage, fetchEvent, forgetEvent, parseEventId, RaidHelperError } from '$lib/server/raidhelper';
 import { getRoster, isOfficer, listRosters } from '$lib/server/rosters';
 import { buildComposition, compareWithRoster } from '$lib/server/sorties';
-import { cancelSignup, mySignup, saveSignup, signupSchema, SIGNUP_STATUSES, UNDERLEVEL_STATUSES } from '$lib/server/signups';
+import { cancelSignup, categoryLabel, currentMoves, getMove, moveSchema, moveSignup, mySignup, notifyMove, reasonSchema, recordMove, saveSignup, signupSchema, SIGNUP_STATUSES, UNDERLEVEL_STATUSES, updateMoveReason } from '$lib/server/signups';
 import type { Actions, PageServerLoad } from './$types';
 import { LOCALE } from '$lib/lang';
 
@@ -73,10 +73,21 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 
 	// Officiers : toutes les sorties ; membres : celles qu'ils ont proposées.
 	const canManage = canManageOuting(locals, event.id) && Boolean(getRaidHelper().apiKey);
+	// Déplacements par un officier, avec leur motif : visibles des organisateurs et du joueur concerné.
+	const moves = Object.fromEntries(
+		Object.entries(currentMoves(event))
+			.filter(([userId]) => canManage || userId === me?.id)
+			.map(([userId, m]) => [userId, { id: m.id, to: categoryLabel(m.toCategory), reason: m.reason, movedBy: m.movedBy }])
+	);
 	const type = outingTypes([event.id])[event.id] ?? null;
 	const tz = getGuild()?.timezone ?? 'Europe/Berlin';
 	return {
 		canDelete: canManage,
+		// Remanier la composition (glisser-déposer) : avant le début de la sortie.
+		canArrange: canManage && event.startTime > Date.now() / 1000,
+		canManage,
+		moves,
+		me: me?.id ?? null,
 		edit: canManage
 			? {
 					values: { title: event.title, description: event.description ?? '', ...unixToZoned(event.startTime, tz), leaderId: event.leaderId ?? '' },
@@ -152,6 +163,36 @@ export const actions: Actions = {
 		deleteOutingRecord(event.id);
 		audit(locals, 'outing.delete', { label: event.displayTitle || event.title }, { date: new Date(event.startTime * 1000).toISOString(), inscrits: event.signUps.length });
 		redirect(303, '/sorties?supprimee=1');
+	},
+	move: async ({ locals, params, request }) => {
+		const { apiKey } = getRaidHelper();
+		if (!canManageOuting(locals, params.id) || !apiKey) return fail(403, { moveError: 'Nur für Offiziere und den Organisator.' });
+		const parsed = moveSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { moveError: parsed.error.issues[0].message });
+		const event = await loadEvent(params.id, true);
+		const requirement = outingRequirement(event.id);
+		const result = await moveSignup(event, apiKey, parsed.data.signupId, parsed.data.target, requirement.raid ? requirement.minLevel : null);
+		if (result.error !== null) return fail(502, { moveError: result.error });
+		const reason = parsed.data.reason;
+		const movedBy = locals.user?.displayName ?? locals.admin?.username ?? 'Ein Offizier';
+		recordMove(event.id, result, reason, movedBy);
+		await notifyMove(event, { userId: result.userId, fromCategory: result.from, toCategory: result.to, reason, movedBy });
+		const label = categoryLabel;
+		audit(locals, 'outing.signup-move', { label: event.displayTitle || event.title, url: `/sorties/${event.id}` }, { anmeldung: result.name, von: label(result.from), nach: label(result.to), ...(reason ? { grund: reason } : {}) });
+		return { moved: `${result.name} : ${label(result.from)} → ${label(result.to)}` };
+	},
+	reason: async ({ locals, params, request }) => {
+		if (!canManageOuting(locals, params.id)) return fail(403, { moveError: 'Nur für Offiziere und den Organisator.' });
+		const parsed = reasonSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { moveError: parsed.error.issues[0].message });
+		const move = getMove(parsed.data.moveId);
+		if (!move || move.eventId !== params.id) return fail(404, { moveError: 'Diese Verschiebung gibt es nicht mehr: Lade die Seite neu.' });
+		if ((move.reason ?? null) === parsed.data.reason) return { moved: 'Grund unverändert.' };
+		updateMoveReason(move.id, parsed.data.reason);
+		const event = await loadEvent(params.id);
+		await notifyMove(event, { ...move, reason: parsed.data.reason, movedBy: locals.user?.displayName ?? locals.admin?.username ?? move.movedBy }, true);
+		audit(locals, 'outing.signup-reason', { label: event.displayTitle || event.title, url: `/sorties/${event.id}` }, { anmeldung: move.name, grund: parsed.data.reason ?? '(entfernt)' });
+		return { moved: `Grund für ${move.name} aktualisiert.` };
 	},
 	signup: async ({ locals, params, request }) => {
 		const me = locals.user;

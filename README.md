@@ -325,6 +325,7 @@ Damit die **offiziellen** Termine auch in der Eventliste des Servers erscheinen 
 
 - **Offiziell**: von den Offizieren erstellt, offizieller Kanal, wiederverwendbare Vorlagen, Organisator frei wählbar, Discord-Event, falls aktiviert.
 - **Mitglieder**: von jedem Mitglied vorgeschlagen (kein Raid), eigener Kanal, der Ersteller ist der Organisator und kann ihn ändern oder löschen; höchstens drei anstehende Termine pro Spieler.
+- **Aufstellung umbauen**: Offiziere (und der Organisator eines Mitgliedertermins) verschieben eine Anmeldung per Drag & Drop oder über das Menü „Verschieben …“ in eine andere Rolle oder einen Status (`PATCH /api/v4/events/<id>/signups/<signupId>` bei Raid-Helper); optional mit Grund, den der Spieler auf der Seite sieht und per Direktnachricht vom Bot bekommt.
 - Plätze, Dauer und Bild ergeben sich aus Termintyp und Instanz; der Titel wird immer ohne Zierschrift gesendet (die von Raid-Helper entfernt Akzente/Umlaute).
 - Instanzbilder: Jeder Dungeon und jeder Raid hat ein offizielles Bild von Blizzard in `static/instances/<id>.jpg`; Admin → Termine → Terminbilder ersetzt es durch ein eigenes, „Zum offiziellen Bild zurück“ entfernt das eigene wieder.
 - Besondere Zugänge: Das Feld `note` einer Instanz (`src/lib/game/forever.ts`) erscheint beim Erstellen und auf der Terminseite (Drachenfeueramulett für Onyxia).

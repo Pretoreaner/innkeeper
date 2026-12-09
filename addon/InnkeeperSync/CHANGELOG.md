@@ -4,6 +4,12 @@ Exports your guild roster, professions and recipes from World of Warcraft: Forev
 
 Exporte le registre de guilde, les métiers et les recettes pour Innkeeper, le portail de la guilde. L'addon n'envoie rien : le jeu écrit l'export dans `SavedVariables/InnkeeperSync.lua`, que l'application InnkeeperSync (ou un officier) envoie au site de la guilde.
 
+## 1.6.1
+
+- Behoben: Die Abklingzeit des Salzstreuers wurde nach einem Neustart des Computers manchmal mit etwa 50 Tagen zu viel exportiert.
+- Fixed the salt shaker cooldown, sometimes exported about 50 days too long after a computer restart.
+- Corrigé : la recharge du tamis à sel était parfois exportée avec environ 50 jours de trop après un redémarrage de l'ordinateur.
+
 ## 1.6.0
 
 - Die Gildenbank (Gold, Gegenstände und Mengen der Fächer, die du sehen darfst) wird beim Öffnen exportiert, damit die Seite der Gilde ihren Inhalt anzeigt.

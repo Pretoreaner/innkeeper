@@ -1,5 +1,5 @@
 import { eq, isNull } from 'drizzle-orm';
-import { COOLDOWN_CRAFTS } from '$lib/game/cooldowns';
+import { COOLDOWN_CRAFTS, fixClockWrap } from '$lib/game/cooldowns';
 import { PROFESSIONS } from '$lib/game/forever';
 import { arsenalOnlyMembers } from './arsenal';
 import { db, schema } from './db';
@@ -102,7 +102,8 @@ export function craftCooldowns(professions = artisansByProfession(), now = Date.
 		const artisans = (professions.find((p) => p.id === craft.profession)?.artisans ?? []).flatMap((a) => {
 			const running = a.cooldowns?.list.find((c) => c.id === craft.id);
 			if (!running && !a.recipes.some((r) => r.id === craft.id)) return [];
-			const wait = a.cooldowns ? Math.max(0, (running?.readyAt ?? 0) - seconds) : null;
+			const readyAt = running?.readyAt ? fixClockWrap(running.readyAt, a.cooldowns!.at) : 0;
+			const wait = a.cooldowns ? Math.max(0, readyAt - seconds) : null;
 			return [{ characterId: a.characterId, name: a.name, class: a.class, playerId: a.playerId, player: a.player, wait, at: a.cooldowns?.at ?? null }];
 		});
 		return { ...craft, artisans: artisans.sort((a, b) => (a.wait ?? 1e9) - (b.wait ?? 1e9) || a.name.localeCompare(b.name, 'de')) };
