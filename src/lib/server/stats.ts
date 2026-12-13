@@ -35,11 +35,15 @@ export function publicStats() {
 }
 
 const DAY = 24 * 3600 * 1000;
-// Tranches de niveau, la dernière étant le niveau maximum.
+// Tranches de niveau, plus fines à l'approche du niveau maximum (la dernière).
+// Détail niveau par niveau des mains à moins de NEAR_MAX niveaux du maximum.
+export const NEAR_MAX = 10;
 export const LEVEL_BANDS = [
 	{ label: '1-19', min: 1, max: 19 },
 	{ label: '20-39', min: 20, max: 39 },
-	{ label: '40-59', min: 40, max: MAX_LEVEL - 1 },
+	{ label: `40-${MAX_LEVEL - 11}`, min: 40, max: MAX_LEVEL - 11 },
+	{ label: `${MAX_LEVEL - 10}-${MAX_LEVEL - 6}`, min: MAX_LEVEL - 10, max: MAX_LEVEL - 6 },
+	{ label: `${MAX_LEVEL - 5}-${MAX_LEVEL - 1}`, min: MAX_LEVEL - 5, max: MAX_LEVEL - 1 },
 	{ label: `${MAX_LEVEL}`, min: MAX_LEVEL, max: MAX_LEVEL }
 ] as const;
 
@@ -99,6 +103,14 @@ export function officerStats(now = new Date()) {
 	});
 
 	const levels = LEVEL_BANDS.map((b) => ({ label: b.label, mains: mains.filter((m) => m.level >= b.min && m.level <= b.max).length }));
+	// Les mains proches du maximum, niveau par niveau (du plus haut au plus bas), avec leurs noms.
+	const nearMax = Array.from({ length: NEAR_MAX }, (_, i) => MAX_LEVEL - 1 - i).map((level) => ({
+		level,
+		mains: mains
+			.filter((m) => m.level === level)
+			.map((m) => ({ id: m.id, userId: m.userId, name: m.name, class: m.class }))
+			.sort((a, b) => a.name.localeCompare(b.name))
+	}));
 
 	const interests = (['pve', 'pvp'] as const).map((axis) => ({
 		axis,
@@ -153,6 +165,7 @@ export function officerStats(now = new Date()) {
 		roles,
 		professions,
 		levels,
+		nearMax,
 		interests,
 		activity,
 		incomplete
