@@ -8,6 +8,10 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 - **Sondages** : dans Admin → Sondages, un officier crée un sondage d'une ou plusieurs questions (une réponse ou plusieurs possibles), avec un champ libre facultatif, une date de clôture facultative et le choix de montrer les résultats aux membres après leur réponse ou seulement aux officiers. Chaque membre répond une fois avec son compte et peut changer ou retirer sa réponse tant que le sondage est ouvert. Les officiers voient qui a répondu quoi, qui n'a pas encore répondu (mentions à copier pour Discord), et peuvent clore, rouvrir, modifier ou supprimer le sondage. Pas de lien dans le menu : un sondage ouvert est mis en avant par un bandeau sur l'accueil des membres (« Répondre », puis « Voir les résultats » une fois répondu). Annonce facultative sur Discord avec @everyone.
 
+### Modifié
+
+- **Recrutement spé par spé** : dans Admin → Guilde → Recrutement, chaque spé est « Recherchée en priorité », « Ouverte » ou « Fermée » (les spés hybrides, comme le druide farouche, se règlent par rôle), à la place des classes et rôles cochés. L'accueil affiche les spés prioritaires puis les autres spés ouvertes, regroupées par classe. Chaque candidature porte un badge « Spé recherchée en priorité », « Spé ouverte » ou « Spé fermée au recrutement », repris dans l'annonce du bot aux officiers. Les réglages existants sont repris tels quels : toutes les spés des classes et rôles cochés deviennent « Ouvertes ».
+
 ## [0.19.0] - 2026-12-11
 
 ### Ajouté

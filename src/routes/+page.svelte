@@ -7,7 +7,7 @@
 	import { GUILD_FACTION_LABELS } from '$lib/game/forever';
 	import { AMBITION_ICONS, AMBITION_LABELS } from '$lib/guild';
 	import { richText } from '$lib/format';
-	import { ROLE_ICONS, ROLE_LABELS } from '$lib/roles';
+	import { NEED_SLOTS, needGroups } from '$lib/recruitment-needs';
 
 	let { data } = $props();
 	const cfg = $derived(data.config);
@@ -15,6 +15,14 @@
 	const profile = $derived(data.profile);
 	const recruitment = $derived(profile?.recruitment);
 	const classById = (id: string) => cfg.classes.find((c) => c.id === id);
+	// Besoins du recrutement, limités aux classes jouables dans la faction de la guilde.
+	const playableIds = $derived(cfg.classes.map((c) => c.id));
+	const wantedHigh = $derived(recruitment ? needGroups(recruitment.needs, 'high', playableIds) : []);
+	const wantedOpen = $derived(recruitment ? needGroups(recruitment.needs, 'open', playableIds) : []);
+	// Tout ce qui n'est pas prioritaire est ouvert : inutile de tout lister.
+	const allOpen = $derived(
+		recruitment ? NEED_SLOTS.filter((s) => playableIds.includes(s.classId)).every((s) => recruitment.needs[s.key]) && wantedOpen.length > 0 : false
+	);
 	const presentClasses = $derived(cfg.classes.filter((c) => data.stats?.byClass[c.id]));
 	const member = $derived(data.user);
 	const next = $derived(data.nextOuting);
@@ -108,27 +116,25 @@
 					<p class="recruit-text muted">Tu peux quand même passer nous voir sur Discord.</p>
 				{/if}
 			</div>
-			{#if recruitment.open && recruitment.roles.length}
-				<div>
-					<p class="muted small">Rôles recherchés</p>
-					<div class="chips">
-						{#each recruitment.roles as r (r)}
-							<span class="badge plain"><span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={14} /></span>{ROLE_LABELS[r]}</span>
-						{/each}
+			{#each [{ level: 'high' as const, title: 'Recherché en priorité', groups: wantedHigh }, { level: 'open' as const, title: wantedHigh.length ? 'Aussi bienvenus' : 'Spés recherchées', groups: wantedOpen }] as col (col.level)}
+				{#if recruitment.open && col.groups.length}
+					<div>
+						<p class="muted small">{col.title}</p>
+						{#if col.level === 'open' && allOpen}
+							<div class="chips"><span class="badge plain">Toutes les autres classes et spés</span></div>
+						{:else}
+							<ul class="wanted" class:high={col.level === 'high'}>
+								{#each col.groups as g (g.classId)}
+									{@const c = classById(g.classId)}
+									{#if c}
+										<li><span class="dot" style:--c={c.color}></span><strong>{c.name}</strong>{#if !g.all}<span class="muted"> · {g.specs.join(', ')}</span>{/if}</li>
+									{/if}
+								{/each}
+							</ul>
+						{/if}
 					</div>
-				</div>
-			{/if}
-			{#if recruitment.open && recruitment.classes.length}
-				<div>
-					<p class="muted small">Classes recherchées</p>
-					<div class="chips">
-						{#each recruitment.classes as id (id)}
-							{@const c = classById(id)}
-							{#if c}<span class="badge plain"><span class="dot" style:--c={c.color}></span>{c.name}</span>{/if}
-						{/each}
-					</div>
-				</div>
-			{/if}
+				{/if}
+			{/each}
 		</section>
 	{/if}
 
@@ -328,8 +334,21 @@
 		gap: 0.5rem;
 		margin-top: 0.5rem;
 	}
-	.mark {
-		display: inline-flex;
+	.wanted {
+		list-style: none;
+		margin: 0.5rem 0 0;
+		padding: 0;
+		display: grid;
+		gap: 0.35rem;
+	}
+	.wanted li {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 0 0.4rem;
+	}
+	.wanted.high strong {
+		color: var(--accent-ink);
 	}
 	.story {
 		display: grid;
