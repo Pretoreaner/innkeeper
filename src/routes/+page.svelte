@@ -121,7 +121,7 @@
 					<div>
 						<p class="muted small">{col.title}</p>
 						{#if col.level === 'open' && allOpen}
-							<div class="chips"><span class="badge plain">Toutes les autres classes et spés</span></div>
+							<div class="chips"><span class="badge plain">{wantedHigh.length ? 'Toutes les autres classes et spés' : 'Toutes les classes et spés'}</span></div>
 						{:else}
 							<ul class="wanted" class:high={col.level === 'high'}>
 								{#each col.groups as g (g.classId)}
