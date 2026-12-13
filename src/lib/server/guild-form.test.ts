@@ -39,3 +39,39 @@ describe('profil de guilde : images', () => {
 		expect((await parseGuildForm(form, null)).data?.logo).toMatch(/^logo-\d+\.jpg$/);
 	});
 });
+
+describe('profil de guilde : besoins du recrutement par spé', () => {
+	it('enregistre priorités et spés ouvertes, ignore les spés fermées', async () => {
+		const parsed = await parseGuildForm(
+			formData({
+				...base,
+				serverType: 'pvp',
+				recruitmentOpen: 'on',
+				'need-priest.holy.healer': 'high',
+				'need-druid.feral.tank': 'open',
+				'need-mage.fire.ranged': ''
+			}),
+			null
+		);
+		const r = parsed.data!.recruitment;
+		expect(r.needs).toEqual({ 'priest.holy.healer': 'high', 'druid.feral.tank': 'open' });
+		// Classes et rôles déduits pour les statistiques.
+		expect(r.classes.sort()).toEqual(['druid', 'priest']);
+		expect(r.roles.sort()).toEqual(['healer', 'tank']);
+	});
+
+	it('ignore une valeur inconnue', async () => {
+		const parsed = await parseGuildForm(formData({ ...base, serverType: 'pvp', 'need-priest.holy.healer': 'urgent' }), null);
+		expect(parsed.data!.recruitment.needs).toEqual({});
+	});
+
+	it('refuse une spé inventée', () => {
+		const result = guildSchema.safeParse({ ...base, recruitment: { open: true, needs: { 'priest.feral.tank': 'high' }, classes: [], roles: [], text: '' } });
+		expect(result.success).toBe(false);
+	});
+
+	it('convertit un profil enregistré avant ce réglage (classes et rôles cochés)', () => {
+		const r = guildSchema.parse({ ...base, recruitment: { open: true, classes: ['druid'], roles: ['tank', 'healer'], text: '' } }).recruitment;
+		expect(r.needs).toEqual({ 'druid.feral.tank': 'open', 'druid.restoration.healer': 'open' });
+	});
+});

@@ -164,7 +164,23 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 				"Nous sommes une guilde francophone d'adultes qui jouent pour le plaisir de jouer ensemble : donjons en soirée, quêtes de groupe, et un roster de raid qui se prépare pour l'ouverture des profondeurs des Saisons.\n\nOn privilégie la bonne humeur et la ponctualité aux performances.",
 			ambitions: ['pve', 'casual'],
 			schedule: 'Raids : mercredi et dimanche, 21 h – 23 h 30\nDonjons et quêtes : tous les soirs, à la demande',
-			recruitment: { open: true, classes: ['priest', 'shaman', 'warrior'], roles: ['healer', 'tank'], text: 'On cherche surtout des soigneurs pour compléter le roster de raid.' },
+			recruitment: {
+				open: true,
+				needs: {
+					'priest.holy.healer': 'high',
+					'priest.discipline.healer': 'high',
+					'shaman.restoration.healer': 'high',
+					'druid.restoration.healer': 'high',
+					'warrior.protection.tank': 'open',
+					'mage.frost.ranged': 'open',
+					'mage.fire.ranged': 'open',
+					'mage.arcane.ranged': 'open',
+					'rogue.combat.melee': 'open'
+				},
+				classes: [],
+				roles: [],
+				text: 'On cherche surtout des soigneurs pour compléter le roster de raid.'
+			},
 			accentColor: '#4f8fd6',
 			timezone: 'Europe/Paris',
 			publicStats: true

@@ -17,7 +17,7 @@ import {
 	voterOf,
 	withdrawApplication
 } from './recruitment';
-import { getRecruitment, recruitmentSchema, setDiscord, setRecruitment } from './settings';
+import { getGuild, getRecruitment, recruitmentSchema, setDiscord, setGuild, setRecruitment } from './settings';
 
 horde();
 
@@ -188,5 +188,28 @@ describe('entrée directe sur le serveur par le bot', () => {
 		const saved = getApplication(app.id)!;
 		expect(saved.roleAssignedAt).toBeNull();
 		expect(saved.inviteUrl).toBe('https://discord.gg/secours');
+	});
+});
+
+describe('annonce aux officiers : besoin du recrutement', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		db().delete(schema.settings).where(eq(schema.settings.key, 'discord')).run();
+	});
+
+	it('indique si la spé du candidat est recherchée en priorité', async () => {
+		setGuild({ ...getGuild()!, recruitment: { open: true, needs: { 'shaman.restoration.healer': 'high' }, classes: [], roles: [], text: '' } });
+		setDiscord({ clientId: '111111111111111111', clientSecret: 's', guildId: '222222222222222222', botToken: 'b' });
+		setRecruitment(recruitmentSchema.parse({ notifyChannelId: '444444444444444444' }));
+		const posts: string[] = [];
+		vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+			if (init.method === 'POST' && url.includes('/channels/444444444444444444/messages')) posts.push(init.body as string);
+			return Response.json({ id: '1' });
+		});
+		createUser('n1');
+		submitApplication('n1', draft('Zuljin'), answers);
+		await vi.waitFor(() => expect(posts).toHaveLength(1));
+		const fields = JSON.parse(posts[0]).embeds[0].fields;
+		expect(fields).toContainEqual({ name: 'Besoin du recrutement', value: 'Recherché en priorité' });
 	});
 });
