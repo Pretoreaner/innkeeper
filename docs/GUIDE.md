@@ -227,7 +227,8 @@ Admin → **Statistiques** : une vue d'ensemble pour repérer les manques. Seuls
 - **Rôles des mains** : répartition, mains capables de passer à un rôle avec leur spé secondaire, rerolls. Les rôles et les classes dont au moins une spé est ouverte au recrutement sont marqués « recherché ».
 - **Classes** : mains par rôle pour chaque classe jouable par la guilde (un tiret quand la classe ne peut pas tenir ce rôle), rerolls en clair, classes sans aucun main signalées.
 - **Métiers** : nombre de persos (rerolls compris), meilleur niveau et les trois artisans les plus avancés ; un métier que personne n'a est signalé.
-- **Niveaux** et **intérêts** PvE/PvP des mains.
+- **Niveaux** des mains par tranches, plus fines près du maximum (1-19, 20-39, 40-49, 50-54, 55-59, 60). « Niveau par niveau » déplie les mains de 50 à 59 avec leurs noms : qui sera bientôt prêt pour les raids.
+- **Intérêts** PvE/PvP des mains.
 - **Activité** : dernière connexion au site (cette semaine, ce mois-ci, plus de 30 jours) et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des absents depuis plus de 30 jours se déplie.
 - **Fiches à compléter** : joueurs sans perso, ou à qui il manque un nom de famille, la spé, les métiers ou les intérêts du main. **« Copier les mentions »** prépare la relance sur Discord.
 

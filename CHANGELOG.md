@@ -10,6 +10,7 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Modifié
 
+- **Niveaux des mains dans les statistiques** : la tranche 40-59 est découpée en 40-49, 50-54 et 55-59, et « Niveau par niveau » déplie les mains de 50 à 59 avec leurs noms.
 - **Recrutement spé par spé** : dans Admin → Guilde → Recrutement, chaque spé est « Recherchée en priorité », « Ouverte » ou « Fermée » (les spés hybrides, comme le druide farouche, se règlent par rôle), à la place des classes et rôles cochés. L'accueil affiche les spés prioritaires puis les autres spés ouvertes, regroupées par classe. Chaque candidature porte un badge « Spé recherchée en priorité », « Spé ouverte » ou « Spé fermée au recrutement », repris dans l'annonce du bot aux officiers. Les réglages existants sont repris tels quels : toutes les spés des classes et rôles cochés deviennent « Ouvertes ».
 
 ## [0.19.0] - 2026-12-11
