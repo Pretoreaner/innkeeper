@@ -119,7 +119,8 @@ const ENDPOINTS: Record<string, string> = {
 	'/images/classes/[file]': 'images publiées seulement',
 	'/images/objets/[id]': 'membres connectés, objets de la banque seulement (item-icons.test.ts)',
 	'/images/sorties/[file]': 'images publiées seulement',
-	'/logo': 'image publique de la guilde'
+	'/logo': 'image publique de la guilde',
+	'/sondages/[id]/export': 'officiers seulement, réponses nominatives en CSV (polls.test.ts)'
 };
 
 const pageModules = import.meta.glob('../routes/**/+{page,layout}.server.ts');

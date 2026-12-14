@@ -18,7 +18,26 @@
 	};
 	const chosen = (qid: string, oid: string) => Boolean(data.mine?.answers[qid]?.includes(oid));
 	const label = (qid: string, oid: string) => poll.questions.find((q) => q.id === qid)?.options.find((o) => o.id === oid)?.label ?? '?';
-	const pct = (n: number) => (data.results?.voters ? Math.round((n / data.results.voters) * 100) : 0);
+	// Officiers : croiser les réponses (ne garder que ceux qui ont choisi telle réponse à telle question).
+	let filters = $state<{ q: string; o: string }[]>([]);
+	let pickQ = $state('');
+	let pickO = $state('');
+	const pickOptions = $derived(poll.questions.find((q) => q.id === pickQ)?.options ?? []);
+	function addFilter(q: string, o: string) {
+		if (q && o && !filters.some((f) => f.q === q && f.o === o)) filters.push({ q, o });
+		pickO = '';
+	}
+	const filtered = $derived(data.responses.filter((r) => filters.every((f) => r.answers[f.q]?.includes(f.o))));
+	const qText = (qid: string) => poll.questions.find((q) => q.id === qid)?.text ?? '?';
+	// Résultats affichés : ceux du serveur, ou recalculés sur les réponses filtrées.
+	const shown = $derived.by(() => {
+		if (!data.results || !data.officer || !filters.length) return data.results;
+		return {
+			voters: filtered.length,
+			questions: poll.questions.map((q) => ({ ...q, options: q.options.map((o) => ({ ...o, count: filtered.filter((r) => r.answers[q.id]?.includes(o.id)).length })) }))
+		};
+	});
+	const pct = (n: number) => (shown?.voters ? Math.round((n / shown.voters) * 100) : 0);
 	const top = (counts: number[]) => Math.max(...counts);
 
 	// Valeurs du formulaire de modification : date et heure de clôture dans le fuseau de la guilde.
@@ -155,19 +174,47 @@
 	<p class="notice">Connecte-toi avec ton compte Discord pour répondre.</p>
 {/if}
 
-{#if data.results && !data.draft}
+{#if data.officer && !data.draft && data.responses.length}
+	<section class="card cross" aria-label="Croiser les réponses">
+		<h2>Croiser les réponses</h2>
+		<p class="muted small">Ne garde que les membres qui ont donné telle réponse, par exemple « Heal », pour voir leurs soirs et leurs horaires. Les résultats et le tableau plus bas suivent le filtre. Astuce : clique sur une réponse dans les résultats.</p>
+		<div class="pick">
+			<label for="pickQ" class="sr">Question</label>
+			<select id="pickQ" bind:value={pickQ} onchange={() => (pickO = '')}>
+				<option value="">Question…</option>
+				{#each poll.questions as q, i (q.id)}<option value={q.id}>{i + 1}. {q.text}</option>{/each}
+			</select>
+			<label for="pickO" class="sr">Réponse</label>
+			<select id="pickO" bind:value={pickO} disabled={!pickQ}>
+				<option value="">Réponse…</option>
+				{#each pickOptions as o (o.id)}<option value={o.id}>{o.label}</option>{/each}
+			</select>
+			<button type="button" class="secondary" disabled={!pickO} onclick={() => addFilter(pickQ, pickO)}>Filtrer</button>
+		</div>
+		{#if filters.length}
+			<ul class="chips">
+				{#each filters as f, i (f.q + f.o)}
+					<li><span class="badge main">{qText(f.q)} : {label(f.q, f.o)}<button type="button" class="x" aria-label="Retirer ce filtre" onclick={() => filters.splice(i, 1)}>✕</button></span></li>
+				{/each}
+			</ul>
+			<p class="small"><strong>{filtered.length}</strong> {filtered.length > 1 ? 'réponses' : 'réponse'} sur {data.responses.length} · <button type="button" class="link" onclick={() => (filters = [])}>Tout effacer</button></p>
+		{/if}
+	</section>
+{/if}
+
+{#if shown && !data.draft}
 	<section class="card results">
-		<h2>Résultats</h2>
+		<h2>Résultats{#if filters.length}<span class="muted small"> · filtrés ({shown.voters})</span>{/if}</h2>
 		{#if !data.officer && poll.results === 'voters' && data.open}<p class="muted small">Résultats provisoires : le sondage est encore ouvert.</p>{/if}
 		{#if data.officer && poll.results === 'officers'}<p class="muted small">Les membres ne voient pas ces résultats : ils sont réservés aux officiers.</p>{/if}
-		{#each data.results.questions as q (q.id)}
+		{#each shown.questions as q (q.id)}
 			{@const best = top(q.options.map((o) => o.count))}
 			<div class="question">
 				<h3>{q.text}</h3>
 				<ul class="bars">
 					{#each q.options as o (o.id)}
 						<li class:lead={best > 0 && o.count === best}>
-							<span class="opt">{o.label}</span>
+							<span class="opt">{#if data.officer && data.responses.length}<button type="button" class="link opt-btn" title="Ne garder que ceux qui ont répondu « {o.label} »" onclick={() => addFilter(q.id, o.id)}>{o.label}</button>{:else}{o.label}{/if}</span>
 							<span class="track" aria-hidden="true"><span class="fill" style:width="{pct(o.count)}%"></span></span>
 							<span class="num">{o.count} <span class="muted">({pct(o.count)} %)</span></span>
 						</li>
@@ -175,7 +222,7 @@
 				</ul>
 			</div>
 		{/each}
-		<p class="muted small">{data.results.voters} {data.results.voters > 1 ? 'votants' : 'votant'}{#if poll.questions.some((q) => q.multiple)}, plusieurs réponses possibles à certaines questions{/if}.</p>
+		<p class="muted small">{shown.voters} {shown.voters > 1 ? 'votants' : 'votant'}{#if poll.questions.some((q) => q.multiple)}, plusieurs réponses possibles à certaines questions{/if}.</p>
 	</section>
 {:else if data.voter && !data.officer}
 	<p class="muted">
@@ -186,7 +233,10 @@
 {#if data.officer}
 	{#if !data.draft}
 	<section class="card">
-		<h2>Qui a répondu quoi</h2>
+		<div class="who-head">
+			<h2>Qui a répondu quoi{#if filters.length}<span class="muted small"> · filtré ({filtered.length})</span>{/if}</h2>
+			{#if data.responses.length}<a class="button secondary small" href="/sondages/{poll.id}/export" download>Exporter en CSV</a>{/if}
+		</div>
 		{#if data.responses.length}
 			<div class="scroll">
 				<table>
@@ -199,7 +249,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each data.responses as r (r.userId)}
+						{#each filtered as r (r.userId)}
 							<tr>
 								<td><a href="/joueurs/{r.userId}">{r.name}</a></td>
 								{#each poll.questions as q (q.id)}<td>{(r.answers[q.id] ?? []).map((o) => label(q.id, o)).join(', ')}</td>{/each}
@@ -301,6 +351,60 @@
 	}
 	.publish select {
 		max-width: 22rem;
+	}
+	.cross {
+		display: grid;
+		gap: 0.6rem;
+	}
+	.cross p {
+		margin: 0;
+	}
+	.pick {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.pick select {
+		width: auto;
+		max-width: 100%;
+		flex: 1 1 14rem;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.chips .badge {
+		white-space: normal;
+	}
+	.x {
+		background: none;
+		border: 0;
+		padding: 0 0 0 0.25rem;
+		min-height: 0;
+		color: inherit;
+		cursor: pointer;
+	}
+	.opt-btn {
+		text-align: left;
+		color: inherit;
+	}
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.who-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem;
 	}
 	.description {
 		max-width: 65ch;

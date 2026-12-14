@@ -301,3 +301,25 @@ export async function announcePoll(poll: Poll, o: { channelId: string; everyone:
 		return e instanceof BotError ? e.message : 'Discord ne répond pas';
 	}
 }
+
+/** Champ CSV : entre guillemets dès qu'il contient un séparateur, un guillemet ou un retour à la ligne. */
+const csvField = (v: string) => (/[;"\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+
+/**
+ * Réponses d'un sondage en CSV pour un tableur : séparateur « ; » et BOM UTF-8 (Excel en français),
+ * une ligne par membre, une colonne par question (réponses multiples séparées par « , »).
+ */
+export function pollCsv(poll: Poll, timeZone: string) {
+	const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone });
+	const label = (q: PollQuestion, id: string) => q.options.find((o) => o.id === id)?.label ?? '?';
+	const header = ['Membre', ...poll.questions.map((q) => q.text), ...(poll.allowComment ? ['Commentaire'] : []), 'Répondu le'];
+	const rows = listResponses(poll.id)
+		.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+		.map((r) => [
+			r.name,
+			...poll.questions.map((q) => (r.answers[q.id] ?? []).map((id) => label(q, id)).join(', ')),
+			...(poll.allowComment ? [r.comment ?? ''] : []),
+			date.format(r.updatedAt)
+		]);
+	return '\uFEFF' + [header, ...rows].map((row) => row.map(csvField).join(';')).join('\r\n') + '\r\n';
+}
