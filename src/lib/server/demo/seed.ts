@@ -341,7 +341,8 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 			closesAt: new Date(now + 6 * DAY),
 			createdBy: demoUserId('Aldren'),
 			createdByName: 'Aldren',
-			createdAt: new Date(now - 2 * DAY)
+			createdAt: new Date(now - 2 * DAY),
+			publishedAt: new Date(now - 2 * DAY)
 		})
 		.returning()
 		.get();

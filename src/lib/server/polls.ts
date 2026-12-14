@@ -96,15 +96,27 @@ export function parsePollForm(form: FormData, opts: { timeZone: string; withQues
 	return { data: { title: title.data, description: description || null, questions, allowComment: form.get('allowComment') === 'on', results, closesAt } };
 }
 
-/** Ouvert : pas fermé à la main, et date de clôture (s'il y en a une) pas encore atteinte. */
-export const isOpen = (poll: Pick<Poll, 'closedAt' | 'closesAt'>, now = Date.now()) => !poll.closedAt && (!poll.closesAt || poll.closesAt.getTime() > now);
+/** Brouillon : pas encore publié, visible des seuls officiers. */
+export const isDraft = (poll: Pick<Poll, 'publishedAt'>) => !poll.publishedAt;
 
-export function createPoll(data: PollForm & { questions: PollQuestion[] }, author: { id: string; name: string }) {
+/** Ouvert : publié, pas fermé à la main, et date de clôture (s'il y en a une) pas encore atteinte. */
+export const isOpen = (poll: Pick<Poll, 'closedAt' | 'closesAt' | 'publishedAt'>, now = Date.now()) =>
+	!isDraft(poll) && !poll.closedAt && (!poll.closesAt || poll.closesAt.getTime() > now);
+
+export function createPoll(data: PollForm & { questions: PollQuestion[] }, author: { id: string; name: string }, o: { draft?: boolean } = {}) {
 	return db()
 		.insert(schema.polls)
-		.values({ ...data, createdBy: author.id, createdByName: author.name })
+		.values({ ...data, createdBy: author.id, createdByName: author.name, publishedAt: o.draft ? null : new Date() })
 		.returning()
 		.get();
+}
+
+/** Publie un brouillon : il apparaît sur l'accueil des membres, qui peuvent répondre. */
+export function publishPoll(poll: Poll) {
+	if (!isDraft(poll)) return { error: 'Ce sondage est déjà publié.' } as const;
+	if (poll.closesAt && poll.closesAt.getTime() <= Date.now()) return { error: 'La date de clôture est déjà passée : modifie-la avant de publier.' } as const;
+	const published = db().update(schema.polls).set({ publishedAt: new Date(), updatedAt: new Date() }).where(eq(schema.polls.id, poll.id)).returning().get();
+	return { poll: published } as const;
 }
 
 export const getPoll = (id: number) => (Number.isInteger(id) ? db().select().from(schema.polls).where(eq(schema.polls.id, id)).get() : undefined);
@@ -156,6 +168,7 @@ export const getResponse = (pollId: number, userId: string) =>
  * un seul pour une question à choix unique, parmi les réponses proposées.
  */
 export function saveResponse(poll: Poll, userId: string, form: FormData) {
+	if (isDraft(poll)) return { error: 'Ce sondage est un brouillon : on pourra y répondre une fois publié.' };
 	if (!isOpen(poll)) return { error: 'Ce sondage est clos : les réponses ne peuvent plus changer.' };
 	const answers: Record<string, string[]> = {};
 	for (const q of poll.questions) {
@@ -251,7 +264,7 @@ export function listPolls(userId: string | null) {
 					.map((r) => r.pollId)
 			: []
 	);
-	return polls.map((p) => ({ ...p, open: isOpen(p), answered: mine.has(p.id), responses: responseCount(p.id) }));
+	return polls.map((p) => ({ ...p, draft: isDraft(p), open: isOpen(p), answered: mine.has(p.id), responses: responseCount(p.id) }));
 }
 
 /**

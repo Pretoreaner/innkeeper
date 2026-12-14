@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS = {
 	'member.arrival-role': { group: 'Candidatures', label: 'a donné le rôle d’arrivée à' },
 	'poll.create': { group: 'Sondages', label: 'a créé le sondage' },
 	'poll.update': { group: 'Sondages', label: 'a modifié le sondage' },
+	'poll.publish': { group: 'Sondages', label: 'a publié le sondage' },
 	'poll.close': { group: 'Sondages', label: 'a clôturé le sondage' },
 	'poll.reopen': { group: 'Sondages', label: 'a rouvert le sondage' },
 	'poll.delete': { group: 'Sondages', label: 'a supprimé le sondage' },

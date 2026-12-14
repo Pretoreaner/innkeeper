@@ -22,11 +22,18 @@
 			<span class="meta muted">
 				{p.responses}
 				{p.responses > 1 ? 'réponses' : 'réponse'}
-				{#if p.open && p.closesAt}· jusqu'au {day.format(p.closesAt)}{:else if !p.open}· clos{/if}
+				{#if p.draft}· brouillon, visible des officiers seulement{:else if p.open && p.closesAt}· jusqu'au {day.format(p.closesAt)}{:else if !p.open}· clos{/if}
 			</span>
 		</a>
 	</li>
 {/snippet}
+
+{#if data.drafts.length}
+	<section>
+		<h2>Brouillons</h2>
+		<ul class="list">{#each data.drafts as p (p.id)}{@render item(p)}{/each}</ul>
+	</section>
+{/if}
 
 <section>
 	<h2>En cours</h2>

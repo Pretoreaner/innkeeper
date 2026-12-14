@@ -1,9 +1,11 @@
+import { eq } from 'drizzle-orm';
 import { describe, expect, it, vi } from 'vitest';
 import { actions as newActions } from '../../routes/admin/sondages/nouveau/+page.server';
 import { actions, load } from '../../routes/sondages/[id]/+page.server';
 import { asAdmin, asMember, createUser, formData, horde } from '../../test/helpers';
 import { db, schema } from './db';
 import { canSeeResults, getPoll, isOpen, listPolls, nonRespondents, parsePollForm, homePolls, setClosed, tally } from './polls';
+import { getResponse } from './polls';
 import { setDiscord } from './settings';
 
 horde();
@@ -32,7 +34,7 @@ async function create(extra: Record<string, string> = {}, locals = officer) {
 const act = (name: keyof typeof actions, id: number, locals: App.Locals, values: Record<string, string | string[]> = {}) =>
 	actions[name]({ locals, params: { id: String(id) }, request: request(`http://localhost/sondages/${id}`, formData(values)) } as never);
 type View = { results: unknown; responses: { userId: string; comment: string | null }[]; missing: { id: string }[] };
-const view = (id: number, locals: App.Locals) => load({ locals, params: { id: String(id) }, url: new URL(`http://localhost/sondages/${id}`) } as never) as unknown as View;
+const view = async (id: number, locals: App.Locals) => (await load({ locals, params: { id: String(id) }, url: new URL(`http://localhost/sondages/${id}`) } as never)) as unknown as View;
 const lastPoll = () => db().select().from(schema.polls).all().at(-1)!;
 
 describe('sondages', () => {
@@ -114,12 +116,12 @@ describe('sondages', () => {
 
 		// Un membre qui n'a pas répondu ne voit ni résultats ni réponses des autres.
 		createUser('lys', []);
-		const lys = view(poll.id, asMember('lys'));
+		const lys = await view(poll.id, asMember('lys'));
 		expect(lys.results).toBeNull();
 		expect(lys.responses).toEqual([]);
 		expect(lys.missing).toEqual([]);
 		// L'officier voit qui a répondu quoi, et qui manque (pas les anciens membres ni les invités).
-		const chef = view(poll.id, officer);
+		const chef = await view(poll.id, officer);
 		expect(chef.responses.map((r) => r.userId).sort()).toEqual(['pip', 'ysolde']);
 		expect(chef.responses.find((r) => r.userId === 'pip')?.comment).toBe('Pas le vendredi.');
 		expect(chef.missing.map((m) => m.id).sort()).toEqual(['chef', 'lys']);
@@ -189,5 +191,74 @@ describe('sondages', () => {
 		expect(getPoll(poll.id)).toBeUndefined();
 		expect(db().select().from(schema.pollResponses).all()).toHaveLength(0);
 		expect(db().select().from(schema.auditLog).all().find((e) => e.action === 'poll.delete')?.details).toEqual({ reponses: 2 });
+	});
+});
+
+describe('brouillons', () => {
+	const pip = asMember('pip');
+	const draftPoll = async (extra: Record<string, string> = {}) => {
+		const res = await create({ title: 'Brouillon', intent: 'draft', ...extra });
+		expect(res).toMatchObject({ status: 303, location: `/sondages/${lastPoll().id}` });
+		return lastPoll();
+	};
+
+	it('un brouillon n’est visible que des officiers, sans réponses ni annonce', async () => {
+		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: 'jeton' });
+		const calls: string[] = [];
+		vi.stubGlobal('fetch', async (url: string) => {
+			calls.push(url);
+			return Response.json([]);
+		});
+		const poll = await draftPoll({ channelId: '555', everyone: 'on' });
+		expect(poll.publishedAt).toBeNull();
+		// Pas d'annonce à la création d'un brouillon.
+		expect(calls.some((u) => u.includes('/messages'))).toBe(false);
+		expect(isOpen(poll)).toBe(false);
+		expect(homePolls('pip').map((p) => p.id)).not.toContain(poll.id);
+		expect(listPolls('chef').find((p) => p.id === poll.id)).toMatchObject({ draft: true, open: false });
+		// Un membre ne le trouve pas, et ne peut pas y répondre.
+		await expect(view(poll.id, pip)).rejects.toMatchObject({ status: 404 });
+		const vote = await act('vote', poll.id, pip, { q1: 'q1o1', q2: ['q2o1'] });
+		expect(vote).toMatchObject({ status: 400, data: { error: expect.stringContaining('brouillon') } });
+		expect(getResponse(poll.id, 'pip')).toBeUndefined();
+		// L'officier le voit.
+		expect(await view(poll.id, officer)).toMatchObject({ draft: true });
+		vi.unstubAllGlobals();
+	});
+
+	it('se corrige librement, puis se publie avec son annonce', async () => {
+		const poll = await draftPoll();
+		await act('edit', poll.id, officer, { title: 'Brouillon corrigé', questions: JSON.stringify([{ text: 'Une seule question ?', options: ['Oui', 'Non'] }]), results: 'officers' });
+		expect(getPoll(poll.id)).toMatchObject({ title: 'Brouillon corrigé', results: 'officers' });
+		expect(getPoll(poll.id)!.questions).toHaveLength(1);
+
+		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: 'jeton' });
+		const posts: string[] = [];
+		vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+			if (init?.method === 'POST') posts.push(String(init.body));
+			return Response.json({ id: '9002' });
+		});
+		let res: unknown;
+		try {
+			res = await act('publish', poll.id, officer, { channelId: '555', everyone: 'on' });
+		} catch (e) {
+			res = e;
+		}
+		expect(res).toMatchObject({ status: 303, location: `/sondages/${poll.id}` });
+		const published = getPoll(poll.id)!;
+		expect(published.publishedAt).toBeInstanceOf(Date);
+		expect(isOpen(published)).toBe(true);
+		expect(posts[0]).toContain('Brouillon corrigé');
+		expect(homePolls('pip').map((p) => p.id)).toContain(poll.id);
+		expect(db().select().from(schema.auditLog).all().some((e) => e.action === 'poll.publish')).toBe(true);
+		// Publier deux fois est refusé.
+		expect(await act('publish', poll.id, officer)).toMatchObject({ status: 400 });
+		vi.unstubAllGlobals();
+	});
+
+	it('refuse de publier un brouillon dont la clôture est passée', async () => {
+		const poll = await draftPoll();
+		db().update(schema.polls).set({ closesAt: new Date(Date.now() - 60_000) }).where(eq(schema.polls.id, poll.id)).run();
+		expect(await act('publish', poll.id, officer)).toMatchObject({ status: 400, data: { error: expect.stringContaining('clôture') } });
 	});
 });
