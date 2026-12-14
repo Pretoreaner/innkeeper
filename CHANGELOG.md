@@ -4,6 +4,10 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ## [Non publié]
 
+### Ajouté
+
+- **Brouillons de sondage** : « Enregistrer en brouillon » crée un sondage visible des seuls officiers. Sa page sert d'aperçu (formulaire de réponse tel que les membres le verront) et de lien de relecture entre officiers ; on le corrige librement, puis « Publier le sondage » le met en ligne avec son annonce Discord.
+
 ### Modifié
 
 - **Sondages** : jusqu'à 20 questions par sondage (10 auparavant).

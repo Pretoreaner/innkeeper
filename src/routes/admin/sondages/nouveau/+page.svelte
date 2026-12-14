@@ -66,8 +66,12 @@
 
 	<div class="row">
 		<button>Publier le sondage</button>
+		<button class="secondary" name="intent" value="draft">Enregistrer en brouillon</button>
 		<a class="button secondary" href="/admin/sondages">Annuler</a>
 	</div>
+	<p class="hint muted">
+		Brouillon : le sondage n'est visible que des officiers, sur sa vraie page. Relisez-le, corrigez-le, puis publiez-le (et annoncez-le) depuis cette page.
+	</p>
 </form>
 
 <style>

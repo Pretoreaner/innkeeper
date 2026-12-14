@@ -32,6 +32,7 @@
 		return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
 	});
 
+	let channelId = $state('');
 	let copied = $state(false);
 	async function copyMentions() {
 		await navigator.clipboard.writeText(data.missing.map((m) => `<@${m.id}>`).join(' '));
@@ -47,7 +48,10 @@
 	<div>
 		<h1>{poll.title}</h1>
 		<p class="sub">
-			{#if data.open}
+			{#if data.draft}
+				<span class="badge warn">Brouillon</span>
+				{poll.closesAt ? `clôture prévue le ${when.format(poll.closesAt)}` : 'sans date de clôture'} ·
+			{:else if data.open}
 				<span class="badge good">Ouvert</span>
 				{poll.closesAt ? `jusqu'au ${when.format(poll.closesAt)}` : 'sans date de clôture'} ·
 			{:else}
@@ -63,9 +67,53 @@
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 {#if form?.done}<p class="notice ok">{DONE[form.done]}</p>{/if}
 
+{#if data.draft}
+	<section class="card draft">
+		<h2>Aperçu du brouillon</h2>
+		<p>
+			Seuls les officiers voient ce sondage : il n'est pas sur l'accueil des membres et personne ne peut encore y répondre. Partage ce lien aux autres
+			officiers pour relecture, corrige-le avec « Modifier le sondage » plus bas, puis publie-le.
+		</p>
+		<form method="POST" action="?/publish" use:enhance class="publish">
+			{#if data.bot}
+				{#if data.channelsError}<p class="notice warn">Salons introuvables : {data.channelsError}</p>{/if}
+				<label for="publishChannel">Annonce sur Discord</label>
+				<select id="publishChannel" name="channelId" bind:value={channelId}>
+					<option value="">Ne pas annoncer</option>
+					{#each data.channels as c (c.id)}<option value={c.id}>#{c.name}</option>{/each}
+				</select>
+				{#if channelId}<label class="choice"><input type="checkbox" name="everyone" checked /> Prévenir tout le monde (@everyone)</label>{/if}
+			{/if}
+			<div><button>Publier le sondage</button></div>
+		</form>
+	</section>
+{/if}
+
 {#if poll.description}<p class="description">{poll.description}</p>{/if}
 
-{#if data.voter && data.open}
+{#if data.draft}
+	<form class="card vote preview" onsubmit={(e) => e.preventDefault()} aria-label="Aperçu du formulaire de réponse">
+		<h2>Réponds au sondage <span class="badge plain">aperçu</span></h2>
+		{#each poll.questions as q (q.id)}
+			<fieldset>
+				<legend>{q.text}{#if q.multiple}<span class="muted small"> · plusieurs réponses possibles</span>{/if}</legend>
+				{#each q.options as o (o.id)}
+					<label class="choice"><input type={q.multiple ? 'checkbox' : 'radio'} name={q.id} value={o.id} /> {o.label}</label>
+				{/each}
+			</fieldset>
+		{/each}
+		{#if poll.allowComment}
+			<div>
+				<label for="comment">Autre chose à dire ? (facultatif)</label>
+				<textarea id="comment" rows="3" maxlength="500"></textarea>
+			</div>
+		{/if}
+		<div class="row">
+			<button disabled>Envoyer ma réponse</button>
+			<span class="muted small">Aperçu : les réponses s'ouvrent à la publication.</span>
+		</div>
+	</form>
+{:else if data.voter && data.open}
 	<form method="POST" action="?/vote" use:enhance={keepValues} class="card vote">
 		<h2>{data.mine ? 'Ta réponse' : 'Réponds au sondage'}</h2>
 		{#each poll.questions as q (q.id)}
@@ -107,7 +155,7 @@
 	<p class="notice">Connecte-toi avec ton compte Discord pour répondre.</p>
 {/if}
 
-{#if data.results}
+{#if data.results && !data.draft}
 	<section class="card results">
 		<h2>Résultats</h2>
 		{#if !data.officer && poll.results === 'voters' && data.open}<p class="muted small">Résultats provisoires : le sondage est encore ouvert.</p>{/if}
@@ -136,6 +184,7 @@
 {/if}
 
 {#if data.officer}
+	{#if !data.draft}
 	<section class="card">
 		<h2>Qui a répondu quoi</h2>
 		{#if data.responses.length}
@@ -175,10 +224,14 @@
 		{/if}
 	</section>
 
+	{/if}
+
 	<section class="card manage">
 		<h2>Gérer le sondage</h2>
 		<div class="row">
-			{#if data.open}
+			{#if data.draft}
+				<span class="muted small">Brouillon : clôture et réouverture possibles après publication.</span>
+			{:else if data.open}
 				<form method="POST" action="?/close" use:enhance><button class="secondary">Clore maintenant</button></form>
 			{:else}
 				<form method="POST" action="?/reopen" use:enhance><button class="secondary">Rouvrir</button></form>
@@ -233,6 +286,21 @@
 	}
 	.sub .badge {
 		margin-right: 0.375rem;
+	}
+	.draft {
+		border: 1px solid color-mix(in oklab, var(--warn) 45%, var(--border));
+	}
+	.draft p {
+		margin: 0;
+		max-width: 65ch;
+	}
+	.publish {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: start;
+	}
+	.publish select {
+		max-width: 22rem;
 	}
 	.description {
 		max-width: 65ch;

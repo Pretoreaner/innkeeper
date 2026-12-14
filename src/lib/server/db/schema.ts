@@ -470,6 +470,8 @@ export const polls = sqliteTable('polls', {
 	// Clôture prévue (facultative) ; `closedAt` : fermé à la main, ou date de clôture atteinte.
 	closesAt: integer('closes_at', { mode: 'timestamp' }),
 	closedAt: integer('closed_at', { mode: 'timestamp' }),
+	// Null : brouillon, visible des seuls officiers (aperçu), sans réponses ni annonce.
+	publishedAt: integer('published_at', { mode: 'timestamp' }),
 	createdBy: text('created_by').notNull(),
 	createdByName: text('created_by_name').notNull(),
 	discordChannelId: text('discord_channel_id'),

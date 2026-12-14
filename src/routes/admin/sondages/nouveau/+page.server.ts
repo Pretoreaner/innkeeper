@@ -30,8 +30,11 @@ export const actions: Actions = {
 		const parsed = parsePollForm(form, { timeZone: timezone(), withQuestions: true });
 		if ('error' in parsed) return fail(400, { error: parsed.error });
 		const author = locals.user ? { id: locals.user.id, name: locals.user.displayName } : { id: 'admin-local', name: locals.admin!.username };
-		const poll = createPoll({ ...parsed.data, questions: parsed.data.questions! }, author);
-		audit(locals, 'poll.create', { label: poll.title, url: `/sondages/${poll.id}` }, { questions: poll.questions.length });
+		const draft = form.get('intent') === 'draft';
+		const poll = createPoll({ ...parsed.data, questions: parsed.data.questions! }, author, { draft });
+		audit(locals, 'poll.create', { label: poll.title, url: `/sondages/${poll.id}` }, { questions: poll.questions.length, ...(draft ? { brouillon: true } : {}) });
+		// Brouillon : aperçu pour les officiers, l'annonce se fera à la publication.
+		if (draft) redirect(303, `/sondages/${poll.id}`);
 
 		const channelId = String(form.get('channelId') ?? '');
 		let problem: string | null = null;

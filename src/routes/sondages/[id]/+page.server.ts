@@ -1,15 +1,20 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { env } from '$env/dynamic/private';
 import { audit } from '$lib/server/audit';
+import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { requireOfficer, requireUser, requireViewer } from '$lib/server/guards';
 import {
+	announcePoll,
 	canSeeResults,
 	deletePoll,
 	getPoll,
 	getResponse,
+	isDraft,
 	isOpen,
 	listResponses,
 	nonRespondents,
 	parsePollForm,
+	publishPoll,
 	responseCount,
 	saveResponse,
 	setClosed,
@@ -29,15 +34,32 @@ function pollOr404(id: string) {
 	return poll;
 }
 
-export const load: PageServerLoad = ({ locals, params, url }) => {
+export const load: PageServerLoad = async ({ locals, params, url }) => {
 	requireViewer(locals);
 	const poll = pollOr404(params.id);
 	const officer = isOfficer(locals);
+	const draft = isDraft(poll);
+	// Un brouillon n'existe pas pour les membres.
+	if (draft && !officer) error(404, 'Sondage introuvable');
+	// Brouillon : salons proposés pour l'annonce à la publication.
+	let channels: { id: string; name: string }[] = [];
+	let channelsError: string | null = null;
+	if (draft && botReady()) {
+		try {
+			channels = (await textChannels()).map((c) => ({ id: c.id, name: c.name }));
+		} catch (e) {
+			channelsError = e instanceof BotError ? e.message : 'Discord ne répond pas.';
+		}
+	}
 	const mine = locals.user ? (getResponse(poll.id, locals.user.id) ?? null) : null;
 	const showResults = canSeeResults(poll, { officer, answered: Boolean(mine) });
 	const responses = showResults ? listResponses(poll.id) : [];
 	return {
 		poll,
+		draft,
+		bot: botReady(),
+		channels,
+		channelsError,
 		open: isOpen(poll),
 		mine: mine && { answers: mine.answers, comment: mine.comment, updatedAt: mine.updatedAt },
 		voter: Boolean(locals.user),
@@ -80,6 +102,18 @@ export const actions: Actions = {
 		const updated = updatePoll(poll, parsed.data);
 		audit(locals, 'poll.update', { label: updated.title, url: `/sondages/${poll.id}` });
 		return { done: 'edited' };
+	},
+	publish: async ({ locals, params, request }) => {
+		const poll = managed(locals, params.id);
+		const result = publishPoll(poll);
+		if ('error' in result) return fail(400, { error: result.error });
+		audit(locals, 'poll.publish', { label: poll.title, url: `/sondages/${poll.id}` });
+		const form = await request.formData();
+		const channelId = String(form.get('channelId') ?? '');
+		const problem = channelId
+			? await announcePoll(result.poll, { channelId, everyone: form.get('everyone') === 'on', origin: env.ORIGIN ?? '', timeZone: timezone() })
+			: null;
+		redirect(303, `/sondages/${poll.id}${problem ? `?annonce=${encodeURIComponent(problem)}` : ''}`);
 	},
 	close: ({ locals, params }) => {
 		const poll = managed(locals, params.id);

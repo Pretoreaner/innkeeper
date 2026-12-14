@@ -279,7 +279,9 @@ Admin → **Sondages** → **Nouveau sondage** (officiers seulement). Les membre
 5. **Clôture** facultative, à l'heure de la guilde. Sans date, le sondage reste ouvert jusqu'à ce qu'un officier le clôture.
 6. **Annonce sur Discord** (si le bot est configuré) : choisis un salon, et coche « Prévenir tout le monde » pour un @everyone. Le bot doit pouvoir écrire dans ce salon, et avoir « Mentionner @everyone » pour que la mention notifie.
 
-Sur la page du sondage, les officiers voient les résultats, **qui a répondu quoi** (avec les commentaires) et **qui n'a pas encore répondu**, parmi les membres qui ont un compte sur le site. Le bouton **Copier les mentions pour Discord** permet de les relancer. **Clore maintenant**, **Rouvrir**, **Modifier** et **Supprimer** sont notés dans le journal. Les questions ne changent plus dès la première réponse ; le titre, la présentation, la visibilité des résultats et la clôture restent modifiables.
+**Publier le sondage** le met tout de suite en ligne. **Enregistrer en brouillon** le crée sans le montrer aux membres : sa page sert d'**aperçu** (le formulaire de réponse tel que les membres le verront), visible des seuls officiers, qui peuvent se partager le lien pour relire. Corrige-le avec « Modifier le sondage » (les questions restent modifiables tant qu'il est en brouillon), puis clique sur **Publier le sondage** en haut de la page, en choisissant éventuellement le salon de l'annonce Discord. Les brouillons sont rangés à part dans Admin → Sondages ; un membre qui ouvrirait le lien tombe sur une page introuvable.
+
+Sur la page du sondage, les officiers voient les résultats, **qui a répondu quoi** (avec les commentaires) et **qui n'a pas encore répondu**, parmi les membres qui ont un compte sur le site. Le bouton **Copier les mentions pour Discord** permet de les relancer. **Publier**, **Clore maintenant**, **Rouvrir**, **Modifier** et **Supprimer** sont notés dans le journal. Les questions ne changent plus dès la première réponse ; le titre, la présentation, la visibilité des résultats et la clôture restent modifiables.
 
 ### Commandes de craft (salon Discord)
 
