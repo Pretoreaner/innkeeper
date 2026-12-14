@@ -11,7 +11,7 @@
 
 	// Éditeur des questions d'un sondage : rempli dans la page, envoyé en JSON dans le champ caché
 	// « questions ». Le serveur refait tous les contrôles.
-	let { initial = [], locked = false, maxQuestions = 10, maxOptions = 12 }: { initial?: EditorQuestion[]; locked?: boolean; maxQuestions?: number; maxOptions?: number } =
+	let { initial = [], locked = false, maxQuestions = 20, maxOptions = 12 }: { initial?: EditorQuestion[]; locked?: boolean; maxQuestions?: number; maxOptions?: number } =
 		$props();
 
 	const blank = (): EditorQuestion => ({ text: '', multiple: false, options: ['', ''] });

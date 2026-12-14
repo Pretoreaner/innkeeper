@@ -273,7 +273,7 @@ Admin → **Sorties** contient aussi :
 Admin → **Sondages** → **Nouveau sondage** (officiers seulement). Les membres n'ont pas de lien dans le menu : un sondage ouvert est mis en avant sur leur accueil.
 
 1. **Titre** et présentation facultative.
-2. **Questions** : pour chacune, le texte, « une seule réponse » ou « plusieurs réponses possibles », et de 2 à 12 réponses proposées (10 questions au plus). Les flèches changent l'ordre.
+2. **Questions** : pour chacune, le texte, « une seule réponse » ou « plusieurs réponses possibles », et de 2 à 12 réponses proposées (20 questions au plus). Les flèches changent l'ordre.
 3. **Champ libre** « Autre chose à dire ? » (coché par défaut).
 4. **Résultats** : visibles par chaque membre après sa réponse et par tous à la clôture, ou seulement par les officiers.
 5. **Clôture** facultative, à l'heure de la guilde. Sans date, le sondage reste ouvert jusqu'à ce qu'un officier le clôture.
