@@ -59,6 +59,14 @@ describe('sondages', () => {
 		expect(parsePollForm(formData({ title: '', questions: '[]' }), tz)).toMatchObject({ error: expect.stringContaining('Titre') });
 	});
 
+	it('accepte jusqu’à 20 questions', () => {
+		const tz = { timeZone: 'Europe/Paris', withQuestions: true };
+		const many = (n: number) => Array.from({ length: n }, (_, i) => ({ text: `Question ${i + 1}`, options: ['A', 'B'] }));
+		const parse = (n: number) => parsePollForm(formData({ title: 'T', questions: JSON.stringify(many(n)) }), tz);
+		expect(parse(20)).not.toHaveProperty('error');
+		expect(parse(21)).toEqual({ error: '20 questions au plus.' });
+	});
+
 	it('la clôture se lit dans le fuseau de la guilde', () => {
 		const parsed = parsePollForm(formData({ title: 'T', questions: JSON.stringify([{ text: 'Q', options: ['A', 'B'] }]), closeDate: '2027-01-15', closeTime: '21:00' }), {
 			timeZone: 'Europe/Paris',

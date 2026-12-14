@@ -9,7 +9,8 @@ import { sitePermission } from './permissions';
 // Sondages de la guilde : les officiers les créent, chaque compte Discord membre y répond une fois
 // et peut changer sa réponse jusqu'à la clôture. Les officiers voient qui a répondu quoi.
 
-export const MAX_QUESTIONS = 10;
+// Même limite par défaut dans PollEditor.svelte (bouton « Ajouter une question »).
+export const MAX_QUESTIONS = 20;
 export const MAX_OPTIONS = 12;
 export const MAX_COMMENT = 500;
 
