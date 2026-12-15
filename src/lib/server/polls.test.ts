@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { describe, expect, it, vi } from 'vitest';
 import { actions as newActions } from '../../routes/admin/sondages/nouveau/+page.server';
 import { actions, load } from '../../routes/sondages/[id]/+page.server';
+import { GET as exportCsv } from '../../routes/sondages/[id]/export/+server';
 import { asAdmin, asMember, createUser, formData, horde } from '../../test/helpers';
 import { db, schema } from './db';
 import { canSeeResults, getPoll, isOpen, listPolls, nonRespondents, parsePollForm, homePolls, setClosed, tally } from './polls';
@@ -260,5 +261,27 @@ describe('brouillons', () => {
 		const poll = await draftPoll();
 		db().update(schema.polls).set({ closesAt: new Date(Date.now() - 60_000) }).where(eq(schema.polls.id, poll.id)).run();
 		expect(await act('publish', poll.id, officer)).toMatchObject({ status: 400, data: { error: expect.stringContaining('clôture') } });
+	});
+});
+
+describe('export CSV', () => {
+	it('donne une ligne par membre, lisible par Excel, aux officiers seulement', async () => {
+		await create({ title: 'Export', questions: JSON.stringify([{ text: 'Rôle ; principal ?', multiple: false, options: ['Tank', 'Heal'] }, { text: 'Soirs ?', multiple: true, options: ['Mardi', 'Jeudi'] }]) });
+		const poll = lastPoll();
+		await act('vote', poll.id, asMember('ysolde'), { q1: 'q1o2', q2: ['q2o1', 'q2o2'], comment: 'Dispo "souvent"' });
+		await act('vote', poll.id, asMember('pip'), { q1: 'q1o1', q2: ['q2o2'] });
+		const res = await exportCsv({ locals: officer, params: { id: String(poll.id) } } as never);
+		expect(res.headers.get('Content-Type')).toContain('text/csv');
+		expect(res.headers.get('Content-Disposition')).toContain(`sondage-${poll.id}.csv`);
+		// BOM UTF-8 en tête (pour Excel), que text() retirerait : on lit les octets.
+		const bytes = new Uint8Array(await res.arrayBuffer());
+		expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+		const lines = new TextDecoder().decode(bytes).trim().split('\r\n');
+		expect(lines[0]).toBe('Membre;"Rôle ; principal ?";Soirs ?;Commentaire;Répondu le');
+		expect(lines).toHaveLength(3);
+		expect(lines.find((l) => l.includes('Heal'))).toMatch(/;Heal;Mardi, Jeudi;"Dispo ""souvent""";/);
+		expect(lines.find((l) => l.includes('Tank'))).toMatch(/;Tank;Jeudi;;/);
+		// Un membre n'y a pas accès.
+		expect(() => exportCsv({ locals: asMember('pip'), params: { id: String(poll.id) } } as never)).toThrow(expect.objectContaining({ status: 403 }));
 	});
 });

@@ -6,6 +6,8 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Ajouté
 
+- **Croiser les réponses d'un sondage** (officiers) : filtrer les réponses selon une ou plusieurs réponses données (« Heal », puis « Vendredi »…), depuis un sélecteur ou d'un clic dans les résultats ; résultats et tableau « Qui a répondu quoi » suivent le filtre.
+- **Export CSV des réponses d'un sondage** (officiers) : une ligne par membre, une colonne par question, prêt pour Excel.
 - **Brouillons de sondage** : « Enregistrer en brouillon » crée un sondage visible des seuls officiers. Sa page sert d'aperçu (formulaire de réponse tel que les membres le verront) et de lien de relecture entre officiers ; on le corrige librement, puis « Publier le sondage » le met en ligne avec son annonce Discord.
 
 ### Modifié
