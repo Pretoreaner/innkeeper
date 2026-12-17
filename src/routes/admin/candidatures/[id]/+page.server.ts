@@ -17,7 +17,7 @@ import {
 	votesFor
 } from '$lib/server/recruitment';
 import type { Application } from '$lib/server/db/schema';
-import { getCharter } from '$lib/server/settings';
+import { getCharter, getGuild } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 function candidateOf(app: Application) {
@@ -62,6 +62,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		candidate: { name: user?.displayName ?? '?', username: user?.discordUsername ?? '', avatar: user?.avatar ?? null },
 		discord,
 		armory: armory?.status === 'unavailable' ? null : armory,
+		needs: getGuild()?.recruitment.needs ?? {},
 		votes,
 		myVote: votes.find((v) => v.voterId === voter.id) ?? null
 	};

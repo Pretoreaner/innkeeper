@@ -5,6 +5,7 @@ import { env } from '$env/dynamic/private';
 import { ROLES } from '$lib/roles';
 import { CLASSES, SERVER_TYPES } from '$lib/game/forever';
 import { AMBITIONS } from '$lib/guild';
+import { NEED_LEVELS, isNeedKey, needsFromLegacy, wantedFromNeeds, type Needs } from '$lib/recruitment-needs';
 import { db, schema } from './db';
 import { LOCALE } from '$lib/lang';
 
@@ -35,11 +36,19 @@ export const guildSchema = z.object({
 	recruitment: z
 		.object({
 			open: z.boolean(),
+			// Besoins spé par spé (clé classe.spé.rôle). Absent dans les profils enregistrés avant :
+			// déduit des classes et rôles cochés à l'époque.
+			needs: z.record(z.string().refine(isNeedKey, 'Unbekannte Spezialisierung'), z.enum(NEED_LEVELS)).optional(),
+			// Déduits des besoins à l'enregistrement : servent aux statistiques.
 			classes: z.array(z.string().refine((c) => CLASSES.some((k) => k.id === c))),
 			roles: z.array(z.enum(ROLES)),
 			text: z.string().trim().max(2000)
 		})
-		.default({ open: false, classes: [], roles: [], text: '' }),
+		.transform((r) => {
+			const needs: Needs = r.needs ?? needsFromLegacy(r.classes, r.roles);
+			return { ...r, needs, ...wantedFromNeeds(needs) };
+		})
+		.default({ open: false, needs: {}, classes: [], roles: [], text: '' }),
 	accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Ungültige Farbe (Format #rrggbb)'),
 	timezone: z.string().refine(isTimeZone, 'Unbekannte Zeitzone').default('Europe/Berlin'),
 	// Lien d'invitation public vers le serveur Discord, affiché sur l'accueil.
@@ -151,7 +160,7 @@ export function getGuild(): GuildProfile | null {
 	const parsed = guildSchema.safeParse(raw);
 	return parsed.success ? parsed.data : raw;
 }
-export const setGuild = (profile: GuildProfile) => write('guild', profile);
+export const setGuild = (profile: z.input<typeof guildSchema>) => write('guild', profile);
 
 export const getDiscord = () => read<DiscordSettings>('discord') ?? null;
 export const setDiscord = (settings: DiscordSettings) => write('discord', settings);

@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 
 	import { getActivity, getInstance, imageKeys, instanceLabel, instancesFor, levelRange } from '$lib/activities';
+	import { addMinutes, deadlineLabel, durationBetween, endsNextDay, formatDuration } from '$lib/time';
 
 	let { data, form } = $props();
 	const v = $derived(data.values);
@@ -13,20 +14,28 @@
 	let activity = $state('');
 	let instanceId = $state('');
 	let title = $state('');
+	// Heure de fin : suit la durée habituelle du type de sortie tant qu'on ne la change pas.
+	let time = $state('');
+	let endTime = $state('');
+	let endTouched = $state(false);
 	$effect.pre(() => {
 		kind = v.kind;
 		activity = v.activity;
 		instanceId = v.instanceId;
 		title = v.title;
+		time = v.time;
+		endTime = v.endTime;
+		endTouched = false;
 	});
 	const member = $derived(kind === 'member');
-	// Les membres ne proposent pas de raid : ils sont organisés par les officiers.
+	// Les membres ne proposent pas de raid : ce sont des sorties officielles.
 	const activities = $derived(member ? data.activities.filter((a) => a.id !== 'raid') : data.activities);
 	const chosenActivity = $derived(getActivity(activity));
 	const choices = $derived(instancesFor(chosenActivity));
 	const instance = $derived(getInstance(instanceId));
 	const image = $derived(imageKeys(activity || null, instanceId || null).map((k) => data.images[k]).find(Boolean));
 	const places = $derived(instance?.size ?? chosenActivity?.limit);
+	const shownEnd = $derived(endTouched || !time ? endTime : addMinutes(time, chosenActivity?.duration ?? durationBetween(v.time, v.endTime)));
 
 	function pickKind(next: 'official' | 'member') {
 		kind = next;
@@ -143,8 +152,30 @@
 				<input id="date" name="date" type="date" required min={data.today} value={v.date} />
 			</div>
 			<div>
-				<label for="time">Uhrzeit</label>
-				<input id="time" name="time" type="time" required value={v.time} />
+				<label for="time">Beginn</label>
+				<input id="time" name="time" type="time" required bind:value={time} />
+			</div>
+			<div>
+				<label for="endTime">Ende</label>
+				<input
+					id="endTime"
+					name="endTime"
+					type="time"
+					required
+					value={shownEnd}
+					oninput={(e) => {
+						endTime = e.currentTarget.value;
+						endTouched = true;
+					}}
+				/>
+				{#if time && shownEnd}<p class="muted small">Dauer: {formatDuration(durationBetween(time, shownEnd))}{endsNextDay(time, shownEnd) ? ', endet am nächsten Tag' : ''}</p>{/if}
+			</div>
+			<div>
+				<label for="deadline">Anmeldeschluss</label>
+				<select id="deadline" name="deadline">
+					{#each data.deadlines as h (h)}<option value={h}>{deadlineLabel(h)}</option>{/each}
+				</select>
+				<p class="muted small">Danach kann sich niemand mehr anmelden oder seine Anmeldung ändern.</p>
 			</div>
 			{#if !member}
 				<div>
@@ -163,6 +194,12 @@
 				</div>
 			{/if}
 		</div>
+		{#if data.canAnnounce}
+			<label class="choice everyone">
+				<input type="checkbox" name="everyone" checked />
+				Alle benachrichtigen: Der Bot antwortet unter dem Termin mit <strong>@everyone</strong>
+			</label>
+		{/if}
 		<div class="row">
 			<button disabled={submitting || (member && data.remaining !== null && data.remaining <= 0)}>
 				{submitting ? 'Wird in Raid-Helper erstellt…' : member ? 'Termin vorschlagen' : 'Termin erstellen'}
@@ -172,6 +209,9 @@
 {/key}
 
 <style>
+	.everyone {
+		margin-block: 1rem;
+	}
 	.kinds {
 		border: 1px solid var(--border);
 		border-radius: 6px;

@@ -59,6 +59,9 @@ export const users = sqliteTable('users', {
 	// Admin de l'instance avec son compte Discord (désigné par l'admin local) : mêmes droits que
 	// l'admin local, sans avoir à s'y connecter ; le compte local reste l'accès de secours.
 	instanceAdmin: integer('instance_admin', { mode: 'boolean' }).notNull().default(false),
+	// Animateur des sorties officielles (désigné par un officier) : crée, modifie et remanie les
+	// sorties officielles, raids compris, sans être officier ni voir l'administration.
+	outingLead: integer('outing_lead', { mode: 'boolean' }).notNull().default(false),
 	// Dernière lecture des rôles sur Discord (connexion, ou relecture par le bot).
 	rolesCheckedAt: integer('roles_checked_at', { mode: 'timestamp' }),
 	createdAt: timestamp('created_at'),
@@ -440,3 +443,59 @@ export const signupMoves = sqliteTable(
 	(t) => [index('signup_moves_event_idx').on(t.eventId, t.userId)]
 );
 export type SignupMove = typeof signupMoves.$inferSelect;
+
+// Sondages de la guilde (organisation des raids, horaires…) : créés par les officiers, une réponse
+// par compte Discord, modifiable jusqu'à la clôture. Questions en JSON : leurs options gardent un
+// identifiant stable, figé dès la première réponse.
+export interface PollQuestion {
+	id: string;
+	text: string;
+	/** Plusieurs réponses possibles (cases à cocher) plutôt qu'une seule. */
+	multiple: boolean;
+	options: { id: string; label: string }[];
+}
+
+export const POLL_RESULTS = ['voters', 'officers'] as const;
+export type PollResults = (typeof POLL_RESULTS)[number];
+
+export const polls = sqliteTable('polls', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	title: text('title').notNull(),
+	description: text('description'),
+	questions: text('questions', { mode: 'json' }).$type<PollQuestion[]>().notNull(),
+	// Champ libre « autre chose à dire » sous les questions.
+	allowComment: integer('allow_comment', { mode: 'boolean' }).notNull().default(true),
+	// Résultats visibles des votants, ou des officiers seulement.
+	results: text('results', { enum: POLL_RESULTS }).notNull().default('voters'),
+	// Clôture prévue (facultative) ; `closedAt` : fermé à la main, ou date de clôture atteinte.
+	closesAt: integer('closes_at', { mode: 'timestamp' }),
+	closedAt: integer('closed_at', { mode: 'timestamp' }),
+	// Null : brouillon, visible des seuls officiers (aperçu), sans réponses ni annonce.
+	publishedAt: integer('published_at', { mode: 'timestamp' }),
+	createdBy: text('created_by').notNull(),
+	createdByName: text('created_by_name').notNull(),
+	discordChannelId: text('discord_channel_id'),
+	discordMessageId: text('discord_message_id'),
+	createdAt: timestamp('created_at'),
+	updatedAt: timestamp('updated_at')
+});
+export type Poll = typeof polls.$inferSelect;
+
+export const pollResponses = sqliteTable(
+	'poll_responses',
+	{
+		pollId: integer('poll_id')
+			.notNull()
+			.references(() => polls.id, { onDelete: 'cascade' }),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.discordId, { onDelete: 'cascade' }),
+		// Identifiants des options choisies, par question.
+		answers: text('answers', { mode: 'json' }).$type<Record<string, string[]>>().notNull(),
+		comment: text('comment'),
+		createdAt: timestamp('created_at'),
+		updatedAt: timestamp('updated_at')
+	},
+	(t) => [primaryKey({ columns: [t.pollId, t.userId] })]
+);
+export type PollResponse = typeof pollResponses.$inferSelect;

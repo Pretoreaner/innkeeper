@@ -7,6 +7,7 @@
 
 	import { enhance } from '$app/forms';
 	import { tick } from 'svelte';
+	import { deadlineLabel, durationBetween, endsNextDay, formatDuration } from '$lib/time';
 	import { keepValues } from '$lib/forms';
 
 	let { data, form } = $props();
@@ -105,6 +106,14 @@
 				}
 			: {};
 
+	// Formulaire « Modifier la sortie » : début et fin, pour afficher la durée.
+	let editTime = $state('');
+	let editEnd = $state('');
+	$effect.pre(() => {
+		editTime = data.edit?.values.time ?? '';
+		editEnd = data.edit?.values.endTime ?? '';
+	});
+
 	function submit(e: Event) {
 		(e.currentTarget as HTMLSelectElement).form?.requestSubmit();
 	}
@@ -124,11 +133,22 @@
 					{data.event.when}{#if data.event.leader}{' '}· organisiert von {data.event.leader}{/if}
 				</p>
 				{#if data.event.note}<p class="note">{data.event.note}</p>{/if}
+				{#if !data.closing.started}
+					<p class="closing small" class:shut={data.closing.closed}>
+						<Glyph name={data.closing.closed ? 'warning' : 'check'} size={14} />
+						{#if data.closing.closed}Anmeldung geschlossen{:else if data.closing.early}Anmeldung offen bis {data.closing.day}, {data.closing.at} Uhr{:else}Anmeldung offen bis zum Beginn des Termins{/if}
+					</p>
+				{/if}
 			</div>
 		</div>
 		<div class="actions">
 			<a class="button secondary small" href="https://raid-helper.dev/event/{data.event.id}" target="_blank" rel="noopener"><Glyph name="external" size={16} /> Raid-Helper</a>
 			<a class="button secondary small" href="/sorties/{data.event.id}?actualiser" data-sveltekit-reload title="Anmeldungen bei Raid-Helper neu laden"><Glyph name="refresh" size={16} /> Aktualisieren</a>
+			{#if data.canManage && !data.closing.started}
+				<form method="POST" action={data.closing.closed ? '?/reopenSignups' : '?/closeSignups'} use:enhance>
+					<button class="secondary small">{data.closing.closed ? 'Anmeldung wieder öffnen' : 'Anmeldung schließen'}</button>
+				</form>
+			{/if}
 			{#if data.canDelete}
 				<form
 					method="POST"
@@ -145,6 +165,9 @@
 		</div>
 	</div>
 	{#if form?.deleteError}<p class="notice bad"><Glyph name="warning" /> {form.deleteError}</p>{/if}
+	{#if data.announceError}<p class="notice warn"><Glyph name="warning" /> Termin erstellt, aber der Bot konnte nicht alle benachrichtigen ({data.announceError}).</p>{/if}
+	{#if form?.closeError}<p class="notice bad"><Glyph name="warning" /> {form.closeError}</p>{/if}
+	{#if form?.closeDone}<p class="notice ok"><Glyph name="check" /> {form.closeDone}</p>{/if}
 	{#if form?.edited}<p class="notice ok"><Glyph name="check" /> Termin geändert, auf der Seite wie auf Discord.</p>{/if}
 </header>
 
@@ -167,8 +190,20 @@
 				<input id="edit-date" name="date" type="date" required value={ev.date} />
 			</div>
 			<div>
-				<label for="edit-time">Uhrzeit ({data.edit.timezone})</label>
-				<input id="edit-time" name="time" type="time" required value={ev.time} />
+				<label for="edit-time">Beginn ({data.edit.timezone})</label>
+				<input id="edit-time" name="time" type="time" required bind:value={editTime} />
+			</div>
+			<div>
+				<label for="edit-end">Ende</label>
+				<input id="edit-end" name="endTime" type="time" required bind:value={editEnd} />
+				{#if editTime && editEnd}<p class="muted small">Dauer: {formatDuration(durationBetween(editTime, editEnd))}{endsNextDay(editTime, editEnd) ? ', endet am nächsten Tag' : ''}</p>{/if}
+			</div>
+			<div>
+				<label for="edit-deadline">Anmeldeschluss</label>
+				<select id="edit-deadline" name="deadline" value={ev.deadline}>
+					{#each data.edit.deadlines as h (h)}<option value={h}>{deadlineLabel(h)}</option>{/each}
+					{#if !(data.edit.deadlines as readonly number[]).includes(ev.deadline)}<option value={ev.deadline}>{deadlineLabel(ev.deadline)}</option>{/if}
+				</select>
 			</div>
 			{#if data.edit.officers}
 				<div>
@@ -476,7 +511,9 @@
 						<p class="muted small">Noch nicht angemeldet. Die Anmeldung erscheint auch in der Raid-Helper-Nachricht auf Discord.</p>
 					{/if}
 					{#if form?.signupError}<p class="error">{form.signupError}</p>{/if}
-					{#if su.characters.length}
+					{#if su.closed}
+						<p class="muted small">Die Anmeldung ist geschlossen. Für Änderungen wende dich an den Organisator.</p>
+					{:else if su.characters.length}
 						<form method="POST" action="?/signup" use:enhance={keepValues} class="signup-form">
 							<div>
 								<label for="characterId">Charakter</label>
@@ -524,6 +561,17 @@
 </div>
 
 <style>
+	.closing {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin: 0.5rem 0 0;
+		color: var(--muted);
+	}
+	.closing.shut {
+		color: var(--gold);
+		font-weight: 600;
+	}
 	.arrange {
 		display: flex;
 		flex-wrap: wrap;

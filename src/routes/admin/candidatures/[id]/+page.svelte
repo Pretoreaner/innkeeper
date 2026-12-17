@@ -8,6 +8,7 @@
 	import InterestBadges from '$lib/components/InterestBadges.svelte';
 	import { richText } from '$lib/format';
 	import { professionNames, specRole } from '$lib/labels';
+	import NeedBadge from '$lib/components/NeedBadge.svelte';
 
 	let { data, form } = $props();
 	const cfg = $derived(data.config);
@@ -71,6 +72,10 @@
 					: '⚠ Nicht im Arsenal gefunden: Name falsch geschrieben, oder der Charakter war lange nicht mehr eingeloggt.'}
 			</p>
 		{/if}
+		<p class="needs">
+			<NeedBadge needs={data.needs} classId={c.class} specId={c.spec ?? null} role={c.role} />
+			{#if c.role2}<NeedBadge needs={data.needs} classId={c.class} specId={c.spec2 ?? null} role={c.role2} prefix="2. Spezialisierung: " />{/if}
+		</p>
 		{#if c.spec2 || c.role2}<p class="muted">Zweitspezialisierung: {specRole(cfg, c.class, c.spec2 ?? null, c.role2 ?? null)}</p>{/if}
 		{#if c.pve || c.pvp}<p><InterestBadges pve={c.pve ?? null} pvp={c.pvp ?? null} /></p>{/if}
 		{#if c.professions?.length}<p class="muted">{professionNames(cfg, c.professions)}</p>{/if}
@@ -170,6 +175,11 @@
 </div>
 
 <style>
+	.needs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
 	.armory {
 		margin: 0;
 		color: var(--good);

@@ -9,7 +9,7 @@
 	import { GUILD_FACTION_LABELS } from '$lib/game/forever';
 	import { AMBITION_ICONS, AMBITION_LABELS } from '$lib/guild';
 	import { richText } from '$lib/format';
-	import { ROLE_ICONS, ROLE_LABELS } from '$lib/roles';
+	import { NEED_SLOTS, needGroups } from '$lib/recruitment-needs';
 
 	let { data } = $props();
 	const cfg = $derived(data.config);
@@ -17,9 +17,18 @@
 	const profile = $derived(data.profile);
 	const recruitment = $derived(profile?.recruitment);
 	const classById = (id: string) => cfg.classes.find((c) => c.id === id);
+	// Besoins du recrutement, limités aux classes jouables dans la faction de la guilde.
+	const playableIds = $derived(cfg.classes.map((c) => c.id));
+	const wantedHigh = $derived(recruitment ? needGroups(recruitment.needs, 'high', playableIds) : []);
+	const wantedOpen = $derived(recruitment ? needGroups(recruitment.needs, 'open', playableIds) : []);
+	// Tout ce qui n'est pas prioritaire est ouvert : inutile de tout lister.
+	const allOpen = $derived(
+		recruitment ? NEED_SLOTS.filter((s) => playableIds.includes(s.classId)).every((s) => recruitment.needs[s.key]) && wantedOpen.length > 0 : false
+	);
 	const presentClasses = $derived(cfg.classes.filter((c) => data.stats?.byClass[c.id]));
 	const member = $derived(data.user);
 	const next = $derived(data.nextOuting);
+	const pollDate = $derived(new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: data.timezone }));
 	const nextDate = $derived(
 		new Intl.DateTimeFormat(LOCALE.bcp47, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: data.timezone })
 	);
@@ -101,6 +110,21 @@
 			<p class="muted small">Aus dem Spiel, Stand {new Date(data.guildNews.at).toLocaleString(LOCALE.bcp47, { dateStyle: 'short', timeStyle: 'short' })}</p>
 		</section>
 	{/if}
+	{#each data.polls as p (p.id)}
+		<section class="poll-band" class:done={p.answered} aria-label="Laufende Umfrage">
+			<span class="poll-icon"><Glyph name="checks" size={22} /></span>
+			<div class="poll-text">
+				<p class="eyebrow">Laufende Umfrage{p.closesAt ? ` · bis ${pollDate.format(p.closesAt)}` : ''}</p>
+				<p class="poll-title">{p.title}</p>
+				{#if p.answered}<p class="muted small">Du hast geantwortet. Bis zum Ende kannst du deine Antwort noch ändern.</p>{/if}
+			</div>
+			{#if p.answered}
+				<a class="button secondary" href="/sondages/{p.id}">{p.visibleResults ? 'Ergebnisse ansehen' : 'Antwort ändern'}</a>
+			{:else}
+				<a class="button" href="/sondages/{p.id}">Antworten</a>
+			{/if}
+		</section>
+	{/each}
 	{#if recruitment}
 		<section class="recruit" aria-label="Rekrutierung">
 			<div>
@@ -115,27 +139,25 @@
 					<p class="recruit-text muted">Du kannst trotzdem auf Discord vorbeischauen.</p>
 				{/if}
 			</div>
-			{#if recruitment.open && recruitment.roles.length}
-				<div>
-					<p class="muted small">Gesuchte Rollen</p>
-					<div class="chips">
-						{#each recruitment.roles as r (r)}
-							<span class="badge plain"><span class="mark" style:color="var(--r-{r})"><Glyph name={ROLE_ICONS[r]} size={14} /></span>{ROLE_LABELS[r]}</span>
-						{/each}
+			{#each [{ level: 'high' as const, title: 'Bevorzugt gesucht', groups: wantedHigh }, { level: 'open' as const, title: wantedHigh.length ? 'Ebenfalls willkommen' : 'Gesuchte Spezialisierungen', groups: wantedOpen }] as col (col.level)}
+				{#if recruitment.open && col.groups.length}
+					<div>
+						<p class="muted small">{col.title}</p>
+						{#if col.level === 'open' && allOpen}
+							<div class="chips"><span class="badge plain">{wantedHigh.length ? 'Alle anderen Klassen und Spezialisierungen' : 'Alle Klassen und Spezialisierungen'}</span></div>
+						{:else}
+							<ul class="wanted" class:high={col.level === 'high'}>
+								{#each col.groups as g (g.classId)}
+									{@const c = classById(g.classId)}
+									{#if c}
+										<li><span class="dot" style:--c={c.color}></span><strong>{c.name}</strong>{#if !g.all}<span class="muted"> · {g.specs.join(', ')}</span>{/if}</li>
+									{/if}
+								{/each}
+							</ul>
+						{/if}
 					</div>
-				</div>
-			{/if}
-			{#if recruitment.open && recruitment.classes.length}
-				<div>
-					<p class="muted small">Gesuchte Klassen</p>
-					<div class="chips">
-						{#each recruitment.classes as id (id)}
-							{@const c = classById(id)}
-							{#if c}<span class="badge plain"><span class="dot" style:--c={c.color}></span>{c.name}</span>{/if}
-						{/each}
-					</div>
-				</div>
-			{/if}
+				{/if}
+			{/each}
 		</section>
 	{/if}
 
@@ -356,8 +378,21 @@
 		gap: 0.5rem;
 		margin-top: 0.5rem;
 	}
-	.mark {
-		display: inline-flex;
+	.wanted {
+		list-style: none;
+		margin: 0.5rem 0 0;
+		padding: 0;
+		display: grid;
+		gap: 0.35rem;
+	}
+	.wanted li {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 0 0.4rem;
+	}
+	.wanted.high strong {
+		color: var(--accent-ink);
 	}
 	.story {
 		display: grid;
@@ -500,6 +535,58 @@
 		}
 		.roles {
 			grid-column: 1 / -1;
+		}
+	}
+	.poll-band {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 1.25rem;
+		margin-bottom: 1.5rem;
+		padding: 1.125rem 1.5rem;
+		border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
+		border-radius: var(--radius);
+		background: color-mix(in oklab, var(--gold) 9%, var(--surface));
+		box-shadow: var(--shadow);
+	}
+	.poll-band.done {
+		border-color: var(--border);
+		background: var(--surface);
+		box-shadow: none;
+	}
+	.poll-icon {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		flex: none;
+		border-radius: 50%;
+		background: color-mix(in oklab, var(--gold) 20%, transparent);
+		color: var(--gold);
+	}
+	.done .poll-icon {
+		background: var(--tint);
+		color: var(--muted);
+	}
+	.poll-text {
+		flex: 1 1 16rem;
+		display: grid;
+		gap: 0.125rem;
+	}
+	.poll-text p {
+		margin: 0;
+	}
+	.poll-title {
+		font-family: var(--font-read);
+		font-size: 1.25rem;
+		font-weight: 600;
+	}
+	@media (max-width: 560px) {
+		.poll-band {
+			padding: 1rem 1.125rem;
+		}
+		.poll-icon {
+			display: none;
 		}
 	}
 </style>

@@ -143,6 +143,7 @@ src/
 │       ├── raidhelper.ts   Raid-Helper-API
 │       ├── outings.ts      Termine: Vorlagen, Regeln, Daten, Liste
 │       ├── signups.ts      Anmeldungen über die Seite
+│       ├── polls.ts        Umfragen: Fragen, Antworten, Ergebnisse
 │       ├── recruitment.ts  Bewerbungen, Ankunft der Neulinge
 │       ├── game-import.ts  Import des Addon-Exports
 │       ├── stats.ts        öffentliche Zahlen der Startseite, Statistiken der Offiziere
@@ -323,9 +324,10 @@ Damit die **offiziellen** Termine auch in der Eventliste des Servers erscheinen 
 
 ### Regeln für Termine
 
-- **Offiziell**: von den Offizieren erstellt, offizieller Kanal, wiederverwendbare Vorlagen, Organisator frei wählbar, Discord-Event, falls aktiviert.
+- **Offiziell**: von den Offizieren und den **Terminleitern** erstellt (Mitglieder, ernannt unter Admin → Termine, Spalte `users.outing_lead`, ohne Zugang zur Verwaltung), offizieller Kanal, wiederverwendbare Vorlagen, Organisator frei wählbar, Discord-Event, falls aktiviert.
 - **Mitglieder**: von jedem Mitglied vorgeschlagen (kein Raid), eigener Kanal, der Ersteller ist der Organisator und kann ihn ändern oder löschen; höchstens drei anstehende Termine pro Spieler.
 - **Aufstellung umbauen**: Offiziere (und der Organisator eines Mitgliedertermins) verschieben eine Anmeldung per Drag & Drop oder über das Menü „Verschieben …“ in eine andere Rolle oder einen Status (`PATCH /api/v4/events/<id>/signups/<signupId>` bei Raid-Helper); optional mit Grund, den der Spieler auf der Seite sieht und per Direktnachricht vom Bot bekommt.
+- **Beginn und Ende** frei wählbar (Dauer geht an Raid-Helper), **Anmeldeschluss** (zu Beginn oder 1–48 Std. vorher, jederzeit von Hand schließen/wieder öffnen), **@everyone-Ankündigung** des Bots beim Erstellen (abwählbar).
 - Plätze, Dauer und Bild ergeben sich aus Termintyp und Instanz; der Titel wird immer ohne Zierschrift gesendet (die von Raid-Helper entfernt Akzente/Umlaute).
 - Instanzbilder: Jeder Dungeon und jeder Raid hat ein offizielles Bild von Blizzard in `static/instances/<id>.jpg`; Admin → Termine → Terminbilder ersetzt es durch ein eigenes, „Zum offiziellen Bild zurück“ entfernt das eigene wieder.
 - Besondere Zugänge: Das Feld `note` einer Instanz (`src/lib/game/forever.ts`) erscheint beim Erstellen und auf der Terminseite (Drachenfeueramulett für Onyxia).

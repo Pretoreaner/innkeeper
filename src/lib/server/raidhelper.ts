@@ -31,6 +31,8 @@ export interface RaidHelperEvent {
 	channelName?: string;
 	startTime: number;
 	endTime?: number;
+	/** Fermeture des inscriptions : début − `advancedSettings.deadline` heures. */
+	closingTime?: number;
 	signUps: RaidHelperSignUp[];
 	advancedSettings?: Record<string, unknown>;
 }
@@ -103,6 +105,8 @@ export interface UpcomingEvent {
 	id: string;
 	title: string;
 	startTime: number;
+	/** Fin (début + durée Raid-Helper), si connue. */
+	endTime: number | null;
 	channelId: string | null;
 	channelName: string | null;
 	leaderName: string | null;
@@ -125,6 +129,7 @@ export async function listUpcoming(serverId: string, apiKey: string): Promise<Up
 			id: String(e.id),
 			title: String(e.displayTitle || e.title || 'Ohne Titel'),
 			startTime: Number(e.startTime),
+			endTime: Number(e.endTime) > Number(e.startTime) ? Number(e.endTime) : null,
 			channelId: e.channelId ? String(e.channelId) : null,
 			channelName: typeof e.channelName === 'string' ? e.channelName : null,
 			leaderName: typeof e.leaderName === 'string' ? e.leaderName : null,
@@ -234,6 +239,40 @@ export interface EventChanges {
 	description: string;
 	startTime: number;
 	leaderId: string;
+	/** Durée en minutes : Raid-Helper en déduit l'heure de fin. */
+	duration: number;
+	/** Fermeture des inscriptions, en heures avant le début (0 : au début). */
+	deadline: number;
+}
+
+/** Fermeture des inscriptions (timestamp) : `closingTime`, sinon début − `deadline` heures. */
+export function closingTime(e: Pick<RaidHelperEvent, 'startTime' | 'closingTime' | 'advancedSettings'>) {
+	if (e.closingTime && e.closingTime > 0) return e.closingTime;
+	return e.startTime - (Number(e.advancedSettings?.deadline) || 0) * 3600;
+}
+
+/** Inscriptions fermées : heure de fermeture atteinte (au plus tard, au début de la sortie). */
+export const signupsClosed = (e: Pick<RaidHelperEvent, 'startTime' | 'closingTime' | 'advancedSettings'>, now = Date.now()) => now / 1000 >= Math.min(closingTime(e), e.startTime);
+
+/** Heures avant le début pour fermer les inscriptions maintenant (Raid-Helper compte en heures entières). */
+export const deadlineToCloseNow = (startTime: number, now = Date.now()) => Math.max(1, Math.ceil((startTime - now / 1000) / 3600));
+
+/**
+ * Change l'heure de fermeture des inscriptions (`deadline`, en heures avant le début), puis relit
+ * l'événement. Renvoie l'événement relu, ou null s'il a disparu.
+ */
+export async function setDeadline(eventId: string, apiKey: string, deadline: number) {
+	await authed(`/events/${eventId}`, apiKey, { method: 'PATCH', body: JSON.stringify({ advancedSettings: { deadline } }) });
+	cache.delete(eventId);
+	upcoming = null;
+	return fetchEvent(eventId);
+}
+
+/** Durée (minutes) d'un événement, d'après son heure de fin ou son réglage. */
+export function eventDuration(e: Pick<RaidHelperEvent, 'startTime' | 'endTime' | 'advancedSettings'>) {
+	if (e.endTime && e.endTime > e.startTime) return Math.round((e.endTime - e.startTime) / 60);
+	const d = Number(e.advancedSettings?.duration);
+	return d > 0 ? d : null;
 }
 
 /**
@@ -241,7 +280,8 @@ export interface EventChanges {
  * l'événement et on renvoie la liste des champs qui n'ont pas pris (vide = tout est passé).
  */
 export async function editEvent(eventId: string, apiKey: string, changes: EventChanges) {
-	await authed(`/events/${eventId}`, apiKey, { method: 'PATCH', body: JSON.stringify(changes) });
+	const { duration, deadline, ...fields } = changes;
+	await authed(`/events/${eventId}`, apiKey, { method: 'PATCH', body: JSON.stringify({ ...fields, advancedSettings: { duration, deadline } }) });
 	cache.delete(eventId);
 	upcoming = null;
 	const event = await fetchEvent(eventId);
@@ -250,7 +290,9 @@ export async function editEvent(eventId: string, apiKey: string, changes: EventC
 		title: event.title,
 		description: event.description ?? '',
 		startTime: event.startTime,
-		leaderId: event.leaderId
+		leaderId: event.leaderId,
+		duration: eventDuration(event),
+		deadline: Number(event.advancedSettings?.deadline) || 0
 	};
 	return (Object.keys(changes) as (keyof EventChanges)[]).filter((k) => String(actual[k]) !== String(changes[k]));
 }

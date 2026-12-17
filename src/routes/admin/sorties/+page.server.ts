@@ -5,7 +5,7 @@ import { removeActivityImage, saveActivityImage } from '$lib/server/activity-ima
 import { audit, diff } from '$lib/server/audit';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { isInstanceAdmin, requireOfficer } from '$lib/server/guards';
-import { createTemplate, deleteTemplate, getTemplate, listTemplates, templateSchema, updateTemplate } from '$lib/server/outings';
+import { createTemplate, deleteTemplate, getTemplate, listTemplates, outingLeadAccounts, setOutingLead, templateSchema, updateTemplate } from '$lib/server/outings';
 import { verifyApiKey } from '$lib/server/raidhelper';
 import { listRosters } from '$lib/server/rosters';
 import { getActivityImages, getDiscord, getRaidHelper, raidHelperSchema, setRaidHelper } from '$lib/server/settings';
@@ -29,6 +29,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		memberChannelId: settings.memberChannelId,
 		discordEvents: settings.discordEvents,
 		templates: listTemplates(),
+		...outingLeadAccounts(),
 		activities: ACTIVITIES,
 		instances: INSTANCES,
 		images: Object.fromEntries(Object.entries(getActivityImages()).map(([key, file]) => [key, `/images/sorties/${file}`])),
@@ -84,6 +85,23 @@ export const actions: Actions = {
 			...diff(current, parsed.data, ['defaultChannelId', 'memberChannelId', 'discordEvents'])
 		});
 		return { saved: true };
+	},
+	// Animateurs : des membres de confiance qui créent et gèrent les sorties officielles.
+	leadAdd: async ({ locals, request }) => {
+		requireOfficer(locals);
+		const id = String((await request.formData()).get('userId') ?? '');
+		if (!outingLeadAccounts().candidates.some((c) => c.id === id)) return fail(400, { leadError: 'Wähle ein Gildenmitglied (Offiziere haben dieses Recht bereits).' });
+		const user = setOutingLead(id, true);
+		audit(locals, 'outing-lead.add', { label: user?.name ?? id, url: `/joueurs/${id}` });
+		return { leadSaved: `${user?.name ?? id} kann jetzt offizielle Termine erstellen und verwalten.` };
+	},
+	leadRemove: async ({ locals, request }) => {
+		requireOfficer(locals);
+		const id = String((await request.formData()).get('userId') ?? '');
+		const user = setOutingLead(id, false);
+		if (!user) return fail(404, { leadError: 'Spieler nicht gefunden.' });
+		audit(locals, 'outing-lead.remove', { label: user.name, url: `/joueurs/${id}` });
+		return { leadSaved: `${user.name} ist kein Leiter offizieller Termine mehr.` };
 	},
 	create: async ({ locals, request }) => {
 		requireOfficer(locals);

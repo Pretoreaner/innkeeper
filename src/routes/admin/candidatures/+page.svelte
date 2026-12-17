@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { LOCALE } from '$lib/lang';
 	import InterestBadges from '$lib/components/InterestBadges.svelte';
+	import NeedBadge from '$lib/components/NeedBadge.svelte';
 	import { className, classColor, specRole } from '$lib/labels';
 
 	let { data } = $props();
@@ -41,7 +42,7 @@
 							<span class="cls"><span class="dot" style:--c={classColor(cfg, c.class)}></span>{c.name} · {className(cfg, c.class)}</span>
 							<span class="muted">· {specRole(cfg, c.class, c.spec ?? null, c.role)} · St. {c.level}</span>
 						</span>
-						<span><InterestBadges pve={c.pve ?? null} pvp={c.pvp ?? null} compact /></span>
+						<span class="badges"><NeedBadge needs={data.needs} classId={c.class} specId={c.spec ?? null} role={c.role} /><InterestBadges pve={c.pve ?? null} pvp={c.pvp ?? null} compact /></span>
 					</div>
 					<div class="meta">
 						<span class="votes"><span class="up">+{a.up}</span> <span class="down">−{a.down}</span></span>
@@ -54,6 +55,12 @@
 {/if}
 
 <style>
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+	}
 	.head {
 		justify-content: space-between;
 		align-items: baseline;

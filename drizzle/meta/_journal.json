@@ -211,6 +211,27 @@
       "when": 1796760897049,
       "tag": "0029_signup_moves",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1796999170191,
+      "tag": "0030_outing_leads",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797066297115,
+      "tag": "0031_polls",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1797275330989,
+      "tag": "0032_poll_drafts",
+      "breakpoints": true
     }
   ]
 }

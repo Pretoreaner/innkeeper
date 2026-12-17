@@ -8,7 +8,14 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 
 - **Auktionshaussuche** (Menü „Auktionshaus“ und Startseite, für Mitglieder): Teil des Namens eintippen, Vorschläge mit Symbol erscheinen sofort; zeigt Battle.net-Preise (aktuell und letzte Tage), den letzten Auctionator-Scan und den Händlerpreis.
 
-### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0 und danach)
+### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0 bis 0.20.0 und danach)
+
+- **Umfragen** (Admin → Umfragen): Offiziere befragen die Gilde mit bis zu 20 Fragen (eine oder mehrere Antworten), optional mit Freitextfeld, Enddatum und Ankündigung auf Discord (auch @everyone). Entwürfe sind nur für Offiziere sichtbar. Jedes Mitglied antwortet einmal und kann seine Antwort bis zum Ende ändern; offene Umfragen stehen auf der Startseite. Ergebnisse für alle oder nur für Offiziere, Antworten kombinieren (z. B. nur die Heiler), Liste „Noch nicht geantwortet“ mit Discord-Erwähnungen, CSV-Export für Excel.
+- **Rekrutierungsbedarf je Spezialisierung** (Admin → Gilde): „bevorzugt gesucht“, „offen“ oder „geschlossen“ statt nur Klassen und Rollen. Die Startseite zeigt „Bevorzugt gesucht“ und „Ebenfalls willkommen“, jede Bewerbung ein Abzeichen und der Discord-Post den Bedarf. Alte Einstellungen werden übernommen.
+- **Terminleiter** (Admin → Termine): vertrauenswürdige Mitglieder ohne Offiziersrang erstellen und verwalten offizielle Termine (auch Raids), ohne Zugang zur Verwaltung.
+- **Ende eines Termins** frei wählbar (Dauer geht an Raid-Helper, bis 12 Stunden, auch über Mitternacht), **Anmeldeschluss** (zu Beginn oder Stunden vorher) und Anmeldung von Hand schließen/wieder öffnen.
+- **@everyone-Ankündigung**: Beim Erstellen eines Termins antwortet der Bot auf Wunsch unter dem Raid-Helper-Event mit Titel, Datum, Uhrzeit und Link.
+- **Statistik**: Mains knapp unter der Höchststufe, Stufe für Stufe mit Namen.
 
 - **Aufstellung eines Termins umbauen**: Auf der Seite eines anstehenden Termins klickt ein Offizier (oder der Organisator eines Mitgliedertermins) auf „Aufstellung umbauen“ und zieht eine Anmeldung in eine andere Rolle oder einen Status (Ersatz, Vielleicht, Verspätet, Abwesend); am Handy über das Menü „Verschieben …“. Die Spezialisierung folgt dem Eintrag des Spielers, die Änderung geht an Raid-Helper und ins Audit-Log. Optional mit Grund, den der Spieler auf der Seite sieht und als Direktnachricht vom Bot bekommt.
 - **Behoben: Abklingzeit des Salzstreuers** zeigte nach einem Neustart des Computers manchmal rund 50 Tage. Die Seite korrigiert auch bereits gespeicherte Werte; Addon Innkeeper Sync 1.6.1 exportiert den richtigen Wert.

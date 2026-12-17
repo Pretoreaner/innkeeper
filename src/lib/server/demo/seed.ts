@@ -98,8 +98,8 @@ const PLAYERS: [string, string[], Char[]][] = [
 	['Dorna', [R_MEM], [['Dorna', 'Pierrefeu', 'dwarf', 'hunter', 'marksmanship', 'ranged', 60, [['skinning', 150], ['leatherworking', 138]]]]],
 	['Halvard', [R_MEM], [['Halvard', 'Cendrelame', 'human', 'warrior', 'protection', 'tank', 60, [['blacksmithing', 145], ['mining', 155]]]]],
 	['Brunhild', [R_MEM], [['Brunhild', 'Marteau-Clair', 'dwarf', 'priest', 'discipline', 'healer', 60, [['first-aid', 150], ['cooking', 120]]]]],
-	['Fennick', [R_MEM], [['Fennick', 'Étincelle', 'gnome', 'mage', 'fire', 'ranged', 26, [['engineering', 130], ['mining', 140]]]]],
-	['Kerrin', [R_MEM], [['Kerrin', 'Sentebois', 'night-elf', 'hunter', 'survival', 'ranged', 25, [['herbalism', 120]]]]],
+	['Fennick', [R_MEM], [['Fennick', 'Étincelle', 'gnome', 'mage', 'fire', 'ranged', 57, [['engineering', 130], ['mining', 140]]]]],
+	['Kerrin', [R_MEM], [['Kerrin', 'Sentebois', 'night-elf', 'hunter', 'survival', 'ranged', 53, [['herbalism', 120]]]]],
 	['Tamsin', [R_NEW], [['Tamsin', 'Noirsceau', 'human', 'warlock', 'demonology', 'ranged', 19, [['tailoring', 80]]]]],
 	['Quillon', [R_NEW], [['Quillon', 'Furtif', 'gnome', 'rogue', 'subtlety', 'melee', 16, []]]],
 	// Départs : Corwen a rejoint une autre guilde (Admin → Anciens membres), Maelis n'est plus dans le registre.
@@ -164,7 +164,23 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 				"Wir sind eine deutschsprachige Gilde von Erwachsenen, die aus Spaß am gemeinsamen Spielen zocken: Dungeons am Abend, Gruppenquests und ein Raid-Roster, das sich auf die Eröffnung von Tiefengrabhügel vorbereitet.\n\nGute Laune und Pünktlichkeit sind uns wichtiger als Leistung.",
 			ambitions: ['pve', 'casual'],
 			schedule: 'Raids: mittwochs und sonntags, 21:00 – 23:30 Uhr\nDungeons und Quests: jeden Abend, nach Bedarf',
-			recruitment: { open: true, classes: ['priest', 'shaman', 'warrior'], roles: ['healer', 'tank'], text: 'Wir suchen vor allem Heiler, um das Raid-Roster zu vervollständigen.' },
+			recruitment: {
+				open: true,
+				needs: {
+					'priest.holy.healer': 'high',
+					'priest.discipline.healer': 'high',
+					'shaman.restoration.healer': 'high',
+					'druid.restoration.healer': 'high',
+					'warrior.protection.tank': 'open',
+					'mage.frost.ranged': 'open',
+					'mage.fire.ranged': 'open',
+					'mage.arcane.ranged': 'open',
+					'rogue.combat.melee': 'open'
+				},
+				classes: [],
+				roles: [],
+				text: 'Wir suchen vor allem Heiler, um das Raid-Roster zu vervollständigen.'
+			},
 			accentColor: '#4f8fd6',
 			timezone: 'Europe/Berlin',
 			publicStats: true
@@ -310,6 +326,39 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 	// Livrées : une notée 👍 plus tôt, une à noter par Aldren (profil d'officier de la démo).
 	order('Pipwick', 3275, 'Leinenverband', 'first-aid', { quantity: 20, materials: true, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 20 * DAY), closedAt: new Date(now - 18 * DAY), rating: 'up', ratedAt: new Date(now - 18 * DAY) });
 	order('Aldren', 2329, 'Elixier der schwachen Stärke', 'alchemy', { quantity: 5, materials: true, commission: 2000, status: 'delivered', takenBy: demoUserId('Ysolde'), createdAt: new Date(now - 2 * DAY), closedAt: new Date(now - DAY) });
+
+	// Sondage sur l'organisation des raids : la plupart ont répondu, pas Pipwick (profil membre de la démo).
+	const poll = db()
+		.insert(schema.polls)
+		.values({
+			title: 'Raid-Planung 2027',
+			description: 'Wir legen den Raid-Rhythmus für den Start im Januar fest. Bis zum Ende kannst du deine Antwort noch ändern.',
+			questions: [
+				{ id: 'q1', text: 'Wie viele Raids pro Woche?', multiple: false, options: [{ id: 'q1o1', label: '2 Abende' }, { id: 'q1o2', label: '2 Abende + 1 optional' }, { id: 'q1o3', label: '3 Abende' }] },
+				{ id: 'q2', text: 'Welche Abende passen dir?', multiple: true, options: [{ id: 'q2o1', label: 'Dienstag' }, { id: 'q2o2', label: 'Mittwoch' }, { id: 'q2o3', label: 'Donnerstag' }, { id: 'q2o4', label: 'Sonntag' }] },
+				{ id: 'q3', text: 'Welche Uhrzeiten?', multiple: false, options: [{ id: 'q3o1', label: '20:30 – 23:30 Uhr' }, { id: 'q3o2', label: '21:00 – 24:00 Uhr' }] }
+			],
+			closesAt: new Date(now + 6 * DAY),
+			createdBy: demoUserId('Aldren'),
+			createdByName: 'Aldren',
+			createdAt: new Date(now - 2 * DAY),
+			publishedAt: new Date(now - 2 * DAY)
+		})
+		.returning()
+		.get();
+	const answers: [string, string, string[], string, string | null][] = [
+		['Thorgrim', 'q1o2', ['q2o1', 'q2o3'], 'q3o2', null],
+		['Lysandre', 'q1o1', ['q2o3', 'q2o4'], 'q3o1', 'Sonntags fange ich lieber früher an.'],
+		['Brunhild', 'q1o2', ['q2o1', 'q2o3', 'q2o4'], 'q3o2', null],
+		['Ysolde', 'q1o3', ['q2o1', 'q2o2', 'q2o3'], 'q3o2', null],
+		['Veyra', 'q1o2', ['q2o3', 'q2o4'], 'q3o1', 'In der ersten Januarwoche bin ich nicht da.']
+	];
+	answers.forEach(([pseudo, q1, q2, q3, comment], i) =>
+		db()
+			.insert(schema.pollResponses)
+			.values({ pollId: poll.id, userId: demoUserId(pseudo), answers: { q1: [q1], q2, q3: [q3] }, comment, updatedAt: new Date(now - (i + 1) * 3_600_000) })
+			.run()
+	);
 
 	APPLICANTS.forEach(([pseudo, [name, surname, race, cls, spec, role, level], answers, votes], i) => {
 		const userId = demoUserId(pseudo);

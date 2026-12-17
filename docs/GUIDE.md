@@ -10,6 +10,7 @@ Ce guide explique comment utiliser au quotidien le site de ta guilde, propulsé 
   - [La banque de guilde](#la-banque-de-guilde)
   - [Les sorties](#les-sorties)
   - [Proposer une sortie](#proposer-une-sortie)
+  - [Les sondages](#les-sondages)
 - [Pour les candidats](#pour-les-candidats)
 - [Pour les officiers](#pour-les-officiers)
 - [Pour l'admin du site](#pour-ladmin-du-site)
@@ -150,12 +151,24 @@ Tu peux aussi t'inscrire directement sur Discord avec les boutons de Raid-Helper
 
 Bouton **Proposer une sortie** (page Sorties).
 
-1. **Type de sortie** : donjon, quêtes, farm/métiers, PvP ou autre. Les raids sont organisés par les officiers.
+1. **Type de sortie** : donjon, quêtes, farm/métiers, PvP ou autre. Les raids sont organisés par les officiers et les animateurs des sorties officielles.
 2. Pour un donjon : choisis-le dans la liste. Le titre, le nombre de places (5) et la tranche de niveau se remplissent tout seuls ; les nouveautés de Forever sont signalées.
 3. **Description** : rendez-vous, prérequis, consommables…
-4. **Date et heure**, puis **Proposer la sortie**.
+4. **Date, heure de début et heure de fin**, puis **Proposer la sortie**. L'heure de fin suit la durée habituelle du type de sortie (3 h pour un raid, 2 h sinon) tant que tu ne la changes pas. La durée s'affiche en dessous (« Durée : 3 h, finit le lendemain »). Une sortie dure 12 heures au plus.
 
-La sortie est publiée dans le salon des sorties des membres, avec toi comme organisateur. Depuis sa page, tu peux la **modifier** (titre, description, date, heure) ou la **supprimer**. Tu peux avoir **trois sorties à venir** au plus en même temps.
+La case **« Prévenir tout le monde »**, cochée par défaut, fait répondre le bot sous la sortie avec un @everyone, le titre, la date, les horaires et le lien du site. Décoche-la pour une petite sortie entre amis.
+
+La sortie est publiée dans le salon des sorties des membres, avec toi comme organisateur. Depuis sa page, tu peux la **modifier** (titre, description, date, heures de début et de fin) ou la **supprimer**. Tu peux avoir **trois sorties à venir** au plus en même temps.
+
+### Les sondages
+
+Les officiers demandent parfois l'avis de la guilde, par exemple sur le nombre de raids par semaine ou les horaires. Tant qu'un sondage est ouvert, un bandeau l'annonce sur l'**accueil** : clique sur **Répondre**. Le lien est aussi dans l'annonce du bot sur Discord.
+
+- Coche tes réponses (une seule par question, ou plusieurs quand c'est indiqué), ajoute un commentaire si tu veux, puis **Envoyer ma réponse**.
+- Tant que le sondage est ouvert, tu peux revenir **changer ta réponse** ou la **retirer**.
+- Selon le choix de l'officier, les résultats s'affichent une fois ta réponse envoyée (et pour tout le monde à la clôture), ou restent réservés aux officiers.
+
+Les officiers voient ta réponse avec ton nom. Il faut un compte sur le site pour répondre.
 
 ---
 
@@ -182,6 +195,7 @@ Admin → **Candidatures** :
 - donne ton avis **+1 ou −1** (un −1 doit être justifié) ; chaque officier a un avis, modifiable ;
 - **n'importe quel officier peut accepter ou refuser**, avec un message facultatif au candidat. Accepter malgré des avis défavorables demande une confirmation ;
 - à l'acceptation, le perso de la candidature devient le main de la recrue, et le bot lui donne le rôle d'arrivée ;
+- chaque candidature porte un badge qui situe la spé présentée dans les besoins actuels du recrutement : **Spé recherchée en priorité**, **Spé ouverte** ou **Spé fermée au recrutement** (et la spé secondaire si le candidat en a une). L'annonce du bot dans le salon des officiers l'indique aussi ;
 - avec Battle.net, la candidature indique ce que l'Armurerie sait du perso présenté : **✔** race, classe, niveau et guilde actuelle (en orange si la classe diffère), ou **introuvable** (normal si le candidat a indiqué un perso pas encore créé).
 
 ### Progression des nouveaux membres
@@ -210,10 +224,11 @@ Admin → **Anciens membres** (un compteur s'affiche dans le menu tant qu'un dé
 
 Admin → **Statistiques** : une vue d'ensemble pour repérer les manques. Seuls les joueurs qui ont encore accès au site sont comptés.
 
-- **Rôles des mains** : répartition, mains capables de passer à un rôle avec leur spé secondaire, rerolls. Les rôles cherchés dans le recrutement sont marqués « recherché ».
+- **Rôles des mains** : répartition, mains capables de passer à un rôle avec leur spé secondaire, rerolls. Les rôles et les classes dont au moins une spé est ouverte au recrutement sont marqués « recherché ».
 - **Classes** : mains par rôle pour chaque classe jouable par la guilde (un tiret quand la classe ne peut pas tenir ce rôle), rerolls en clair, classes sans aucun main signalées.
 - **Métiers** : nombre de persos (rerolls compris), meilleur niveau et les trois artisans les plus avancés ; un métier que personne n'a est signalé.
-- **Niveaux** et **intérêts** PvE/PvP des mains.
+- **Niveaux** des mains par tranches, plus fines près du maximum (1-19, 20-39, 40-49, 50-54, 55-59, 60). « Niveau par niveau » déplie les mains de 50 à 59 avec leurs noms : qui sera bientôt prêt pour les raids.
+- **Intérêts** PvE/PvP des mains.
 - **Activité** : dernière connexion au site (cette semaine, ce mois-ci, plus de 30 jours) et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des absents depuis plus de 30 jours se déplie.
 - **Fiches à compléter** : joueurs sans perso, ou à qui il manque un nom de famille, la spé, les métiers ou les intérêts du main. **« Copier les mentions »** prépare la relance sur Discord.
 
@@ -225,11 +240,21 @@ Admin → **Rosters** : crée des équipes nommées (« Roster raid principal »
 
 Bouton **Nouvelle sortie** (page Sorties), en choisissant **« Sortie officielle »** :
 
-- type de sortie et instance (les raids indiquent leur date d'ouverture), titre, description, date, heure, salon et organisateur (pas forcément un participant) ;
+- type de sortie et instance (les raids indiquent leur date d'ouverture), titre, description, date, heures de début et de fin, salon et organisateur (pas forcément un participant) ;
 - un **modèle** préremplit tout (Admin → Sorties → Modèles : « Raid du mercredi 21h », avec un roster à comparer) ;
 - si l'option est activée, un **événement Discord** est créé en plus, avec rappels.
 
 Les officiers peuvent modifier ou supprimer **toutes** les sorties, et proposer aussi des sorties membres.
+
+**Animateurs des sorties officielles** : dans Admin → Sorties, un officier peut nommer « animateur » un membre de confiance qui n'est pas officier, par exemple un joueur niveau 60 qui mène les raids. Un animateur :
+
+- crée des sorties officielles, raids compris, avec les modèles ;
+- modifie, remanie ou supprime toutes les sorties officielles, et peut en changer l'organisateur ;
+- peut être choisi comme organisateur d'une sortie officielle.
+
+Il n'a pas accès à l'administration du site, et ne gère pas les sorties proposées par les autres membres. Un officier lui retire ce rôle d'un clic (« Retirer »). Les nominations et les retraits sont notés dans le journal.
+
+**Fermer les inscriptions** : à la création ou dans « Modifier la sortie », « Fermeture des inscriptions » choisit quand les inscriptions ferment. Par défaut, c'est au début de la sortie, sinon 1, 2, 6, 12, 24 ou 48 h avant. Sur la page de la sortie, « Fermer les inscriptions » les ferme tout de suite, et « Rouvrir les inscriptions » les rouvre jusqu'au début. Une fois fermées, plus personne ne s'inscrit ni ne change son inscription, ni sur le site ni sur Discord. Les organisateurs peuvent toujours remanier la composition. La page indique à tous « Inscriptions ouvertes jusqu'au… » ou « Inscriptions fermées ».
 
 **Remanier la composition** : sur la page d'une sortie à venir, « Remanier la composition » permet de déplacer un inscrit. Glisse-le vers un autre rôle (tank, soigneur, mêlée, distance) ou vers un statut (remplaçant, peut-être, en retard, absent). Sur téléphone, utilise le menu « Déplacer… » de sa ligne. Exemple : un druide sans le niveau passe sur le banc, et un paladin remplaçant prend sa place en soigneur.
 
@@ -242,6 +267,21 @@ Admin → **Sorties** contient aussi :
 
 - les **salons** des sorties officielles et des sorties membres ;
 - les **images des sorties** : affichées sur Discord et sur le site. Chaque donjon et chaque raid a déjà son image officielle de Blizzard. Tu peux la remplacer par la tienne, ou donner une image à un type de sortie (quêtes, farm, JcJ…) : vrai fichier PNG, JPEG ou WebP, dont l’extension correspond au contenu ; 2 Mo au plus, format 16:9 conseillé. N'utilise que des images que la guilde a le droit de diffuser. Le bouton **Revenir à l’image officielle** retire ton image d'une instance.
+
+### Sondages
+
+Admin → **Sondages** → **Nouveau sondage** (officiers seulement). Les membres n'ont pas de lien dans le menu : un sondage ouvert est mis en avant sur leur accueil.
+
+1. **Titre** et présentation facultative.
+2. **Questions** : pour chacune, le texte, « une seule réponse » ou « plusieurs réponses possibles », et de 2 à 12 réponses proposées (20 questions au plus). Les flèches changent l'ordre.
+3. **Champ libre** « Autre chose à dire ? » (coché par défaut).
+4. **Résultats** : visibles par chaque membre après sa réponse et par tous à la clôture, ou seulement par les officiers.
+5. **Clôture** facultative, à l'heure de la guilde. Sans date, le sondage reste ouvert jusqu'à ce qu'un officier le clôture.
+6. **Annonce sur Discord** (si le bot est configuré) : choisis un salon, et coche « Prévenir tout le monde » pour un @everyone. Le bot doit pouvoir écrire dans ce salon, et avoir « Mentionner @everyone » pour que la mention notifie.
+
+**Publier le sondage** le met tout de suite en ligne. **Enregistrer en brouillon** le crée sans le montrer aux membres : sa page sert d'**aperçu** (le formulaire de réponse tel que les membres le verront), visible des seuls officiers, qui peuvent se partager le lien pour relire. Corrige-le avec « Modifier le sondage » (les questions restent modifiables tant qu'il est en brouillon), puis clique sur **Publier le sondage** en haut de la page, en choisissant éventuellement le salon de l'annonce Discord. Les brouillons sont rangés à part dans Admin → Sondages ; un membre qui ouvrirait le lien tombe sur une page introuvable.
+
+Sur la page du sondage, les officiers voient les résultats, **qui a répondu quoi** (avec les commentaires) et **qui n'a pas encore répondu**, parmi les membres qui ont un compte sur le site. Le bouton **Copier les mentions pour Discord** permet de les relancer. **Croiser les réponses** ne garde que les membres qui ont donné une réponse précise (choisis la question et la réponse, ou clique directement sur une réponse dans les résultats) ; les filtres s'additionnent, et les résultats comme le tableau suivent : par exemple « Rôle principal : Heal » puis « Soirs réguliers : Vendredi » pour compter les soigneurs disponibles le vendredi. **Exporter en CSV** télécharge toutes les réponses nominatives (une ligne par membre, une colonne par question) pour un tableur ; le fichier s'ouvre directement dans Excel. **Publier**, **Clore maintenant**, **Rouvrir**, **Modifier** et **Supprimer** sont notés dans le journal. Les questions ne changent plus dès la première réponse ; le titre, la présentation, la visibilité des résultats et la clôture restent modifiables.
 
 ### Commandes de craft (salon Discord)
 
@@ -286,7 +326,7 @@ L'addon n'envoie rien sur Internet ; il écrit seulement ce fichier. Il n'export
 - Admin → **Rôles Discord** (admins de l'instance seulement) : permission de chaque rôle (Officier, Membre, Aucune) et mode d'accès au site. Un officier ne peut donc ni nommer d'autres officiers ni ouvrir le site : pour un nouveau rang, demande à un admin de l'instance.
 - Admin → **Charte** : la charte et le règlement de la guilde, avec un aperçu en direct. Mise en forme : `# Titre`, `## Sous-titre`, `- élément de liste`, `**gras**`, `*italique*`, ligne vide entre les paragraphes. Sur la page, chaque `## Sous-titre` devient un encadré : regroupe par exemple les valeurs de la guilde sous un `# Titre`, une valeur par `##`. Une dernière ligne entièrement en gras, comme une devise, s'affiche en bandeau tout en bas. Une fois publiée, elle apparaît dans le menu de tous et les candidats doivent l'accepter pour postuler ; la candidature l'indique par une pastille verte « ✔ Charte acceptée le … » (orange si la charte a été modifiée depuis). La laisser vide la retire. Chaque modification est notée dans le journal.
 - Admin → **Addons** : la liste des addons conseillés, publiée sur la page Addons (visible de tous, même sans connexion ; le lien apparaît dans le menu dès qu'il y a un addon). Pour chacun : importance (Indispensable, Recommandé en raid, Recommandé, Utile, Confort), usage, public visé (classes, rôles ; rien de coché = tout le monde), une phrase sur ce qu'il fait et pourquoi la guilde le conseille, liens CurseForge, Wago ou autre. ▲▼ pour l'ordre dans chaque niveau. Un bouton ajoute **Innkeeper Sync** en un clic. Gardez peu d'indispensables : un nouveau doit voir l'essentiel d'un coup d'œil.
-- Admin → **Guilde** : **type de serveur** (JcJ, JcE, JdR ou Hardcore), affiché sur l'accueil et en bas de chaque page ; présentation, logo (au moins 600 × 600 px), bannière (grande image de fond de l'accueil : au moins 2400 × 1000 px, sujet au centre, les bords étant recadrés selon l'écran), ambitions, horaires, recrutement affiché sur l'accueil. La **faction** choisie donne aussi l'ambiance du site (fond chaud pour la Horde, bleu nuit pour l'Alliance, neutre pour une guilde mixte) ; la couleur d'accent reste au choix. En bas de la page, **Icônes de classe** : une image par classe (carrée ou ronde sur fond transparent, PNG, au moins 128 × 128 px), affichée à côté de chaque perso dans Mes persos, le roster, les fiches et les candidatures. Sans icône, la classe garde un blason à sa couleur. Innkeeper ne fournit aucune image de Blizzard : envoie des images que tu as le droit de diffuser. Tout en bas, **Bulles Wowhead** (désactivées par défaut) : survoler une recette affiche sa fiche Wowhead, et chaque recette a sa petite icône du jeu. Le script et les icônes viennent de Wowhead, qui reçoit alors l'adresse IP des visiteurs ; la page Confidentialité le mentionne automatiquement quand les bulles sont activées.
+- Admin → **Guilde** : **type de serveur** (JcJ, JcE, JdR ou Hardcore), affiché sur l'accueil et en bas de chaque page ; présentation, logo (au moins 600 × 600 px), bannière (grande image de fond de l'accueil : au moins 2400 × 1000 px, sujet au centre, les bords étant recadrés selon l'écran), ambitions, horaires, recrutement affiché sur l'accueil. Dans **Recrutement**, chaque spé de chaque classe est **Recherchée en priorité**, **Ouverte** ou **Fermée** (une spé hybride, comme le druide farouche, se règle par rôle : tank ou mêlée). « Tout mettre » règle toutes les spés d'un coup. L'accueil affiche d'abord les spés prioritaires, puis les autres spés ouvertes, regroupées par classe ; une spé fermée n'apparaît pas, mais une candidature reste possible. La **faction** choisie donne aussi l'ambiance du site (fond chaud pour la Horde, bleu nuit pour l'Alliance, neutre pour une guilde mixte) ; la couleur d'accent reste au choix. En bas de la page, **Icônes de classe** : une image par classe (carrée ou ronde sur fond transparent, PNG, au moins 128 × 128 px), affichée à côté de chaque perso dans Mes persos, le roster, les fiches et les candidatures. Sans icône, la classe garde un blason à sa couleur. Innkeeper ne fournit aucune image de Blizzard : envoie des images que tu as le droit de diffuser. Tout en bas, **Bulles Wowhead** (désactivées par défaut) : survoler une recette affiche sa fiche Wowhead, et chaque recette a sa petite icône du jeu. Le script et les icônes viennent de Wowhead, qui reçoit alors l'adresse IP des visiteurs ; la page Confidentialité le mentionne automatiquement quand les bulles sont activées.
 
 ---
 

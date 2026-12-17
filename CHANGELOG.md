@@ -6,6 +6,33 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Ajouté
 
+- **Croiser les réponses d'un sondage** (officiers) : filtrer les réponses selon une ou plusieurs réponses données (« Heal », puis « Vendredi »…), depuis un sélecteur ou d'un clic dans les résultats ; résultats et tableau « Qui a répondu quoi » suivent le filtre.
+- **Export CSV des réponses d'un sondage** (officiers) : une ligne par membre, une colonne par question, prêt pour Excel.
+- **Brouillons de sondage** : « Enregistrer en brouillon » crée un sondage visible des seuls officiers. Sa page sert d'aperçu (formulaire de réponse tel que les membres le verront) et de lien de relecture entre officiers ; on le corrige librement, puis « Publier le sondage » le met en ligne avec son annonce Discord.
+
+### Modifié
+
+- **Sondages** : jusqu'à 20 questions par sondage (10 auparavant).
+
+## [0.20.0] - 2026-12-13
+
+### Ajouté
+
+- **Sondages** : dans Admin → Sondages, un officier crée un sondage d'une ou plusieurs questions (une réponse ou plusieurs possibles), avec un champ libre facultatif, une date de clôture facultative et le choix de montrer les résultats aux membres après leur réponse ou seulement aux officiers. Chaque membre répond une fois avec son compte et peut changer ou retirer sa réponse tant que le sondage est ouvert. Les officiers voient qui a répondu quoi, qui n'a pas encore répondu (mentions à copier pour Discord), et peuvent clore, rouvrir, modifier ou supprimer le sondage. Pas de lien dans le menu : un sondage ouvert est mis en avant par un bandeau sur l'accueil des membres (« Répondre », puis « Voir les résultats » une fois répondu). Annonce facultative sur Discord avec @everyone.
+
+### Modifié
+
+- **Niveaux des mains dans les statistiques** : la tranche 40-59 est découpée en 40-49, 50-54 et 55-59, et « Niveau par niveau » déplie les mains de 50 à 59 avec leurs noms.
+- **Recrutement spé par spé** : dans Admin → Guilde → Recrutement, chaque spé est « Recherchée en priorité », « Ouverte » ou « Fermée » (les spés hybrides, comme le druide farouche, se règlent par rôle), à la place des classes et rôles cochés. L'accueil affiche les spés prioritaires puis les autres spés ouvertes, regroupées par classe. Chaque candidature porte un badge « Spé recherchée en priorité », « Spé ouverte » ou « Spé fermée au recrutement », repris dans l'annonce du bot aux officiers. Les réglages existants sont repris tels quels : toutes les spés des classes et rôles cochés deviennent « Ouvertes ».
+
+## [0.19.0] - 2026-12-11
+
+### Ajouté
+
+- **Prévenir tout le monde d'une nouvelle sortie** : en créant une sortie officielle ou une sortie membre, la case « Prévenir tout le monde » (cochée par défaut) fait répondre le bot sous la sortie avec @everyone, le titre, la date, les horaires et le lien du site.
+- **Fermer les inscriptions d'une sortie** : à la création ou à la modification, on choisit quand les inscriptions ferment (au début, ou de 1 à 48 h avant). Sur la page de la sortie, un officier, un animateur ou l'organisateur les ferme tout de suite ou les rouvre. Fermées, elles le sont aussi sur Discord, et la page l'indique à tous.
+- **Heure de fin des sorties** : en créant ou en modifiant une sortie, on choisit l'heure de début et l'heure de fin. La durée s'affiche en direct (« 3 h 15, finit le lendemain ») et part sur Raid-Helper et Discord. La page de la sortie et la liste affichent la plage horaire (« de 21:00 à 00:00 »). Sans changement, l'heure de fin suit la durée habituelle du type de sortie.
+- **Animateurs des sorties officielles** : dans Admin → Sorties, un officier nomme des membres de confiance qui ne sont pas officiers. Ils créent des sorties officielles (raids compris, avec les modèles), modifient, remanient et suppriment toutes les sorties officielles, et peuvent en être l'organisateur, sans accès à l'administration du site.
 - **Remanier la composition d'une sortie** : sur la page d'une sortie à venir, un officier (ou l'organisateur d'une sortie membre) clique sur « Remanier la composition », puis glisse un inscrit vers un autre rôle ou vers un statut (remplaçant, peut-être, en retard, absent). Sur téléphone, le menu « Déplacer… » de chaque ligne fait la même chose. La spé suit la fiche du joueur, le changement part sur Raid-Helper et Discord, et il est noté dans le journal. Un motif facultatif, modifiable ensuite, est envoyé au joueur en message privé par le bot et affiché pour lui et les organisateurs.
 - **Rosters composés d'un coup** : la page Roster filtre aussi par niveau minimum du perso. Depuis « Toute la guilde », un officier ajoute tous les persos affichés à un roster en un clic (« Ajouter ces N persos au roster »), par exemple tous les niveaux 60. Dans un roster filtré, « Retirer ces N persos du roster » fait le ménage. Le lien « Ajouter plusieurs persos depuis toute la guilde » de chaque roster ouvre la guilde filtrée au niveau maximum (mains et rerolls), avec ce roster déjà choisi.
 
@@ -291,7 +318,9 @@ Première version publique.
 - **Apparence** : palettes Horde, Alliance et multi-faction, logo, bannière et couleur d'accent de la guilde, affichage adapté aux téléphones.
 - **Exploitation** : image Docker multi-architecture publiée par la CI, sauvegardes de la base, point de contrôle `/healthz`.
 
-[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.18.0...HEAD
+[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/fmplaw/innkeeper/compare/v0.19.0...v0.20.0
+[0.19.0]: https://github.com/fmplaw/innkeeper/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/fmplaw/innkeeper/compare/v0.17.1...v0.18.0
 [0.17.1]: https://github.com/fmplaw/innkeeper/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/fmplaw/innkeeper/compare/v0.16.0...v0.17.0

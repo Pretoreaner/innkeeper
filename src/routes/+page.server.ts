@@ -1,4 +1,5 @@
 import { upcomingOutings, withOutingTypes } from '$lib/server/outings';
+import { homePolls } from '$lib/server/polls';
 import { getGuild, getGuildInfo } from '$lib/server/settings';
 import { publicStats } from '$lib/server/stats';
 import type { PageServerLoad } from './$types';
@@ -14,6 +15,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		nextOuting,
 		guildNews: info && (info.motd || info.info) ? { motd: info.motd, info: info.info, at: info.at * 1000 } : null,
+		// Offene Umfragen: auf der Startseite hervorgehoben, einziger Zugang der Mitglieder (kein Menüpunkt).
+		polls: locals.user ? homePolls(locals.user.id) : [],
 		timezone: guild?.timezone ?? 'Europe/Berlin',
 		profile: guild && {
 			description: guild.description,

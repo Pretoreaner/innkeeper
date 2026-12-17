@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { error } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { NEED_LEVELS, NEED_SLOTS } from '$lib/recruitment-needs';
 import { DEFAULT_ACCENTS, guildSchema, type GuildProfile } from './settings';
 
 export const IMAGE_TYPES: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
@@ -73,8 +74,13 @@ export async function parseGuildForm(form: FormData, current: GuildProfile | nul
 		schedule: str('schedule'),
 		recruitment: {
 			open: form.get('recruitmentOpen') === 'on',
-			classes: form.getAll('recruitmentClasses').map(String),
-			roles: form.getAll('recruitmentRoles').map(String),
+			// Une liste par spé : « high », « open » ou rien (fermé).
+			needs: Object.fromEntries(
+				NEED_SLOTS.map((s) => [s.key, str(`need-${s.key}`)]).filter(([, level]) => (NEED_LEVELS as readonly string[]).includes(level))
+			),
+			// Recalculés depuis les besoins par le schéma.
+			classes: [] as string[],
+			roles: [] as string[],
 			text: str('recruitmentText')
 		},
 		accentColor: str('accentColor') || DEFAULT_ACCENTS[faction] || DEFAULT_ACCENTS.both,

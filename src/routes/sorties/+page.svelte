@@ -53,7 +53,7 @@
 						<a class="event" href="/sorties/{e.id}">
 							<span class="when">
 								<span class="serif num day">{dayNum.format(e.startTime * 1000)}</span>
-								<span class="muted small">{weekday.format(e.startTime * 1000)}<br />{' '}{hour.format(e.startTime * 1000)}</span>
+								<span class="muted small">{weekday.format(e.startTime * 1000)}<br />{' '}{hour.format(e.startTime * 1000)}{#if e.endTime}–{hour.format(e.endTime * 1000)}{/if}</span>
 							</span>
 							<OutingIcon activity={e.type?.activity} size={48} />
 							<span class="what">

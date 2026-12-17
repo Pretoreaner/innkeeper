@@ -132,6 +132,40 @@
 	</div>
 {/snippet}
 
+<h2 class="section">Leiter offizieller Termine</h2>
+<p class="muted intro">
+	Vertrauenswürdige Mitglieder, die keine Offiziere sind, aber offizielle Termine leiten. Wie die Offiziere erstellen
+	sie offizielle Termine (auch Raids, mit den Vorlagen) und ändern, bauen um oder löschen alle offiziellen Termine.
+	Zur Verwaltung der Seite haben sie keinen Zugang.
+</p>
+<div class="card form">
+	{#if form?.leadError}<p class="error">{form.leadError}</p>{/if}
+	{#if form?.leadSaved}<p class="notice ok">{form.leadSaved}</p>{/if}
+	{#if data.leads.length}
+		<ul class="leads">
+			{#each data.leads as l (l.id)}
+				<li>
+					<a href="/joueurs/{l.id}">{l.name}</a>
+					<form method="POST" action="?/leadRemove" use:enhance>
+						<input type="hidden" name="userId" value={l.id} />
+						<button class="link small">Entfernen</button>
+					</form>
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="muted">Noch keine Terminleiter: Nur Offiziere erstellen offizielle Termine.</p>
+	{/if}
+	<label for="lead-user">Mitglied als Terminleiter ernennen</label>
+	<form method="POST" action="?/leadAdd" use:enhance class="row lead-add">
+		<select id="lead-user" name="userId" required>
+			<option value="">Mitglied wählen …</option>
+			{#each data.candidates as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+		</select>
+		<button class="secondary">Zum Terminleiter ernennen</button>
+	</form>
+</div>
+
 <h2 class="section">Terminvorlagen</h2>
 <div class="list">
 	{#each data.templates as t (t.id)}
@@ -291,5 +325,25 @@
 	}
 	.warn {
 		color: var(--gold);
+	}
+	.leads {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin: 0 0 1rem;
+		padding: 0;
+		list-style: none;
+	}
+	.leads li,
+	.lead-add {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.lead-add select {
+		width: auto;
+		min-width: 14rem;
+		max-width: 100%;
 	}
 </style>

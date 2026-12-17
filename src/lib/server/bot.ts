@@ -168,7 +168,7 @@ export interface Embed {
  * Poste un message (avec encadré) dans un salon et renvoie son identifiant. Les mentions de rôles
  * notifient ; celles de joueurs seulement pour `mentionUsers`.
  */
-export async function postMessage(channelId: string, message: { content?: string; embeds?: Embed[]; replyTo?: string }, mentionUsers: string[] = []) {
+export async function postMessage(channelId: string, message: { content?: string; embeds?: Embed[]; replyTo?: string }, mentionUsers: string[] = [], mentionEveryone = false) {
 	const { replyTo, ...body } = message;
 	const res = await call(`/channels/${channelId}/messages`, {
 		method: 'POST',
@@ -176,7 +176,9 @@ export async function postMessage(channelId: string, message: { content?: string
 			...body,
 			// Réponse à un message du salon (sans échouer s'il a été supprimé entre-temps).
 			...(replyTo && { message_reference: { message_id: replyTo, fail_if_not_exists: false } }),
-			allowed_mentions: { parse: ['roles'], users: mentionUsers.slice(0, 100) }
+			// @everyone seulement quand on le demande (annonce d'une sortie) ; il faut en plus que
+			// le bot ait « Mentionner @everyone » dans le salon, sinon Discord ne notifie personne.
+			allowed_mentions: { parse: mentionEveryone ? ['roles', 'everyone'] : ['roles'], users: mentionUsers.slice(0, 100) }
 		})
 	});
 	if (!res.ok) throw new BotError(`Nachricht konnte nicht gepostet werden (Discord antwortete ${res.status}).`);

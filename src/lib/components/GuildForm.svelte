@@ -3,7 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { CLASSES, GUILD_FACTION_LABELS, SERVER_TYPE_INFO, type GuildFaction } from '$lib/game/forever';
 	import { AMBITIONS, AMBITION_LABELS, DEFAULT_ACCENTS } from '$lib/guild';
-	import { ROLES, ROLE_LABELS } from '$lib/roles';
+	import { NEED_LABELS, NEED_SLOTS, needsFromLegacy, type Needs } from '$lib/recruitment-needs';
 
 	interface Values {
 		name?: string;
@@ -13,7 +13,7 @@
 		description?: string;
 		ambitions?: string[];
 		schedule?: string;
-		recruitment?: { open: boolean; classes: string[]; roles: string[]; text: string };
+		recruitment?: { open: boolean; needs?: Needs; classes: string[]; roles: string[]; text: string };
 		accentColor?: string;
 		timezone?: string;
 		discordInvite?: string;
@@ -35,6 +35,12 @@
 	let faction = $state(initial.faction ?? '');
 	let accent = $state(initial.accentColor ?? DEFAULT_ACCENTS.both);
 	let recruiting = $state(initial.recruitment?.open ?? false);
+	// Besoins par spé ; un profil d'avant ce réglage se lit depuis ses classes et rôles cochés.
+	const saved: Needs = initial.recruitment?.needs ?? needsFromLegacy(initial.recruitment?.classes ?? [], initial.recruitment?.roles ?? []);
+	let needs = $state<Record<string, string>>(Object.fromEntries(NEED_SLOTS.map((s) => [s.key, saved[s.key] ?? ''])));
+	const setAll = (level: string) => {
+		for (const s of NEED_SLOTS) needs[s.key] = level;
+	};
 
 	// Tant que la couleur est celle par défaut d'une faction, elle suit la faction choisie.
 	function onFactionChange() {
@@ -171,23 +177,31 @@
 		<!-- Masqué mais envoyé quand le recrutement est fermé : les choix sont conservés. -->
 		<div class="recruitment" hidden={!recruiting}>
 			<div>
-				<span class="label">Gesuchte Klassen</span>
-				<div class="checks">
-					{#each CLASSES as c (c.id)}
-						<label class="choice">
-							<input type="checkbox" name="recruitmentClasses" value={c.id} checked={initial.recruitment?.classes.includes(c.id)} /> <span class="dot" style:--c={c.color}></span> {c.name}
-						</label>
-					{/each}
+				<div class="needs-head">
+					<span class="label">Gesuchte Spezialisierungen</span>
+					<span class="quick">
+						Alle setzen:
+						<button type="button" class="link" onclick={() => setAll('high')}>bevorzugt</button> ·
+						<button type="button" class="link" onclick={() => setAll('open')}>offen</button> ·
+						<button type="button" class="link" onclick={() => setAll('')}>geschlossen</button>
+					</span>
 				</div>
-			</div>
-			<div>
-				<span class="label">Gesuchte Rollen</span>
-				<div class="checks">
-					{#each ROLES as r (r)}
-						<label class="choice">
-							<input type="checkbox" name="recruitmentRoles" value={r} checked={initial.recruitment?.roles.includes(r)} />
-							{ROLE_LABELS[r]}
-						</label>
+				<p class="hint">„Bevorzugt gesucht“ wird auf der Startseite und bei jeder Bewerbung hervorgehoben. „Geschlossen“: Die Spezialisierung wird nicht angezeigt, eine Bewerbung ist trotzdem möglich.</p>
+				<div class="needs">
+					{#each CLASSES as c (c.id)}
+						<div class="need-class">
+							<span class="cls"><span class="dot" style:--c={c.color}></span> {c.name}</span>
+							{#each NEED_SLOTS.filter((s) => s.classId === c.id) as s (s.key)}
+								<label class="need" class:high={needs[s.key] === 'high'} class:open={needs[s.key] === 'open'}>
+									<span>{s.label}</span>
+									<select name="need-{s.key}" bind:value={needs[s.key]} aria-label="{c.name} {s.label}">
+										<option value="high">{NEED_LABELS.high}</option>
+										<option value="open">{NEED_LABELS.open}</option>
+										<option value="">{NEED_LABELS.closed}</option>
+									</select>
+								</label>
+							{/each}
+						</div>
 					{/each}
 				</div>
 			</div>
@@ -230,6 +244,68 @@
 	}
 	.recruitment[hidden] {
 		display: none;
+	}
+	.needs-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+	.quick {
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	.link {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--accent);
+		cursor: pointer;
+		font: inherit;
+		text-decoration: underline;
+	}
+	.hint {
+		margin: 0 0 0.6rem;
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	.needs {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+		gap: 0.8rem 1.2rem;
+	}
+	.need-class {
+		display: grid;
+		gap: 0.2rem;
+		align-content: start;
+	}
+	.cls {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-weight: 600;
+	}
+	.need {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.1rem 0 0.1rem 0.6rem;
+		border-left: 2px solid var(--border);
+		font-size: 0.9rem;
+	}
+	.need.open {
+		border-left-color: var(--muted);
+	}
+	.need.high {
+		border-left-color: var(--accent);
+	}
+	.need select {
+		width: auto;
+		min-height: 32px;
+		font-size: 0.85rem;
+		padding: 0.2rem 1.8rem 0.2rem 0.5rem;
 	}
 	.label {
 		display: block;

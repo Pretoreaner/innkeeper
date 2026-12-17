@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { env } from '$env/dynamic/private';
 import { CLASSES } from '$lib/game/forever';
 import { AXIS_LABELS, LEVEL_LABELS } from '$lib/interests';
+import { NEED_LABELS, needFor } from '$lib/recruitment-needs';
 import { ROLE_LABELS } from '$lib/roles';
 import { addMember, addRole, botReady, BotError, createInvite, guildMember, postMessage, sendDirectMessage } from './bot';
 import { createCharacter, type CharacterInput } from './characters';
@@ -259,6 +260,7 @@ async function announce(app: Application, event: 'new' | 'accepted' | 'refused')
 					fields:
 						event === 'new'
 							? [
+									{ name: 'Bedarf der Rekrutierung', value: NEED_LABELS[needFor(getGuild()?.recruitment.needs ?? {}, c.class, c.spec, c.role)] },
 									...(interests ? [{ name: 'Interessen', value: interests }] : []),
 									...app.answers.slice(0, 3).map((a) => ({ name: a.question.slice(0, 250), value: (a.answer || '—').slice(0, 300) }))
 								]

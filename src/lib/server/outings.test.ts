@@ -134,7 +134,7 @@ describe('sorties à venir trouvées par le bot', () => {
 		});
 		const { events, source } = await upcomingOutings();
 		expect(source).toBe('bot');
-		expect(events).toEqual([{ id: '900000000000000001', title: 'MC', startTime: future, channelId: '10', channelName: 'raids', leaderName: 'Varok', signUpCount: 2, image: null }]);
+		expect(events).toEqual([{ id: '900000000000000001', title: 'MC', startTime: future, endTime: null, channelId: '10', channelName: 'raids', leaderName: 'Varok', signUpCount: 2, image: null }]);
 		// Le message d'un joueur n'est jamais demandé à Raid-Helper.
 		expect(rhCalls.some((u) => u.endsWith('900000000000000003'))).toBe(false);
 	});
@@ -151,11 +151,30 @@ describe('types de sortie et instances', () => {
 	});
 
 	it('refuse une instance qui ne correspond pas au type', () => {
-		const base = { title: 'MC', description: '', date: '2026-11-05', time: '21:00', channelId: '333333333333333333', leaderId: '444444444444444444' };
+		const base = { title: 'MC', description: '', date: '2026-11-05', time: '21:00', endTime: '00:00', channelId: '333333333333333333', leaderId: '444444444444444444' };
 		expect(outingSchema.safeParse({ ...base, activity: 'raid', instanceId: 'onyxia' }).success).toBe(true);
 		expect(outingSchema.safeParse({ ...base, activity: 'dungeon', instanceId: 'onyxia' }).success).toBe(false);
 		expect(outingSchema.safeParse({ ...base, activity: 'raid', instanceId: 'inconnue' }).success).toBe(false);
 		expect(outingSchema.safeParse({ ...base, activity: '', instanceId: '' }).data).toMatchObject({ activity: null, instanceId: null });
+	});
+
+	it('heure de fin : durée envoyée à Raid-Helper, fin le lendemain, 12 heures au plus', async () => {
+		const { addMinutes, durationBetween, endsNextDay, formatDuration } = await import('$lib/time');
+		expect(durationBetween('21:00', '00:00')).toBe(180);
+		expect(durationBetween('20:30', '23:00')).toBe(150);
+		expect(durationBetween('21:00', '21:00')).toBe(1440);
+		expect(endsNextDay('21:00', '00:30')).toBe(true);
+		expect(endsNextDay('14:00', '16:00')).toBe(false);
+		expect(addMinutes('22:30', 120)).toBe('00:30');
+		expect(formatDuration(150)).toBe('2:30 Std.');
+		expect(formatDuration(180)).toBe('3 Std.');
+		expect(formatDuration(45)).toBe('45 Min.');
+		expect(advancedSettings('raid', null, null, false, 150)).toMatchObject({ duration: 150 });
+		expect(advancedSettings('raid', null, null)).toMatchObject({ duration: 180 });
+		const base = { title: 'MC', description: '', date: '2026-11-05', time: '21:00', channelId: '333333333333333333', leaderId: '444444444444444444', activity: 'raid', instanceId: '' };
+		expect(outingSchema.safeParse({ ...base, endTime: '09:00' }).success).toBe(true);
+		expect(outingSchema.safeParse({ ...base, endTime: '09:30' }).error?.issues[0].message).toMatch(/12 Stunden/);
+		expect(outingSchema.safeParse({ ...base, endTime: '' }).success).toBe(false);
 	});
 
 	it('catalogue cohérent : identifiants uniques, tranches de niveau valides', () => {
@@ -264,15 +283,31 @@ describe('modification d’une sortie', () => {
 		vi.stubGlobal('fetch', async (_url: string, init: RequestInit = {}) => {
 			if (init.method === 'PATCH') {
 				// Raid-Helper applique tout sauf le chef de raid, et répond une erreur quand même.
-				const { leaderId: _ignored, ...rest } = JSON.parse(init.body as string);
-				Object.assign(stored, rest);
+				const { leaderId: _ignored, advancedSettings, ...rest } = JSON.parse(init.body as string);
+				Object.assign(stored, rest, { endTime: rest.startTime + advancedSettings.duration * 60, advancedSettings: { deadline: advancedSettings.deadline } });
 				return Response.json({ error: 'invalid json' }, { status: 400 });
 			}
 			return Response.json(stored);
 		});
-		const failed = await editEvent('880', 'cle', { title: 'Onyxia', description: 'Prévoir potions', startTime: 200, leaderId: '555555555555555555' });
-		expect(stored).toMatchObject({ title: 'Onyxia', description: 'Prévoir potions', startTime: 200 });
+		const failed = await editEvent('880', 'cle', { title: 'Onyxia', description: 'Prévoir potions', startTime: 200, duration: 150, deadline: 0, leaderId: '555555555555555555' });
+		expect(stored).toMatchObject({ title: 'Onyxia', description: 'Prévoir potions', startTime: 200, endTime: 200 + 150 * 60 });
+		expect(failed).not.toContain('deadline');
 		expect(failed).toEqual(['leaderId']);
+	});
+
+	it('fermeture des inscriptions : heure de Raid-Helper, sinon début moins le délai', async () => {
+		const { closingTime, deadlineToCloseNow, signupsClosed } = await import('./raidhelper');
+		const now = 1_000_000_000_000;
+		const start = now / 1000 + 5 * 3600;
+		expect(closingTime({ startTime: start, closingTime: start - 7200 })).toBe(start - 7200);
+		expect(closingTime({ startTime: start, advancedSettings: { deadline: '2' } })).toBe(start - 7200);
+		expect(signupsClosed({ startTime: start, advancedSettings: { deadline: '0' } }, now)).toBe(false);
+		expect(signupsClosed({ startTime: start, advancedSettings: { deadline: '6' } }, now)).toBe(true);
+		expect(signupsClosed({ startTime: now / 1000 - 60 }, now)).toBe(true);
+		// Fermer tout de suite : assez d'heures pour passer l'instant présent.
+		const d = deadlineToCloseNow(start, now);
+		expect(d).toBe(5);
+		expect(signupsClosed({ startTime: start, advancedSettings: { deadline: d } }, now)).toBe(true);
 	});
 
 	it('convertit l’heure de début dans le fuseau de la guilde, aller-retour', async () => {

@@ -126,6 +126,16 @@ describe('inscription depuis le site', () => {
 		expect(await saveSignup(event(), 'cle', 's6', { characterId: c.id, slot: 'main', status: 'present' })).toBeNull();
 	});
 
+	it('inscriptions fermées : ni inscription ni désinscription, sans appeler Raid-Helper', async () => {
+		createUser('s7');
+		const c = createCharacter('s7', { name: 'Tardif', surname: 'Haal', race: 'orc', class: 'warrior', spec: 'arms', role: 'melee', spec2: null, role2: null, level: 60, professions: [], recipes: null, pve: null, pvp: null, notes: null, isMain: true });
+		const calls = fakeRaidHelper([{ id: 43, userId: 's7' }]);
+		const closed = { ...event([{ id: 43, userId: 's7' }]), closingTime: Math.floor(Date.now() / 1000) - 60 };
+		expect(await saveSignup(closed, 'cle', 's7', { characterId: c.id, slot: 'main', status: 'present' })).toMatch(/geschlossen/);
+		expect(await cancelSignup(closed, 'cle', 's7')).toMatch(/geschlossen/);
+		expect(calls).toHaveLength(0);
+	});
+
 	it('refuse le perso d’un autre joueur', async () => {
 		createUser('s2');
 		const other = createCharacter('s2', { name: 'Garrosh', surname: 'Haal', race: 'orc', class: 'warrior', spec: 'protection', role: 'tank', spec2: null, role2: null, level: 60, professions: [], recipes: null, pve: null, pvp: null, notes: null, isMain: true });

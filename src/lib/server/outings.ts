@@ -1,11 +1,15 @@
+import { LOCALE } from '$lib/lang';
 import { and, asc, count, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { getActivity, getInstance, officialImage } from '$lib/activities';
+import { addMinutes, durationBetween } from '$lib/time';
+
+export { addMinutes, durationBetween };
 import { MAX_LEVEL, RAID_HELPER } from '$lib/game/forever';
 import { remember } from './bounded';
 import { db, schema } from './db';
-import { BotError, botReady, recentMessages, textChannels } from './bot';
-import { permissionFor } from './permissions';
+import { BotError, botReady, postMessage, recentMessages, textChannels } from './bot';
+import { sitePermission } from './permissions';
 import { eventImage, fetchEvent, listUpcoming, RaidHelperError, type UpcomingEvent } from './raidhelper';
 import { getDiscord, getRaidHelper } from './settings';
 
@@ -50,16 +54,31 @@ export const createTemplate = (values: TemplateInput) => Number(db().insert(outi
 export const updateTemplate = (id: number, values: TemplateInput) => db().update(outingTemplates).set(values).where(eq(outingTemplates.id, id)).run();
 export const deleteTemplate = (id: number) => db().delete(outingTemplates).where(eq(outingTemplates.id, id)).run();
 
+/** Plus longue sortie acceptée : au-delà, c'est sûrement une erreur de saisie. */
+export const MAX_DURATION_MINUTES = 12 * 60;
+
+const endTime = time.refine((v) => Boolean(v), 'Ungültiges Ende');
+const durationOk = (o: { time: string; endTime: string }) => durationBetween(o.time, o.endTime) <= MAX_DURATION_MINUTES;
+const DURATION_ERROR = { message: `Ein Termin dauert höchstens ${MAX_DURATION_MINUTES / 60} Stunden: Prüfe das Ende.`, path: ['endTime'] };
+
+/** Choix proposés pour fermer les inscriptions : heures avant le début. */
+export const DEADLINE_CHOICES = [0, 1, 2, 6, 12, 24, 48] as const;
+const deadline = z.preprocess((v) => (v === '' || v == null ? 0 : Number(v)), z.number().int().min(0, 'Fermeture invalide').max(168, 'Fermeture invalide'));
+
 export const outingSchema = z.object({
 	activity,
 	instanceId,
+	deadline,
 	title: z.string().trim().min(2, 'Titel zu kurz').max(100),
 	description: z.string().trim().max(1500).default(''),
 	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ungültiges Datum'),
 	time,
+	endTime,
 	channelId: z.string().regex(/^\d{17,20}$/, 'Wähle einen Kanal'),
 	leaderId: z.string().regex(/^\d{17,20}$/, 'Wähle einen Organisator')
-}).refine(instanceMatches, 'Diese Instanz passt nicht zum Termintyp');
+})
+	.refine(instanceMatches, 'Diese Instanz passt nicht zum Termintyp')
+	.refine(durationOk, DURATION_ERROR);
 
 /**
  * Réglages Raid-Helper d'une sortie selon son type et son instance : nombre de places
@@ -68,7 +87,7 @@ export const outingSchema = z.object({
  * Toujours sans police décorative : Raid-Helper ne l'applique qu'aux titres courts, ce
  * qui rend les sorties incohérentes entre elles.
  */
-export function advancedSettings(activityId: string | null, instance: string | null, imageUrl: string | null, discordEvent = false) {
+export function advancedSettings(activityId: string | null, instance: string | null, imageUrl: string | null, discordEvent = false, duration: number | null = null, deadline = 0) {
 	const a = getActivity(activityId);
 	const limit = getInstance(instance)?.size ?? a?.limit;
 	return {
@@ -76,20 +95,61 @@ export function advancedSettings(activityId: string | null, instance: string | n
 		// Événement Discord en plus de l'événement Raid-Helper : seulement si la guilde l'a choisi.
 		create_discordevent: discordEvent,
 		...(limit ? { limit } : {}),
-		...(a ? { duration: a.duration } : {}),
+		// Durée en minutes : celle choisie (heure de fin), sinon celle du type de sortie.
+		...(duration ? { duration } : a ? { duration: a.duration } : {}),
+		// Fermeture des inscriptions, en heures avant le début (0 : au début de la sortie).
+		...(deadline ? { deadline } : {}),
 		...(imageUrl ? { image: imageUrl } : {})
 	};
 }
 
-/** Officiers connus du site, organisateurs possibles (Raid-Helper exige un compte Discord). */
+/**
+ * Organisateurs possibles d'une sortie officielle : officiers et animateurs connus du site
+ * (Raid-Helper exige un compte Discord).
+ */
 export function officers() {
 	return db()
-		.select({ id: users.discordId, name: users.displayName, roles: users.roles, inGuild: users.inGuild })
+		.select({ id: users.discordId, name: users.displayName, roles: users.roles, inGuild: users.inGuild, leftAt: users.leftAt, instanceAdmin: users.instanceAdmin, outingLead: users.outingLead })
 		.from(users)
 		.orderBy(asc(users.displayName))
 		.all()
-		.filter((u) => permissionFor(u) === 'officer')
+		.filter((u) => {
+			const permission = sitePermission(u);
+			return permission === 'officer' || (permission === 'member' && u.outingLead);
+		})
 		.map(({ id, name }) => ({ id, name }));
+}
+
+// Animateurs des sorties officielles : des membres de confiance, désignés par les officiers, qui
+// créent et gèrent les sorties officielles (raids compris) sans être officiers.
+
+const isOfficerLocals = (locals: App.Locals) => Boolean(locals.admin || locals.user?.permission === 'officer');
+
+/** Le joueur connecté est-il animateur des sorties officielles ? */
+export function isOutingLead(locals: App.Locals) {
+	if (!locals.user) return false;
+	return Boolean(db().select({ lead: users.outingLead }).from(users).where(eq(users.discordId, locals.user.id)).get()?.lead);
+}
+
+/** Officier ou animateur : crée des sorties officielles et gère toutes les sorties officielles. */
+export const canLeadOutings = (locals: App.Locals) => isOfficerLocals(locals) || isOutingLead(locals);
+
+/** Animateurs actuels, et membres qui pourraient le devenir (pas officiers, toujours dans la guilde). */
+export function outingLeadAccounts() {
+	const rows = db()
+		.select({ id: users.discordId, name: users.displayName, roles: users.roles, inGuild: users.inGuild, leftAt: users.leftAt, instanceAdmin: users.instanceAdmin, outingLead: users.outingLead })
+		.from(users)
+		.orderBy(asc(users.displayName))
+		.all()
+		.filter((u) => sitePermission(u) === 'member');
+	return {
+		leads: rows.filter((u) => u.outingLead).map(({ id, name }) => ({ id, name })),
+		candidates: rows.filter((u) => !u.outingLead).map(({ id, name }) => ({ id, name }))
+	};
+}
+
+export function setOutingLead(discordId: string, lead: boolean) {
+	return db().update(users).set({ outingLead: lead }).where(eq(users.discordId, discordId)).returning({ name: users.displayName }).get();
 }
 
 /** Décalage (ms) du fuseau à un instant donné : heure locale affichée − UTC. */
@@ -124,13 +184,17 @@ export function unixToZoned(unix: number, timeZone: string) {
 }
 
 /** Modification d'une sortie existante : ni type ni salon (Raid-Helper ne change pas les places a posteriori ici). */
-export const outingEditSchema = z.object({
-	title: z.string().trim().min(2, 'Titel zu kurz').max(100),
-	description: z.string().trim().max(1500).default(''),
-	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ungültiges Datum'),
-	time,
-	leaderId: z.string().regex(/^\d{17,20}$/, 'Wähle einen Organisator')
-});
+export const outingEditSchema = z
+	.object({
+		title: z.string().trim().min(2, 'Titel zu kurz').max(100),
+		description: z.string().trim().max(1500).default(''),
+		date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ungültiges Datum'),
+		time,
+		endTime,
+		deadline,
+		leaderId: z.string().regex(/^\d{17,20}$/, 'Wähle einen Organisator')
+	})
+	.refine(durationOk, DURATION_ERROR);
 
 /** Date du jour (AAAA-MM-JJ) dans le fuseau donné. */
 export function today(timeZone: string, now = new Date()) {
@@ -193,6 +257,7 @@ async function discoverWithBot(guildId: string): Promise<UpcomingEvent[]> {
 					id: e.id,
 					title: e.displayTitle || e.title,
 					startTime: e.startTime,
+					endTime: e.endTime && e.endTime > e.startTime ? e.endTime : null,
 					channelId: e.channelId ?? null,
 					channelName: e.channelName ?? channels.find((c) => c.id === e.channelId)?.name ?? null,
 					leaderName: e.leaderName ?? null,
@@ -233,7 +298,7 @@ export type OutingKind = 'official' | 'member';
 /** Sorties membres à venir par joueur : garde-fou contre le spam du salon. */
 export const MAX_UPCOMING_MEMBER_OUTINGS = 3;
 
-/** Activités qu'un membre peut proposer : tout sauf les raids, organisés par les officiers. */
+/** Activités qu'un membre peut proposer : tout sauf les raids, sorties officielles. */
 export const memberActivityAllowed = (activity: string | null) => activity !== 'raid';
 
 export function recordOuting(values: typeof outings.$inferInsert) {
@@ -314,8 +379,35 @@ export function upcomingMemberOutings(userId: string, now = new Date()) {
 	);
 }
 
-/** Officier, ou créateur de la sortie : peut la modifier et la supprimer. */
+/**
+ * Officier, créateur de la sortie, ou animateur pour une sortie officielle (créée sur le site ou
+ * directement sur Discord) : peut la modifier, la remanier et la supprimer.
+ */
 export function canManageOuting(locals: App.Locals, eventId: string) {
-	if (locals.admin || locals.user?.permission === 'officer') return true;
-	return Boolean(locals.user && getOuting(eventId)?.createdBy === locals.user.id);
+	if (isOfficerLocals(locals)) return true;
+	if (!locals.user) return false;
+	const outing = getOuting(eventId);
+	if (outing?.createdBy === locals.user.id) return true;
+	return outing?.kind !== 'member' && isOutingLead(locals);
+}
+
+/**
+ * Prévient tout le monde d'une nouvelle sortie : le bot répond au message Raid-Helper (son ID est
+ * celui de l'événement) avec @everyone, le titre, la date, les horaires et le lien du site.
+ * Renvoie un message d'erreur, ou null. Une erreur ne remet jamais en cause la sortie créée.
+ */
+export async function announceOuting(o: { eventId: string; channelId: string; title: string; startTime: number; duration: number; kind: OutingKind; origin: string; timeZone: string }) {
+	if (!botReady()) return 'der Bot ist nicht eingerichtet';
+	const day = new Intl.DateTimeFormat(LOCALE.bcp47, { weekday: 'long', day: 'numeric', month: 'long', timeZone: o.timeZone }).format(new Date(o.startTime * 1000));
+	const hour = new Intl.DateTimeFormat(LOCALE.bcp47, { hour: '2-digit', minute: '2-digit', timeZone: o.timeZone });
+	const range = `${hour.format(new Date(o.startTime * 1000))} bis ${hour.format(new Date((o.startTime + o.duration * 60) * 1000))}`;
+	const what = o.kind === 'member' ? 'Neuer Mitglieder-Termin' : 'Neuer Termin';
+	const content = `@everyone ${what}: **${o.title}**, ${day} von ${range}. Anmeldung oben oder auf ${o.origin}/sorties/${o.eventId}`;
+	try {
+		await postMessage(o.channelId, { content, replyTo: o.eventId }, [], true);
+		return null;
+	} catch (e) {
+		console.error('@everyone-Ankündigung fehlgeschlagen:', e instanceof Error ? e.message : e);
+		return e instanceof BotError ? e.message : 'Discord antwortet nicht';
+	}
 }

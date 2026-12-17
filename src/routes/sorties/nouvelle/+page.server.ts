@@ -1,12 +1,18 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { ACTIVITIES } from '$lib/activities';
+import { env } from '$env/dynamic/private';
+import { ACTIVITIES, getActivity } from '$lib/activities';
 import { INSTANCES } from '$lib/game/forever';
 import { activityImageUrl, outingImages } from '$lib/server/activity-images';
 import { audit } from '$lib/server/audit';
 import { BotError, botReady, textChannels } from '$lib/server/bot';
 import { requireViewer } from '$lib/server/guards';
 import {
+	addMinutes,
 	advancedSettings,
+	announceOuting,
+	canLeadOutings,
+	DEADLINE_CHOICES,
+	durationBetween,
 	forgetDiscovered,
 	getTemplate,
 	listTemplates,
@@ -33,21 +39,22 @@ const RAID_HELPER_TEMPLATE = 'wowforever';
 const timezone = () => getGuild()?.timezone ?? 'Europe/Berlin';
 
 /**
- * Qui peut créer quoi. Officiers : sorties officielles, et sorties membres s'ils ont un
- * compte Discord. Membres : sorties membres seulement, si le salon dédié est choisi.
+ * Qui peut créer quoi. Officiers et animateurs : sorties officielles, et sorties membres s'ils
+ * ont un compte Discord. Membres : sorties membres seulement, si le salon dédié est choisi.
  */
 function permissions(locals: App.Locals) {
 	const settings = getRaidHelper();
 	const officer = isOfficer(locals);
+	const lead = canLeadOutings(locals);
 	const kinds: OutingKind[] = [];
-	if (officer) kinds.push('official');
+	if (lead) kinds.push('official');
 	if (locals.user && settings.memberChannelId) kinds.push('member');
-	return { settings, officer, kinds };
+	return { settings, officer, lead, kinds };
 }
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	requireViewer(locals);
-	const { settings, officer, kinds } = permissions(locals);
+	const { settings, officer, lead, kinds } = permissions(locals);
 	if (!settings.apiKey) redirect(303, officer ? '/admin/sorties' : '/sorties');
 	if (kinds.length === 0) error(403, 'Mitglieder-Termine sind noch nicht freigeschaltet: Ihr Kanal fehlt (Admin → Termine).');
 
@@ -62,14 +69,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 
 	// Valeurs de départ : modèle choisi (?modele=<id>, sorties officielles), sinon formulaire vierge.
-	const template = officer && url.searchParams.get('modele') ? getTemplate(Number(url.searchParams.get('modele'))) : undefined;
+	const template = lead && url.searchParams.get('modele') ? getTemplate(Number(url.searchParams.get('modele'))) : undefined;
 	const tz = timezone();
 	const remaining = locals.user && !officer ? MAX_UPCOMING_MEMBER_OUTINGS - upcomingMemberOutings(locals.user.id) : null;
 	return {
 		kinds,
 		memberChannel: channels.find((c) => c.id === settings.memberChannelId)?.name ?? null,
 		remaining,
-		templates: officer ? listTemplates().map((t) => ({ id: t.id, name: t.name })) : [],
+		templates: lead ? listTemplates().map((t) => ({ id: t.id, name: t.name })) : [],
 		template: template?.id ?? null,
 		activities: ACTIVITIES,
 		images: outingImages(),
@@ -82,13 +89,17 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			description: template?.description ?? '',
 			date: template?.weekday ? nextWeekday(template.weekday, tz) : today(tz),
 			time: template?.time ?? '21:00',
+			// Fin par défaut : durée habituelle du type de sortie (le formulaire la suit tant qu'on n'y touche pas).
+			endTime: addMinutes(template?.time ?? '21:00', getActivity(template?.activity)?.duration ?? 120),
 			channelId: template?.channelId ?? settings.defaultChannelId ?? '',
 			leaderId: locals.user?.id ?? '',
 			rosterId: template?.rosterId ?? null
 		},
+		canAnnounce: botReady(),
+		deadlines: DEADLINE_CHOICES,
 		today: today(tz),
 		timezone: tz,
-		officers: officer ? officers() : [],
+		officers: lead ? officers() : [],
 		channels,
 		channelsError
 	};
@@ -105,7 +116,7 @@ export const actions: Actions = {
 		if (!kinds.includes(kind)) return fail(403, { error: 'Diesen Termintyp kannst du nicht erstellen.' });
 
 		// Sortie membre : salon dédié et organisateur imposés, quoi que dise le formulaire.
-		const fields = Object.fromEntries(['activity', 'instanceId', 'title', 'description', 'date', 'time', 'channelId', 'leaderId'].map((k) => [k, form.get(k) ?? '']));
+		const fields = Object.fromEntries(['activity', 'instanceId', 'title', 'description', 'date', 'time', 'endTime', 'deadline', 'channelId', 'leaderId'].map((k) => [k, form.get(k) ?? '']));
 		if (kind === 'member') Object.assign(fields, { channelId: settings.memberChannelId, leaderId: locals.user!.id });
 		const parsed = outingSchema.safeParse(fields);
 		if (!parsed.success) return fail(400, { error: parsed.error.issues[0].message });
@@ -134,7 +145,7 @@ export const actions: Actions = {
 				time: o.time,
 				startTime,
 				// Événement Discord : sorties officielles seulement, si la guilde l'a activé.
-				advancedSettings: advancedSettings(o.activity, o.instanceId, activityImageUrl(o.activity, o.instanceId), kind === 'official' && settings.discordEvents)
+				advancedSettings: advancedSettings(o.activity, o.instanceId, activityImageUrl(o.activity, o.instanceId), kind === 'official' && settings.discordEvents, durationBetween(o.time, o.endTime), o.deadline)
 			});
 		} catch (e) {
 			return fail(502, { error: e instanceof RaidHelperError ? e.message : 'Raid-Helper antwortet nicht, versuche es gleich noch einmal.' });
@@ -149,8 +160,15 @@ export const actions: Actions = {
 			startTime: new Date(startTime * 1000)
 		});
 		forgetDiscovered();
-		audit(locals, 'outing.create', { label: o.title, url: `/sorties/${id}` }, { date: `${o.date} ${o.time}`, genre: kind === 'member' ? 'Mitglieder-Termin' : 'officielle' });
+		audit(locals, 'outing.create', { label: o.title, url: `/sorties/${id}` }, { date: `${o.date} ${o.time}-${o.endTime}`, genre: kind === 'member' ? 'Mitglieder-Termin' : 'offiziell' });
+		// @everyone: Antwort des Bots unter dem Termin, falls gewünscht (standardmäßig an).
+		const params = new URLSearchParams();
+		if (form.get('everyone') === 'on') {
+			const problem = await announceOuting({ eventId: id, channelId: o.channelId, title: o.title, startTime, duration: durationBetween(o.time, o.endTime), kind, origin: env.ORIGIN ?? '', timeZone: timezone() });
+			if (problem) params.set('annonce', problem);
+		}
 		const rosterId = kind === 'official' ? Number(form.get('rosterId')) : 0;
-		redirect(303, `/sorties/${id}${rosterId ? `?roster=${rosterId}` : ''}`);
+		if (rosterId) params.set('roster', String(rosterId));
+		redirect(303, `/sorties/${id}${params.size ? `?${params}` : ''}`);
 	}
 };

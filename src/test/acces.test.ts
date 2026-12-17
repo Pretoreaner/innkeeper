@@ -81,7 +81,9 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/admin/roles': { load: 'adminInstance', save: 'adminInstance', sync: 'adminInstance', ranks: 'adminInstance', rankSync: 'adminInstance', rankOverride: 'adminInstance', discordRank: 'adminInstance', joinBackfill: 'adminInstance', logChannel: 'adminInstance' },
 	'/admin/rosters': { load: 'officier', create: 'officier', update: 'officier', delete: 'officier' },
 	'/admin/commandes': { load: 'officier', save: 'officier', priceChannel: 'officier', compare: 'officier', prices: 'officier', auctionatorRealm: 'officier' },
-	'/admin/sorties': { load: 'officier', connection: 'officier', create: 'officier', update: 'officier', image: 'officier', delete: 'officier' },
+	'/admin/sondages': { load: 'officier' },
+	'/admin/sondages/nouveau': { load: 'officier', default: 'officier' },
+	'/admin/sorties': { load: 'officier', connection: 'officier', create: 'officier', update: 'officier', image: 'officier', delete: 'officier', leadAdd: 'officier', leadRemove: 'officier' },
 	'/admin/statistiques': { load: 'officier' },
 	'/artisans': { load: 'connecte' },
 	'/commandes': { load: 'connecte', take: 'joueur', quote: 'joueur', accept: 'joueur', refuse: 'joueur', release: 'joueur', deliver: 'joueur', cancel: 'connecte', self: 'joueur', rate: 'joueur', alerts: 'joueur' },
@@ -101,8 +103,9 @@ const PAGES: Record<string, Record<string, Rule>> = {
 	'/persos/synchro': { load: 'joueur', create: 'joueur', connect: 'joueur', revoke: 'joueur', upload: 'joueur', auctionator: 'joueur' },
 	'/postuler': { load: { exempt: 'parcours candidat' }, default: { exempt: 'parcours candidat' } },
 	'/roster': { load: 'connecte', add: 'officier', remove: 'officier', addMany: 'officier', removeMany: 'officier' },
+	'/sondages/[id]': { load: 'connecte', vote: 'joueur', withdraw: 'joueur', edit: 'officier', publish: 'officier', close: 'officier', reopen: 'officier', delete: 'officier' },
 	'/sorties': { load: 'connecte' },
-	'/sorties/[id]': { load: 'connecte', edit: 'officier', delete: 'officier', move: 'officier', reason: 'officier', signup: 'joueur', cancel: 'joueur' },
+	'/sorties/[id]': { load: 'connecte', edit: 'officier', delete: 'officier', closeSignups: 'officier', reopenSignups: 'officier', move: 'officier', reason: 'officier', signup: 'joueur', cancel: 'joueur' },
 	'/sorties/nouvelle': { load: 'connecte', default: 'connecte' }
 };
 
@@ -120,7 +123,8 @@ const ENDPOINTS: Record<string, string> = {
 	'/images/objets/[id]': 'membres connectés, objets de la banque ou avec un prix (item-icons.test.ts)',
 	'/hdv/suche': 'membres connectés : 404 sinon (auction-search.test.ts)',
 	'/images/sorties/[file]': 'images publiées seulement',
-	'/logo': 'image publique de la guilde'
+	'/logo': 'image publique de la guilde',
+	'/sondages/[id]/export': 'officiers seulement, réponses nominatives en CSV (polls.test.ts)'
 };
 
 const pageModules = import.meta.glob('../routes/**/+{page,layout}.server.ts');

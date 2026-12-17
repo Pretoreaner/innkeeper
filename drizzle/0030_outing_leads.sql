@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `outing_lead` integer DEFAULT false NOT NULL;

@@ -1,8 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { requireViewer } from '$lib/server/guards';
-import { upcomingOutings, withOutingTypes } from '$lib/server/outings';
+import { canLeadOutings, upcomingOutings, withOutingTypes } from '$lib/server/outings';
 import { parseEventId } from '$lib/server/raidhelper';
-import { isOfficer } from '$lib/server/rosters';
 import { getGuild, getRaidHelper } from '$lib/server/settings';
 import type { PageServerLoad } from './$types';
 
@@ -30,7 +29,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		eventsError,
 		source,
 		timezone: getGuild()?.timezone ?? 'Europe/Berlin',
-		canCreate: isOfficer(locals) && Boolean(apiKey),
+		canCreate: canLeadOutings(locals) && Boolean(apiKey),
 		canPropose: Boolean(locals.user && apiKey && memberChannelId)
 	};
 };

@@ -23,6 +23,7 @@
 		cfg.classes.find((c) => c.id === classId)?.specs.some((sp) => (sp.roles as readonly string[]).includes(role)) ?? false;
 	const professionName = (id: string) => cfg.professions.find((p) => p.id === id)?.name ?? id;
 	const maxLevelBand = $derived(Math.max(1, ...s.levels.map((l) => l.mains + l.arsenal)));
+	const nearMaxCount = $derived(s.nearMax.reduce((n, l) => n + l.mains.length, 0));
 
 	let copied = $state(false);
 	async function copyMentions() {
@@ -98,6 +99,22 @@
 				<span class="count">{l.mains}{#if l.arsenal}{' '}<span class="ars">+{l.arsenal}</span>{/if}</span>
 			</div>
 		{/each}
+		{#if nearMaxCount}
+			<details class="near">
+				<summary>Stufe für Stufe, von {s.nearMax.at(-1)?.level} bis {s.nearMax[0]?.level} ({nearMaxCount})</summary>
+				<ul class="levels">
+					{#each s.nearMax.filter((n) => n.mains.length) as n (n.level)}
+						<li>
+							<span class="lvl">{n.level}</span>
+							<span class="count">{n.mains.length}</span>
+							<span class="names">
+								{#each n.mains as m, i (m.id)}{#if i}{', '}{/if}<a href="/joueurs/{m.userId}"><span class="dot" style:--c={classColor(cfg, m.class)}></span>{m.name}</a>{/each}
+							</span>
+						</li>
+					{/each}
+				</ul>
+			</details>
+		{/if}
 		<h2 class="spaced">Interessen der Mains</h2>
 		{#each s.interests as i (i.axis)}
 			{@const total = i.competitive + i.casual + i.none}
@@ -407,6 +424,36 @@
 		flex-wrap: wrap;
 		gap: 0.25rem 0.6rem;
 		align-items: baseline;
+	}
+	.near {
+		margin-top: 0.75rem;
+		font-size: 0.9rem;
+	}
+	.levels {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.levels li {
+		display: grid;
+		grid-template-columns: 2rem 1.5rem 1fr;
+		gap: 0.6rem;
+		align-items: baseline;
+	}
+	.lvl {
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	.levels .count {
+		min-width: 0;
+		color: var(--muted);
+	}
+	.names a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
 	}
 	details summary {
 		cursor: pointer;

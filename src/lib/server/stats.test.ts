@@ -59,7 +59,8 @@ describe('statistiques des officiers', () => {
 	});
 
 	it('répartit les niveaux et les intérêts des mains', () => {
-		expect(s.levels.map((l) => l.mains)).toEqual([1, 0, 1, 1]);
+		expect(s.levels.map((l) => l.label)).toEqual(['1-19', '20-39', '40-49', '50-54', '55-59', '60']);
+		expect(s.levels.map((l) => l.mains)).toEqual([1, 0, 1, 0, 0, 1]);
 		expect(s.interests).toEqual([
 			{ axis: 'pve', competitive: 1, casual: 0, none: 2 },
 			{ axis: 'pvp', competitive: 0, casual: 1, none: 2 }
@@ -109,5 +110,19 @@ describe('statistiques des officiers', () => {
 		expect(alchemy).toMatchObject({ count: 3, arsenal: 1, best: 300 });
 		expect(alchemy.top[0]).toMatchObject({ name: 'Voljin Arsenal', userId: null });
 		expect(s.activity.game).toEqual({ week: 1, month: 1, older: 0 });
+	});
+});
+
+describe('mains proches du niveau maximum', () => {
+	it('détaille niveau par niveau, du 59 au 50, avec les noms', () => {
+		add({ userId: 'mois', name: 'Nazgrel', class: 'warrior', role: 'melee', level: 58 });
+		createUser('proche', [MEMBRE], { lastLogin: daysAgo(1) });
+		add({ userId: 'proche', name: 'Saurfang', class: 'warrior', spec: 'fury', role: 'melee', isMain: true, level: 58 });
+		add({ userId: 'proche', name: 'Hors', class: 'mage', role: 'ranged', level: 49 });
+		const s = officerStats();
+		expect(s.nearMax.map((n) => n.level)).toEqual([59, 58, 57, 56, 55, 54, 53, 52, 51, 50]);
+		// Seuls les mains comptent : le reroll de niveau 58 n'apparaît pas.
+		expect(s.nearMax.find((n) => n.level === 58)!.mains.map((m) => m.name)).toEqual(['Saurfang']);
+		expect(s.levels.find((l) => l.label === '55-59')!.mains).toBe(1);
 	});
 });

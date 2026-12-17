@@ -150,7 +150,8 @@ function raidHelper(path: string, method: string, body: Record<string, unknown>)
 			Object.assign(event, rest);
 			if (advancedSettings) event.advancedSettings = { ...event.advancedSettings, ...(advancedSettings as Record<string, unknown>) };
 			if (rest.leaderId) event.leaderName = leaderName(String(rest.leaderId));
-			if (rest.startTime) event.endTime = Number(rest.startTime) + 9000;
+			// Comme Raid-Helper : fin = début + durée (minutes, 2 h 30 par défaut).
+			event.endTime = event.startTime + Number(event.advancedSettings.duration ?? 150) * 60;
 			save(list);
 			return json({ status: 'Event edited', event });
 		}
