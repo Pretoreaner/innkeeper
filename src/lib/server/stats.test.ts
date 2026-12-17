@@ -105,7 +105,7 @@ describe('statistiques des officiers', () => {
 		expect(s.totals).toMatchObject({ arsenal: 1, arsenalMaxLevel: 1 });
 		expect(s.classes.find((c) => c.id === 'priest')).toMatchObject({ arsenal: 1, arsenalByRole: { healer: 1 } });
 		expect(s.roles.find((r) => r.role === 'healer')).toMatchObject({ arsenal: 1 });
-		expect(s.levels.map((l) => l.arsenal)).toEqual([0, 0, 0, 1]);
+		expect(s.levels.map((l) => l.arsenal)).toEqual([0, 0, 0, 0, 0, 1]);
 		const alchemy = s.professions.find((p) => p.id === 'alchemy')!;
 		expect(alchemy).toMatchObject({ count: 3, arsenal: 1, best: 300 });
 		expect(alchemy.top[0]).toMatchObject({ name: 'Voljin Arsenal', userId: null });
