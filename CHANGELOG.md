@@ -14,6 +14,10 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 - **Sondages** : jusqu'à 20 questions par sondage (10 auparavant).
 
+### Corrigé
+
+- **Résultats d'un sondage** : une réponse longue passe à la ligne au lieu de déborder sous la barre.
+
 ## [0.20.0] - 2026-12-13
 
 ### Ajouté

@@ -389,6 +389,9 @@
 		cursor: pointer;
 	}
 	.opt-btn {
+		/* Les boutons ne passent pas à la ligne par défaut : une réponse longue couvrirait la barre. */
+		white-space: normal;
+		overflow-wrap: anywhere;
 		text-align: left;
 		color: inherit;
 	}
@@ -475,7 +478,7 @@
 	}
 	.bars li {
 		display: grid;
-		grid-template-columns: minmax(8rem, 14rem) 1fr 6.5rem;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 6.5rem;
 		align-items: center;
 		gap: 0.75rem;
 	}
@@ -503,7 +506,7 @@
 	}
 	@media (max-width: 560px) {
 		.bars li {
-			grid-template-columns: 1fr auto;
+			grid-template-columns: minmax(0, 1fr) auto;
 		}
 		.track {
 			grid-column: 1 / -1;
