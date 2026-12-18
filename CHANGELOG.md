@@ -17,6 +17,7 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 ### Corrigé
 
 - **Résultats d'un sondage** : une réponse longue passe à la ligne au lieu de déborder sous la barre.
+- **« Qui a répondu quoi »** : les commentaires ont leur propre liste sous le tableau, au lieu d'étirer les lignes ; le nom du membre reste visible quand on fait défiler les questions.
 
 ## [0.20.0] - 2026-12-13
 
