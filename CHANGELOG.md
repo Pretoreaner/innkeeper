@@ -4,6 +4,8 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ## [Non publié]
 
+## [0.21.0] - 2026-12-21
+
 ### Ajouté
 
 - **Activité en jeu des membres** : Admin → Joueurs compte les joueurs actifs, peu actifs, inactifs et inconnus d'après leur dernière connexion en jeu, tous persos confondus. Seuils réglables (7 et 21 jours par défaut).
@@ -327,7 +329,8 @@ Première version publique.
 - **Apparence** : palettes Horde, Alliance et multi-faction, logo, bannière et couleur d'accent de la guilde, affichage adapté aux téléphones.
 - **Exploitation** : image Docker multi-architecture publiée par la CI, sauvegardes de la base, point de contrôle `/healthz`.
 
-[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.20.0...HEAD
+[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/fmplaw/innkeeper/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/fmplaw/innkeeper/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/fmplaw/innkeeper/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/fmplaw/innkeeper/compare/v0.17.1...v0.18.0
