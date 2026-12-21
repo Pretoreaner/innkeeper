@@ -1,6 +1,6 @@
 import { and, count, eq, isNull } from 'drizzle-orm';
 import { CLASSES, MAX_LEVEL, PROFESSIONS, racesFor } from '$lib/game/forever';
-import { ACTIVITY_STATUSES, activityOf, type ActivityStatus } from '$lib/activity';
+import { ACTIVITY_STATUSES, activityOf, currentPause, type ActivityStatus } from '$lib/activity';
 import { gameStatus } from '$lib/game-status';
 import { ROLES, type Role } from '$lib/roles';
 import { lastInGameByUser } from './activity';
@@ -127,7 +127,7 @@ export function officerStats(now = new Date()) {
 	const lastInGame = lastInGameByUser();
 	const seen = members.map((u) => {
 		const at = lastInGame.get(u.discordId) ?? null;
-		return { id: u.discordId, displayName: u.displayName, lastInGame: at, status: activityOf(at, thresholds, now.getTime()) };
+		return { id: u.discordId, displayName: u.displayName, lastInGame: at, status: activityOf(at, thresholds, now.getTime(), currentPause(u, now.getTime())) };
 	});
 	const activity = {
 		thresholds,

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { ActivityStatus } from '$lib/activity';
+	import type { ActivityStatus, Pause } from '$lib/activity';
 
 	export interface MemberRow {
 		id: string;
@@ -12,6 +12,7 @@
 		days: number;
 		lastInGame: Date | null;
 		activity: ActivityStatus;
+		pause: Pause | null;
 	}
 </script>
 
@@ -157,7 +158,8 @@
 							<span class="state" title={r.lastInGame ? `Dernière connexion en jeu : ${dayFormat.format(r.lastInGame)}` : 'Aucune date de connexion en jeu connue'}>
 								<span class="dot" style:--c={ACTIVITY_COLORS[r.activity]}></span>{ACTIVITY_LABELS[r.activity]}
 							</span>
-							{#if r.lastInGame}<span class="muted small line">{sinceLabel(r.lastInGame)}</span>{/if}
+							{#if r.pause}<span class="muted small line" title={r.pause.note ?? undefined}>{r.pause.until ? `jusqu'au ${dayFormat.format(r.pause.until)}` : 'sans date de retour'}</span>{/if}
+							{#if r.lastInGame}<span class="muted small line">{r.pause ? 'vu il y a ' : ''}{sinceLabel(r.lastInGame)}</span>{/if}
 						</td>
 						<td data-label="Dans la guilde">
 							{r.arrivalKnown ? '' : '≈ '}{seniorityLabel(r.days)}
@@ -182,11 +184,12 @@
 <style>
 	.counts {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: 0.75rem;
 	}
 	.count-btn {
 		display: grid;
+		align-content: start;
 		justify-content: start;
 		justify-items: start;
 		gap: 0.125rem;

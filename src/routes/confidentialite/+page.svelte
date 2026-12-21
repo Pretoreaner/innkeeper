@@ -32,6 +32,7 @@
 	<h2>Ce que le site conserve</h2>
 	<ul>
 		<li>Les fiches de tes personnages et ce que tu y écris (niveau, spécialisations, métiers, intérêts, notes).</li>
+		<li>Une pause, si toi ou un officier en indiquez une (dates et note), visible de toi et des officiers.</li>
 		<li>Ta candidature, si tu en déposes une, et l'avis des officiers.</li>
 		<li>Tes commandes de craft (recette, quantité, commentaire), visibles des membres et annoncées sur le Discord de la guilde.</li>
 		<li>

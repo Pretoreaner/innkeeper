@@ -69,7 +69,7 @@ describe('statistiques des officiers', () => {
 
 	it('mesure l’activité et liste les fiches à compléter', () => {
 		// « actif » n'a été vu que sur son reroll ; « parti » ne compte pas.
-		expect(s.activity).toMatchObject({ counts: { active: 1, quiet: 1, inactive: 1, unknown: 0 }, seenInGame: null });
+		expect(s.activity).toMatchObject({ counts: { active: 1, quiet: 1, inactive: 1, paused: 0, unknown: 0 }, seenInGame: null });
 		expect(s.activity.inactive.map((u) => u.id)).toEqual(['absent']);
 		expect(s.incomplete).toEqual([
 			{ id: 'absent', displayName: 'Joueur absent', missing: ['nom de famille', 'spé du main', 'métiers du main', 'intérêts du main'] }

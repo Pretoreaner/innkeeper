@@ -232,6 +232,13 @@
       "when": 1797275330989,
       "tag": "0032_poll_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797854805121,
+      "tag": "0033_member_pause",
+      "breakpoints": true
     }
   ]
 }
