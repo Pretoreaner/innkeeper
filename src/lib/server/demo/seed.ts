@@ -32,6 +32,10 @@ export const DEMO_CHANNELS = {
 export const DEMO_ROLES = { officer: '700000000000000001', member: '700000000000000002', newcomer: '700000000000000003' };
 
 const DAY = 86_400_000;
+// Activité en jeu : la plupart jouent chaque semaine, quelques-uns décrochent (jours sans connexion ; null : inconnu).
+const LAST_SEEN: Record<string, number | null> = { Eodric: 12, Dorna: 17, Fennick: 26, Quillon: null };
+// Recrue arrivée il y a plus de 90 jours : à revoir dans Admin → Progression.
+const JOINED: Record<string, number> = { Tamsin: 104 };
 const QUESTIONS = [
 	'Quelle est ton expérience de World of Warcraft ?',
 	'Quelles sont tes disponibilités pour jouer ?',
@@ -267,9 +271,9 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 				roles,
 				inGuild: true,
 				rolesCheckedAt: new Date(now),
-				createdAt: new Date(now - (40 - i) * DAY),
+				createdAt: new Date(now - (JOINED[pseudo] ?? 40 - i) * DAY),
 				lastLogin: new Date(now - (i % 5) * DAY),
-				joinedAt: new Date(now - (40 - i) * DAY)
+				joinedAt: new Date(now - (JOINED[pseudo] ?? 40 - i) * DAY)
 			})
 			.run();
 		chars.forEach(([name, surname, race, cls, spec, role, level, profs], k) => {
@@ -289,7 +293,7 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 					pve: role === 'healer' || role === 'tank' ? 'competitive' : 'casual',
 					pvp: i % 3 === 0 ? 'casual' : null,
 					knownRecipes: DEMO_RECIPES[name] ?? null,
-					lastOnlineAt: new Date(now - (i % 4) * DAY - 3_600_000),
+					lastOnlineAt: LAST_SEEN[pseudo] === null ? null : new Date(now - (LAST_SEEN[pseudo] ?? i % 4) * DAY - 3_600_000),
 					gameSyncedAt: new Date(now - 2 * 3_600_000)
 				})
 				.run();

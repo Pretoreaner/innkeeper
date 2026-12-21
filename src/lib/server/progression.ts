@@ -1,15 +1,14 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { activityOf } from '$lib/activity';
+import { arrivalOf, lastInGameByUser } from './activity';
 import { botReady, listMembers } from './bot';
 import { db, schema } from './db';
-import { getRecruitment } from './settings';
+import { getActivity, getRecruitment } from './settings';
 
 const { users, characters } = schema;
 const DAY = 86_400_000;
 // Après « revu, on garde le rôle », le rappel revient au bout de 30 jours.
 const SNOOZE_DAYS = 30;
-
-/** Date d'arrivée retenue : arrivée enregistrée, sinon première connexion au site (approximative). */
-const arrivalOf = (u: { joinedAt: Date | null; createdAt: Date }) => u.joinedAt ?? u.createdAt;
 
 function isDue(u: { joinedAt: Date | null; createdAt: Date; reviewedAt: Date | null }, reviewDays: number, now = Date.now()) {
 	if (arrivalOf(u).getTime() + reviewDays * DAY > now) return false;
@@ -59,24 +58,23 @@ export async function listNewcomers() {
 	}
 
 	const now = Date.now();
+	const lastInGame = lastInGameByUser();
+	const thresholds = getActivity();
 	return list
 		.map((u) => {
 			const main = db()
-				.select({ name: characters.name, class: characters.class, level: characters.level })
+				.select({ name: characters.name, surname: characters.surname, class: characters.class, level: characters.level })
 				.from(characters)
 				.where(and(eq(characters.userId, u.discordId), eq(characters.isMain, true)))
-				.get();
+				.get() ?? null;
 			const arrival = arrivalOf(u);
-			// Dernière connexion en jeu, tous persos confondus (import de l'addon InnkeeperSync).
-			const inGame = db()
-				.select({ at: sql<number | null>`max(${characters.lastOnlineAt})` })
-				.from(characters)
-				.where(eq(characters.userId, u.discordId))
-				.get()?.at;
+			const seen = lastInGame.get(u.discordId) ?? null;
 			return {
-				lastInGame: inGame ? new Date(inGame * 1000) : null,
+				lastInGame: seen,
+				activity: activityOf(seen, thresholds, now),
 				id: u.discordId,
 				name: u.displayName,
+				username: u.discordUsername,
 				avatar: u.avatar,
 				main,
 				arrival,

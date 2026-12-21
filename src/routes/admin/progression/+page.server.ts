@@ -5,7 +5,7 @@ import { db, schema } from '$lib/server/db';
 import { requireOfficer } from '$lib/server/guards';
 import { listRoles } from '$lib/server/permissions';
 import { listNewcomers, markReviewed, setJoinedAt } from '$lib/server/progression';
-import { getRecruitment } from '$lib/server/settings';
+import { getActivity, getRecruitment } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -15,6 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		arrivalRole: arrivalRoleId ? (role?.name ?? role?.label ?? arrivalRoleId) : null,
 		reviewDays,
+		thresholds: getActivity(),
 		newcomers: await listNewcomers()
 	};
 };

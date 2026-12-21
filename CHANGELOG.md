@@ -6,12 +6,15 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Ajouté
 
+- **Activité en jeu des membres** : Admin → Joueurs compte les joueurs actifs, peu actifs, inactifs et inconnus d'après leur dernière connexion en jeu, tous persos confondus. Seuils réglables (7 et 21 jours par défaut).
 - **Croiser les réponses d'un sondage** (officiers) : filtrer les réponses selon une ou plusieurs réponses données (« Heal », puis « Vendredi »…), depuis un sélecteur ou d'un clic dans les résultats ; résultats et tableau « Qui a répondu quoi » suivent le filtre.
 - **Export CSV des réponses d'un sondage** (officiers) : une ligne par membre, une colonne par question, prêt pour Excel.
 - **Brouillons de sondage** : « Enregistrer en brouillon » crée un sondage visible des seuls officiers. Sa page sert d'aperçu (formulaire de réponse tel que les membres le verront) et de lien de relecture entre officiers ; on le corrige librement, puis « Publier le sondage » le met en ligne avec son annonce Discord.
 
 ### Modifié
 
+- **Admin → Joueurs** et **Admin → Progression** : des tableaux à trier, chercher et filtrer remplacent les longues listes ; le détail (persos, revue, date d'arrivée) s'ouvre ligne par ligne. Progression a un filtre « Anciens et actifs ».
+- **Statistiques** : l'activité est celle du jeu, et non plus la dernière connexion au site, qui faisait passer pour absents ceux qui restent connectés.
 - **Sondages** : jusqu'à 20 questions par sondage (10 auparavant).
 
 ### Corrigé

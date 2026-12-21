@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ACTIVITY_COLORS, ACTIVITY_PLURALS, ACTIVITY_STATUSES, activityHint } from '$lib/activity';
 	import Donut from '$lib/components/Donut.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import RoleBar from '$lib/components/RoleBar.svelte';
@@ -195,26 +196,23 @@
 
 <div class="grid" id="activite">
 	<section class="card">
-		<h2>Activité sur le site</h2>
+		<h2>Activité en jeu</h2>
 		<Donut
-			label="Dernière connexion"
-			parts={[
-				{ label: 'Cette semaine', value: s.activity.week, color: 'var(--good)' },
-				{ label: 'Ce mois-ci', value: s.activity.month, color: 'var(--warn)' },
-				{ label: 'Plus de 30 jours ou jamais', value: s.activity.older, color: 'color-mix(in srgb, var(--muted) 55%, var(--bg))' }
-			]}
+			label="Dernière connexion en jeu"
+			parts={ACTIVITY_STATUSES.map((st) => ({ label: `${ACTIVITY_PLURALS[st]} (${activityHint(st, s.activity.thresholds)})`, value: s.activity.counts[st], color: ACTIVITY_COLORS[st] }))}
 		/>
+		<p class="muted small">Joueurs classés d'après leur perso vu le plus récemment en jeu. <a href="/admin">Voir la liste</a>, où se règlent aussi les seuils.</p>
 		{#if s.activity.seenInGame !== null}
 			<p class="muted small">{s.activity.seenInGame} mains sur {s.totals.mains} trouvés dans le registre de guilde au dernier import du jeu.</p>
 		{/if}
 		{#if s.activity.inactive.length}
 			<details>
-				<summary>Pas venus depuis plus de 30 jours ({s.activity.inactive.length})</summary>
+				<summary>Pas vus en jeu depuis plus de {s.activity.thresholds.quietDays} jours ({s.activity.inactive.length})</summary>
 				<ul class="people">
 					{#each s.activity.inactive as u (u.id)}
 						<li>
 							<a href="/joueurs/{u.id}">{u.displayName}</a>
-							<span class="muted small">{u.lastLogin ? dayFormat.format(u.lastLogin) : 'jamais connecté'}</span>
+							{#if u.lastInGame}<span class="muted small">{dayFormat.format(u.lastInGame)}</span>{/if}
 						</li>
 					{/each}
 				</ul>
