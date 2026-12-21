@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { activityOf } from '$lib/activity';
+import { activityOf, currentPause, type Pause } from '$lib/activity';
 import { arrivalOf, lastInGameByUser } from './activity';
 import { botReady, listMembers } from './bot';
 import { db, schema } from './db';
@@ -10,7 +10,11 @@ const DAY = 86_400_000;
 // Après « revu, on garde le rôle », le rappel revient au bout de 30 jours.
 const SNOOZE_DAYS = 30;
 
-function isDue(u: { joinedAt: Date | null; createdAt: Date; reviewedAt: Date | null }, reviewDays: number, now = Date.now()) {
+type Reviewable = { joinedAt: Date | null; createdAt: Date; reviewedAt: Date | null } & Parameters<typeof currentPause>[0];
+
+function isDue(u: Reviewable, reviewDays: number, now = Date.now()) {
+	// En pause : le rappel attend son retour.
+	if (currentPause(u, now)) return false;
 	if (arrivalOf(u).getTime() + reviewDays * DAY > now) return false;
 	return !u.reviewedAt || u.reviewedAt.getTime() + SNOOZE_DAYS * DAY <= now;
 }
@@ -69,9 +73,11 @@ export async function listNewcomers() {
 				.get() ?? null;
 			const arrival = arrivalOf(u);
 			const seen = lastInGame.get(u.discordId) ?? null;
+			const pause: Pause | null = currentPause(u, now);
 			return {
 				lastInGame: seen,
-				activity: activityOf(seen, thresholds, now),
+				activity: activityOf(seen, thresholds, now, pause),
+				pause,
 				id: u.discordId,
 				name: u.displayName,
 				username: u.discordUsername,

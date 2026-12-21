@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { ACTIVITY_LABELS } from '$lib/activity';
 	import MemberTable from '$lib/components/MemberTable.svelte';
+	import PauseForm from '$lib/components/PauseForm.svelte';
 	import { keepValues } from '$lib/forms';
 
 	let { data, form } = $props();
@@ -72,6 +73,7 @@
 						{#if !n.arrivalKnown}<p class="muted small">Pour l'instant : première connexion au site.</p>{/if}
 					</form>
 				</div>
+				<div class="pause"><PauseForm pause={n.pause} userId={n.id} /></div>
 			{/snippet}
 		</MemberTable>
 	{:else}
@@ -118,6 +120,9 @@
 	.actions p {
 		flex-basis: 100%;
 		margin: 0;
+	}
+	.pause {
+		margin-top: 1rem;
 	}
 	.warn {
 		border-color: var(--gold);

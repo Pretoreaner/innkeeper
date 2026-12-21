@@ -29,7 +29,7 @@
 - **Addons conseillés** par la guilde : indispensables, requis en raid, recommandés, confort, avec le public visé (classes, rôles) et les liens CurseForge et Wago.
 - **Recrutement** : besoins spé par spé (en priorité, ouvert, fermé) affichés sur l'accueil, candidature en ligne avec un badge qui situe la spé du candidat, avis des officiers, entrée sur le serveur Discord et rôle d'arrivée posés par le bot, suivi des nouveaux membres.
 - **Import des données du jeu** : par l'**API Battle.net** toutes les 3 heures (registre de guilde avec les noms complets, niveaux, métiers, dernière connexion), et par un addon pour les recettes, à la main ou automatiquement avec l'application InnkeeperSync pour PC.
-- **Activité en jeu** (officiers) : joueurs actifs, peu actifs ou inactifs d'après leur dernière connexion en jeu, seuils réglables, tableau triable des membres et suivi des nouveaux (ancienneté, activité, revue).
+- **Activité en jeu** (officiers) : joueurs actifs, peu actifs ou inactifs d'après leur dernière connexion en jeu, ou en pause (absence annoncée par le joueur ou un officier), seuils réglables, tableau triable des membres et suivi des nouveaux (ancienneté, activité, revue).
 - **Statistiques pour les officiers** : composition par classe et par rôle face au recrutement, métiers et meilleurs artisans, niveaux, intérêts, activité, fiches à compléter.
 - **Administration** sans éditer de fichiers : assistant d'installation, profil de guilde, rôles, journal des actions.
 - **Aux couleurs de la guilde** : palette de fond selon la faction (bruns chauds pour la Horde, bleu nuit pour l'Alliance, anthracite pour une guilde multi-faction), couleur d'accent, logo, bannière et icônes de classe au choix.

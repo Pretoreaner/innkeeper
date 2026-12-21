@@ -4,6 +4,7 @@
 	import Glyph from '$lib/components/Glyph.svelte';
 	import HomonymWarning from '$lib/components/HomonymWarning.svelte';
 	import MemberTable from '$lib/components/MemberTable.svelte';
+	import PauseForm from '$lib/components/PauseForm.svelte';
 	import { keepValues } from '$lib/forms';
 	import { className, classColor, fullName, specRole } from '$lib/labels';
 
@@ -48,6 +49,7 @@
 	</div>
 </div>
 
+{#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 {#if data.missingError}<p class="notice warn">{data.missingError}</p>{/if}
 {#if data.missing?.length}
 	<details class="card missing">
@@ -82,7 +84,7 @@
 	rows={data.players}
 	thresholds={data.thresholds}
 	seniorDays={data.reviewDays}
-	detailLabel="Persos"
+	detailLabel="Détail"
 	columns={[
 		{ key: 'rang', label: 'Rang', value: (p) => p.rank?.order },
 		{ key: 'rerolls', label: 'Rerolls', value: (p) => p.characters.filter((c) => !c.isMain).length, first: 'desc' }
@@ -117,6 +119,7 @@
 		{:else}
 			<p class="muted small none">Aucun perso.</p>
 		{/if}
+		<div class="pause"><PauseForm pause={p.pause} userId={p.id} /></div>
 		<div class="row foot">
 			<a class="button secondary small" href="/persos/nouveau?pour={p.id}"><Glyph name="plus" size={15} /> Perso</a>
 			<span class="muted small">@{p.username} · dernière connexion à Discord sur le site : {dateFormat.format(p.lastLogin)}</span>
@@ -124,10 +127,10 @@
 	{/snippet}
 </MemberTable>
 
-<details class="card thresholds" open={Boolean(form)}>
+<details class="card thresholds" open={Boolean(form?.saved || form?.thresholdError)}>
 	<summary><strong>Seuils d'activité</strong></summary>
 	<p class="muted small">Un joueur est classé d'après son perso vu le plus récemment en jeu (Battle.net ou addon), main ou reroll. Ces seuils servent aussi dans Progression et Statistiques.</p>
-	{#if form?.error}<p class="notice bad">{form.error}</p>{/if}
+	{#if form?.thresholdError}<p class="notice bad">{form.thresholdError}</p>{/if}
 	<form method="POST" action="?/thresholds" use:enhance={keepValues} class="row">
 		<label>Actif jusqu'à (jours) <input name="activeDays" type="number" min="1" max="180" required value={data.thresholds.activeDays} /></label>
 		<label>Inactif au-delà de (jours) <input name="quietDays" type="number" min="2" max="365" required value={data.thresholds.quietDays} /></label>
@@ -205,6 +208,7 @@
 	.none {
 		margin: 0;
 	}
+	.pause,
 	.foot {
 		margin-top: 0.75rem;
 	}

@@ -46,6 +46,8 @@ export const AUDIT_ACTIONS = {
 	'sync-token.revoke': { group: 'Fiches', label: 'a révoqué une clé de synchronisation' },
 	'member.review': { group: 'Progression', label: 'a revu la progression de' },
 	'member.joined': { group: 'Progression', label: "a corrigé la date d'arrivée de" },
+	'member.pause': { group: 'Progression', label: 'a mis en pause' },
+	'member.resume': { group: 'Progression', label: 'a mis fin à la pause de' },
 	'member.left': { group: 'Départs', label: 'a noté le départ de la guilde de' },
 	'member.left-comment': { group: 'Départs', label: 'a commenté le départ de' },
 	'member.reinstate': { group: 'Départs', label: 'a réintégré dans la guilde' },

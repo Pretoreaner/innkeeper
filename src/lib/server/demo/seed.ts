@@ -311,6 +311,8 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 		})
 		.where(eq(schema.users.discordId, demoUserId('Corwen')))
 		.run();
+	// Dorna a annoncé son absence.
+	db().update(schema.users).set({ pausedAt: new Date(now - 16 * DAY), pausedUntil: new Date(now + 12 * DAY), pauseNote: 'En voyage, retour en janvier' }).where(eq(schema.users.discordId, demoUserId('Dorna'))).run();
 	db().update(schema.users).set({ absentSince: new Date(now - 3 * 3_600_000) }).where(eq(schema.users.discordId, demoUserId('Maelis'))).run();
 
 	// Prix de l'hôtel des ventes de démo (pc), comme lus sur Battle.net.

@@ -57,6 +57,8 @@ Rien n'est bloqué : c'est une aide à la saisie, et un repère pour les officie
 
 **Lien vers l'Armurerie** : un perso trouvé dans l'Armurerie a une petite icône ↗ à côté de son nom (Mes persos, fiches des joueurs, roster, Artisans, candidatures). Elle ouvre sa page Blizzard dans un nouvel onglet : équipement, talents, métiers, réputations. Si le perso disparaît de l'Armurerie (renommé, supprimé en jeu), l'icône disparaît à la synchronisation Battle.net suivante.
 
+**Absent quelque temps ?** En bas de Mes persos, **« Mets-toi en pause »**, avec une date de retour et une note si tu veux (vacances, examens…). Les officiers sauront que tu n'as pas arrêté de jouer. La pause s'arrête toute seule après la date, ou avec **« Terminer la pause »**.
+
 **Main et rerolls** : ton premier perso devient ton **main**. Les suivants sont des rerolls rattachés à ton main. Pour changer de main, clique sur **« Définir comme main »** sous le reroll concerné, dans Mes persos. Un main qui a encore des rerolls ne peut pas être supprimé.
 
 **Le badge « en jeu »** : après chaque import du registre de guilde par un officier, tes persos affichent :
@@ -212,8 +214,9 @@ La promotion se fait sur Discord. **Aucune promotion n'est automatique.**
 
 Admin → **Joueurs** :
 
-- tous les joueurs connectés au moins une fois, dans un tableau à trier et à filtrer (recherche, ancienneté) : main, niveau, dernière connexion en jeu, ancienneté, rang Discord, rerolls. **« Persos »** déplie la ligne sur leurs fiches ;
-- **activité en jeu** : quatre compteurs cliquables, **Actifs** (vus il y a 7 jours ou moins), **Peu actifs** (jusqu'à 21 jours), **Inactifs** et **Inconnus** (aucune date connue). Un joueur est classé d'après son perso vu le plus récemment, main ou reroll. Les dates viennent de Battle.net ou de l'addon. **« Seuils d'activité »**, en bas de page, change ces durées ;
+- tous les joueurs connectés au moins une fois, dans un tableau à trier et à filtrer (recherche, ancienneté) : main, niveau, dernière connexion en jeu, ancienneté, rang Discord, rerolls. **« Détail »** déplie la ligne sur leurs fiches et leur pause ;
+- **« Mettre en pause »** (dans « Détail », et dans « Suivi » côté Progression) : pour un joueur absent un moment, avec une date de retour et une note facultatives, que le joueur voit aussi. Il n'est plus compté parmi les inactifs, et son rappel de revue attend son retour. Le joueur peut aussi se mettre en pause lui-même depuis Mes persos ;
+- **activité en jeu** : cinq compteurs cliquables, **Actifs** (vus il y a 7 jours ou moins), **Peu actifs** (jusqu'à 21 jours), **Inactifs**, **En pause** et **Inconnus** (aucune date connue). Un joueur est classé d'après son perso vu le plus récemment, main ou reroll. Les dates viennent de Battle.net ou de l'addon. **« Seuils d'activité »**, en bas de page, change ces durées ;
 - **« Sur Discord, sans compte sur le site »** : les membres du serveur qui ont accès au site mais ne s'y sont jamais connectés. Le bouton **« Copier les mentions »** prépare un message de relance à coller sur Discord.
 
 ### Anciens membres
@@ -236,7 +239,7 @@ Admin → **Statistiques** : une vue d'ensemble pour repérer les manques. Seuls
 - **Métiers** : nombre de persos (rerolls compris), meilleur niveau et les trois artisans les plus avancés ; un métier que personne n'a est signalé.
 - **Niveaux** des mains par tranches, plus fines près du maximum (1-19, 20-39, 40-49, 50-54, 55-59, 60). « Niveau par niveau » déplie les mains de 50 à 59 avec leurs noms : qui sera bientôt prêt pour les raids.
 - **Intérêts** PvE/PvP des mains.
-- **Activité en jeu** : joueurs actifs, peu actifs, inactifs ou inconnus, avec les mêmes seuils que dans **Joueurs**, et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des inactifs se déplie.
+- **Activité en jeu** : joueurs actifs, peu actifs, inactifs, en pause ou inconnus, avec les mêmes seuils que dans **Joueurs**, et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des inactifs se déplie.
 - **Fiches à compléter** : joueurs sans perso, ou à qui il manque un nom de famille, la spé, les métiers ou les intérêts du main. **« Copier les mentions »** prépare la relance sur Discord.
 
 ### Rosters
