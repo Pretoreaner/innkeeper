@@ -200,13 +200,20 @@ Admin → **Candidatures** :
 
 ### Progression des nouveaux membres
 
-Admin → **Progression** : les porteurs du rôle d'arrivée, du plus ancien au plus récent, avec leur dernière connexion en jeu. Au-delà du délai de revue, ils sont signalés **« À revoir »**. La promotion se fait sur Discord ; **« Revu »** repousse le rappel de 30 jours. **Aucune promotion n'est automatique.**
+Admin → **Progression** : les porteurs du rôle d'arrivée dans un tableau, du plus ancien au plus récent : main, niveau, activité en jeu (voir **Joueurs** ci-dessous), ancienneté et dernière revue. **« ≈ »** devant l'ancienneté : la vraie date d'arrivée n'est pas connue, c'est la première connexion au site.
+
+- **« À revoir »** : au-delà du délai de revue (réglable dans Admin → Recrutement).
+- **« Anciens et actifs »** : ceux qui dépassent ce délai et jouent vraiment, donc les candidats naturels à une promotion.
+- **« Suivi »** ouvre une ligne : **« Revu, on garde le rôle »** (avec une note) repousse le rappel de 30 jours, **« Corriger l'arrivée »** change la date.
+
+La promotion se fait sur Discord. **Aucune promotion n'est automatique.**
 
 ### Joueurs
 
 Admin → **Joueurs** :
 
-- tous les joueurs connectés au moins une fois, avec leurs persos ;
+- tous les joueurs connectés au moins une fois, dans un tableau à trier et à filtrer (recherche, ancienneté) : main, niveau, dernière connexion en jeu, ancienneté, rang Discord, rerolls. **« Persos »** déplie la ligne sur leurs fiches ;
+- **activité en jeu** : quatre compteurs cliquables, **Actifs** (vus il y a 7 jours ou moins), **Peu actifs** (jusqu'à 21 jours), **Inactifs** et **Inconnus** (aucune date connue). Un joueur est classé d'après son perso vu le plus récemment, main ou reroll. Les dates viennent de Battle.net ou de l'addon. **« Seuils d'activité »**, en bas de page, change ces durées ;
 - **« Sur Discord, sans compte sur le site »** : les membres du serveur qui ont accès au site mais ne s'y sont jamais connectés. Le bouton **« Copier les mentions »** prépare un message de relance à coller sur Discord.
 
 ### Anciens membres
@@ -229,7 +236,7 @@ Admin → **Statistiques** : une vue d'ensemble pour repérer les manques. Seuls
 - **Métiers** : nombre de persos (rerolls compris), meilleur niveau et les trois artisans les plus avancés ; un métier que personne n'a est signalé.
 - **Niveaux** des mains par tranches, plus fines près du maximum (1-19, 20-39, 40-49, 50-54, 55-59, 60). « Niveau par niveau » déplie les mains de 50 à 59 avec leurs noms : qui sera bientôt prêt pour les raids.
 - **Intérêts** PvE/PvP des mains.
-- **Activité** : dernière connexion au site (cette semaine, ce mois-ci, plus de 30 jours) et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des absents depuis plus de 30 jours se déplie.
+- **Activité en jeu** : joueurs actifs, peu actifs, inactifs ou inconnus, avec les mêmes seuils que dans **Joueurs**, et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des inactifs se déplie.
 - **Fiches à compléter** : joueurs sans perso, ou à qui il manque un nom de famille, la spé, les métiers ou les intérêts du main. **« Copier les mentions »** prépare la relance sur Discord.
 
 ### Rosters

@@ -1,21 +1,22 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { ACTIVITY_LABELS } from '$lib/activity';
+	import MemberTable from '$lib/components/MemberTable.svelte';
 	import { keepValues } from '$lib/forms';
-	import { className, classColor } from '$lib/labels';
 
 	let { data, form } = $props();
-	const cfg = $derived(data.config);
 	const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 	const isoDate = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 
-	function seniority(days: number) {
-		if (days < 31) return `${days} jour${days > 1 ? 's' : ''}`;
-		const months = Math.floor(days / 30.44);
-		return `${months} mois`;
-	}
-
-	const due = $derived(data.newcomers.filter((n) => n.due));
-	const others = $derived(data.newcomers.filter((n) => !n.due));
+	type Newcomer = (typeof data.newcomers)[number];
+	// Filtres d'un clic : les membres à revoir, et parmi les anciens ceux qui jouent vraiment.
+	const PRESETS = {
+		due: (n: Newcomer) => n.due,
+		senior: (n: Newcomer) => n.days >= data.reviewDays && n.activity === 'active'
+	};
+	let preset = $state<keyof typeof PRESETS | null>(null);
+	const count = (key: keyof typeof PRESETS) => data.newcomers.filter(PRESETS[key]).length;
+	const toggle = (key: keyof typeof PRESETS) => (preset = preset === key ? null : key);
 </script>
 
 <h1>Progression</h1>
@@ -27,63 +28,54 @@
 	</p>
 {:else}
 	<p class="muted intro">
-		Membres portant le rôle <strong>{data.arrivalRole}</strong>, du plus ancien au plus récent. Au-delà de
-		{data.reviewDays} jours (réglable dans <a href="/admin/recrutement">Recrutement</a>), ils sont signalés pour
-		qu'un officier décide d'une promotion. La promotion se fait sur Discord ; « Revu » repousse le rappel de 30 jours.
+		Membres portant le rôle <strong>{data.arrivalRole}</strong>. Au-delà de {data.reviewDays} jours (réglable dans
+		<a href="/admin/recrutement">Recrutement</a>), ils sont signalés pour qu'un officier décide d'une promotion, qui se
+		fait sur Discord.
 	</p>
 	{#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 
-	{#snippet member(n: (typeof data.newcomers)[number])}
-		<li class="card member" class:due={n.due}>
-			<div class="who">
-				{#if n.avatar}<img src={n.avatar} alt="" />{/if}
-				<div>
-					<a href="/joueurs/{n.id}"><strong>{n.name}</strong></a>
-					{#if n.main}
-						<span class="muted">
-							· <span class="cls"><span class="dot" style:--c={classColor(cfg, n.main.class)}></span>{n.main.name}</span>
-							{className(cfg, n.main.class)} niv. {n.main.level}
-						</span>
-					{/if}
-					<div class="muted small">
-						Arrivé le {dateFormat.format(n.arrival)}{n.arrivalKnown ? '' : ' (première connexion au site, approximatif)'}
-						· {seniority(n.days)}
-					</div>
-					{#if n.reviewedAt}
-						<div class="muted small">
-							Revu le {dateFormat.format(n.reviewedAt)}{n.reviewNote ? ` : « ${n.reviewNote} »` : ''}
-						</div>
-					{/if}
+	{#if data.newcomers.length}
+		<MemberTable
+			rows={data.newcomers}
+			thresholds={data.thresholds}
+			seniorDays={data.reviewDays}
+			detailLabel="Suivi"
+			initialSort={{ key: 'arrivee', dir: 'asc' }}
+			filter={(n) => !preset || PRESETS[preset](n)}
+			onreset={() => (preset = null)}
+			columns={[{ key: 'revue', label: 'Revue', value: (n) => (n.due ? 0 : n.reviewedAt?.getTime()) }]}
+		>
+			{#snippet filters()}
+				<button type="button" class="secondary small" aria-pressed={preset === 'due'} onclick={() => toggle('due')}>À revoir ({count('due')})</button>
+				<button type="button" class="secondary small" aria-pressed={preset === 'senior'} title="Depuis {data.reviewDays} jours ou plus, et {ACTIVITY_LABELS.active.toLowerCase()} en jeu" onclick={() => toggle('senior')}>Anciens et actifs ({count('senior')})</button>
+			{/snippet}
+			{#snippet cell(n)}
+				{#if n.due}<span class="badge due">À revoir</span>{/if}
+				{#if n.reviewedAt}
+					<span class="muted small reviewed">Revu le {dateFormat.format(n.reviewedAt)}{n.reviewNote ? ` : « ${n.reviewNote} »` : ''}</span>
+				{:else if !n.due}
+					<span class="muted">·</span>
+				{/if}
+			{/snippet}
+			{#snippet detail(n)}
+				<div class="actions">
+					<form method="POST" action="?/review" use:enhance={keepValues}>
+						<input type="hidden" name="userId" value={n.id} />
+						<label>Note (facultative) <input name="note" maxlength="300" /></label>
+						<button class="secondary">Revu, on garde le rôle</button>
+						<p class="muted small">Repousse le rappel de 30 jours.</p>
+					</form>
+					<form method="POST" action="?/joined" use:enhance={keepValues}>
+						<input type="hidden" name="userId" value={n.id} />
+						<label>Date d'arrivée <input type="date" name="date" value={isoDate(n.arrival)} /></label>
+						<button class="secondary">Corriger l'arrivée</button>
+						{#if !n.arrivalKnown}<p class="muted small">Pour l'instant : première connexion au site.</p>{/if}
+					</form>
 				</div>
-				{#if n.due}<span class="badge due-badge">À revoir</span>{/if}
-			</div>
-			<div class="actions">
-				<form method="POST" action="?/review" use:enhance={keepValues} class="row">
-					<input type="hidden" name="userId" value={n.id} />
-					<input name="note" maxlength="300" placeholder="Note (facultatif)" aria-label="Note de revue pour {n.name}" />
-					<button class="secondary">Revu, on garde le rôle</button>
-				</form>
-				<form method="POST" action="?/joined" use:enhance={keepValues} class="row">
-					<input type="hidden" name="userId" value={n.id} />
-					<input type="date" name="date" value={isoDate(n.arrival)} aria-label="Date d'arrivée de {n.name}" />
-					<button class="secondary">Corriger l'arrivée</button>
-				</form>
-			</div>
-		</li>
-	{/snippet}
-
-	<h2>À revoir <span class="muted">({due.length})</span></h2>
-	{#if due.length}
-		<ul class="list">{#each due as n (n.id)}{@render member(n)}{/each}</ul>
+			{/snippet}
+		</MemberTable>
 	{:else}
-		<p class="muted">Personne pour l'instant.</p>
-	{/if}
-
-	<h2>Autres nouveaux membres <span class="muted">({others.length})</span></h2>
-	{#if others.length}
-		<ul class="list">{#each others as n (n.id)}{@render member(n)}{/each}</ul>
-	{:else}
-		<p class="muted">Aucun.</p>
+		<p class="muted">Personne ne porte ce rôle pour l'instant.</p>
 	{/if}
 {/if}
 
@@ -91,54 +83,41 @@
 	.intro {
 		max-width: 70ch;
 	}
-	h2 {
-		font-size: 1.1rem;
-		margin: 1.5rem 0 0.75rem;
+	button[aria-pressed='true'] {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 1px var(--accent);
 	}
-	.list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 0.6rem;
-	}
-	.member {
-		display: grid;
-		gap: 0.6rem;
-	}
-	.member.due {
-		border-color: var(--gold);
-	}
-	.who {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.75rem;
-	}
-	.who > div {
-		flex: 1;
-	}
-	.who img {
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-	}
-	.due-badge {
-		border-color: var(--gold);
+	.due {
+		background: color-mix(in oklab, var(--gold) 14%, var(--bg));
 		color: var(--gold);
+	}
+	.reviewed {
+		display: block;
+		max-width: 16rem;
+		overflow-wrap: anywhere;
 	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
+		gap: 1rem 2rem;
 	}
-	.actions input:not([type='hidden']) {
+	.actions form {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0.5rem;
+	}
+	.actions label {
+		margin: 0;
+	}
+	.actions label input {
+		display: block;
 		width: auto;
+		margin-top: 0.25rem;
 	}
-	.actions input[name='note'] {
-		min-width: 14rem;
-	}
-	.small {
-		font-size: 0.85rem;
+	.actions p {
+		flex-basis: 100%;
+		margin: 0;
 	}
 	.warn {
 		border-color: var(--gold);

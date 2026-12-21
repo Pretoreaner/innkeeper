@@ -111,6 +111,14 @@ export const recruitmentSchema = z.object({
 });
 export type RecruitmentSettings = z.output<typeof recruitmentSchema>;
 
+// Activité en jeu : jours sans connexion au-delà desquels un joueur n'est plus « actif », puis « inactif ».
+export const activitySchema = z
+	.object({
+		activeDays: z.coerce.number().int().min(1, 'Au moins 1 jour.').max(180, '180 jours au plus.').default(7),
+		quietDays: z.coerce.number().int().min(2, 'Au moins 2 jours.').max(365, '365 jours au plus.').default(21)
+	})
+	.refine((t) => t.quietDays > t.activeDays, 'Le second seuil doit dépasser le premier.');
+
 export const raidHelperSchema = z.object({
 	// Clé API du serveur (commande /apikey de Raid-Helper, réservée aux admins Discord).
 	apiKey: z.string().trim().min(10, 'Clé API invalide').nullable().default(null),
@@ -170,6 +178,12 @@ export function getRecruitment(): RecruitmentSettings {
 	return parsed.success ? parsed.data : recruitmentSchema.parse({});
 }
 export const setRecruitment = (settings: RecruitmentSettings) => write('recruitment', settings);
+
+export function getActivity() {
+	const parsed = activitySchema.safeParse(read('activity') ?? {});
+	return parsed.success ? parsed.data : activitySchema.parse({});
+}
+export const setActivity = (settings: z.output<typeof activitySchema>) => write('activity', settings);
 
 export function getRaidHelper(): RaidHelperSettings {
 	const parsed = raidHelperSchema.safeParse(read('raidhelper') ?? {});
