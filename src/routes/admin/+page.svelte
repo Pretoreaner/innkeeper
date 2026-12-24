@@ -50,6 +50,7 @@
 </div>
 
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
+{#if form?.archived}<p class="notice ok">Compte de {form.archived} archivé. Il est dans <a href="/admin/anciens">Anciens membres</a>.</p>{/if}
 {#if data.missingError}<p class="notice warn">{data.missingError}</p>{/if}
 {#if data.missing?.length}
 	<details class="card missing">
@@ -120,6 +121,21 @@
 			<p class="muted small none">Aucun perso.</p>
 		{/if}
 		<div class="pause"><PauseForm pause={p.pause} userId={p.id} /></div>
+		{#if !p.officer}
+			<details class="archive">
+				<summary class="small">Archiver ce compte</summary>
+				<p class="muted small">
+					Pour un compte jamais vu dans la guilde ou inconnu : il n'a plus accès au site et disparaît de toutes les pages, sauf
+					<a href="/admin/anciens">Anciens membres</a>, où l'on peut le désarchiver. S'il apparaît un jour dans la guilde en jeu, il est désarchivé tout seul.
+				</p>
+				<form method="POST" action="?/archive" use:enhance={keepValues} class="row">
+					<input type="hidden" name="userId" value={p.id} />
+					<input name="comment" maxlength="500" placeholder="Pourquoi ? (facultatif)" aria-label="Raison de l'archivage de {p.name}" />
+					{#if data.botReady}<label class="check small"><input type="checkbox" name="removeRoles" checked /> Le bot retire ses rôles de membre sur Discord</label>{/if}
+					<button class="secondary small">Archiver</button>
+				</form>
+			</details>
+		{/if}
 		<div class="row foot">
 			<a class="button secondary small" href="/persos/nouveau?pour={p.id}"><Glyph name="plus" size={15} /> Perso</a>
 			<span class="muted small">@{p.username} · dernière connexion à Discord sur le site : {dateFormat.format(p.lastLogin)}</span>
@@ -209,8 +225,21 @@
 		margin: 0;
 	}
 	.pause,
+	.archive,
 	.foot {
 		margin-top: 0.75rem;
+	}
+	.archive summary {
+		cursor: pointer;
+		color: var(--muted);
+	}
+	.archive p {
+		margin: 0.4rem 0;
+		max-width: 75ch;
+	}
+	.archive input[name='comment'] {
+		width: auto;
+		min-width: 14rem;
 	}
 	.thresholds {
 		margin-top: 1.5rem;

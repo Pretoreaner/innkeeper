@@ -26,7 +26,7 @@
 			</p>
 			{#if p.officerInfo.leftAt}
 				<p class="notice warn small">
-					Ancien membre : parti le {dateFormat.format(p.officerInfo.leftAt)}{p.officerInfo.leftComment ? ` (« ${p.officerInfo.leftComment} »)` : ''}. Voir
+					{p.officerInfo.archived ? 'Compte archivé le' : 'Ancien membre : parti le'} {dateFormat.format(p.officerInfo.leftAt)}{p.officerInfo.leftComment ? ` (« ${p.officerInfo.leftComment} »)` : ''}. Voir
 					<a href="/admin/anciens">Anciens membres</a>.
 				</p>
 			{/if}

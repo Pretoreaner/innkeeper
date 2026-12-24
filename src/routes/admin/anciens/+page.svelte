@@ -27,7 +27,7 @@
 
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 {#if form?.left}<p class="notice ok">Départ de {form.left} enregistré.</p>{/if}
-{#if form?.reinstated}<p class="notice ok">{form.reinstated} est de nouveau membre sur le site. Pense à lui rendre ses rôles sur Discord.</p>{/if}
+{#if form?.reinstated}<p class="notice ok">{form.reinstated} {form.unarchived ? 'n’est plus archivé' : 'est de nouveau membre sur le site'}. Pense à lui rendre ses rôles sur Discord.</p>{/if}
 
 {#snippet chars(p: Person)}
 	{#if p.characters.length}
@@ -106,6 +106,39 @@
 	</ul>
 {:else}
 	<p class="muted">Aucun départ pour l'instant.</p>
+{/if}
+
+<h2>Comptes archivés <span class="muted">({data.archived.length})</span></h2>
+<p class="muted small intro">
+	Comptes mis de côté par un officier depuis <a href="/admin">Joueurs</a> (jamais vus dans la guilde, inconnus…) : pas de rôle d'ancien membre ni d'annonce. Un compte
+	dont un perso apparaît dans la guilde en jeu est désarchivé tout seul.
+</p>
+{#if data.archived.length}
+	<ul class="list">
+		{#each data.archived as p (p.id)}
+			<li class="card person">
+				{@render who(p)}
+				<p class="small">Archivé le {day.format(p.leftAt!)} par {p.leftBy}.</p>
+				{#if p.leftDiscord}<p class="muted small">Discord : {p.leftDiscord}</p>{/if}
+				<form method="POST" action="?/comment" use:enhance={keepValues} class="comment">
+					<input type="hidden" name="userId" value={p.id} />
+					<label class="small" for="comment-{p.id}">Commentaire des officiers</label>
+					<div class="row">
+						<input id="comment-{p.id}" name="comment" maxlength="500" value={p.leftComment ?? ''} placeholder="Qui est-ce ? Pourquoi archivé ?" />
+						<button class="secondary">Enregistrer</button>
+					</div>
+				</form>
+				<div class="row actions">
+					<form method="POST" action="?/reinstate" use:enhance>
+						<input type="hidden" name="userId" value={p.id} />
+						<button class="secondary small">Désarchiver</button>
+					</form>
+				</div>
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<p class="muted">Aucun compte archivé.</p>
 {/if}
 
 <h2>Noter un départ</h2>

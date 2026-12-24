@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { asc } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { activityOf, currentPause } from '$lib/activity';
 import { arrivalOf, lastInGameByUser } from '$lib/server/activity';
 import { audit, diff } from '$lib/server/audit';
@@ -9,6 +9,7 @@ import { listRoles, permissionFor } from '$lib/server/permissions';
 import { db, schema } from '$lib/server/db';
 import { requireOfficer } from '$lib/server/guards';
 import { BotError, botReady } from '$lib/server/bot';
+import { archive } from '$lib/server/departures';
 import { membersWithoutAccount, type MissingAccount } from '$lib/server/missing-accounts';
 import { pauseActions } from '$lib/server/pause';
 import { activitySchema, getActivity, getDiscord, getRecruitment, setActivity } from '$lib/server/settings';
@@ -40,6 +41,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				username: u.discordUsername,
 				avatar: u.avatar,
 				permission: permissionFor(u),
+				officer: u.instanceAdmin || permissionFor(u) === 'officer',
 				rank: rank < 0 ? null : { name: roles[rank].label ?? roles[rank].name, order: rank },
 				lastLogin: u.lastLogin,
 				lastInGame: seen,
@@ -68,11 +70,27 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		}
 	}
 
-	return { players, thresholds, reviewDays: getRecruitment().reviewDays, homonyms: homonyms(characters.map((c) => c.id)), missing, missingError, welcome: url.searchParams.has('bienvenue'), discordReady: Boolean(getDiscord()) };
+	return { players, botReady: botReady(), thresholds, reviewDays: getRecruitment().reviewDays, homonyms: homonyms(characters.map((c) => c.id)), missing, missingError, welcome: url.searchParams.has('bienvenue'), discordReady: Boolean(getDiscord()) };
 };
 
 export const actions: Actions = {
 	...pauseActions,
+	// Archiver un compte : jamais vu dans la guilde, inconnu… Il rejoint Admin → Anciens membres.
+	archive: async ({ locals, request }) => {
+		requireOfficer(locals);
+		const form = await request.formData();
+		const userId = String(form.get('userId') ?? '');
+		const u = db().select().from(schema.users).where(eq(schema.users.discordId, userId)).get();
+		if (!u || u.leftAt) return fail(404, { error: 'Joueur introuvable, ou déjà archivé.' });
+		if (userId === locals.user?.id) return fail(400, { error: 'Tu ne peux pas archiver ton propre compte.' });
+		if (u.instanceAdmin || permissionFor(u) === 'officer') return fail(400, { error: `${u.displayName} est officier : retire-lui d'abord son rôle sur Discord.` });
+		await archive(userId, locals, {
+			by: locals.user?.displayName ?? locals.admin?.username ?? 'un officier',
+			comment: String(form.get('comment') ?? '').slice(0, 500),
+			removeRoles: form.get('removeRoles') === 'on'
+		});
+		return { archived: u.displayName };
+	},
 	thresholds: async ({ locals, request }) => {
 		requireOfficer(locals);
 		const form = await request.formData();

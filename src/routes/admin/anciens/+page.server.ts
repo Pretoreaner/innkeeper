@@ -9,7 +9,7 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ locals }) => {
 	requireOfficer(locals);
 	const { demoteFormer, notifyChannelId } = getRecruitment();
-	// Joueurs encore membres, pour noter un départ à la main.
+	// Joueurs encore membres (ni partis ni archivés), pour noter un départ à la main.
 	const players = db()
 		.select({ id: schema.users.discordId, displayName: schema.users.displayName })
 		.from(schema.users)
@@ -46,6 +46,6 @@ export const actions: Actions = {
 		requireOfficer(locals);
 		const u = reinstate(userIdOf(await request.formData()), locals);
 		if (!u) return fail(404);
-		return { reinstated: u.displayName };
+		return { reinstated: u.displayName, unarchived: u.archived };
 	}
 };

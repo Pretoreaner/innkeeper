@@ -127,12 +127,17 @@ const APPLICANTS: [string, Char, string[], [string, 1 | -1][]][] = [
 	]
 ];
 
+// Comptes sans perso dans la guilde (archivage).
+const EXTRA = ['Nyssa', 'Gaspard'];
+
 /** Identifiant Discord fictif d'un joueur de la démo, d'après sa place dans la liste. */
 export const demoUserId = (pseudo: string) => {
 	const i = PLAYERS.findIndex(([p]) => p === pseudo);
 	if (i >= 0) return String(800000000000000001n + BigInt(i));
 	const j = APPLICANTS.findIndex(([p]) => p === pseudo);
 	if (j >= 0) return String(800000000000000101n + BigInt(j));
+	const k = EXTRA.indexOf(pseudo);
+	if (k >= 0) return String(800000000000000201n + BigInt(k));
 	throw new Error(`Joueur de démo inconnu : ${pseudo}`);
 };
 
@@ -311,6 +316,21 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 		})
 		.where(eq(schema.users.discordId, demoUserId('Corwen')))
 		.run();
+	// Comptes jamais vus dans la guilde : Nyssa, à archiver depuis Joueurs ; Gaspard, déjà archivé.
+	for (const [pseudo, archived] of [['Nyssa', false], ['Gaspard', true]] as const)
+		db()
+			.insert(schema.users)
+			.values({
+				discordId: demoUserId(pseudo),
+				discordUsername: pseudo.toLowerCase(),
+				displayName: pseudo,
+				roles: archived ? [] : [R_NEW],
+				inGuild: true,
+				createdAt: new Date(now - 30 * DAY),
+				lastLogin: new Date(now - 30 * DAY),
+				...(archived ? { archived, leftAt: new Date(now - 6 * DAY), leftBy: 'Aldren', leftSeenAt: new Date(now - 6 * DAY), leftComment: 'Inconnu de tous', leftDiscord: 'Rôles retirés par le bot : Nouvelle recrue.' } : {})
+			})
+			.run();
 	// Dorna a annoncé son absence.
 	db().update(schema.users).set({ pausedAt: new Date(now - 16 * DAY), pausedUntil: new Date(now + 12 * DAY), pauseNote: 'En voyage, retour en janvier' }).where(eq(schema.users.discordId, demoUserId('Dorna'))).run();
 	db().update(schema.users).set({ absentSince: new Date(now - 3 * 3_600_000) }).where(eq(schema.users.discordId, demoUserId('Maelis'))).run();
