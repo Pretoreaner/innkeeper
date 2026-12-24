@@ -70,10 +70,14 @@ export async function detectDepartures(seen: Set<number>, rosterSize: number, lo
 		if (inGuild) {
 			// Retour en jeu d'un départ détecté par Battle.net : réintégré (un départ noté par un
 			// officier reste son choix). Les rôles Discord, eux, sont rendus par les officiers.
-			if (u.leftAt && u.leftBy === 'Battle.net') {
+			// Un compte archivé dont un perso apparaît dans la guilde est aussi désarchivé.
+			if (u.leftAt && (u.leftBy === 'Battle.net' || u.archived)) {
 				reinstate(u.discordId, null);
 				report.returned.push(u.displayName);
-				await announce(`De retour dans la guilde : ${u.displayName}`, `Un de ses persos est revenu dans le registre de la guilde en jeu. Sa fiche est de nouveau visible ; pense à lui rendre ses rôles sur Discord.`);
+				await announce(
+					u.archived ? `Compte désarchivé : ${u.displayName}` : `De retour dans la guilde : ${u.displayName}`,
+					`${u.archived ? 'Ce compte était archivé, mais un' : 'Un'} de ses persos est ${u.archived ? 'maintenant' : 'revenu'} dans le registre de la guilde en jeu. Sa fiche est de nouveau visible ; pense à lui rendre ses rôles sur Discord.`
+				);
 			} else if (u.absentSince) {
 				db().update(users).set({ absentSince: null }).where(eq(users.discordId, u.discordId)).run();
 			}
@@ -118,7 +122,8 @@ export async function markLeft(userId: string, locals: App.Locals | null, opts: 
 	const u = db().select().from(users).where(eq(users.discordId, userId)).get();
 	if (!u || u.leftAt) return null;
 	const manual = opts.by !== 'Battle.net';
-	const discord = await demote(userId);
+	const settings = getRecruitment();
+	const discord = settings.demoteFormer ? await stripRoles(userId, { giveFormer: true, reason: 'A quitté la guilde (Innkeeper)' }) : null;
 	db()
 		.update(users)
 		.set({
@@ -140,14 +145,33 @@ export async function markLeft(userId: string, locals: App.Locals | null, opts: 
 	return u;
 }
 
-/** Réintègre un ancien membre : fiches de nouveau visibles. Ses rôles Discord ne sont pas rendus. */
+/**
+ * Archive un compte (jamais vu dans la guilde, inconnu des officiers) : masqué comme un ancien
+ * membre, mais sans rôle d'ancien membre ni annonce. `removeRoles` : le bot retire ses rôles de
+ * membre et le rôle d'arrivée, quel que soit le réglage des départs.
+ */
+export async function archive(userId: string, locals: App.Locals, opts: { by: string; comment?: string | null; removeRoles: boolean; now?: Date }) {
+	const u = db().select().from(users).where(eq(users.discordId, userId)).get();
+	if (!u || u.leftAt) return null;
+	const discord = opts.removeRoles ? await stripRoles(userId, { giveFormer: false, reason: 'Compte archivé (Innkeeper)' }) : 'Rôles Discord laissés tels quels.';
+	const now = opts.now ?? new Date();
+	db()
+		.update(users)
+		.set({ leftAt: now, leftBy: opts.by, leftForGuild: null, leftDiscord: discord, leftComment: opts.comment?.trim() || null, leftSeenAt: now, absentSince: null, archived: true })
+		.where(eq(users.discordId, userId))
+		.run();
+	audit(locals, 'member.archive', target(u), { discord: discord ?? undefined });
+	return u;
+}
+
+/** Réintègre un ancien membre ou désarchive un compte : fiches de nouveau visibles. Ses rôles Discord ne sont pas rendus. */
 export function reinstate(userId: string, locals: App.Locals | null) {
 	const u = db().select().from(users).where(eq(users.discordId, userId)).get();
 	if (!u?.leftAt) return null;
-	audit(locals ?? SYSTEM, 'member.reinstate', target(u), locals ? undefined : { par: 'Battle.net' });
+	audit(locals ?? SYSTEM, u.archived ? 'member.unarchive' : 'member.reinstate', target(u), locals ? undefined : { par: 'Battle.net' });
 	db()
 		.update(users)
-		.set({ leftAt: null, leftBy: null, leftForGuild: null, leftDiscord: null, leftComment: null, leftSeenAt: null, absentSince: null })
+		.set({ leftAt: null, leftBy: null, leftForGuild: null, leftDiscord: null, leftComment: null, leftSeenAt: null, absentSince: null, archived: false })
 		.where(eq(users.discordId, userId))
 		.run();
 	return u;
@@ -174,7 +198,7 @@ export const unseenDepartures = () => db().select({ id: users.discordId }).from(
 /** Identifiants des anciens membres, pour masquer leurs fiches. */
 export const formerMemberIds = () => db().select({ id: users.discordId }).from(users).where(isNotNull(users.leftAt)).all().map((u) => u.id);
 
-/** Anciens membres et départs soupçonnés, avec leurs persos (vue des officiers). */
+/** Anciens membres, comptes archivés et départs soupçonnés, avec leurs persos (vue des officiers). */
 export function listDepartures() {
 	const rows = db()
 		.select()
@@ -202,19 +226,18 @@ export function listDepartures() {
 		leftForGuild: u.leftForGuild,
 		leftDiscord: u.leftDiscord,
 		leftComment: u.leftComment,
+		archived: u.archived,
 		seen: Boolean(u.leftSeenAt),
 		characters: chars.filter((c) => c.userId === u.discordId).sort((a, b) => Number(b.isMain) - Number(a.isMain))
 	});
-	return { former: rows.map(view), suspects: suspects.map(view) };
+	return { former: rows.filter((u) => !u.archived).map(view), archived: rows.filter((u) => u.archived).map(view), suspects: suspects.map(view) };
 }
 
-// Discord : rôles de membre (et rôle d'arrivée) retirés, rôle des anciens membres donné. Renvoie
-// un compte rendu pour les officiers, ou null si la guilde n'a pas activé la rétrogradation.
-async function demote(userId: string): Promise<string | null> {
+// Discord : rôles de membre (et rôle d'arrivée) retirés, rôle des anciens membres donné si
+// `giveFormer`. Renvoie un compte rendu pour les officiers.
+async function stripRoles(userId: string, { giveFormer, reason }: { giveFormer: boolean; reason: string }): Promise<string> {
 	const settings = getRecruitment();
-	if (!settings.demoteFormer) return null;
 	if (!botReady()) return 'Rôles Discord non modifiés : le bot n’est pas configuré.';
-	const reason = 'A quitté la guilde (Innkeeper)';
 	try {
 		const member = await guildMember(userId);
 		if (!member) return 'N’est plus sur le serveur Discord : aucun rôle à retirer.';
@@ -235,7 +258,7 @@ async function demote(userId: string): Promise<string | null> {
 			}
 		}
 		let given: string | null = null;
-		if (settings.formerRoleId && !member.roles.includes(settings.formerRoleId)) {
+		if (giveFormer && settings.formerRoleId && !member.roles.includes(settings.formerRoleId)) {
 			try {
 				await addRole(userId, settings.formerRoleId, reason);
 				given = label(settings.formerRoleId);

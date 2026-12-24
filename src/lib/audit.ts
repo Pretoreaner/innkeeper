@@ -51,6 +51,8 @@ export const AUDIT_ACTIONS = {
 	'member.left': { group: 'Départs', label: 'a noté le départ de la guilde de' },
 	'member.left-comment': { group: 'Départs', label: 'a commenté le départ de' },
 	'member.reinstate': { group: 'Départs', label: 'a réintégré dans la guilde' },
+	'member.archive': { group: 'Départs', label: 'a archivé le compte de' },
+	'member.unarchive': { group: 'Départs', label: 'a désarchivé le compte de' },
 	'activity.update': { group: 'Configuration', label: 'a modifié les seuils d’activité' },
 	'recruitment.update': { group: 'Configuration', label: 'a modifié les réglages du recrutement' },
 	'roles.update': { group: 'Rôles et accès', label: 'a modifié les rôles Discord' },

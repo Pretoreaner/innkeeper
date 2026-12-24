@@ -45,7 +45,7 @@ export function getPlayer(id: string, officer: boolean) {
 		})),
 		// Informations de suivi, réservées aux officiers.
 		officerInfo: officer
-			? { joinedAt: user.joinedAt ?? user.createdAt, joinedKnown: Boolean(user.joinedAt), lastLogin: user.lastLogin, leftAt: user.leftAt, leftComment: user.leftComment }
+			? { joinedAt: user.joinedAt ?? user.createdAt, joinedKnown: Boolean(user.joinedAt), lastLogin: user.lastLogin, leftAt: user.leftAt, leftComment: user.leftComment, archived: user.archived }
 			: null
 	};
 }

@@ -4,6 +4,10 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ## [Non publié]
 
+### Ajouté
+
+- **Archiver un compte** (Admin → Joueurs, « Détail ») : pour un compte jamais vu dans la guilde ou inconnu des officiers. Il n'a plus accès au site et disparaît de toutes les pages, sans rôle d'ancien membre ni annonce de départ ; le bot lui retire ses rôles de membre et le rôle d'arrivée sur Discord (case décochable). Admin → Anciens membres a une partie « Comptes archivés » avec « Désarchiver ». Un compte archivé dont un perso apparaît dans la guilde en jeu est désarchivé tout seul, et les officiers sont prévenus.
+
 ## [0.21.0] - 2026-12-21
 
 ### Ajouté

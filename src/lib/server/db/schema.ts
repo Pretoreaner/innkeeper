@@ -90,6 +90,9 @@ export const users = sqliteTable('users', {
 	leftComment: text('left_comment'),
 	// Un officier a pris connaissance du départ (compteur du menu).
 	leftSeenAt: integer('left_seen_at', { mode: 'timestamp' }),
+	// Compte archivé par un officier (jamais vu dans la guilde, inconnu…) : traité comme un ancien
+	// membre (`leftAt`), mais sans rôle d'ancien membre ni annonce de départ.
+	archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
 	// Mentionné sur Discord quand une commande de craft arrive pour une recette qu'il connaît.
 	craftAlerts: integer('craft_alerts', { mode: 'boolean' }).notNull().default(false)
 });
