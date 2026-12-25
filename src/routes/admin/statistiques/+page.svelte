@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { LOCALE } from '$lib/lang';
+	import { ACTIVITY_COLORS, ACTIVITY_PLURALS, ACTIVITY_STATUSES, activityHint } from '$lib/activity';
 	import Donut from '$lib/components/Donut.svelte';
 	import Glyph from '$lib/components/Glyph.svelte';
 	import RoleBar from '$lib/components/RoleBar.svelte';
@@ -216,26 +217,23 @@
 
 <div class="grid" id="activite">
 	<section class="card">
-		<h2>Aktivität auf der Seite</h2>
+		<h2>Aktivität im Spiel</h2>
 		<Donut
-			label="Letzte Anmeldung"
-			parts={[
-				{ label: 'Diese Woche', value: s.activity.week, color: 'var(--good)' },
-				{ label: 'Diesen Monat', value: s.activity.month, color: 'var(--warn)' },
-				{ label: 'Über 30 Tage oder nie', value: s.activity.older, color: 'color-mix(in srgb, var(--muted) 55%, var(--bg))' }
-			]}
+			label="Letzte Anmeldung im Spiel"
+			parts={ACTIVITY_STATUSES.map((st) => ({ label: `${ACTIVITY_PLURALS[st]} (${activityHint(st, s.activity.thresholds)})`, value: s.activity.counts[st], color: ACTIVITY_COLORS[st] }))}
 		/>
+		<p class="muted small">Spieler eingestuft nach ihrem zuletzt im Spiel gesehenen Charakter. <a href="/admin">Zur Liste</a>, dort werden auch die Schwellen eingestellt.</p>
 		{#if s.activity.seenInGame !== null}
 			<p class="muted small">{s.activity.seenInGame} von {s.totals.mains} Mains beim letzten Spielimport im Gildenverzeichnis gefunden.</p>
 		{/if}
 		{#if s.activity.inactive.length}
 			<details>
-				<summary>Seit über 30 Tagen nicht da ({s.activity.inactive.length})</summary>
+				<summary>Seit über {s.activity.thresholds.quietDays} Tagen nicht im Spiel gesehen ({s.activity.inactive.length})</summary>
 				<ul class="people">
 					{#each s.activity.inactive as u (u.id)}
 						<li>
 							<a href="/joueurs/{u.id}">{u.displayName}</a>
-							<span class="muted small">{u.lastLogin ? dayFormat.format(u.lastLogin) : 'nie angemeldet'}</span>
+							{#if u.lastInGame}<span class="muted small">{dayFormat.format(u.lastInGame)}</span>{/if}
 						</li>
 					{/each}
 				</ul>

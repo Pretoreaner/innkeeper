@@ -27,7 +27,7 @@
 			</p>
 			{#if p.officerInfo.leftAt}
 				<p class="notice warn small">
-					Ehemaliges Mitglied: ausgetreten am {dateFormat.format(p.officerInfo.leftAt)}{p.officerInfo.leftComment ? ` („${p.officerInfo.leftComment}“)` : ''}. Siehe
+					{p.officerInfo.archived ? 'Konto archiviert am' : 'Ehemaliges Mitglied: ausgetreten am'} {dateFormat.format(p.officerInfo.leftAt)}{p.officerInfo.leftComment ? ` („${p.officerInfo.leftComment}“)` : ''}. Siehe
 					<a href="/admin/anciens">Ehemalige Mitglieder</a>.
 				</p>
 			{/if}

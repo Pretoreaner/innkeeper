@@ -6,13 +6,28 @@ Toutes les évolutions notables d'Innkeeper sont notées ici. Le format suit [Ke
 
 ### Ajouté
 
+- **Archiver un compte** (Admin → Joueurs, « Détail ») : pour un compte jamais vu dans la guilde ou inconnu des officiers. Il n'a plus accès au site et disparaît de toutes les pages, sans rôle d'ancien membre ni annonce de départ ; le bot lui retire ses rôles de membre et le rôle d'arrivée sur Discord (case décochable). Admin → Anciens membres a une partie « Comptes archivés » avec « Désarchiver ». Un compte archivé dont un perso apparaît dans la guilde en jeu est désarchivé tout seul, et les officiers sont prévenus.
+
+## [0.21.0] - 2026-12-21
+
+### Ajouté
+
+- **Activité en jeu des membres** : Admin → Joueurs compte les joueurs actifs, peu actifs, inactifs et inconnus d'après leur dernière connexion en jeu, tous persos confondus. Seuils réglables (7 et 21 jours par défaut).
+- **Statut « En pause »** : un joueur (Mes persos) ou un officier (Joueurs, Progression) signale une absence, avec une date de retour et une note facultatives. En pause, un membre n'est plus compté parmi les inactifs et son rappel de revue attend son retour.
 - **Croiser les réponses d'un sondage** (officiers) : filtrer les réponses selon une ou plusieurs réponses données (« Heal », puis « Vendredi »…), depuis un sélecteur ou d'un clic dans les résultats ; résultats et tableau « Qui a répondu quoi » suivent le filtre.
 - **Export CSV des réponses d'un sondage** (officiers) : une ligne par membre, une colonne par question, prêt pour Excel.
 - **Brouillons de sondage** : « Enregistrer en brouillon » crée un sondage visible des seuls officiers. Sa page sert d'aperçu (formulaire de réponse tel que les membres le verront) et de lien de relecture entre officiers ; on le corrige librement, puis « Publier le sondage » le met en ligne avec son annonce Discord.
 
 ### Modifié
 
+- **Admin → Joueurs** et **Admin → Progression** : des tableaux à trier, chercher et filtrer remplacent les longues listes ; le détail (persos, revue, date d'arrivée) s'ouvre ligne par ligne. Progression a un filtre « Anciens et actifs ».
+- **Statistiques** : l'activité est celle du jeu, et non plus la dernière connexion au site, qui faisait passer pour absents ceux qui restent connectés.
 - **Sondages** : jusqu'à 20 questions par sondage (10 auparavant).
+
+### Corrigé
+
+- **Résultats d'un sondage** : une réponse longue passe à la ligne au lieu de déborder sous la barre.
+- **« Qui a répondu quoi »** : les commentaires ont leur propre liste sous le tableau, au lieu d'étirer les lignes ; le nom du membre reste visible quand on fait défiler les questions.
 
 ## [0.20.0] - 2026-12-13
 
@@ -318,7 +333,8 @@ Première version publique.
 - **Apparence** : palettes Horde, Alliance et multi-faction, logo, bannière et couleur d'accent de la guilde, affichage adapté aux téléphones.
 - **Exploitation** : image Docker multi-architecture publiée par la CI, sauvegardes de la base, point de contrôle `/healthz`.
 
-[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.20.0...HEAD
+[Non publié]: https://github.com/fmplaw/innkeeper/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/fmplaw/innkeeper/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/fmplaw/innkeeper/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/fmplaw/innkeeper/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/fmplaw/innkeeper/compare/v0.17.1...v0.18.0

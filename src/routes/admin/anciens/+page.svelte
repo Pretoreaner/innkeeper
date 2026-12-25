@@ -28,7 +28,7 @@
 
 {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
 {#if form?.left}<p class="notice ok">Austritt von {form.left} gespeichert.</p>{/if}
-{#if form?.reinstated}<p class="notice ok">{form.reinstated} ist wieder Mitglied auf der Seite. Denk daran, die Discord-Rollen zurückzugeben.</p>{/if}
+{#if form?.reinstated}<p class="notice ok">{form.reinstated} {form.unarchived ? 'ist nicht mehr archiviert' : 'ist wieder Mitglied auf der Seite'}. Denk daran, die Discord-Rollen zurückzugeben.</p>{/if}
 
 {#snippet chars(p: Person)}
 	{#if p.characters.length}
@@ -107,6 +107,39 @@
 	</ul>
 {:else}
 	<p class="muted">Noch keine Austritte.</p>
+{/if}
+
+<h2>Archivierte Konten <span class="muted">({data.archived.length})</span></h2>
+<p class="muted small intro">
+	Konten, die ein Offizier unter <a href="/admin">Spieler</a> beiseitegelegt hat (nie in der Gilde gesehen, unbekannt …): keine Rolle für Ehemalige und keine Ankündigung.
+	Ein Konto, von dem ein Charakter in der Gilde im Spiel auftaucht, wird automatisch wiederhergestellt.
+</p>
+{#if data.archived.length}
+	<ul class="list">
+		{#each data.archived as p (p.id)}
+			<li class="card person">
+				{@render who(p)}
+				<p class="small">Archiviert am {day.format(p.leftAt!)} von {p.leftBy}.</p>
+				{#if p.leftDiscord}<p class="muted small">Discord: {p.leftDiscord}</p>{/if}
+				<form method="POST" action="?/comment" use:enhance={keepValues} class="comment">
+					<input type="hidden" name="userId" value={p.id} />
+					<label class="small" for="comment-{p.id}">Kommentar der Offiziere</label>
+					<div class="row">
+						<input id="comment-{p.id}" name="comment" maxlength="500" value={p.leftComment ?? ''} placeholder="Wer ist das? Warum archiviert?" />
+						<button class="secondary">Speichern</button>
+					</div>
+				</form>
+				<div class="row actions">
+					<form method="POST" action="?/reinstate" use:enhance>
+						<input type="hidden" name="userId" value={p.id} />
+						<button class="secondary small">Archivierung aufheben</button>
+					</form>
+				</div>
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<p class="muted">Kein archiviertes Konto.</p>
 {/if}
 
 <h2>Austritt vermerken</h2>

@@ -1,14 +1,19 @@
 import { error, fail } from '@sveltejs/kit';
+import { eq } from 'drizzle-orm';
+import { currentPause } from '$lib/activity';
 import { audit } from '$lib/server/audit';
 import { canEdit, characterTarget, deleteCharacter, getCharacter, listCharacters, setMain } from '$lib/server/characters';
+import { db, schema } from '$lib/server/db';
 import { homonyms } from '$lib/server/game-import';
 import { requireUser } from '$lib/server/guards';
+import { endPause, parsePause, setPause } from '$lib/server/pause';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => {
 	const user = requireUser(locals);
 	const characters = listCharacters(user.id);
-	return { characters, homonyms: homonyms(characters.map((c) => c.id)) };
+	const account = db().select().from(schema.users).where(eq(schema.users.discordId, user.id)).get();
+	return { pause: account ? currentPause(account) : null, characters, homonyms: homonyms(characters.map((c) => c.id)) };
 };
 
 async function editableFromForm(locals: App.Locals, request: Request) {
@@ -19,6 +24,16 @@ async function editableFromForm(locals: App.Locals, request: Request) {
 }
 
 export const actions: Actions = {
+	// Toujours le compte connecté : le formulaire ne désigne personne.
+	pause: async ({ locals, request }) => {
+		const user = requireUser(locals);
+		const pause = parsePause(await request.formData());
+		if ('error' in pause) return fail(400, { message: pause.error });
+		setPause(user.id, pause);
+	},
+	resume: ({ locals }) => {
+		endPause(requireUser(locals).id);
+	},
 	setMain: async ({ locals, request }) => {
 		const character = await editableFromForm(locals, request);
 		setMain(character);

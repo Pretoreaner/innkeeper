@@ -1,10 +1,12 @@
 import { and, count, eq, isNull } from 'drizzle-orm';
 import { CLASSES, MAX_LEVEL, PROFESSIONS, racesFor } from '$lib/game/forever';
+import { ACTIVITY_STATUSES, activityOf, currentPause, type ActivityStatus } from '$lib/activity';
 import { gameStatus } from '$lib/game-status';
 import { ROLES, type Role } from '$lib/roles';
+import { lastInGameByUser } from './activity';
 import { db, schema } from './db';
 import { permissionFor } from './permissions';
-import { getGameImport, getGuild } from './settings';
+import { getActivity, getGameImport, getGuild } from './settings';
 import { arsenalOnlyMembers, lastLoginsInGame } from './arsenal';
 
 /** Chiffres anonymes de la guilde pour l'accueil public : aucun nom, seulement des comptes. */
@@ -35,7 +37,6 @@ export function publicStats() {
 	return { players, characters, mains: mains.length, byRole, byClass };
 }
 
-const DAY = 24 * 3600 * 1000;
 // Tranches de niveau, plus fines à l'approche du niveau maximum (la dernière).
 // Détail niveau par niveau des mains à moins de NEAR_MAX niveaux du maximum.
 export const NEAR_MAX = 10;
@@ -47,6 +48,8 @@ export const LEVEL_BANDS = [
 	{ label: `${MAX_LEVEL - 5}-${MAX_LEVEL - 1}`, min: MAX_LEVEL - 5, max: MAX_LEVEL - 1 },
 	{ label: `${MAX_LEVEL}`, min: MAX_LEVEL, max: MAX_LEVEL }
 ] as const;
+
+const DAY = 86_400_000;
 
 type Counts = Record<Role, number>;
 const zero = () => Object.fromEntries(ROLES.map((r) => [r, 0])) as Counts;
@@ -143,14 +146,18 @@ export function officerStats(now = new Date()) {
 		none: mains.filter((m) => !m[axis]).length
 	}));
 
-	// Activité : dernière connexion au site, et présence au dernier import du registre de guilde.
-	const since = (d: Date | null) => (d ? (now.getTime() - d.getTime()) / DAY : Infinity);
+	// Activité : dernière connexion en jeu, tous persos confondus, et présence au dernier import du registre.
 	const gameImport = getGameImport();
 	const lastImportAt = gameImport ? new Date(gameImport.appliedAt * 1000) : null;
+	const thresholds = getActivity();
+	const lastInGame = lastInGameByUser();
+	const seen = members.map((u) => {
+		const at = lastInGame.get(u.discordId) ?? null;
+		return { id: u.discordId, displayName: u.displayName, lastInGame: at, status: activityOf(at, thresholds, now.getTime(), currentPause(u, now.getTime())) };
+	});
 	const activity = {
-		week: members.filter((u) => since(u.lastLogin) <= 7).length,
-		month: members.filter((u) => since(u.lastLogin) > 7 && since(u.lastLogin) <= 30).length,
-		older: members.filter((u) => since(u.lastLogin) > 30).length,
+		thresholds,
+		counts: Object.fromEntries(ACTIVITY_STATUSES.map((st) => [st, seen.filter((u) => u.status === st).length])) as Record<ActivityStatus, number>,
 		seenInGame: lastImportAt ? mains.filter((m) => gameStatus(m, lastImportAt) === 'seen').length : null,
 		// Im Spiel, laut Arsenal: alle Gildenmitglieder, mit oder ohne Eintrag auf der Seite.
 		game: (() => {
@@ -163,10 +170,7 @@ export function officerStats(now = new Date()) {
 				older: logins.filter((t) => days(t) > 30).length
 			};
 		})(),
-		inactive: members
-			.filter((u) => since(u.lastLogin) > 30)
-			.map((u) => ({ id: u.discordId, displayName: u.displayName, lastLogin: u.lastLogin }))
-			.sort((a, b) => (a.lastLogin?.getTime() ?? 0) - (b.lastLogin?.getTime() ?? 0))
+		inactive: seen.filter((u) => u.status === 'inactive').sort((a, b) => a.lastInGame!.getTime() - b.lastInGame!.getTime())
 	};
 
 	// Fiches à compléter, par joueur, avec ce qui manque.

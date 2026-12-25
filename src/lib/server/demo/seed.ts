@@ -32,6 +32,10 @@ export const DEMO_CHANNELS = {
 export const DEMO_ROLES = { officer: '700000000000000001', member: '700000000000000002', newcomer: '700000000000000003' };
 
 const DAY = 86_400_000;
+// Activité en jeu : la plupart jouent chaque semaine, quelques-uns décrochent (jours sans connexion ; null : inconnu).
+const LAST_SEEN: Record<string, number | null> = { Eodric: 12, Dorna: 17, Fennick: 26, Quillon: null };
+// Recrue arrivée il y a plus de 90 jours : à revoir dans Admin → Progression.
+const JOINED: Record<string, number> = { Tamsin: 104 };
 const QUESTIONS = [
 	'Welche Erfahrung hast du mit World of Warcraft?',
 	'Wann hast du Zeit zum Spielen?',
@@ -123,12 +127,17 @@ const APPLICANTS: [string, Char, string[], [string, 1 | -1][]][] = [
 	]
 ];
 
+// Comptes sans perso dans la guilde (archivage).
+const EXTRA = ['Nyssa', 'Gaspard'];
+
 /** Identifiant Discord fictif d'un joueur de la démo, d'après sa place dans la liste. */
 export const demoUserId = (pseudo: string) => {
 	const i = PLAYERS.findIndex(([p]) => p === pseudo);
 	if (i >= 0) return String(800000000000000001n + BigInt(i));
 	const j = APPLICANTS.findIndex(([p]) => p === pseudo);
 	if (j >= 0) return String(800000000000000101n + BigInt(j));
+	const k = EXTRA.indexOf(pseudo);
+	if (k >= 0) return String(800000000000000201n + BigInt(k));
 	throw new Error(`Unbekannter Demo-Spieler: ${pseudo}`);
 };
 
@@ -267,9 +276,9 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 				roles,
 				inGuild: true,
 				rolesCheckedAt: new Date(now),
-				createdAt: new Date(now - (40 - i) * DAY),
+				createdAt: new Date(now - (JOINED[pseudo] ?? 40 - i) * DAY),
 				lastLogin: new Date(now - (i % 5) * DAY),
-				joinedAt: new Date(now - (40 - i) * DAY)
+				joinedAt: new Date(now - (JOINED[pseudo] ?? 40 - i) * DAY)
 			})
 			.run();
 		chars.forEach(([name, surname, race, cls, spec, role, level, profs], k) => {
@@ -289,7 +298,7 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 					pve: role === 'healer' || role === 'tank' ? 'competitive' : 'casual',
 					pvp: i % 3 === 0 ? 'casual' : null,
 					knownRecipes: DEMO_RECIPES[name] ?? null,
-					lastOnlineAt: new Date(now - (i % 4) * DAY - 3_600_000),
+					lastOnlineAt: LAST_SEEN[pseudo] === null ? null : new Date(now - (LAST_SEEN[pseudo] ?? i % 4) * DAY - 3_600_000),
 					gameSyncedAt: new Date(now - 2 * 3_600_000)
 				})
 				.run();
@@ -307,6 +316,23 @@ export function seedDemo(now = Date.now()): DemoEvent[] {
 		})
 		.where(eq(schema.users.discordId, demoUserId('Corwen')))
 		.run();
+	// Comptes jamais vus dans la guilde : Nyssa, à archiver depuis Joueurs ; Gaspard, déjà archivé.
+	for (const [pseudo, archived] of [['Nyssa', false], ['Gaspard', true]] as const)
+		db()
+			.insert(schema.users)
+			.values({
+				discordId: demoUserId(pseudo),
+				discordUsername: pseudo.toLowerCase(),
+				displayName: pseudo,
+				roles: archived ? [] : [R_NEW],
+				inGuild: true,
+				createdAt: new Date(now - 30 * DAY),
+				lastLogin: new Date(now - 30 * DAY),
+				...(archived ? { archived, leftAt: new Date(now - 6 * DAY), leftBy: 'Aldren', leftSeenAt: new Date(now - 6 * DAY), leftComment: 'Kennt niemand', leftDiscord: 'Vom Bot entfernte Rollen: Neuling.' } : {})
+			})
+			.run();
+	// Dorna a annoncé son absence.
+	db().update(schema.users).set({ pausedAt: new Date(now - 16 * DAY), pausedUntil: new Date(now + 12 * DAY), pauseNote: 'Auf Reisen, zurück im Januar' }).where(eq(schema.users.discordId, demoUserId('Dorna'))).run();
 	db().update(schema.users).set({ absentSince: new Date(now - 3 * 3_600_000) }).where(eq(schema.users.discordId, demoUserId('Maelis'))).run();
 
 	// Prix de l'hôtel des ventes de démo (pc), comme lus sur Battle.net.

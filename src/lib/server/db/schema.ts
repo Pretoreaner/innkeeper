@@ -71,6 +71,11 @@ export const users = sqliteTable('users', {
 	// Dernière revue de progression par un officier (« on garde le rôle de nouveau membre pour l'instant »).
 	reviewedAt: integer('reviewed_at', { mode: 'timestamp' }),
 	reviewNote: text('review_note'),
+	// En pause (vacances, examens…), posé par le joueur ou un officier. `pausedUntil` : retour prévu,
+	// jour compris ; null = sans date. Une pause dont la date est passée ne compte plus.
+	pausedAt: integer('paused_at', { mode: 'timestamp' }),
+	pausedUntil: integer('paused_until', { mode: 'timestamp' }),
+	pauseNote: text('pause_note'),
 	// Départ de la guilde. `absentSince` : aucun de ses persos dans le registre de la guilde en jeu
 	// depuis cette date (départ soupçonné, pas encore confirmé). `leftAt` : départ confirmé, par
 	// Battle.net (perso dans une autre guilde ou sans guilde) ou par un officier (`leftBy`). Un ancien
@@ -85,6 +90,9 @@ export const users = sqliteTable('users', {
 	leftComment: text('left_comment'),
 	// Un officier a pris connaissance du départ (compteur du menu).
 	leftSeenAt: integer('left_seen_at', { mode: 'timestamp' }),
+	// Compte archivé par un officier (jamais vu dans la guilde, inconnu…) : traité comme un ancien
+	// membre (`leftAt`), mais sans rôle d'ancien membre ni annonce de départ.
+	archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
 	// Mentionné sur Discord quand une commande de craft arrive pour une recette qu'il connaît.
 	craftAlerts: integer('craft_alerts', { mode: 'boolean' }).notNull().default(false)
 });

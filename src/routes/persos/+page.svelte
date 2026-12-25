@@ -8,6 +8,7 @@
 	import { enhance } from '$app/forms';
 	import InterestBadges from '$lib/components/InterestBadges.svelte';
 	import KnownRecipes from '$lib/components/KnownRecipes.svelte';
+	import PauseForm from '$lib/components/PauseForm.svelte';
 	import { professionNames, specRole } from '$lib/labels';
 
 	const dateFormat = new Intl.DateTimeFormat(LOCALE.bcp47, { dateStyle: 'medium' });
@@ -102,7 +103,16 @@
 	{/if}
 {/if}
 
+<details class="card away" open={Boolean(data.pause)}>
+	<summary><strong>{data.pause ? 'Du bist pausiert' : 'Eine Weile weg? Pausiere dich'}</strong></summary>
+	<p class="muted small">Urlaub, Prüfungen, weniger Zeit … Die Offiziere wissen dann, dass du nicht aufgehört hast. Deine Notiz sehen nur sie und du. Die Pause endet automatisch nach dem Rückkehrdatum.</p>
+	<PauseForm pause={data.pause} />
+</details>
+
 <style>
+	.away {
+		margin-top: 2rem;
+	}
 	article {
 		display: grid;
 		gap: 1rem;

@@ -39,6 +39,8 @@
 		};
 	});
 	const pct = (n: number) => (shown?.voters ? Math.round((n / shown.voters) * 100) : 0);
+	// À part du tableau : un long commentaire y étirerait toute la ligne.
+	const comments = $derived(filtered.filter((r) => r.comment));
 	const top = (counts: number[]) => Math.max(...counts);
 
 	// Valeurs du formulaire de modification : date et heure de clôture dans le fuseau de la guilde.
@@ -240,12 +242,11 @@
 		</div>
 		{#if data.responses.length}
 			<div class="scroll">
-				<table>
+				<table class="who">
 					<thead>
 						<tr>
 							<th scope="col">Mitglied</th>
 							{#each poll.questions as q (q.id)}<th scope="col">{q.text}</th>{/each}
-							{#if poll.allowComment}<th scope="col">Kommentar</th>{/if}
 							<th scope="col">Am</th>
 						</tr>
 					</thead>
@@ -254,13 +255,23 @@
 							<tr>
 								<td><a href="/joueurs/{r.userId}">{r.name}</a></td>
 								{#each poll.questions as q (q.id)}<td>{(r.answers[q.id] ?? []).map((o) => label(q.id, o)).join(', ')}</td>{/each}
-								{#if poll.allowComment}<td class="comment-cell">{r.comment ?? ''}</td>{/if}
 								<td class="muted nowrap">{short.format(r.updatedAt)}</td>
 							</tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
+			{#if comments.length}
+				<h3 class="missing-title">Kommentare ({comments.length})</h3>
+				<ul class="comments">
+					{#each comments as r (r.userId)}
+						<li>
+							<a href="/joueurs/{r.userId}">{r.name}</a> <span class="muted small">{short.format(r.updatedAt)}</span>
+							<p>{r.comment}</p>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		{:else}
 			<p class="muted">Noch niemand hat geantwortet.</p>
 		{/if}
@@ -390,6 +401,9 @@
 		cursor: pointer;
 	}
 	.opt-btn {
+		/* Les boutons ne passent pas à la ligne par défaut : une réponse longue couvrirait la barre. */
+		white-space: normal;
+		overflow-wrap: anywhere;
 		text-align: left;
 		color: inherit;
 	}
@@ -476,7 +490,7 @@
 	}
 	.bars li {
 		display: grid;
-		grid-template-columns: minmax(8rem, 14rem) 1fr 6.5rem;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 6.5rem;
 		align-items: center;
 		gap: 0.75rem;
 	}
@@ -504,7 +518,7 @@
 	}
 	@media (max-width: 560px) {
 		.bars li {
-			grid-template-columns: 1fr auto;
+			grid-template-columns: minmax(0, 1fr) auto;
 		}
 		.track {
 			grid-column: 1 / -1;
@@ -530,9 +544,35 @@
 		color: var(--muted);
 		font-weight: 500;
 	}
-	.comment-cell {
-		min-width: 12rem;
+	.who th,
+	.who td {
+		min-width: 9rem;
+		max-width: 16rem;
+		white-space: normal;
+	}
+	/* Le nom reste visible pendant le défilement des questions. */
+	.who th:first-child,
+	.who td:first-child {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		min-width: 7rem;
+		max-width: 10rem;
+		overflow-wrap: anywhere;
+		background: var(--surface);
+	}
+	.comments {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.comments p {
+		margin: 0.125rem 0 0;
+		max-width: 75ch;
 		white-space: pre-line;
+		overflow-wrap: anywhere;
 	}
 	.nowrap {
 		white-space: nowrap;

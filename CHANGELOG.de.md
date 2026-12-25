@@ -8,7 +8,13 @@ Ergänzungen gegenüber dem französischen Original ([fmplaw/innkeeper](https://
 
 - **Auktionshaussuche** (Menü „Auktionshaus“ und Startseite, für Mitglieder): Teil des Namens eintippen, Vorschläge mit Symbol erscheinen sofort; zeigt Battle.net-Preise (aktuell und letzte Tage), den letzten Auctionator-Scan und den Händlerpreis.
 
-### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0 bis 0.20.0 und danach)
+### Aus dem Original übernommen (fmplaw/innkeeper 0.18.0 bis 0.21.0 und danach)
+
+- **Aktivität im Spiel** statt Anmeldung auf der Seite: Spieler gelten als aktiv, wenig aktiv oder inaktiv nach ihrem zuletzt im Spiel gesehenen Charakter (Battle.net oder Addon). Die Schwellen stellt man unter Admin → Spieler ein; sie gelten auch für Fortschritt und Statistik.
+- **Spieler- und Fortschrittsseite als Tabelle**: sortierbar, mit Suche, Filter nach Aktivität und Zugehörigkeit, Details zum Aufklappen. Im Fortschritt gibt es die Schnellfilter „Zu prüfen“ und „Lange dabei und aktiv“.
+- **Pause**: Mitglieder tragen unter „Meine Charaktere“ eine Abwesenheit mit Rückkehrdatum und Notiz ein (oder ein Offizier tut es). Wer pausiert, zählt nicht als inaktiv; die Pause endet automatisch.
+- **Konten archivieren** (Admin → Spieler): für Konten, die nie in der Gilde gesehen wurden. Sie verlieren den Zugriff, optional entfernt der Bot die Mitgliedsrollen. Sie stehen unter „Ehemalige Mitglieder“ und werden automatisch wiederhergestellt, wenn ein Charakter in der Gilde auftaucht.
+- **Umfragen**: Kommentare stehen jetzt unter der Tabelle; lange Antworten überlappen die Balken nicht mehr.
 
 - **Umfragen** (Admin → Umfragen): Offiziere befragen die Gilde mit bis zu 20 Fragen (eine oder mehrere Antworten), optional mit Freitextfeld, Enddatum und Ankündigung auf Discord (auch @everyone). Entwürfe sind nur für Offiziere sichtbar. Jedes Mitglied antwortet einmal und kann seine Antwort bis zum Ende ändern; offene Umfragen stehen auf der Startseite. Ergebnisse für alle oder nur für Offiziere, Antworten kombinieren (z. B. nur die Heiler), Liste „Noch nicht geantwortet“ mit Discord-Erwähnungen, CSV-Export für Excel.
 - **Rekrutierungsbedarf je Spezialisierung** (Admin → Gilde): „bevorzugt gesucht“, „offen“ oder „geschlossen“ statt nur Klassen und Rollen. Die Startseite zeigt „Bevorzugt gesucht“ und „Ebenfalls willkommen“, jede Bewerbung ein Abzeichen und der Discord-Post den Bedarf. Alte Einstellungen werden übernommen.

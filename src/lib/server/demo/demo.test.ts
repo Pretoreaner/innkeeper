@@ -31,14 +31,15 @@ describe('mode démo', () => {
 		expect(db().select().from(schema.applications).all()).toHaveLength(2);
 		// Une seconde initialisation (redémarrage) ne remplit pas deux fois.
 		initDemo();
-		expect(db().select().from(schema.users).all()).toHaveLength(18);
+		// 16 joueurs, 2 comptes sans perso (Nyssa, Gaspard archivé), 2 candidats.
+		expect(db().select().from(schema.users).all()).toHaveLength(20);
 	});
 
 	it('simule Discord à partir de la base de démo', async () => {
 		expect((await guildMember(demoUserId('Pipwick')))?.roles).toContain('700000000000000002');
 		// Un candidat n'est pas sur le serveur.
 		expect(await guildMember(demoUserId('Aelith'))).toBeNull();
-		expect((await listMembers()).length).toBe(16);
+		expect((await listMembers()).length).toBe(18);
 	});
 
 	it('simule Raid-Helper : sorties lues, créées et corrigées', async () => {

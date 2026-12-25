@@ -4,7 +4,7 @@ import { asMember, createUser, horde } from '../../test/helpers';
 import { artisansByProfession } from './artisans';
 import { createCharacter } from './characters';
 import { db, schema } from './db';
-import { CONFIRM_AFTER_MS, detectDepartures, guildKey, listDepartures, markLeft, reinstate, setLeftComment, unseenDepartures } from './departures';
+import { archive, CONFIRM_AFTER_MS, detectDepartures, formerMemberIds, guildKey, listDepartures, markLeft, reinstate, setLeftComment, unseenDepartures } from './departures';
 import { getPlayer } from './players';
 import { permissionFor, recordSeenRoles, updateRole } from './permissions';
 import { recruitmentSchema, setDiscord, setRecruitment } from './settings';
@@ -148,5 +148,59 @@ describe('départs de la guilde', () => {
 		// Un départ noté à la main ne se défait pas tout seul ; « Réintégrer » le fait.
 		expect(reinstate('100000000000000007', officer)?.displayName).toBe('Joueur 100000000000000007');
 		expect(user('100000000000000007').leftAt).toBeNull();
+	});
+
+	it('archive un compte : rôles de membre retirés sans rôle d’ancien membre ni annonce, puis désarchivage', async () => {
+		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: 'b' });
+		// Même sans rétrogradation des départs, l'archivage retire les rôles si on le demande.
+		setRecruitment(recruitmentSchema.parse({ demoteFormer: false, formerRoleId: FORMER_ROLE, notifyChannelId: '333333333333333333' }));
+		createUser('100000000000000020', [MEMBER_ROLE]);
+		const calls: string[] = [];
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			calls.push(`${init?.method ?? 'GET'} ${url.replace('https://discord.com/api/v10', '')}`);
+			if (!init?.method) return Response.json({ nick: null, roles: [MEMBER_ROLE, '999'] });
+			return new Response(null, { status: 204 });
+		});
+		const officer = asMember('100000000000000002', 'officer');
+		const before = unseenDepartures();
+		expect(await archive('100000000000000020', officer, { by: 'Aldren', comment: 'Inconnu', removeRoles: true })).not.toBeNull();
+		expect(calls).toEqual(['GET /guilds/222222222222222222/members/100000000000000020', `DELETE /guilds/222222222222222222/members/100000000000000020/roles/${MEMBER_ROLE}`]);
+		const saved = user('100000000000000020');
+		expect(saved.archived).toBe(true);
+		expect(saved.leftAt).not.toBeNull();
+		expect(saved.leftDiscord).toContain('Vétéran');
+		expect(saved.leftComment).toBe('Inconnu');
+		// Plus d'accès, masqué des membres, rangé à part dans Anciens membres, sans compteur « nouveau ».
+		expect(permissionFor(saved)).toBeNull();
+		expect(formerMemberIds()).toContain('100000000000000020');
+		expect(getPlayer('100000000000000020', false)).toBeNull();
+		const lists = listDepartures();
+		expect(lists.archived.map((p) => p.id)).toEqual(['100000000000000020']);
+		expect(lists.former.map((p) => p.id)).not.toContain('100000000000000020');
+		expect(unseenDepartures()).toBe(before);
+		// Déjà archivé : rien à refaire.
+		expect(await archive('100000000000000020', officer, { by: 'Aldren', removeRoles: true })).toBeNull();
+		reinstate('100000000000000020', officer);
+		expect(user('100000000000000020')).toMatchObject({ archived: false, leftAt: null });
+	});
+
+	it('archive sans toucher aux rôles, et désarchive tout seul quand un perso apparaît dans la guilde', async () => {
+		setDiscord({ clientId: '111111111111111111', clientSecret: 'secret-secret-123', guildId: '222222222222222222', botToken: 'b' });
+		setRecruitment(recruitmentSchema.parse({ notifyChannelId: '333333333333333333' }));
+		createUser('100000000000000021', [MEMBER_ROLE]);
+		const c = sheet('100000000000000021', 'Revenant', false);
+		const calls: string[] = [];
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			calls.push(`${init?.method ?? 'GET'} ${url.replace('https://discord.com/api/v10', '')} ${init?.body ?? ''}`);
+			return Response.json({ id: '1' });
+		});
+		await archive('100000000000000021', asMember('100000000000000002', 'officer'), { by: 'Aldren', removeRoles: false });
+		expect(calls).toEqual([]);
+		expect(user('100000000000000021').leftDiscord).toBe('Discord-Rollen unverändert gelassen.');
+		const r = await detectDepartures(new Set([c.id]), 1, elsewhere);
+		expect(r.returned).toContain('Joueur 100000000000000021');
+		expect(user('100000000000000021')).toMatchObject({ archived: false, leftAt: null });
+		// Les autres joueurs de ce fichier peuvent aussi être annoncés : on cherche la bonne annonce.
+		expect(calls.some((c) => c.startsWith('POST /channels/333333333333333333/messages') && c.includes('Compte désarchivé : Joueur 100000000000000021'))).toBe(true);
 	});
 });

@@ -32,6 +32,7 @@
 	<h2>Was die Seite speichert</h2>
 	<ul>
 		<li>Die Einträge deiner Charaktere und was du dort schreibst (Stufe, Spezialisierungen, Berufe, Interessen, Notizen).</li>
+		<li>Eine Pause, wenn du oder ein Offizier eine einträgt (Daten und Notiz), sichtbar für dich und die Offiziere.</li>
 		<li>Deine Bewerbung, falls du eine einreichst, und die Meinungen der Offiziere.</li>
 		<li>Deine Handwerksaufträge (Rezept, Menge, Kommentar), sichtbar für die Mitglieder und im Discord der Gilde angekündigt.</li>
 		<li>

@@ -57,6 +57,8 @@ Rien n'est bloqué : c'est une aide à la saisie, et un repère pour les officie
 
 **Lien vers l'Armurerie** : un perso trouvé dans l'Armurerie a une petite icône ↗ à côté de son nom (Mes persos, fiches des joueurs, roster, Artisans, candidatures). Elle ouvre sa page Blizzard dans un nouvel onglet : équipement, talents, métiers, réputations. Si le perso disparaît de l'Armurerie (renommé, supprimé en jeu), l'icône disparaît à la synchronisation Battle.net suivante.
 
+**Absent quelque temps ?** En bas de Mes persos, **« Mets-toi en pause »**, avec une date de retour et une note si tu veux (vacances, examens…). Les officiers sauront que tu n'as pas arrêté de jouer. La pause s'arrête toute seule après la date, ou avec **« Terminer la pause »**.
+
 **Main et rerolls** : ton premier perso devient ton **main**. Les suivants sont des rerolls rattachés à ton main. Pour changer de main, clique sur **« Définir comme main »** sous le reroll concerné, dans Mes persos. Un main qui a encore des rerolls ne peut pas être supprimé.
 
 **Le badge « en jeu »** : après chaque import du registre de guilde par un officier, tes persos affichent :
@@ -200,13 +202,22 @@ Admin → **Candidatures** :
 
 ### Progression des nouveaux membres
 
-Admin → **Progression** : les porteurs du rôle d'arrivée, du plus ancien au plus récent, avec leur dernière connexion en jeu. Au-delà du délai de revue, ils sont signalés **« À revoir »**. La promotion se fait sur Discord ; **« Revu »** repousse le rappel de 30 jours. **Aucune promotion n'est automatique.**
+Admin → **Progression** : les porteurs du rôle d'arrivée dans un tableau, du plus ancien au plus récent : main, niveau, activité en jeu (voir **Joueurs** ci-dessous), ancienneté et dernière revue. **« ≈ »** devant l'ancienneté : la vraie date d'arrivée n'est pas connue, c'est la première connexion au site.
+
+- **« À revoir »** : au-delà du délai de revue (réglable dans Admin → Recrutement).
+- **« Anciens et actifs »** : ceux qui dépassent ce délai et jouent vraiment, donc les candidats naturels à une promotion.
+- **« Suivi »** ouvre une ligne : **« Revu, on garde le rôle »** (avec une note) repousse le rappel de 30 jours, **« Corriger l'arrivée »** change la date.
+
+La promotion se fait sur Discord. **Aucune promotion n'est automatique.**
 
 ### Joueurs
 
 Admin → **Joueurs** :
 
-- tous les joueurs connectés au moins une fois, avec leurs persos ;
+- tous les joueurs connectés au moins une fois, dans un tableau à trier et à filtrer (recherche, ancienneté) : main, niveau, dernière connexion en jeu, ancienneté, rang Discord, rerolls. **« Détail »** déplie la ligne sur leurs fiches et leur pause ;
+- **« Mettre en pause »** (dans « Détail », et dans « Suivi » côté Progression) : pour un joueur absent un moment, avec une date de retour et une note facultatives, que le joueur voit aussi. Il n'est plus compté parmi les inactifs, et son rappel de revue attend son retour. Le joueur peut aussi se mettre en pause lui-même depuis Mes persos ;
+- **activité en jeu** : cinq compteurs cliquables, **Actifs** (vus il y a 7 jours ou moins), **Peu actifs** (jusqu'à 21 jours), **Inactifs**, **En pause** et **Inconnus** (aucune date connue). Un joueur est classé d'après son perso vu le plus récemment, main ou reroll. Les dates viennent de Battle.net ou de l'addon. **« Seuils d'activité »**, en bas de page, change ces durées ;
+- **« Archiver ce compte »** (dans « Détail ») : pour un compte jamais vu dans la guilde, ou que personne ne connaît. Il n'a plus accès au site et disparaît de toutes les pages, comme un ancien membre, mais sans le rôle des anciens membres ni annonce de départ. Case cochée par défaut : le bot lui retire ses rôles de membre (Sang-Neuf compris) et le rôle d'arrivée sur Discord. On le retrouve dans Anciens membres → **Comptes archivés**, avec **« Désarchiver »**. S'il a un perso qui apparaît un jour dans la guilde en jeu, il est désarchivé tout seul et les officiers sont prévenus. Les officiers ne s'archivent pas ;
 - **« Sur Discord, sans compte sur le site »** : les membres du serveur qui ont accès au site mais ne s'y sont jamais connectés. Le bouton **« Copier les mentions »** prépare un message de relance à coller sur Discord.
 
 ### Anciens membres
@@ -216,6 +227,7 @@ Admin → **Anciens membres** (un compteur s'affiche dans le menu tant qu'un dé
 - un ancien membre n'a plus accès au site, et ses persos n'apparaissent plus dans le roster, la page Artisans, les rosters ni les statistiques. Ses fiches sont gardées : **« Réintégrer »** le fait revenir ;
 - **départ repéré tout seul** (avec Battle.net) : quand aucun de ses persos n'est plus dans le registre de la guilde en jeu, il passe d'abord dans « Plus dans la guilde en jeu ». Au moins 5 heures plus tard, si l'Armurerie montre un de ses persos dans une autre guilde ou sans guilde, le départ est confirmé. Un officier, ou un perso introuvable (renommé, par exemple), reste à confirmer à la main avec **« Confirmer le départ »** ;
 - **« Noter un départ »** : pour un membre parti sans que le jeu le montre encore ;
+- **comptes archivés** : les comptes mis de côté depuis Joueurs (voir plus haut), avec qui les a archivés, ce qu'a fait le bot sur Discord, un commentaire et **« Désarchiver »** (les rôles Discord se rendent sur Discord) ;
 - **commentaire des officiers** : la raison du départ (« rejoint des amis », « pause »…). L'enregistrer, ou cliquer sur **« Vu »**, retire le départ du compteur ;
 - chaque départ est annoncé dans le salon des officiers (celui des candidatures) et noté dans le journal ;
 - **rôles Discord** : dans Admin → Recrutement, « Le bot retire ses rôles de membre » retire au partant les rôles qui donnent la permission Membre, ainsi que le rôle d'arrivée. Le bot peut aussi lui donner un autre rôle, par exemple celui des invités. Le rôle du bot doit être placé au-dessus de ces rôles sur Discord ; sinon, la page indique les rôles qu'il n'a pas pu retirer. Les rôles d'officier ne sont jamais retirés. Si le joueur revient dans la guilde en jeu, le site le réintègre, et ses rôles se rendent sur Discord.
@@ -229,7 +241,7 @@ Admin → **Statistiques** : une vue d'ensemble pour repérer les manques. Seuls
 - **Métiers** : nombre de persos (rerolls compris), meilleur niveau et les trois artisans les plus avancés ; un métier que personne n'a est signalé.
 - **Niveaux** des mains par tranches, plus fines près du maximum (1-19, 20-39, 40-49, 50-54, 55-59, 60). « Niveau par niveau » déplie les mains de 50 à 59 avec leurs noms : qui sera bientôt prêt pour les raids.
 - **Intérêts** PvE/PvP des mains.
-- **Activité** : dernière connexion au site (cette semaine, ce mois-ci, plus de 30 jours) et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des absents depuis plus de 30 jours se déplie.
+- **Activité en jeu** : joueurs actifs, peu actifs, inactifs, en pause ou inconnus, avec les mêmes seuils que dans **Joueurs**, et, après un import du jeu, mains trouvés dans le registre de guilde. La liste des inactifs se déplie.
 - **Fiches à compléter** : joueurs sans perso, ou à qui il manque un nom de famille, la spé, les métiers ou les intérêts du main. **« Copier les mentions »** prépare la relance sur Discord.
 
 ### Rosters
@@ -281,7 +293,7 @@ Admin → **Sondages** → **Nouveau sondage** (officiers seulement). Les membre
 
 **Publier le sondage** le met tout de suite en ligne. **Enregistrer en brouillon** le crée sans le montrer aux membres : sa page sert d'**aperçu** (le formulaire de réponse tel que les membres le verront), visible des seuls officiers, qui peuvent se partager le lien pour relire. Corrige-le avec « Modifier le sondage » (les questions restent modifiables tant qu'il est en brouillon), puis clique sur **Publier le sondage** en haut de la page, en choisissant éventuellement le salon de l'annonce Discord. Les brouillons sont rangés à part dans Admin → Sondages ; un membre qui ouvrirait le lien tombe sur une page introuvable.
 
-Sur la page du sondage, les officiers voient les résultats, **qui a répondu quoi** (avec les commentaires) et **qui n'a pas encore répondu**, parmi les membres qui ont un compte sur le site. Le bouton **Copier les mentions pour Discord** permet de les relancer. **Croiser les réponses** ne garde que les membres qui ont donné une réponse précise (choisis la question et la réponse, ou clique directement sur une réponse dans les résultats) ; les filtres s'additionnent, et les résultats comme le tableau suivent : par exemple « Rôle principal : Heal » puis « Soirs réguliers : Vendredi » pour compter les soigneurs disponibles le vendredi. **Exporter en CSV** télécharge toutes les réponses nominatives (une ligne par membre, une colonne par question) pour un tableur ; le fichier s'ouvre directement dans Excel. **Publier**, **Clore maintenant**, **Rouvrir**, **Modifier** et **Supprimer** sont notés dans le journal. Les questions ne changent plus dès la première réponse ; le titre, la présentation, la visibilité des résultats et la clôture restent modifiables.
+Sur la page du sondage, les officiers voient les résultats, **qui a répondu quoi** (les commentaires sont listés sous le tableau) et **qui n'a pas encore répondu**, parmi les membres qui ont un compte sur le site. Le bouton **Copier les mentions pour Discord** permet de les relancer. **Croiser les réponses** ne garde que les membres qui ont donné une réponse précise (choisis la question et la réponse, ou clique directement sur une réponse dans les résultats) ; les filtres s'additionnent, et les résultats comme le tableau suivent : par exemple « Rôle principal : Heal » puis « Soirs réguliers : Vendredi » pour compter les soigneurs disponibles le vendredi. **Exporter en CSV** télécharge toutes les réponses nominatives (une ligne par membre, une colonne par question) pour un tableur ; le fichier s'ouvre directement dans Excel. **Publier**, **Clore maintenant**, **Rouvrir**, **Modifier** et **Supprimer** sont notés dans le journal. Les questions ne changent plus dès la première réponse ; le titre, la présentation, la visibilité des résultats et la clôture restent modifiables.
 
 ### Commandes de craft (salon Discord)
 

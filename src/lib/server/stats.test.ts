@@ -24,9 +24,9 @@ const add = (values: Partial<typeof schema.characters.$inferInsert> & { userId: 
 	db().insert(schema.characters).values({ race: 'orc', surname: 'Name', level: 1, ...values }).run();
 
 add({ userId: 'actif', name: 'Thrall', class: 'shaman', spec: 'restoration', role: 'healer', role2: 'ranged', isMain: true, level: 60, pve: 'competitive', professions: [{ id: 'alchemy', level: 280 }, { id: 'herbalism', level: 300 }] });
-add({ userId: 'actif', name: 'Rexxar', class: 'hunter', role: 'ranged', level: 30, professions: [{ id: 'alchemy', level: 120 }] });
-add({ userId: 'mois', name: 'Garrosh', class: 'warrior', spec: 'protection', role: 'tank', isMain: true, level: 45, pvp: 'casual', professions: [{ id: 'mining', level: null }] });
-add({ userId: 'absent', name: 'Sansnom', class: 'warrior', role: 'melee', isMain: true, surname: null });
+add({ userId: 'actif', name: 'Rexxar', class: 'hunter', role: 'ranged', level: 30, lastOnlineAt: daysAgo(1), professions: [{ id: 'alchemy', level: 120 }] });
+add({ userId: 'mois', name: 'Garrosh', class: 'warrior', spec: 'protection', role: 'tank', isMain: true, level: 45, pvp: 'casual', lastOnlineAt: daysAgo(12), professions: [{ id: 'mining', level: null }] });
+add({ userId: 'absent', name: 'Sansnom', class: 'warrior', role: 'melee', isMain: true, surname: null, lastOnlineAt: daysAgo(45) });
 add({ userId: 'parti', name: 'Ancien', class: 'mage', role: 'ranged', isMain: true, level: 60, professions: [{ id: 'tailoring', level: 300 }] });
 
 describe('statistiques des officiers', () => {
@@ -68,7 +68,8 @@ describe('statistiques des officiers', () => {
 	});
 
 	it('mesure l’activité et liste les fiches à compléter', () => {
-		expect(s.activity).toMatchObject({ week: 1, month: 1, older: 1, seenInGame: null });
+		// « actif » n'a été vu que sur son reroll ; « parti » ne compte pas.
+		expect(s.activity).toMatchObject({ counts: { active: 1, quiet: 1, inactive: 1, paused: 0, unknown: 0 }, seenInGame: null });
 		expect(s.activity.inactive.map((u) => u.id)).toEqual(['absent']);
 		expect(s.incomplete).toEqual([
 			{ id: 'absent', displayName: 'Joueur absent', missing: ['Nachname', 'Spezialisierung des Mains', 'Berufe des Mains', 'Interessen des Mains'] }
