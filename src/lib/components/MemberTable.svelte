@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { LOCALE } from '$lib/lang';
 	import type { ActivityStatus, Pause } from '$lib/activity';
 
 	export interface MemberRow {
