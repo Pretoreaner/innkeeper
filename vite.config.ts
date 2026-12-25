@@ -12,6 +12,9 @@ export default defineConfig({
 		include: ['src/**/*.test.ts', 'companion/src/**/*.test.ts'],
 		environment: 'node',
 		// Chaque fichier de test a sa propre base SQLite temporaire (voir le fichier de préparation).
-		setupFiles: ['src/test/setup.ts']
+		setupFiles: ['src/test/setup.ts'],
+		// Langsame Server (z. B. Docker-Build auf einem kleinen VPS): Der Zugriffstest lädt alle Seiten und braucht dort länger als 5 s.
+		testTimeout: 60_000,
+		hookTimeout: 60_000
 	}
 });
