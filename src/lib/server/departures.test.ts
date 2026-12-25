@@ -201,6 +201,6 @@ describe('départs de la guilde', () => {
 		expect(r.returned).toContain('Joueur 100000000000000021');
 		expect(user('100000000000000021')).toMatchObject({ archived: false, leftAt: null });
 		// Les autres joueurs de ce fichier peuvent aussi être annoncés : on cherche la bonne annonce.
-		expect(calls.some((c) => c.startsWith('POST /channels/333333333333333333/messages') && c.includes('Compte désarchivé : Joueur 100000000000000021'))).toBe(true);
+		expect(calls.some((c) => c.startsWith('POST /channels/333333333333333333/messages') && c.includes('Konto wiederhergestellt: Joueur 100000000000000021'))).toBe(true);
 	});
 });
